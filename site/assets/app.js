@@ -295,20 +295,24 @@
     return { season, artist, business, data };
   }
   const takeoverTag = '<span class="to-tag">Takeover</span>';
+  // winter pieces drawn new for the app (img/winter): an ornament and a star hang over the season sign, sheet music peeks out behind it,
+  // a bow, a snowflake and a candy cane dress the headliner card
+  const WINTER_SIGN = '<span class="winter" aria-hidden="true"><img class="w-music" src="/img/winter/music.svg" alt=""><img class="w-orn" src="/img/winter/ornament.svg" alt=""><img class="w-star" src="/img/winter/star.svg" alt=""></span>';
+  const WINTER_CARD = '<span class="winter" aria-hidden="true"><img class="w-bow" src="/img/winter/bow.svg" alt=""><img class="w-flake" src="/img/winter/snowflake.svg" alt=""><img class="w-cane" src="/img/winter/candycane.svg" alt=""></span>';
   function seasonBlock() {
     const z = TO.season; if (!z) return '';
     const banner = z.art && z.art.banner
       ? `<img class="season-art" src="${esc(z.art.banner)}" alt="${esc(z.art.alt || z.name)}">`
       : `<div class="season-sign"><div class="season-name">${wear(z.name, 9)}</div></div>`;
-    const hl = z.headliner;
+    const hl = z.headliner, xmas = z.theme === 'christmas';
     const head = hl ? `<div class="sec">Headliner</div>
-      <a class="takeover enamel headliner" href="${esc(hl.url)}" target="_blank" rel="noopener">${rivets}
+      <a class="takeover enamel headliner" href="${esc(hl.url)}" target="_blank" rel="noopener">${rivets}${xmas ? WINTER_CARD : ''}
         <span class="name glow-pink">${wear(hl.name)}</span>
         <span class="kind">${esc(hl.when)}</span>
         <span class="offer">${esc(hl.desc)}</span>
         <span class="foot"><span class="tag glow-teal">FREE</span><span class="tag">${esc(hl.hours)}</span></span>
       </a>` : '';
-    return `<section class="season" aria-label="${esc(z.name)}">${banner}
+    return `<section class="season" aria-label="${esc(z.name)}">${xmas ? WINTER_SIGN : ''}${banner}
       ${head}
       ${z.vendorsLive.length ? `<div class="sec">Holiday vendors <span class="to-tag">Paid spots</span></div>
         <div class="list">${z.vendorsLive.map(v => placeRow(P[v.place], v.offer)).join('')}</div>` : ''}
