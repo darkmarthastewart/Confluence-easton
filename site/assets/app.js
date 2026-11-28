@@ -297,7 +297,6 @@
   const takeoverTag = '<span class="to-tag">Takeover</span>';
   function seasonBlock() {
     const z = TO.season; if (!z) return '';
-    const left = Math.max(0, (z.vendorSpots || 0) - (z.vendors || []).length);
     const banner = z.art && z.art.banner
       ? `<img class="season-art" src="${esc(z.art.banner)}" alt="${esc(z.art.alt || z.name)}">`
       : `<div class="season-sign"><div class="season-name">${wear(z.name, 9)}</div></div>`;
@@ -313,7 +312,6 @@
       ${head}
       ${z.vendorsLive.length ? `<div class="sec">Holiday vendors <span class="to-tag">Paid spots</span></div>
         <div class="list">${z.vendorsLive.map(v => placeRow(P[v.place], v.offer)).join('')}</div>` : ''}
-      ${left ? `<p class="empty">${left} of ${z.vendorSpots} vendor spots left this season. <a href="/takeovers/#vendor">Claim one</a>.</p>` : ''}
     </section>`;
   }
   function businessBlock() {
