@@ -301,7 +301,16 @@
     const banner = z.art && z.art.banner
       ? `<img class="season-art" src="${esc(z.art.banner)}" alt="${esc(z.art.alt || z.name)}">`
       : `<div class="season-sign"><div class="season-name">${wear(z.name, 9)}</div></div>`;
+    const hl = z.headliner;
+    const head = hl ? `<div class="sec">Headliner</div>
+      <a class="takeover enamel headliner" href="${esc(hl.url)}" target="_blank" rel="noopener">${rivets}
+        <span class="name glow-pink">${wear(hl.name)}</span>
+        <span class="kind">${esc(hl.when)}</span>
+        <span class="offer">${esc(hl.desc)}</span>
+        <span class="foot"><span class="tag glow-teal">FREE</span><span class="tag">${esc(hl.hours)}</span></span>
+      </a>` : '';
     return `<section class="season" aria-label="${esc(z.name)}">${banner}
+      ${head}
       ${z.vendorsLive.length ? `<div class="sec">Holiday vendors <span class="to-tag">Paid spots</span></div>
         <div class="list">${z.vendorsLive.map(v => placeRow(P[v.place], v.offer)).join('')}</div>` : ''}
       ${left ? `<p class="empty">${left} of ${z.vendorSpots} vendor spots left this season. <a href="/takeovers/#vendor">Claim one</a>.</p>` : ''}
