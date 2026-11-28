@@ -341,3 +341,14 @@ body{font-size:20px}
 /* season headliner: the big card under the season sign, linking out to the event's own site */
 .headliner{text-decoration:none;margin-top:4px}
 .headliner .foot{flex-wrap:wrap;justify-content:center}
+
+/* winter pieces (drawn for the app): hung over the season sign and stuck to the headliner card */
+.season{position:relative;z-index:0}
+.season .winter img,.headliner .winter img{position:absolute;pointer-events:none;height:auto}
+.season > .winter .w-orn{left:18px;top:-30px;width:50px;z-index:2;transform:rotate(-4deg)}
+.season > .winter .w-star{right:30px;top:-38px;width:56px;z-index:2;transform:rotate(5deg)}
+.season > .winter .w-music{right:-30px;top:-12px;width:78px;z-index:-1;transform:rotate(8deg)}
+.headliner{position:relative;overflow:visible}
+.headliner .winter .w-bow{left:50%;top:-46px;width:80px;margin-left:-40px;z-index:3}
+.headliner .winter .w-flake{right:-20px;bottom:-38px;width:60px;transform:rotate(14deg);z-index:3}
+.headliner .winter .w-cane{left:-14px;bottom:-40px;width:40px;transform:rotate(-16deg);z-index:3}
