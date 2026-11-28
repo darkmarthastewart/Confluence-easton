@@ -337,3 +337,7 @@ body{font-size:20px}
 /* by day the brick is bright, so light text on the wall gets a soft shadow to stay readable */
 :is(html[data-phase="day"],html[data-phase="golden"],html[data-phase="dawn"]) :is(.title,.subtitle,.lede,.sec,.sec a,.notice,.empty,.backlink,.facts span,.guide-head p,.tag,.getlisted,.planbtn,.tab){text-shadow:0 1px 3px rgba(20,8,4,.85),0 0 1px rgba(20,8,4,.9)}
 :is(html[data-phase="day"],html[data-phase="golden"],html[data-phase="dawn"]) :is(.notice,.planbtn,.facts span){background:rgba(30,12,8,.55)}
+
+/* season headliner: the big card under the season sign, linking out to the event's own site */
+.headliner{text-decoration:none;margin-top:4px}
+.headliner .foot{flex-wrap:wrap;justify-content:center}
