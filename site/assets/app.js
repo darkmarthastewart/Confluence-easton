@@ -333,7 +333,7 @@
     const t = TO.artist, a = t && artists.find(x => x.id === t.artist);
     if (!a) { const f = artists.find(x => x.featured) || artists[0]; return f ? `<div class="sec">Someone you should know</div>${artistCard(f, true)}` : ''; }
     const month = MONTH_NAMES[Number(t.month.slice(5, 7)) - 1];
-    return `<div class="sec">${esc(month)}'s artist takeover <span class="to-tag">Trade</span></div>
+    return `<div class="sec">${t.title ? esc(t.title) : `${esc(month)}'s artist takeover <span class="to-tag">Trade</span>`}</div>
       ${artistCard(a, true)}`;
   }
 
