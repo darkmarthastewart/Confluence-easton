@@ -295,20 +295,20 @@
     return { season, artist, business, data };
   }
   const takeoverTag = '<span class="to-tag">Takeover</span>';
-  // winter pieces drawn new for the app (img/winter): an ornament and a star hang over the season sign, sheet music peeks out behind it,
-  // a bow, a snowflake and a candy cane dress the headliner card
-  const WINTER_SIGN = '<span class="winter" aria-hidden="true"><img class="w-music" src="/img/winter/music.svg" alt=""><img class="w-orn" src="/img/winter/ornament.svg" alt=""><img class="w-star" src="/img/winter/star.svg" alt=""></span>';
-  const WINTER_CARD = '<span class="winter" aria-hidden="true"><img class="w-bow" src="/img/winter/bow.svg" alt=""><img class="w-flake" src="/img/winter/snowflake.svg" alt=""><img class="w-cane" src="/img/winter/candycane.svg" alt=""></span>';
+  // winter pieces: Aerin's own vintage holiday collage stickers (img/winter). Sheet music and a snowflake on the season sign;
+  // two hands dangle a disco-ball ornament and a gold star over the headliner card's corners, with a bow, a snowflake and a candy cane
+  const WINTER_SIGN = '<span class="winter" aria-hidden="true"><img class="w-music" src="/img/winter/music.png" alt=""><img class="w-flake2" src="/img/winter/snowflake-b.png" alt=""></span>';
+  const WINTER_CARD = '<span class="winter" aria-hidden="true"><img class="w-orn" src="/img/winter/hand-ornament.png" alt=""><img class="w-star" src="/img/winter/hand-star.png" alt=""><img class="w-bow" src="/img/winter/bow.png" alt=""><img class="w-flake" src="/img/winter/snowflake-a.png" alt=""><img class="w-cane" src="/img/winter/candycane.png" alt=""></span>';
   function seasonBlock() {
     const z = TO.season; if (!z) return '';
     const banner = z.art && z.art.banner
       ? `<img class="season-art" src="${esc(z.art.banner)}" alt="${esc(z.art.alt || z.name)}">`
       : `<div class="season-sign"><div class="season-name">${wear(z.name, 9)}</div></div>`;
     const hl = z.headliner, xmas = z.theme === 'christmas';
-    const head = hl ? `<div class="sec">Headliner</div>
+    const head = hl ? `${xmas ? '' : '<div class="sec">Headliner</div>'}
       <a class="takeover enamel headliner" href="${esc(hl.url)}" target="_blank" rel="noopener">${rivets}${xmas ? WINTER_CARD : ''}
         <span class="name glow-pink">${wear(hl.name)}</span>
-        <span class="kind">${esc(hl.when)}</span>
+        <span class="kind">${xmas ? 'Headliner · ' : ''}${esc(hl.when)}</span>
         <span class="offer">${esc(hl.desc)}</span>
         <span class="foot"><span class="tag glow-teal">FREE</span><span class="tag">${esc(hl.hours)}</span></span>
       </a>` : '';
