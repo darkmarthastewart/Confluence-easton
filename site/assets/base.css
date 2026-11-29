@@ -18,7 +18,7 @@
   --shade:rgba(16,8,6,.8);
   --enamel:#1A1B1C; --enamel-edge:#0E0F10;
   --rust:#8E4420; --rust-dark:#4A200E; --rust-light:#C9875A;
-  --ink:#F4E2CE; --soft:#B8AEA2; --muted:#9E958A; --line:#3A3532;
+  --ink:#FFFDF9; --soft:#EAE5DF; --muted:#D3CCC4; --line:#3A3532;
   --dead:#7A716C; --dead-line:#4A4542;
   --pink:#F4E2CE; --pink-glow:#C42020; --pink-tube:#F4E2CE;
   --yellow:#FFE7A0; --yellow-glow:#FF9F1A;
@@ -53,7 +53,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* the wall: the brick photo (img/brick.jpg), pinned to the screen so everything scrolls over it,
    darkened by the time of day */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:var(--sky),linear-gradient(var(--shade),var(--shade)),url(/img/brick.jpg) center/cover no-repeat,var(--brick)}
+  background:var(--sky),linear-gradient(var(--shade),var(--shade)),linear-gradient(rgba(12,6,4,.3),rgba(12,6,4,.3)),url(/img/brick.jpg) center top/270px auto repeat,var(--brick)}
 .night{background:transparent}
 .enamel{background-color:var(--enamel);background-image:
   linear-gradient(170deg,rgba(255,255,255,.04),transparent 40%,rgba(0,0,0,.3)),
