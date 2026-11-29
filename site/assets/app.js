@@ -532,7 +532,7 @@
       <div class="glow-pink" style="font-family:var(--script);font-size:46px;line-height:1.05;margin-top:20px">${wear(a.name)}</div>
       <div class="caps" style="font-size:12px;color:var(--rust-light);margin-top:8px">${esc(a.medium)}</div>
       ${a.example ? '<p style="margin:10px 0 0"><span class="example">Example artist</span></p>' : ''}</div>
-      <p class="blurb" style="text-align:center">${esc(a.bio)}</p>
+      ${(a.about || [a.bio]).map(t => `<p class="blurb" style="text-align:center">${esc(t)}</p>`).join('')}
       <dl class="meta">${a.see ? `<dt>See the work</dt><dd>${esc(a.see)}</dd>` : ''}
       ${a.url ? `<dt>Web</dt><dd><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.url.replace(/^https?:\/\/(www\.)?/, ''))}</a></dd>` : ''}</dl>`);
   }
