@@ -276,7 +276,7 @@
     else t = `<span class="t script glow-pink">${wear(g.title)}</span>`;
     return `<button class="gcard ${cls}" type="button" data-guide="${esc(g.id)}">${k}${t}${m}</button>`;
   }
-  const artistCard = (a, feature) => `<button class="artist" type="button" data-artist="${esc(a.id)}">
+  const artistCard = (a, feature) => `<button class="artist${feature ? ' enamel feature' : ''}" type="button" data-artist="${esc(a.id)}">
       <div class="frame">${artistArt(a)}</div>
       <div style="min-width:0"><div class="who glow-pink">${wear(a.name)}</div><div class="med">${esc(a.medium)}</div>
       ${feature ? `<p>${esc(a.bio)}</p>` : ''}${a.example ? '<span class="example" style="margin-top:6px">Example</span>' : ''}</div></button>`;

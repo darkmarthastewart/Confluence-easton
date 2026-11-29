@@ -354,3 +354,7 @@ body{font-size:20px}
 .headliner .winter .w-flake{right:-20px;bottom:-38px;width:62px;transform:rotate(14deg);z-index:3}
 .headliner .winter .w-cane{left:-14px;bottom:-44px;width:40px;transform:rotate(-16deg);z-index:3}
 html[data-season="christmas"] .season .headliner{margin-top:70px}
+
+/* the featured artist on Today sits on a paper card so the bio reads easily against the brick */
+.artist.enamel.feature{padding:22px 18px 18px;position:relative}
+.artist.enamel.feature p{color:var(--ink)}
