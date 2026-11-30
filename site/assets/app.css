@@ -337,3 +337,51 @@ body{font-size:20px}
 /* by day the brick is bright, so light text on the wall gets a soft shadow to stay readable */
 :is(html[data-phase="day"],html[data-phase="golden"],html[data-phase="dawn"]) :is(.title,.subtitle,.lede,.sec,.sec a,.notice,.empty,.backlink,.facts span,.guide-head p,.tag,.getlisted,.planbtn,.tab){text-shadow:0 1px 3px rgba(20,8,4,.85),0 0 1px rgba(20,8,4,.9)}
 :is(html[data-phase="day"],html[data-phase="golden"],html[data-phase="dawn"]) :is(.notice,.planbtn,.facts span){background:rgba(30,12,8,.55)}
+
+/* the opening: the Delaware runs south, the Lehigh flows into it, and the sign at the confluence lights up.
+   Static styles are the finished screen, so with reduced motion (animations off) it simply shows finished. */
+.welcome > .wel-main,.welcome > .foot{position:relative;z-index:1}
+.wel-rivers{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;opacity:.55}
+.wel-rivers svg{position:absolute;left:var(--cx,50%);top:var(--cy,40%);width:1400px;height:1800px;max-width:none;transform:translate(-50%,-50%)}
+.wel-rivers path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.wel-rivers .bank{stroke:#F4E2CE;opacity:.1}
+.wel-rivers .bank.del{stroke-width:34} .wel-rivers .bank.leh{stroke-width:20}
+.wel-rivers .water{stroke:#C42020;stroke-dasharray:1 1;stroke-dashoffset:0;filter:drop-shadow(0 0 6px rgba(196,32,32,.7))}
+.wel-rivers .water.del{stroke-width:11} .wel-rivers .water.leh{stroke-width:7}
+.wel-rivers .shine{stroke:#F4E2CE;stroke-width:2;stroke-dasharray:8 18;animation:wflow 1.4s linear infinite}
+.wel-rivers text{font-family:var(--hand);font-size:22px;fill:#F4E2CE}
+html[data-phase="day"] .wel-rivers .water{filter:none}
+@keyframes wflow{to{stroke-dashoffset:-26}}
+@keyframes wdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes wfade{from{opacity:0}}
+@keyframes wsettle{from{opacity:1}to{opacity:.55}}
+@keyframes wout{to{opacity:0}}
+@keyframes wflick{
+  0%,22%,52%{filter:brightness(.28) saturate(.4)}
+  18%,40%,47%{filter:brightness(1) drop-shadow(0 0 12px #C42020)}
+  43%{filter:brightness(.4) saturate(.5)}
+  70%,100%{filter:drop-shadow(0 0 10px rgba(196,32,32,.75)) drop-shadow(0 0 28px rgba(196,32,32,.45))}}
+@keyframes wbtn{0%{opacity:0}20%{opacity:1}30%{opacity:.2}45%,100%{opacity:1}}
+
+/* first visit: the whole thing, about four seconds */
+.welcome.full .wel-rivers{animation:wsettle .8s 2.9s both}
+.welcome.full .water.del{animation:wdraw 1.4s cubic-bezier(.5,0,.4,1) both}
+.welcome.full .water.leh{animation:wdraw .9s .6s cubic-bezier(.4,0,.3,1) both}
+.welcome.full .shine{animation:wflow 1.4s linear infinite,wfade .3s 2.4s both}
+.welcome.full .t-del{animation:wfade .5s .3s both}
+.welcome.full .t-leh{animation:wfade .5s .8s both}
+.welcome.full .wel-logo{animation:wflick 1.5s 1.4s steps(1,end) both}
+html[data-phase="day"] .welcome.full .wel-logo{animation:wfade .6s 1.4s both}
+.welcome.full :is(.motto,.wel-where){animation:wfade .6s 2.8s both}
+.welcome.full #comein{animation:wbtn 1s 3.1s steps(1,end) both}
+html[data-phase="day"] .welcome.full #comein{animation:wfade .5s 3.1s both}
+.welcome.full .foot{animation:wfade .6s 3.3s both}
+/* a tap skips to the finished screen */
+.welcome.skip *{animation:none!important}
+@media (prefers-reduced-motion:no-preference){.welcome.skip .shine{animation:wflow 1.4s linear infinite!important}}
+
+/* later visits: rivers already running, the sign catches, then the app */
+.welcome.quick #comein,.welcome.quick .foot{visibility:hidden}
+.welcome.quick .wel-logo{animation:wflick .8s .1s steps(1,end) both}
+html[data-phase="day"] .welcome.quick .wel-logo{animation:wfade .4s both}
+.welcome.closing{animation:wout .35s ease-in forwards}

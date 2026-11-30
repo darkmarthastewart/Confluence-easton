@@ -531,24 +531,60 @@
       : '<p class="empty">Nothing saved yet. Tap any event, then “Add to my plan,” and it’ll wait for you here. Your plan stays on this phone.</p>'}`);
   }
 
-  /* ---------- welcome ---------- */
-  function welcome() {
+  /* ---------- welcome ----------
+     The opening: the Delaware runs south, the Lehigh flows into it, and the sign at the confluence flickers on.
+     First visit: the whole thing, then "Come on in". Later visits: just the sign catching, about a second, then the app.
+     A tap skips it. With reduced motion the first visit shows the finished screen and later visits skip it. */
+  const RIV_DEL = 'M150 -900 C 160 -620, 90 -430, 112 -303 C 146 -199, 60 -134, 34 -82 S 0 -30, 0 0 S 23 113, 83 191 S 146 334, 122 451 S 70 700, 110 900';
+  const RIV_LEH = 'M-700 -200 C -500 -170, -330 -110, -221 -92 C -151 -82, -114 -30, -68 -12 S -21 -4, 0 0';
+  const calm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function welcome(mode = 'full') {
     const el = document.createElement('section');
-    el.className = 'welcome'; el.id = 'welcome'; el.setAttribute('aria-label', 'Welcome to Confluence Easton');
+    el.className = 'welcome ' + mode; el.id = 'welcome'; el.setAttribute('aria-label', 'Welcome to Confluence Easton');
     el.innerHTML = `
+      <div class="wel-rivers" aria-hidden="true"><svg viewBox="-700 -900 1400 1800" width="1400" height="1800">
+        <path class="bank del" d="${RIV_DEL}"/><path class="bank leh" d="${RIV_LEH}"/>
+        <path class="water del" pathLength="1" d="${RIV_DEL}"/><path class="water leh" pathLength="1" d="${RIV_LEH}"/>
+        <path class="shine del" d="${RIV_DEL}"/><path class="shine leh" d="${RIV_LEH}"/>
+        <text class="t-del" x="126" y="-262" transform="rotate(70 126 -262)">Delaware</text>
+        <text class="t-leh" x="-188" y="-124" transform="rotate(8 -188 -124)">Lehigh</text>
+      </svg></div>
       <div class="wel-main">
         <img class="wel-logo" src="/img/logo.png" alt="Confluence Easton" width="1200" height="361">
         <div class="motto">Where the city comes together.</div>
         <div class="wel-where">Downtown Easton, PA</div>
-        <button class="tube-btn" type="button" id="comein">Come on in</button>
+        <button class="tube-btn" type="button" id="comein" ${mode === 'quick' ? 'tabindex="-1"' : ''}>Come on in</button>
       </div>
       <div class="foot">EVENTS · PLACES · CREATIVES · ARTISTS</div>`;
     document.querySelector('.app').appendChild(el);
-    $('#comein').focus({ preventScroll: true });
+    // the rivers meet wherever the sign lands
+    const place = () => {
+      const logo = el.querySelector('.wel-logo'); if (!logo || !el.isConnected) return;
+      const r = el.getBoundingClientRect(), l = logo.getBoundingClientRect();
+      el.style.setProperty('--cx', (l.left + l.width / 2 - r.left) + 'px');
+      el.style.setProperty('--cy', (l.top + l.height / 2 - r.top + el.scrollTop) + 'px');
+    };
+    place(); el.querySelector('.wel-logo').addEventListener('load', place);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    window.addEventListener('resize', place);
+    if (mode === 'quick') {
+      const t = setTimeout(leaveWelcome, 1500);
+      el.addEventListener('click', () => { clearTimeout(t); leaveWelcome(); });
+    } else {
+      el.addEventListener('click', e => { if (!e.target.closest('#comein')) el.classList.add('skip'); });
+      $('#comein').focus({ preventScroll: true });
+    }
+  }
+  function leaveWelcome() {
+    const el = $('#welcome'); if (!el || el.classList.contains('closing')) return;
+    if (calm()) return el.remove();
+    el.classList.add('closing');
+    el.addEventListener('animationend', e => { if (e.target === el) el.remove(); });
+    setTimeout(() => el.remove(), 500);
   }
   function closeWelcome() {
-    const el = $('#welcome'); if (el) el.remove();
     try { localStorage.setItem('confluence-welcomed', '1'); } catch (e) {}
+    leaveWelcome();
     if (location.hash === '#welcome') history.replaceState(null, '', '#today');
   }
 
@@ -577,7 +613,7 @@
   }
   function fromHash() {
     const h = location.hash.slice(1);
-    if (h === 'welcome') { if (!$('#welcome')) welcome(); return; }
+    if (h === 'welcome') { if (!$('#welcome')) welcome('full'); return; }
     if (h === 'pick') return go('map', { pick: true, route: null, sel: null });
     if (h === 'directory-creatives') return go('directory', { seg: 'creatives', q: '' });
     if (h === 'directory-artists') return go('directory', { seg: 'artists', q: '' });
@@ -628,7 +664,10 @@
   setInterval(loadWeather, 30 * 60000);
   let welcomed = false;
   try { welcomed = localStorage.getItem('confluence-welcomed') === '1'; } catch (e) {}
-  if (!welcomed && !location.hash) welcome();
+  let opened = false;
+  try { opened = sessionStorage.getItem('confluence-opened') === '1'; sessionStorage.setItem('confluence-opened', '1'); } catch (e) {}
+  if (!welcomed && !location.hash) welcome('full');
+  else if (welcomed && !opened && !calm() && (!location.hash || location.hash === '#today')) welcome('quick');
 
   const getJSON = f => fetch('/data/' + f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
   Promise.all(['settings.json', 'places.json', 'events.json', 'artists.json', 'guides.json'].map(getJSON).concat(getJSON('takeovers.json').catch(() => null))).then(([settings, pl, ev, ar, gu, takeovers]) => {
