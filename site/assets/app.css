@@ -263,15 +263,15 @@ html[data-phase="day"] .hero .hero-script{color:var(--sc-red);-webkit-text-strok
 .board-head{font-family:var(--head);font-weight:900;font-size:22px;letter-spacing:.02em}
 .skybox{background-image:none;transform:rotate(-1.2deg)}
 .skybox svg path[d^="M82"]{fill:var(--navy)}
-.screen > .list{position:relative;isolation:isolate;margin-top:8px;padding:6px 14px;--ink:var(--paper-ink);--soft:var(--paper-muted);--muted:#7A6F66;--line:rgba(30,26,24,.16);--dead:#B5ABA2;--dead-line:rgba(30,26,24,.3);color:var(--ink);filter:drop-shadow(3px 5px 0 rgba(0,0,0,.32))}
-.screen > .list::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper-lined) repeating-linear-gradient(180deg,transparent 0 33px,rgba(38,48,79,.12) 33px 34px)}
-:root .screen > .list :is(.glow-pink,.glow-red){color:var(--wine);text-shadow:none}
-:root .screen > .list .glow-yellow{color:var(--sc-red);text-shadow:none}
-:root .screen > .list .glow-teal{color:var(--navy);text-shadow:none}
-:root .screen > .list .glow-lime{color:#4E7F0E;text-shadow:none}
-.screen > .list .open-sign{color:var(--sc-red);border-color:var(--sc-red);box-shadow:none;text-shadow:none;transform:rotate(-3deg)}
-.screen > .list .closed-sign{color:var(--dead);border-color:var(--dead-line)}
-.screen > .list .example{border-color:var(--paper-muted);color:var(--paper-muted)}
+:is(.screen,.tb) > .list{position:relative;isolation:isolate;margin-top:8px;padding:6px 14px;--ink:var(--paper-ink);--soft:var(--paper-muted);--muted:#7A6F66;--line:rgba(30,26,24,.16);--dead:#B5ABA2;--dead-line:rgba(30,26,24,.3);color:var(--ink);filter:drop-shadow(3px 5px 0 rgba(0,0,0,.32))}
+:is(.screen,.tb) > .list::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper-lined) repeating-linear-gradient(180deg,transparent 0 33px,rgba(38,48,79,.12) 33px 34px)}
+:root :is(.screen,.tb) > .list :is(.glow-pink,.glow-red){color:var(--wine);text-shadow:none}
+:root :is(.screen,.tb) > .list .glow-yellow{color:var(--sc-red);text-shadow:none}
+:root :is(.screen,.tb) > .list .glow-teal{color:var(--navy);text-shadow:none}
+:root :is(.screen,.tb) > .list .glow-lime{color:#4E7F0E;text-shadow:none}
+:is(.screen,.tb) > .list .open-sign{color:var(--sc-red);border-color:var(--sc-red);box-shadow:none;text-shadow:none;transform:rotate(-3deg)}
+:is(.screen,.tb) > .list .closed-sign{color:var(--dead);border-color:var(--dead-line)}
+:is(.screen,.tb) > .list .example{border-color:var(--paper-muted);color:var(--paper-muted)}
 .row-title{font-family:var(--hand);text-transform:none;font-weight:400;font-size:20px}
 .time{font-family:var(--head);font-weight:900;font-size:16px;letter-spacing:0}
 .time small{font-family:var(--hand);font-size:13px}
@@ -315,8 +315,8 @@ html[data-phase="day"] .hero .hero-script{color:var(--sc-red);-webkit-text-strok
 :root .gcard.tin .t{color:#F4E2CE}
 :root .seg button[aria-pressed="true"]{color:#F4E2CE;box-shadow:none;--paper-bg:var(--wine)}
 html[data-phase="day"] .wordmark .script{color:var(--sc-red);-webkit-text-stroke:1px var(--paper-ink);text-shadow:2px 2px 0 var(--paper-ink)}
-:root .screen > .list .plaque,:root .enamel .plaque{color:#F4E2CE;text-shadow:none}
-:root .screen > .list .plaque.dead,:root .enamel .plaque.dead{color:#8A817C}
+:root :is(.screen,.tb) > .list .plaque,:root .enamel .plaque{color:#F4E2CE;text-shadow:none}
+:root :is(.screen,.tb) > .list .plaque.dead,:root .enamel .plaque.dead{color:#8A817C}
 :root .enamel .meta a{color:var(--wine)}
 .hero-logo{display:block;width:min(100%,420px);height:auto;margin:6px auto 0;transform:rotate(-2deg);
   filter:drop-shadow(0 0 4px rgba(255,60,60,.95)) drop-shadow(0 0 16px rgba(196,32,32,.8)) drop-shadow(0 0 34px rgba(196,32,32,.45))}
@@ -406,3 +406,20 @@ html[data-season="christmas"] .season .headliner{margin-top:70px}
 /* the featured artist on Today sits on a paper card so the bio reads easily against the brick */
 .artist.enamel.feature{padding:22px 18px 18px;position:relative}
 .artist.enamel.feature p{color:var(--ink)}
+
+/* iPad and wider: the app fills the screen instead of sitting in a phone-width column.
+   Today's blocks and the long lists are set in two columns; the phone layout is untouched. */
+@media (min-width:760px){
+  .app{max-width:none;border-left:0;border-right:0}
+  .appbar{padding-left:max(28px, env(safe-area-inset-left, 0px));padding-right:max(28px, env(safe-area-inset-right, 0px))}
+  .wordmark-logo{height:44px}
+  .screen{padding-left:max(28px, env(safe-area-inset-left, 0px));padding-right:max(28px, env(safe-area-inset-right, 0px))}
+  .screen > *{max-width:1180px;margin-left:auto;margin-right:auto}
+  .tabs{padding-left:max(28px, env(safe-area-inset-left, 0px));padding-right:max(28px, env(safe-area-inset-right, 0px))}
+  .tab{font-size:13px}
+  .today-cols{column-count:2;column-gap:36px}
+  .today-cols > .tb{break-inside:avoid;display:flow-root}
+  .screen > .list.cols2{column-count:2;column-gap:28px}
+  .screen > .list.cols2 > *{break-inside:avoid}
+  .edays{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start}
+}

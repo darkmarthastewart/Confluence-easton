@@ -345,22 +345,25 @@
     const upcoming = todays.length ? todays : occurrences.slice(0, 4);
     const mine = occurrences.filter(o => saved.has(o.key));
     const openNow = places.filter(p => (p.type === 'food' || p.type === 'shop') && openState(p)?.open).slice(0, 4);
+    // wrapped in blocks so a wide screen (iPad) can set them in two columns without splitting one in half
     return `${heroSign()}
-    ${skyBox()}
-    ${seasonBlock()}
-    <div class="notice">We're just getting started, so you'll see a few <span class="example">Example</span> listings while the real ones come in. Run a business, make things or put on events? <a href="/join/">Get on the map, free</a>.</div>
-    <h2 class="title glow-pink">${wear(hello)}</h2><p class="subtitle">${esc(dayLabel(NOW.ymd).replace('Today · ', ''))} · Here's what's on downtown</p>
+    <div class="today-cols">
+    <div class="tb">${skyBox()}</div>
+    <div class="tb">${seasonBlock()}</div>
+    <div class="tb"><div class="notice">We're just getting started, so you'll see a few <span class="example">Example</span> listings while the real ones come in. Run a business, make things or put on events? <a href="/join/">Get on the map, free</a>.</div></div>
+    <div class="tb"><h2 class="title glow-pink">${wear(hello)}</h2><p class="subtitle">${esc(dayLabel(NOW.ymd).replace('Today · ', ''))} · Here's what's on downtown</p>
     ${mine.length ? `<div class="sec">Your plan</div><div class="list">${mine.map(evRow).join('')}</div>` : ''}
     <div class="enamel board" style="margin-top:20px">
       <div class="board-head glow-yellow">${wear(todays.length ? 'ON TODAY' : 'COMING UP', 3)}</div>
       ${upcoming.length ? upcoming.map(evRow).join('') : '<p class="empty">Quiet week on the calendar so far. Wander anyway; downtown has a way of surprising you.</p>'}
     </div>
-    <p style="text-align:right;margin:8px 0 0"><a href="#events" class="tag" style="text-decoration:none">See everything →</a></p>
-    ${businessBlock()}
-    ${guides.length ? `<div class="sec">Make a day of it <a href="#guides">See all</a></div><div class="hcards">${guides.map(guideCard).join('')}</div>` : ''}
-    ${artistBlock()}
-    ${openNow.length ? `<div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div>` : ''}
-    <p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p>
+    <p style="text-align:right;margin:8px 0 0"><a href="#events" class="tag" style="text-decoration:none">See everything →</a></p></div>
+    <div class="tb">${businessBlock()}</div>
+    ${guides.length ? `<div class="tb"><div class="sec">Make a day of it <a href="#guides">See all</a></div><div class="hcards">${guides.map(guideCard).join('')}</div></div>` : ''}
+    <div class="tb">${artistBlock()}</div>
+    ${openNow.length ? `<div class="tb"><div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div></div>` : ''}
+    <div class="tb"><p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p></div>
+    </div>
     ${MAKERS}`;
   }
 
@@ -370,8 +373,8 @@
     const days = [...new Set(list.map(o => o.ymd))];
     return `<h2 class="title glow-pink">${wear("What's on")}</h2><p class="subtitle">The next two weeks, from the Circle down to the river</p>
     <div class="chips" role="group" aria-label="Filter events" style="margin-top:14px">${cats.map(([k, l]) => `<button class="chip" type="button" data-evcat="${k}" aria-pressed="${S.evCat === k}">${l}</button>`).join('')}</div>
-    ${days.length ? days.map(d => `<div class="day"><span class="rusttag">${esc(dayLabel(d).toUpperCase())}</span></div>
-      <div class="list">${list.filter(o => o.ymd === d).map(o => o.repeat ? marketCard(o) : evRow(o)).join('')}</div>`).join('')
+    ${days.length ? `<div class="edays">${days.map(d => `<div class="tb eday"><div class="day"><span class="rusttag">${esc(dayLabel(d).toUpperCase())}</span></div>
+      <div class="list">${list.filter(o => o.ymd === d).map(o => o.repeat ? marketCard(o) : evRow(o)).join('')}</div></div>`).join('')}</div>`
       : '<p class="empty">Nothing like that on the calendar yet. Try another, or check back soon.</p>'}
     <p class="empty">Putting something on? <a href="/join/#event">Add your event, free</a>.</p>`;
   }
@@ -389,11 +392,11 @@
         (S.dirCat === 'all' || (S.dirCat === 'open' ? openState(p)?.open : S.dirCat === 'landmark' ? (p.type === 'landmark' || p.type === 'outdoors') : p.type === S.dirCat)) &&
         match(p.name, p.sub, p.blurb)).sort((a, b) => a.name.localeCompare(b.name));
       body = `<div class="chips">${cats.map(([k, l]) => `<button class="chip" type="button" data-dircat="${k}" aria-pressed="${S.dirCat === k}">${l}</button>`).join('')}</div>
-        <div class="list">${list.length ? list.map(placeRow).join('') : none}</div>`;
+        <div class="list cols2">${list.length ? list.map(placeRow).join('') : none}</div>`;
     } else if (S.seg === 'creatives') {
       const list = places.filter(p => p.type === 'creative' && match(p.name, p.sub, p.blurb, (p.tags || []).join(' ')));
       body = `<p class="lede" style="margin:0 0 6px">The photographers, designers, printers and players who make Easton look and sound like Easton. Hire local.</p>
-        <div class="list">${list.length ? list.map(placeRow).join('') : none}</div>`;
+        <div class="list cols2">${list.length ? list.map(placeRow).join('') : none}</div>`;
     } else {
       const list = artists.filter(a => match(a.name, a.medium, a.bio));
       body = `<div class="stack" style="margin-top:8px">${list.length ? list.map(a => artistCard(a, false)).join('') : none}</div>`;
