@@ -1,4 +1,119 @@
 [
-  {"id": "farmers-sat", "title": "Easton Farmers' Market", "place": "farmers-market", "cats": ["food", "family"], "free": true, "repeat": {"weekdays": ["sat"], "months": [5, 6, 7, 8, 9, 10, 11], "start": "09:00", "end": "13:00"}, "desc": "Easton's been doing this since 1752: the country's oldest continuous open-air market. Come early for the best pick."},
-  {"id": "farmers-wed", "title": "Easton Farmers' Market (Wednesday)", "place": "farmers-market", "cats": ["food", "family"], "free": true, "repeat": {"weekdays": ["wed"], "months": [6, 7, 8, 9], "start": "16:00", "end": "20:00"}, "desc": "The midweek market on the Circle, June through September. A good way to end a workday."}
+ {
+  "id": "farmers-sat",
+  "title": "Easton Farmers' Market",
+  "place": "farmers-market",
+  "cats": [
+   "food",
+   "family"
+  ],
+  "free": true,
+  "repeat": {
+   "weekdays": [
+    "sat"
+   ],
+   "months": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "start": "09:00",
+   "end": "13:00"
+  },
+  "desc": "Easton's been doing this since 1752: the country's oldest continuous open-air market. Come early for the best pick."
+ },
+ {
+  "id": "farmers-wed",
+  "title": "Easton Farmers' Market (Wednesday)",
+  "place": "farmers-market",
+  "cats": [
+   "food",
+   "family"
+  ],
+  "free": true,
+  "repeat": {
+   "weekdays": [
+    "wed"
+   ],
+   "months": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "start": "16:00",
+   "end": "20:00"
+  },
+  "desc": "The midweek market on the Circle, June through September. A good way to end a workday."
+ },
+ {
+  "id": "winter-village-fri",
+  "title": "Easton Winter Village",
+  "place": "centre-square",
+  "cats": [
+   "family",
+   "food",
+   "art"
+  ],
+  "free": true,
+  "url": "https://eastonwintervillage.com",
+  "desc": "The holiday market around the Circle: local vendors in wooden huts, an artist market, live music, Santa and firepits in the Winter Garden. Free to wander.",
+  "repeat": {
+   "weekdays": [
+    "fri"
+   ],
+   "from": "2026-11-27",
+   "until": "2026-12-20",
+   "start": "16:00",
+   "end": "20:00"
+  }
+ },
+ {
+  "id": "winter-village-sat",
+  "title": "Easton Winter Village",
+  "place": "centre-square",
+  "cats": [
+   "family",
+   "food",
+   "art"
+  ],
+  "free": true,
+  "url": "https://eastonwintervillage.com",
+  "desc": "The holiday market around the Circle: local vendors in wooden huts, an artist market, live music, Santa and firepits in the Winter Garden. Free to wander.",
+  "repeat": {
+   "weekdays": [
+    "sat"
+   ],
+   "from": "2026-11-27",
+   "until": "2026-12-20",
+   "start": "12:00",
+   "end": "20:00"
+  }
+ },
+ {
+  "id": "winter-village-sun",
+  "title": "Easton Winter Village",
+  "place": "centre-square",
+  "cats": [
+   "family",
+   "food",
+   "art"
+  ],
+  "free": true,
+  "url": "https://eastonwintervillage.com",
+  "desc": "The holiday market around the Circle: local vendors in wooden huts, an artist market, live music, Santa and firepits in the Winter Garden. Free to wander.",
+  "repeat": {
+   "weekdays": [
+    "sun"
+   ],
+   "from": "2026-11-27",
+   "until": "2026-12-20",
+   "start": "12:00",
+   "end": "17:00"
+  }
+ }
 ]

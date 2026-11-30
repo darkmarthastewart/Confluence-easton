@@ -1,5 +1,5 @@
 {
-  "_how": "Prices: a number shows as $N on the booking page; null shows 'Ask about pricing'. vendorEarly gives a lower vendor price until its date. foundingNote shows under the prices while set. Weeks run Monday to Sunday (weekOf is a Monday). Months are YYYY-MM.",
+  "_how": "Prices: a number shows as $N on the booking page; null shows 'Ask about pricing'. vendorEarly gives a lower vendor price until its date. foundingNote shows under the prices while set. Weeks run Monday to Sunday (weekOf is a Monday). Months are YYYY-MM. A season's headliner (name, when, hours, place, desc, url) shows as the big card under the season sign. An artist entry with a title shows that heading instead of the month's 'artist takeover · Trade'.",
   "prices": {
     "businessWeek": 75,
     "vendorSpot": 99,
@@ -23,7 +23,15 @@
         "banner": "",
         "alt": ""
       },
-      "vendors": []
+      "vendors": [],
+      "headliner": {
+        "name": "Easton Winter Village",
+        "when": "Fri–Sun · Nov 27–Dec 20",
+        "hours": "Fri 4–8 PM · Sat noon–8 PM · Sun noon–5 PM",
+        "place": "centre-square",
+        "desc": "Dozens of local vendors in huts around the Circle (Centre Square), a new artist market, live music, Santa, firepits in the Winter Garden and Sunday movie matinees. Free to wander.",
+        "url": "https://eastonwintervillage.com"
+      }
     }
   ],
   "artists": [
@@ -38,14 +46,24 @@
       }
     },
     {
-      "example": true,
       "month": "2026-11",
-      "artist": "whitcomb",
-      "headline": "Mae Whitcomb prints the town",
+      "artist": "dark-martha-stewart",
+      "headline": "Dark Martha Stewart draws the town",
       "art": {
         "banner": "",
         "alt": ""
-      }
+      },
+      "title": "Featured artist"
+    },
+    {
+      "month": "2026-12",
+      "artist": "dark-martha-stewart",
+      "headline": "Dark Martha Stewart draws the town",
+      "art": {
+        "banner": "",
+        "alt": ""
+      },
+      "title": "Featured artist"
     }
   ],
   "businesses": []

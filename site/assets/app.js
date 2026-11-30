@@ -276,7 +276,7 @@
     else t = `<span class="t script glow-pink">${wear(g.title)}</span>`;
     return `<button class="gcard ${cls}" type="button" data-guide="${esc(g.id)}">${k}${t}${m}</button>`;
   }
-  const artistCard = (a, feature) => `<button class="artist" type="button" data-artist="${esc(a.id)}">
+  const artistCard = (a, feature) => `<button class="artist${feature ? ' enamel feature' : ''}" type="button" data-artist="${esc(a.id)}">
       <div class="frame">${artistArt(a)}</div>
       <div style="min-width:0"><div class="who glow-pink">${wear(a.name)}</div><div class="med">${esc(a.medium)}</div>
       ${feature ? `<p>${esc(a.bio)}</p>` : ''}${a.example ? '<span class="example" style="margin-top:6px">Example</span>' : ''}</div></button>`;
@@ -295,16 +295,27 @@
     return { season, artist, business, data };
   }
   const takeoverTag = '<span class="to-tag">Takeover</span>';
+  // winter pieces: Aerin's own vintage holiday collage stickers (img/winter). Sheet music and a snowflake on the season sign;
+  // two hands dangle a disco-ball ornament and a gold star over the headliner card's corners, with a bow, a snowflake and a candy cane
+  const WINTER_SIGN = '<span class="winter" aria-hidden="true"><img class="w-music" src="/img/winter/music.png" alt=""><img class="w-flake2" src="/img/winter/snowflake-b.png" alt=""></span>';
+  const WINTER_CARD = '<span class="winter" aria-hidden="true"><img class="w-orn" src="/img/winter/hand-ornament.png" alt=""><img class="w-star" src="/img/winter/hand-star.png" alt=""><img class="w-bow" src="/img/winter/bow.png" alt=""><img class="w-flake" src="/img/winter/snowflake-a.png" alt=""><img class="w-cane" src="/img/winter/candycane.png" alt=""></span>';
   function seasonBlock() {
     const z = TO.season; if (!z) return '';
-    const left = Math.max(0, (z.vendorSpots || 0) - (z.vendors || []).length);
     const banner = z.art && z.art.banner
       ? `<img class="season-art" src="${esc(z.art.banner)}" alt="${esc(z.art.alt || z.name)}">`
       : `<div class="season-sign"><div class="season-name">${wear(z.name, 9)}</div></div>`;
-    return `<section class="season" aria-label="${esc(z.name)}">${banner}
+    const hl = z.headliner, xmas = z.theme === 'christmas';
+    const head = hl ? `${xmas ? '' : '<div class="sec">Headliner</div>'}
+      <a class="takeover enamel headliner" href="${esc(hl.url)}" target="_blank" rel="noopener">${rivets}${xmas ? WINTER_CARD : ''}
+        <span class="name glow-pink">${wear(hl.name)}</span>
+        <span class="kind">${xmas ? 'Headliner · ' : ''}${esc(hl.when)}</span>
+        <span class="offer">${esc(hl.desc)}</span>
+        <span class="foot"><span class="tag glow-teal">FREE</span><span class="tag">${esc(hl.hours)}</span></span>
+      </a>` : '';
+    return `<section class="season" aria-label="${esc(z.name)}">${xmas ? WINTER_SIGN : ''}${banner}
+      ${head}
       ${z.vendorsLive.length ? `<div class="sec">Holiday vendors <span class="to-tag">Paid spots</span></div>
         <div class="list">${z.vendorsLive.map(v => placeRow(P[v.place], v.offer)).join('')}</div>` : ''}
-      ${left ? `<p class="empty">${left} of ${z.vendorSpots} vendor spots left this season. <a href="/takeovers/#vendor">Claim one</a>.</p>` : ''}
     </section>`;
   }
   function businessBlock() {
@@ -322,7 +333,7 @@
     const t = TO.artist, a = t && artists.find(x => x.id === t.artist);
     if (!a) { const f = artists.find(x => x.featured) || artists[0]; return f ? `<div class="sec">Someone you should know</div>${artistCard(f, true)}` : ''; }
     const month = MONTH_NAMES[Number(t.month.slice(5, 7)) - 1];
-    return `<div class="sec">${esc(month)}'s artist takeover <span class="to-tag">Trade</span></div>
+    return `<div class="sec">${t.title ? esc(t.title) : `${esc(month)}'s artist takeover <span class="to-tag">Trade</span>`}</div>
       ${artistCard(a, true)}`;
   }
 
@@ -521,7 +532,7 @@
       <div class="glow-pink" style="font-family:var(--script);font-size:46px;line-height:1.05;margin-top:20px">${wear(a.name)}</div>
       <div class="caps" style="font-size:12px;color:var(--rust-light);margin-top:8px">${esc(a.medium)}</div>
       ${a.example ? '<p style="margin:10px 0 0"><span class="example">Example artist</span></p>' : ''}</div>
-      <p class="blurb" style="text-align:center">${esc(a.bio)}</p>
+      ${(a.about || [a.bio]).map(t => `<p class="blurb" style="text-align:center">${esc(t)}</p>`).join('')}
       <dl class="meta">${a.see ? `<dt>See the work</dt><dd>${esc(a.see)}</dd>` : ''}
       ${a.url ? `<dt>Web</dt><dd><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.url.replace(/^https?:\/\/(www\.)?/, ''))}</a></dd>` : ''}</dl>`);
   }

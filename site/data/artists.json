@@ -1,8 +1,99 @@
 [
-  {"id": "okafor", "example": true, "featured": true, "name": "Dana Okafor", "medium": "Murals & large-scale painting", "colors": ["#E5A91A", "#A9362B", "#1D6683"], "see": "Ferry Street wall, behind 2nd St", "bio": "Paints big, bright walls about the two rivers, and runs a mural workshop for teens every summer."},
-  {"id": "ferreira", "example": true, "name": "Luis Ferreira", "medium": "Ceramics", "colors": ["#C9B79C", "#5A6B5E", "#8B5A3C"], "see": "Northside Plants carries the planters", "bio": "Stoneware thrown on the wheel and glazed in river-mud browns and greens. Takes custom orders for restaurants."},
-  {"id": "whitcomb", "example": true, "name": "Mae Whitcomb", "medium": "Printmaking", "colors": ["#13232B", "#E8E1D2", "#A9362B"], "see": "Halftone Print Studio, Thursday open studio", "bio": "Linocuts of Easton's rowhouses and storefronts, printed in small editions."},
-  {"id": "reyes", "example": true, "name": "Tomas Reyes", "medium": "Jazz guitar", "colors": ["#3A2A55", "#E5A91A", "#1B2F4A"], "see": "Low Bridge Cocktail Room, Thursday nights", "bio": "Leads a trio playing standards and originals around downtown most weeks."},
-  {"id": "park", "example": true, "name": "June Park", "medium": "Photography", "colors": ["#2F3E46", "#84A98C", "#CAD2C5"], "see": "Canal Lock Coffee", "bio": "Black-and-white photos of the Saturday market and the people who work it."},
-  {"id": "lindqvist", "example": true, "name": "Ari Lindqvist", "medium": "Sculpture", "colors": ["#6E7E85", "#B7472A", "#D9D2C5"], "see": "Karl Stirner Arts Trail", "bio": "Steel and found-object sculpture, including a piece along the Bushkill Creek trail."}
+ {
+  "id": "dark-martha-stewart",
+  "featured": true,
+  "name": "Dark Martha Stewart",
+  "medium": "Artist · Designer · Creative production",
+  "colors": [
+   "#E4FFB0",
+   "#1E1A18",
+   "#B0124E"
+  ],
+  "see": "darkmarthastewart.com and @darkmarthastewart on Instagram",
+  "url": "https://darkmarthastewart.com",
+  "bio": "The creative practice of artist, designer and creative director Aerin Soroka: paintings, murals, websites, brand identities, guest experiences and workshops.",
+  "photo": "/img/dark-martha-stewart.png",
+  "about": [
+   "DARK MARTHA STEWART is the creative practice of artist, designer, and creative director Aerin Soroka. With a career spanning fine art, branding, hospitality, and experiential design, Aerin has never believed creativity belongs to a single medium. What began as a childhood obsession with making things has evolved into a multidisciplinary career creating everything from original paintings and murals to websites, brand identities, immersive guest experiences, and educational workshops. Every project is approached with equal parts curiosity, craftsmanship, and a healthy disregard for staying in one lane.",
+   "Whether you're dreaming of a new painting, mural, website, menu, brand identity, beverage program, or need a creative solution that doesn't fit neatly into a category, you're in the right place. Dark Martha Stewart is a home for bold ideas, thoughtful design and exciting collaborations."
+  ]
+ },
+ {
+  "id": "okafor",
+  "example": true,
+  "name": "Dana Okafor",
+  "medium": "Murals & large-scale painting",
+  "colors": [
+   "#E5A91A",
+   "#A9362B",
+   "#1D6683"
+  ],
+  "see": "Ferry Street wall, behind 2nd St",
+  "bio": "Paints big, bright walls about the two rivers, and runs a mural workshop for teens every summer."
+ },
+ {
+  "id": "ferreira",
+  "example": true,
+  "name": "Luis Ferreira",
+  "medium": "Ceramics",
+  "colors": [
+   "#C9B79C",
+   "#5A6B5E",
+   "#8B5A3C"
+  ],
+  "see": "Northside Plants carries the planters",
+  "bio": "Stoneware thrown on the wheel and glazed in river-mud browns and greens. Takes custom orders for restaurants."
+ },
+ {
+  "id": "whitcomb",
+  "example": true,
+  "name": "Mae Whitcomb",
+  "medium": "Printmaking",
+  "colors": [
+   "#13232B",
+   "#E8E1D2",
+   "#A9362B"
+  ],
+  "see": "Halftone Print Studio, Thursday open studio",
+  "bio": "Linocuts of Easton's rowhouses and storefronts, printed in small editions."
+ },
+ {
+  "id": "reyes",
+  "example": true,
+  "name": "Tomas Reyes",
+  "medium": "Jazz guitar",
+  "colors": [
+   "#3A2A55",
+   "#E5A91A",
+   "#1B2F4A"
+  ],
+  "see": "Low Bridge Cocktail Room, Thursday nights",
+  "bio": "Leads a trio playing standards and originals around downtown most weeks."
+ },
+ {
+  "id": "park",
+  "example": true,
+  "name": "June Park",
+  "medium": "Photography",
+  "colors": [
+   "#2F3E46",
+   "#84A98C",
+   "#CAD2C5"
+  ],
+  "see": "Canal Lock Coffee",
+  "bio": "Black-and-white photos of the Saturday market and the people who work it."
+ },
+ {
+  "id": "lindqvist",
+  "example": true,
+  "name": "Ari Lindqvist",
+  "medium": "Sculpture",
+  "colors": [
+   "#6E7E85",
+   "#B7472A",
+   "#D9D2C5"
+  ],
+  "see": "Karl Stirner Arts Trail",
+  "bio": "Steel and found-object sculpture, including a piece along the Bushkill Creek trail."
+ }
 ]

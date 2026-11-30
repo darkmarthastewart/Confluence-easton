@@ -154,7 +154,7 @@ body{background:#120C0A}
 .sheet h2.title{margin-top:0}
 
 /* welcome */
-.welcome{position:absolute;inset:0;z-index:2000;background-color:var(--brick);display:flex;flex-direction:column;align-items:center;text-align:center;overflow-y:auto;padding-block:calc(40px + env(safe-area-inset-top, 0px)) calc(28px + env(safe-area-inset-bottom, 0px));padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));background-image:radial-gradient(ellipse 300px 220px at 50% 300px,rgba(196,32,32,.16),transparent 70%),linear-gradient(var(--shade),var(--shade)),url(/img/brick.jpg);background-size:auto,auto,cover;background-position:center;background-repeat:no-repeat}
+.welcome{position:absolute;inset:0;z-index:2000;background-color:var(--brick);display:flex;flex-direction:column;align-items:center;text-align:center;overflow-y:auto;padding-block:calc(40px + env(safe-area-inset-top, 0px)) calc(28px + env(safe-area-inset-bottom, 0px));padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));background-image:radial-gradient(ellipse 300px 220px at 50% 300px,rgba(196,32,32,.16),transparent 70%),linear-gradient(var(--shade),var(--shade)),linear-gradient(rgba(12,6,4,.3),rgba(12,6,4,.3)),url(/img/brick.jpg);background-size:auto,auto,auto,270px auto;background-position:center,center,center,center top;background-repeat:no-repeat,no-repeat,no-repeat,repeat}
 .welcome .wel-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
 .welcome .wel-logo{width:min(100%,400px);height:auto;transform:rotate(-2deg);filter:drop-shadow(0 0 10px rgba(196,32,32,.75)) drop-shadow(0 0 28px rgba(196,32,32,.45))}
 html[data-phase="day"] .welcome .wel-logo{filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
@@ -385,3 +385,24 @@ html[data-phase="day"] .welcome.full #comein{animation:wfade .5s 3.1s both}
 .welcome.quick .wel-logo{animation:wflick .8s .1s steps(1,end) both}
 html[data-phase="day"] .welcome.quick .wel-logo{animation:wfade .4s both}
 .welcome.closing{animation:wout .35s ease-in forwards}
+
+/* season headliner: the big card under the season sign, linking out to the event's own site */
+.headliner{text-decoration:none;margin-top:4px}
+.headliner .foot{flex-wrap:wrap;justify-content:center}
+
+/* winter pieces (Aerin's own collage stickers): a hand hangs an ornament over the season sign; the headliner card gets a hand with a star, a bow, snowflakes and a candy cane */
+.season{position:relative;z-index:0}
+.season .winter img,.headliner .winter img{position:absolute;pointer-events:none;height:auto}
+.season > .winter .w-music{right:-34px;top:-14px;width:84px;z-index:-1;transform:rotate(6deg)}
+.season > .winter .w-flake2{left:-14px;top:-24px;width:52px;z-index:2;transform:rotate(-12deg)}
+.headliner{position:relative;overflow:visible}
+.headliner .winter .w-star{right:-52px;top:-122px;width:128px;z-index:3}
+.headliner .winter .w-orn{left:-56px;top:-96px;width:134px;z-index:3}
+.headliner .winter .w-bow{left:50%;top:-62px;width:84px;margin-left:-42px;z-index:3}
+.headliner .winter .w-flake{right:-20px;bottom:-38px;width:62px;transform:rotate(14deg);z-index:3}
+.headliner .winter .w-cane{left:-14px;bottom:-44px;width:40px;transform:rotate(-16deg);z-index:3}
+html[data-season="christmas"] .season .headliner{margin-top:70px}
+
+/* the featured artist on Today sits on a paper card so the bio reads easily against the brick */
+.artist.enamel.feature{padding:22px 18px 18px;position:relative}
+.artist.enamel.feature p{color:var(--ink)}
