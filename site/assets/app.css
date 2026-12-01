@@ -311,7 +311,7 @@ html[data-phase="day"] .hero .hero-script{color:var(--sc-red);-webkit-text-strok
 .mapcard::after{display:none}
 
 .gcard.tin{color:#F4E2CE}
-:root .gcard.tin :is(.k,.m){color:#D9DCEA}
+:root .gcard.tin :is(.k,.m){color:#EAD6D6}
 :root .gcard.tin .t{color:#F4E2CE}
 :root .seg button[aria-pressed="true"]{color:#F4E2CE;box-shadow:none;--paper-bg:var(--wine)}
 html[data-phase="day"] .wordmark .script{color:var(--sc-red);-webkit-text-stroke:1px var(--paper-ink);text-shadow:2px 2px 0 var(--paper-ink)}
