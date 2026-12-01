@@ -1,99 +1,416 @@
 [
- {
-  "id": "dark-martha-stewart",
-  "featured": true,
-  "name": "Dark Martha Stewart",
-  "medium": "Artist · Designer · Creative production",
-  "colors": [
-   "#E4FFB0",
-   "#1E1A18",
-   "#B0124E"
-  ],
-  "see": "darkmarthastewart.com and @darkmarthastewart on Instagram",
-  "url": "https://darkmarthastewart.com",
-  "bio": "The creative practice of artist, designer and creative director Aerin Soroka: paintings, murals, websites, brand identities, guest experiences and workshops.",
-  "photo": "/img/dark-martha-stewart.png",
-  "about": [
-   "DARK MARTHA STEWART is the creative practice of artist, designer, and creative director Aerin Soroka. With a career spanning fine art, branding, hospitality, and experiential design, Aerin has never believed creativity belongs to a single medium. What began as a childhood obsession with making things has evolved into a multidisciplinary career creating everything from original paintings and murals to websites, brand identities, immersive guest experiences, and educational workshops. Every project is approached with equal parts curiosity, craftsmanship, and a healthy disregard for staying in one lane.",
-   "Whether you're dreaming of a new painting, mural, website, menu, brand identity, beverage program, or need a creative solution that doesn't fit neatly into a category, you're in the right place. Dark Martha Stewart is a home for bold ideas, thoughtful design and exciting collaborations."
-  ]
- },
- {
-  "id": "okafor",
-  "example": true,
-  "name": "Dana Okafor",
-  "medium": "Murals & large-scale painting",
-  "colors": [
-   "#E5A91A",
-   "#A9362B",
-   "#1D6683"
-  ],
-  "see": "Ferry Street wall, behind 2nd St",
-  "bio": "Paints big, bright walls about the two rivers, and runs a mural workshop for teens every summer."
- },
- {
-  "id": "ferreira",
-  "example": true,
-  "name": "Luis Ferreira",
-  "medium": "Ceramics",
-  "colors": [
-   "#C9B79C",
-   "#5A6B5E",
-   "#8B5A3C"
-  ],
-  "see": "Northside Plants carries the planters",
-  "bio": "Stoneware thrown on the wheel and glazed in river-mud browns and greens. Takes custom orders for restaurants."
- },
- {
-  "id": "whitcomb",
-  "example": true,
-  "name": "Mae Whitcomb",
-  "medium": "Printmaking",
-  "colors": [
-   "#13232B",
-   "#E8E1D2",
-   "#A9362B"
-  ],
-  "see": "Halftone Print Studio, Thursday open studio",
-  "bio": "Linocuts of Easton's rowhouses and storefronts, printed in small editions."
- },
- {
-  "id": "reyes",
-  "example": true,
-  "name": "Tomas Reyes",
-  "medium": "Jazz guitar",
-  "colors": [
-   "#3A2A55",
-   "#E5A91A",
-   "#1B2F4A"
-  ],
-  "see": "Low Bridge Cocktail Room, Thursday nights",
-  "bio": "Leads a trio playing standards and originals around downtown most weeks."
- },
- {
-  "id": "park",
-  "example": true,
-  "name": "June Park",
-  "medium": "Photography",
-  "colors": [
-   "#2F3E46",
-   "#84A98C",
-   "#CAD2C5"
-  ],
-  "see": "Canal Lock Coffee",
-  "bio": "Black-and-white photos of the Saturday market and the people who work it."
- },
- {
-  "id": "lindqvist",
-  "example": true,
-  "name": "Ari Lindqvist",
-  "medium": "Sculpture",
-  "colors": [
-   "#6E7E85",
-   "#B7472A",
-   "#D9D2C5"
-  ],
-  "see": "Karl Stirner Arts Trail",
-  "bio": "Steel and found-object sculpture, including a piece along the Bushkill Creek trail."
- }
+  {
+    "id": "dark-martha-stewart",
+    "featured": true,
+    "name": "Dark Martha Stewart",
+    "medium": "Artist · Designer · Creative production",
+    "colors": [
+      "#E4FFB0",
+      "#1E1A18",
+      "#B0124E"
+    ],
+    "see": "darkmarthastewart.com and @darkmarthastewart on Instagram",
+    "url": "https://darkmarthastewart.com",
+    "bio": "The creative practice of artist, designer and creative director Aerin Soroka: paintings, murals, websites, brand identities, guest experiences and workshops.",
+    "photo": "/img/dark-martha-stewart.png",
+    "about": [
+      "DARK MARTHA STEWART is the creative practice of artist, designer, and creative director Aerin Soroka. With a career spanning fine art, branding, hospitality, and experiential design, Aerin has never believed creativity belongs to a single medium. What began as a childhood obsession with making things has evolved into a multidisciplinary career creating everything from original paintings and murals to websites, brand identities, immersive guest experiences, and educational workshops. Every project is approached with equal parts curiosity, craftsmanship, and a healthy disregard for staying in one lane.",
+      "Whether you're dreaming of a new painting, mural, website, menu, brand identity, beverage program, or need a creative solution that doesn't fit neatly into a category, you're in the right place. Dark Martha Stewart is a home for bold ideas, thoughtful design and exciting collaborations."
+    ]
+  },
+  {
+    "id": "ace-jonathan-acheson",
+    "name": "Jonathan Acheson",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.jonathanacheson.com"
+  },
+  {
+    "id": "ace-jimi-albert",
+    "name": "Jimi Albert",
+    "medium": "Mixed Media Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.jimialbert.com"
+  },
+  {
+    "id": "ace-al-johnson-art",
+    "name": "Al Johnson Art",
+    "medium": "Mixed Media Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.aljohnsontheartist.com"
+  },
+  {
+    "id": "ace-loretta-becker",
+    "name": "Loretta Becker",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://lorettabeckerart.com"
+  },
+  {
+    "id": "ace-emily-bell",
+    "name": "Emily Bell",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.theinvisibleartssociety.com"
+  },
+  {
+    "id": "ace-deirdre-bishop",
+    "name": "Deirdre Bishop",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.deirlyndesigns.com"
+  },
+  {
+    "id": "ace-michelle-bold",
+    "name": "Michelle Bold",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.instagram.com/paintspiration_art/",
+    "see": "@paintspiration_art on Instagram"
+  },
+  {
+    "id": "ace-kenneth-browne",
+    "name": "Kenneth Browne",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.kennethbrowne.com"
+  },
+  {
+    "id": "ace-gerry-burns",
+    "name": "Gerry Burns",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE)."
+  },
+  {
+    "id": "ace-kat-collins",
+    "name": "Kat Collins",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.katcollinsstudio.com"
+  },
+  {
+    "id": "ace-james-cox",
+    "name": "James Cox",
+    "medium": "Watercolor, Oil, Pen and Ink",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://fineartamerica.com/profiles/1-james-cox"
+  },
+  {
+    "id": "ace-dan-dechellis",
+    "name": "Dan DeChellis",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://dandechellis.com/paintings"
+  },
+  {
+    "id": "ace-jane-dell",
+    "name": "Jane Dell",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.janedell.com"
+  },
+  {
+    "id": "ace-larry-dell",
+    "name": "Larry Dell",
+    "medium": "Sculptor/Collagist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://larrydellstudio.com"
+  },
+  {
+    "id": "ace-nic-drosnock",
+    "name": "Nic Drosnock",
+    "medium": "Photographer",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://phodouwh.carrd.co/"
+  },
+  {
+    "id": "ace-hannah-ehret",
+    "name": "Hannah Ehret",
+    "medium": "Ceramics, Collage, Sculptor",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://hemlockart.com"
+  },
+  {
+    "id": "ace-fountainwood-studio",
+    "name": "FountainWood Studio",
+    "medium": "Printmaker",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://fountainwoodstudio.com"
+  },
+  {
+    "id": "ace-brenda-gadow",
+    "name": "Brenda Gadow",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.brendagadow.com"
+  },
+  {
+    "id": "ace-gabriella-gentile",
+    "name": "Gabriella Gentile",
+    "medium": "Mixed Media Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://linktr.ee/ggentileart",
+    "see": "Their links: linktr.ee/ggentileart"
+  },
+  {
+    "id": "ace-bill-hardy",
+    "name": "Bill Hardy",
+    "medium": "Multidisciplinary Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://instagram.com/billhardy227",
+    "see": "@billhardy227 on Instagram"
+  },
+  {
+    "id": "ace-karen-hopkins-harrod",
+    "name": "Karen Hopkins Harrod",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.instagram.com/karenhharrodpaintings/",
+    "see": "@karenhharrodpaintings on Instagram"
+  },
+  {
+    "id": "ace-jude-del-rio-hartnett",
+    "name": "Jude Del Rio Hartnett",
+    "medium": "Multidisciplinary Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.instagram.com/summerzray/",
+    "see": "@summerzray on Instagram"
+  },
+  {
+    "id": "ace-emilie-hempstead",
+    "name": "Emilie Hempstead",
+    "medium": "Mixed Media Illustrator",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://secondjane.com"
+  },
+  {
+    "id": "ace-peter-italiano",
+    "name": "Peter Italiano",
+    "medium": "Photographer",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://peteritalianophotography.com"
+  },
+  {
+    "id": "ace-paula-kelber",
+    "name": "Paula Kelber",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://myartthrob.com"
+  },
+  {
+    "id": "ace-lauren-kindle",
+    "name": "Lauren Kindle",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.laurenkindle.com"
+  },
+  {
+    "id": "ace-carol-kroll",
+    "name": "Carol Kroll",
+    "medium": "Mixed Media Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://carolkrollart.com"
+  },
+  {
+    "id": "ace-christie-lalama",
+    "name": "Christie Lalama",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE)."
+  },
+  {
+    "id": "ace-danyele-lockard",
+    "name": "Danyele Lockard",
+    "medium": "Photographer",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://linktr.ee/danyelelockard",
+    "see": "Their links: linktr.ee/danyelelockard"
+  },
+  {
+    "id": "ace-kevin-lynn",
+    "name": "Kevin Lynn",
+    "medium": "Mixed Media Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.kevinlynnfinearts.com"
+  },
+  {
+    "id": "ace-claire-b-marcus",
+    "name": "Claire B. Marcus",
+    "medium": "Mixed Media Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://instagram.com/clairebmarcusart/",
+    "see": "@clairebmarcusart on Instagram"
+  },
+  {
+    "id": "ace-connor-mcgaughran",
+    "name": "Connor McGaughran",
+    "medium": "Multidisciplinary Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://linktr.ee/cmcgaughran.art",
+    "see": "Their links: linktr.ee/cmcgaughran.art"
+  },
+  {
+    "id": "ace-mackenzie-mcgovern",
+    "name": "Mackenzie McGovern",
+    "medium": "Photographer",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://linktr.ee/mmcgovernphoto",
+    "see": "Their links: linktr.ee/mmcgovernphoto"
+  },
+  {
+    "id": "ace-jason-w-miller",
+    "name": "Jason W. Miller",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.jwmiller.art"
+  },
+  {
+    "id": "ace-narissa-nieves",
+    "name": "Narissa Nieves",
+    "medium": "Multidisciplinary Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.instagram.com/the_neenee_netwrk/",
+    "see": "@the_neenee_netwrk on Instagram"
+  },
+  {
+    "id": "ace-katelyn-pieciak",
+    "name": "Katelyn Pieciak",
+    "medium": "Multidisciplinary Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.instagram.com/k.pieciak",
+    "see": "@k.pieciak on Instagram"
+  },
+  {
+    "id": "ace-michelle-ricalde",
+    "name": "Michelle Ricalde",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.jerseygirlart.com"
+  },
+  {
+    "id": "ace-ethan-riddle",
+    "name": "Ethan Riddle",
+    "medium": "Multidisciplinary Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.ethanriddle-creativeendeavors.com/miscellaneous-projects"
+  },
+  {
+    "id": "ace-maryann-riker",
+    "name": "Maryann Riker",
+    "medium": "Mixed Media Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.justarippress.com"
+  },
+  {
+    "id": "ace-janet-rockware",
+    "name": "Janet Rockware",
+    "medium": "Resin Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.moonkusserart.com"
+  },
+  {
+    "id": "ace-tory-c-schultz",
+    "name": "Tory C. Schultz",
+    "medium": "Painter Mixed Media Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://tory-schultz-art.square.site/"
+  },
+  {
+    "id": "ace-philip-segal",
+    "name": "Philip Segal",
+    "medium": "Photographer",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://instagram.com/philrsegal",
+    "see": "@philrsegal on Instagram"
+  },
+  {
+    "id": "ace-tom-e-tague",
+    "name": "Tom E. Tague",
+    "medium": "Painter",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.skylandsenergyarts.com"
+  },
+  {
+    "id": "ace-diane-tarantino",
+    "name": "Diane Tarantino",
+    "medium": "Painter in Oils, Pastels, Mixed-Media",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://dianetarantinoartstudio.com"
+  },
+  {
+    "id": "ace-billy-thompson",
+    "name": "Billy Thompson",
+    "medium": "Multidisciplinary Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://linktr.ee/creative_commissions",
+    "see": "Their links: linktr.ee/creative_commissions"
+  },
+  {
+    "id": "ace-cindy-vojnovic",
+    "name": "Cindy Vojnovic",
+    "medium": "Mixed Media Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.cindyvojnovic.com"
+  },
+  {
+    "id": "ace-karen-waldron",
+    "name": "Karen Waldron",
+    "medium": "Multidisciplinary Artist",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE)."
+  },
+  {
+    "id": "ace-ian-walker",
+    "name": "Ian Walker",
+    "medium": "Photographer",
+    "source": "ace",
+    "bio": "A member artist of the Arts Community of Easton (ACE).",
+    "url": "https://www.instagram.com/ianrwlkr",
+    "see": "@ianrwlkr on Instagram"
+  }
 ]

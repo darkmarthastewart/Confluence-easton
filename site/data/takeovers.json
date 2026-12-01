@@ -36,16 +36,6 @@
   ],
   "artists": [
     {
-      "example": true,
-      "month": "2026-10",
-      "artist": "okafor",
-      "headline": "Dana Okafor paints the town",
-      "art": {
-        "banner": "",
-        "alt": ""
-      }
-    },
-    {
       "month": "2026-11",
       "artist": "dark-martha-stewart",
       "headline": "Dark Martha Stewart draws the town",

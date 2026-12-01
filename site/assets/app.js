@@ -221,7 +221,10 @@
     }
     return `<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${colors[2]}"/>${shapes}</svg>`;
   }
-  const artistArt = a => a.photo ? `<img class="art" src="${esc(a.photo)}" alt="" style="object-fit:cover">` : artSVG(a.colors || ['#1D6683', '#E5A91A', '#13232B'], a.name.length * 97);
+  // until an artist sends their own photo, a placeholder in the app's own inks, different for each name
+  const ART_INKS = [['#941818', '#F4E2CE', '#1E1A18'], ['#E5A91A', '#941818', '#2A1A10'], ['#F4E2CE', '#C42020', '#3A2A24'], ['#4A2238', '#F4E2CE', '#E5A91A'], ['#2A2623', '#E9C9A8', '#941818'], ['#C42020', '#2A1A10', '#E9C9A8']];
+  const nameSeed = n => [...n].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const artistArt = a => a.photo ? `<img class="art" src="${esc(a.photo)}" alt="" style="object-fit:cover">` : artSVG(a.colors || ART_INKS[nameSeed(a.name) % ART_INKS.length], nameSeed(a.name));
 
   /* ---------- the big sign ---------- */
   /* ---------- the sign at the top of Today ---------- */
@@ -280,7 +283,7 @@
   const artistCard = (a, feature) => `<button class="artist${feature ? ' enamel feature' : ''}" type="button" data-artist="${esc(a.id)}">
       <div class="frame">${artistArt(a)}</div>
       <div style="min-width:0"><div class="who glow-pink">${wear(a.name)}</div><div class="med">${esc(a.medium)}</div>
-      ${feature ? `<p>${esc(a.bio)}</p>` : ''}${a.example ? '<span class="example" style="margin-top:6px">Example</span>' : ''}</div></button>`;
+      ${feature ? `<p>${esc(a.bio)}</p>` : ''}${a.example ? '<span class="example" style="margin-top:6px">Example</span>' : ''}${a.source === 'ace' && !feature ? '<span class="ace-tag">ACE</span>' : ''}</div></button>`;
 
   /* ---------- takeovers ---------- */
   // Paid and traded spots, always labeled: a business each week, an artist each month, and seasons (Christmas) with vendor spots.
@@ -402,7 +405,8 @@
         <div class="list cols2">${list.length ? list.map(placeRow).join('') : none}</div>`;
     } else {
       const list = artists.filter(a => match(a.name, a.medium, a.bio));
-      body = `<div class="stack" style="margin-top:8px">${list.length ? list.map(a => artistCard(a, false)).join('') : none}</div>`;
+      body = `<div class="stack" style="margin-top:8px">${list.length ? list.map(a => artistCard(a, false)).join('') : none}</div>
+        ${artists.some(a => a.source === 'ace') ? '<p class="empty" style="font-size:15px">Artists marked ACE are members of the <a href="https://www.eastonart.org/ace-artists" target="_blank" rel="noopener">Arts Community of Easton</a>. On the list? <a href="/join/#artist">Send your photos, links and a few words</a> to fill in your page.</p>' : ''}`;
     }
     return `<h2 class="title glow-pink">${wear('Around town')}</h2>
       <div class="seg" role="group" aria-label="Directory section">${segs.map(([k, l]) => `<button class="enamel" type="button" data-seg="${k}" aria-pressed="${S.seg === k}">${l.toUpperCase()}</button>`).join('')}</div>
@@ -540,7 +544,8 @@
       ${a.example ? '<p style="margin:10px 0 0"><span class="example">Example artist</span></p>' : ''}</div>
       ${(a.about || [a.bio]).map(t => `<p class="blurb" style="text-align:center">${esc(t)}</p>`).join('')}
       <dl class="meta">${a.see ? `<dt>See the work</dt><dd>${esc(a.see)}</dd>` : ''}
-      ${a.url ? `<dt>Web</dt><dd><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.url.replace(/^https?:\/\/(www\.)?/, ''))}</a></dd>` : ''}</dl>`);
+      ${a.url ? `<dt>Web</dt><dd><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.url.replace(/^https?:\/\/(www\.)?/, ''))}</a></dd>` : ''}</dl>
+      ${a.source === 'ace' ? `<p class="blurb" style="text-align:center">Listed from the <a href="https://www.eastonart.org/ace-artists" target="_blank" rel="noopener">ACE artist directory</a>. ${esc(a.name)}, is this you? <a href="/join/#artist">Send your photos, links and a few words</a> and we'll fill in your page.</p>` : ''}`);
   }
   function planSheet() {
     const mine = occurrences.filter(o => saved.has(o.key));

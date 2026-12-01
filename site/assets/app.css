@@ -423,3 +423,7 @@ html[data-season="christmas"] .season .headliner{margin-top:70px}
   .screen > .list.cols2 > *{break-inside:avoid}
   .edays{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start}
 }
+
+/* artists listed from the Arts Community of Easton directory */
+.ace-tag{display:inline-block;margin-top:6px;font-family:var(--head);font-weight:900;font-size:10px;letter-spacing:.18em;padding:2px 7px;border:1.5px solid currentColor;border-radius:3px;color:var(--rust-light);opacity:.9}
+@media (min-width:760px){.screen > .stack{grid-template-columns:repeat(2,1fr)}}
