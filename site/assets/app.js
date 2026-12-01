@@ -48,6 +48,7 @@
   }
   const toMin = hm => { const [h, m] = hm.split(':').map(Number); return h * 60 + (m || 0); };
   function fmt(hm) {
+    if (hm == null || hm === '') return 'All day';
     const v = typeof hm === 'number' ? hm : toMin(hm);
     let h = Math.floor(v / 60) % 24; const m = v % 60, ap = h >= 12 ? 'PM' : 'AM';
     h = h % 12 || 12;
@@ -106,7 +107,7 @@
         out.push({ ...ev, key: `${ev.id}@${ymd}`, ymd, start, end });
       }
     }
-    return out.sort((a, b) => (a.ymd + a.start).localeCompare(b.ymd + b.start));
+    return out.sort((a, b) => (a.ymd + (a.start || '00:00')).localeCompare(b.ymd + (b.start || '00:00')));
   }
 
   /* ---------- sun, sky and weather ---------- */
@@ -376,6 +377,7 @@
     ${days.length ? `<div class="edays">${days.map(d => `<div class="tb eday"><div class="day"><span class="rusttag">${esc(dayLabel(d).toUpperCase())}</span></div>
       <div class="list">${list.filter(o => o.ymd === d).map(o => o.repeat ? marketCard(o) : evRow(o)).join('')}</div></div>`).join('')}</div>`
       : '<p class="empty">Nothing like that on the calendar yet. Try another, or check back soon.</p>'}
+    ${events.some(e => e.source === 'shopdowntowneaston') ? '<p class="empty" style="font-size:15px">Downtown events come in automatically from the Easton Main Street Initiative\'s <a href="https://www.shopdowntowneaston.com/calendar/" target="_blank" rel="noopener">Shop Downtown Easton calendar</a>.</p>' : ''}
     <p class="empty">Putting something on? <a href="/join/#event">Add your event, free</a>.</p>`;
   }
 
@@ -503,7 +505,7 @@
       <dl class="meta"><dt>When</dt><dd>${fmt(o.start)}${o.end ? '–' + fmt(o.end) : ''}</dd>
       ${p ? `<dt>Where</dt><dd>${esc(p.name)}${p.addr ? ', ' + esc(shortAddr(p.addr)) : ''}</dd>` : ''}
       <dt>Cost</dt><dd>${o.free ? 'Free' : esc(o.price || 'See details')}</dd>
-      ${o.url ? `<dt>More</dt><dd><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.url.replace(/^https?:\/\//, ''))}</a></dd>` : ''}</dl>
+      ${o.url ? `<dt>More</dt><dd><a href="${esc(o.url)}" target="_blank" rel="noopener">${o.source === 'shopdowntowneaston' ? 'See it on Shop Downtown Easton' : esc(o.url.replace(/^https?:\/\//, ''))}</a></dd>` : ''}</dl>
       <p class="blurb">${esc(o.desc)}</p>
       <div class="btns"><button class="tube-btn" type="button" data-save="${esc(key)}">${on ? 'Take off my plan' : 'Add to my plan'}</button>
       ${p && p.lat != null ? `<button class="tube-btn off" type="button" data-showmap="${esc(p.id)}">On the map</button>` : ''}</div>`);
@@ -684,11 +686,36 @@
   else if (welcomed && !opened && !calm() && (!location.hash || location.hash === '#today')) welcome('quick');
 
   const getJSON = f => fetch('/data/' + f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
-  Promise.all(['settings.json', 'places.json', 'events.json', 'artists.json', 'guides.json'].map(getJSON).concat(getJSON('takeovers.json').catch(() => null))).then(([settings, pl, ev, ar, gu, takeovers]) => {
+  // downtown events from the Shop Downtown Easton calendar, read by netlify/functions/downtown-events.mjs
+  const getFeed = () => fetch('/api/downtown-events').then(r => r.ok ? r.json() : null).catch(() => null);
+  // "A Christmas Carol at the State Theatre" -> the State Theatre listing, and the title without the venue
+  function feedEvent(e) {
+    const norm = x => x.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^the /, '');
+    const out = { ...e, desc: 'From the Shop Downtown Easton calendar. Tickets, prices and details are on their page.' };
+    const parts = e.title.split(/\s+at\s+/i);
+    for (let i = parts.length - 1; i > 0; i--) {
+      const venue = norm(parts.slice(i).join(' at ')).split(' ');
+      const hit = places.find(p => {
+        const w = norm(p.name).split(' '), n = Math.min(3, w.length);
+        return w.length >= 2 && venue.length >= Math.min(2, n) && w.slice(0, n).every((x, j) => venue[j] === x);
+      });
+      if (hit) {
+        out.place = hit.id;
+        if (venue.length <= norm(hit.name).split(' ').length) out.title = parts.slice(0, i).join(' at ').trim();
+        break;
+      }
+    }
+    return out;
+  }
+  Promise.all(['settings.json', 'places.json', 'events.json', 'artists.json', 'guides.json'].map(getJSON).concat(getJSON('takeovers.json').catch(() => null), getFeed())).then(([settings, pl, ev, ar, gu, takeovers, feed]) => {
     heroPhoto = settings.heroPhoto && settings.heroPhoto.src ? settings.heroPhoto : null;
     const keep = x => settings.showExamples || !x.example;
     places = pl.filter(keep); P = Object.fromEntries(places.map(p => [p.id, p]));
     events = ev.filter(keep).filter(e => !e.place || P[e.place]);
+    if (feed && Array.isArray(feed.events)) {
+      const have = new Set(events.map(e => (e.title + '|' + (e.date || '')).toLowerCase()));
+      events = events.concat(feed.events.filter(e => e.date && e.title).map(feedEvent).filter(e => !have.has((e.title + '|' + e.date).toLowerCase())));
+    }
     artists = ar.filter(keep);
     guides = gu.filter(keep).filter(g => g.stops.every(s => P[s.place])); G = Object.fromEntries(guides.map(g => [g.id, g]));
     occurrences = expandEvents(14);
