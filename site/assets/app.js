@@ -335,48 +335,71 @@
     }
     input.click();
   }
+  // Aerin's Polaroid frames (site/img/polaroid). For each: the photo window, and where the caption goes so it
+  // stays clear of the frame's stamp (x is the left edge, or the right edge when align is 'right').
+  const FRAMES = [
+    { src: '/img/polaroid/frame-1.png', win: [98, 137, 1022, 1049], cap: { x: 120, y: 1150, w: 880, align: 'left' } },
+    { src: '/img/polaroid/frame-2.png', win: [111, 125, 1009, 1031], cap: { x: 120, y: 1120, w: 470, align: 'left' } },
+    { src: '/img/polaroid/frame-3.png', win: [114, 128, 1006, 1031], cap: { x: 125, y: 1122, w: 470, align: 'left' } },
+    { src: '/img/polaroid/frame-4.png', win: [107, 137, 1011, 1082], cap: { x: 1005, y: 1160, w: 500, align: 'right' } },
+    { src: '/img/polaroid/frame-5.png', win: [118, 145, 1005, 1074], cap: { x: 1000, y: 1158, w: 380, align: 'right' } },
+  ];
+  let frameIndex = Math.floor(Math.random() * FRAMES.length);
   async function drawPolaroid(spec, file) {
     await Promise.all(['900 40px Grandstander', '40px "Covered By Your Grace"'].map(f => document.fonts && document.fonts.load ? document.fonts.load(f) : null));
+    const fr = FRAMES[frameIndex % FRAMES.length];
     const url = URL.createObjectURL(file);
-    const [photo, logo] = await Promise.all([loadImg(url), loadImg('/img/logo.png')]);
+    const [photo, frame, brick] = await Promise.all([loadImg(url), loadImg(fr.src), loadImg('/img/brick.jpg')]);
     URL.revokeObjectURL(url);
-    const W = 1080, H = 1320, M = 60, S2 = W - 2 * M, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const W = 1300, H = 1580, c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
-    // the frame: the off-white of instant film
-    g.fillStyle = '#FAF6EE'; g.fillRect(0, 0, W, H);
-    let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-    for (let i = 0; i < 1800; i++) { g.fillStyle = `rgba(120,100,80,${0.03 + rnd() * 0.04})`; g.fillRect(rnd() * W, rnd() * H, 1.4, 1.4); }
-    // the photo, square, from the middle, warmed a touch like old film
-    const side = Math.min(photo.naturalWidth || photo.width, photo.naturalHeight || photo.height);
-    const sx = ((photo.naturalWidth || photo.width) - side) / 2, sy = ((photo.naturalHeight || photo.height) - side) / 2;
-    g.save(); g.filter = 'contrast(1.06) saturate(1.12) sepia(0.14) brightness(1.02)';
-    g.drawImage(photo, sx, sy, side, side, M, M, S2, S2); g.restore();
-    const vg = g.createRadialGradient(W / 2, M + S2 / 2, S2 * 0.35, W / 2, M + S2 / 2, S2 * 0.75);
-    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,20,10,.28)');
-    g.fillStyle = vg; g.fillRect(M, M, S2, S2);
-    g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 2; g.strokeRect(M, M, S2, S2);
-    // the caption, as if written on the frame in marker
-    const fit = (text, maxW) => { let t = text; while (g.measureText(t).width > maxW && t.length > 4) t = t.slice(0, -2); return t === text ? t : t.trimEnd() + '…'; };
-    g.save(); g.translate(M + 6, M + S2 + 112); g.rotate(-0.025);
-    g.fillStyle = '#2A1A10'; g.font = '74px "Covered By Your Grace", cursive'; g.textAlign = 'left';
-    g.fillText(fit(spec.title, W - 2 * M - 250), 0, 0);
-    g.fillStyle = '#941818'; g.font = '900 30px Grandstander, sans-serif';
-    g.fillText(fit(spec.line.toUpperCase(), W - 2 * M - 250), 4, 58);
+    // the Polaroid lies on the brick wall
+    const bs = Math.max(W / brick.width, H / brick.height);
+    g.drawImage(brick, (W - brick.width * bs) / 2, (H - brick.height * bs) / 2, brick.width * bs, brick.height * bs);
+    g.fillStyle = 'rgba(16,8,6,.55)'; g.fillRect(0, 0, W, H);
+    g.save(); g.translate(W / 2, H / 2); g.rotate(-0.03); g.translate(-frame.width / 2, -frame.height / 2);
+    // the photo fills the window, from the middle, warmed a touch like old film
+    const [x0, y0, x1, y1] = fr.win, pad = 8, ww = x1 - x0 + 2 * pad, wh = y1 - y0 + 2 * pad;
+    const pw = photo.naturalWidth || photo.width, ph = photo.naturalHeight || photo.height, sc = Math.max(ww / pw, wh / ph);
+    const cw = ww / sc, ch = wh / sc;
+    g.save(); g.filter = 'contrast(1.06) saturate(1.1) sepia(0.16) brightness(1.02)';
+    g.drawImage(photo, (pw - cw) / 2, (ph - ch) / 2, cw, ch, x0 - pad, y0 - pad, ww, wh); g.restore();
+    const vg = g.createRadialGradient((x0 + x1) / 2, (y0 + y1) / 2, Math.min(ww, wh) * 0.35, (x0 + x1) / 2, (y0 + y1) / 2, Math.max(ww, wh) * 0.75);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,20,10,.3)');
+    g.fillStyle = vg; g.fillRect(x0 - pad, y0 - pad, ww, wh);
+    // the frame on top, with a soft shadow on the wall
+    g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 28; g.shadowOffsetY = 10;
+    g.drawImage(frame, 0, 0); g.shadowColor = 'transparent';
+    // the caption, written on the frame in marker, clear of the stamp
+    const cap = fr.cap;
+    const sizeTo = (text, base, min, f) => { let px = base; g.font = f(px); while (g.measureText(text).width > cap.w && px > min) { px -= 2; g.font = f(px); } return px; };
+    const fit = text => { let t = text; while (g.measureText(t).width > cap.w && t.length > 4) t = t.slice(0, -2); return t === text ? t : t.trimEnd() + '…'; };
+    g.save(); g.translate(cap.x, cap.y); g.rotate(-0.02); g.textAlign = cap.align;
+    // the title on one line if it fits, otherwise two
+    g.fillStyle = '#2A1A10';
+    const tpx = sizeTo(spec.title, 70, 46, px => `${px}px "Covered By Your Grace", cursive`);
+    let lines = [spec.title];
+    if (g.measureText(spec.title).width > cap.w) {
+      const words = spec.title.split(' '); let first = '';
+      while (words.length && g.measureText((first + ' ' + words[0]).trim()).width <= cap.w) first = (first + ' ' + words.shift()).trim();
+      lines = [first || fit(spec.title), words.join(' ')].filter(Boolean);
+    }
+    lines.slice(0, 2).forEach((l, i) => g.fillText(fit(l), 0, i * tpx * 0.95));
+    const below = (Math.min(lines.length, 2) - 1) * tpx * 0.95;
+    g.fillStyle = '#941818'; sizeTo(spec.line.toUpperCase(), 28, 18, px => `900 ${px}px Grandstander, sans-serif`); g.fillText(fit(spec.line.toUpperCase()), cap.align === 'right' ? 0 : 3, 52 + below);
     g.restore();
-    // the sign, small, in the corner of the frame
-    g.save(); g.translate(W - M - 110, H - 120); g.rotate(-0.06);
-    const lw = 230, lh = lw * logo.height / logo.width; g.drawImage(logo, -lw / 2, -lh / 2, lw, lh); g.restore();
-    g.fillStyle = '#7A5A3A'; g.font = '900 20px Grandstander, sans-serif'; g.textAlign = 'right';
-    g.fillText('confluence-easton.netlify.app', W - M, H - 34);
+    g.restore();
     return c;
   }
-  async function polaroidSheet(spec, file) {
-    track({ k: 'polaroid', id: spec.id });
+  let polaroidPhoto = null;
+  async function polaroidSheet(spec, file, again) {
+    polaroidPhoto = file;
+    if (!again) track({ k: 'polaroid', id: spec.id });
     sheet(`<h2 class="title glow-pink">${wear('Your Polaroid')}</h2>
       <p class="lede" style="color:var(--ink)">Made right here on your phone. Your photo isn't uploaded anywhere.</p>
       <div class="pc-frame"><p class="loading" id="pc-loading">Shaking it like a Polaroid…</p><img id="pc-img" class="polaroid-img" alt="Your Polaroid: ${esc(spec.title)}" hidden></div>
       <div class="btns"><button class="tube-btn" type="button" id="pc-send" hidden>Send it</button><a class="tube-btn off" id="pc-save" download="easton-polaroid.jpg" hidden>Save it</a>
-        <button class="tube-btn off" type="button" id="pc-again">Use another photo</button><button class="tube-btn off" type="button" id="pc-done">Done</button></div>`);
+        <button class="tube-btn off" type="button" id="pc-frame">Another frame</button><button class="tube-btn off" type="button" id="pc-again">Use another photo</button><button class="tube-btn off" type="button" id="pc-done">Done</button></div>`);
     try {
       const canvas = await drawPolaroid(spec, file);
       const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
@@ -949,6 +972,7 @@
     if (d.polaroidEv) return pickPhoto(eventPolaroidSpec(d.polaroidEv));
     if (d.polaroidPlace) return pickPhoto(placePolaroidSpec(d.polaroidPlace));
     if (t.id === 'pc-again' && polaroidFor) return pickPhoto(polaroidFor);
+    if (t.id === 'pc-frame' && polaroidFor && polaroidPhoto) { frameIndex++; return polaroidSheet(polaroidFor, polaroidPhoto, true); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#welcome')) closeWelcome(); else closeSheet(); } });
   document.addEventListener('input', e => {
