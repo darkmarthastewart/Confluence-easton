@@ -36,7 +36,7 @@
   --body:var(--hand);
   /* the supper club's paper and inks */
   --paper:#F4E2CE; --paper-lined:#EFDAC3; --paper-ink:#1E1A18; --paper-muted:#5E554E;
-  --wine:#941818; --sc-red:#941818; --plum:#4A2238; --navy:var(--plum); --tape:rgba(235,222,190,.88);
+  --wine:#941818; --sc-red:#941818; --navy:#26304F; --tape:rgba(235,222,190,.88);
   color-scheme:dark;
 }
 
@@ -129,7 +129,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 :is(.enamel,.tin,.shoppe):nth-child(6n+6)::after{background-image:url(/img/tape/tape3.png);transform:rotate(2deg);margin-left:-46px;width:81px;height:24px}
 :is(.enamel,.tin,.shoppe):nth-child(4n+3)::after{top:-21px}
 :is(.enamel,.tin,.shoppe):nth-child(5n+2)::after{top:-16px}
-.tin{--paper-bg:var(--plum);--ink:#F4E2CE;--soft:#EAD6D6;--muted:#DCC4C8;--dead:rgba(255,255,255,.4)}
+.tin{--paper-bg:var(--navy);--ink:#F4E2CE;--soft:#D9DCEA;--muted:#C4C8DB;--dead:rgba(255,255,255,.4)}
 .shoppe{--paper-bg:var(--paper-lined) repeating-linear-gradient(180deg,transparent 0 27px,rgba(38,48,79,.14) 27px 28px)}
 :root :is(.enamel,.tin,.shoppe) .glow-pink{color:var(--wine);text-shadow:none}
 :root :is(.enamel,.tin,.shoppe) .glow-yellow{color:var(--sc-red);text-shadow:none}
