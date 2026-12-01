@@ -244,7 +244,7 @@
       : o.free ? '<span class="tag glow-teal">FREE</span>' : `<span class="tag">${esc(o.price || '')}</span>`;
     return `<button class="row" type="button" data-ev="${esc(o.key)}">
       <div class="time glow-red">${fmt(o.start).replace(' ', '&nbsp;')}${o.end ? `<small>till ${fmt(o.end)}</small>` : ''}</div>
-      <div style="min-width:0"><div class="row-title">${esc(o.title)}</div><div class="row-sub">${esc(p ? p.name : '')}</div></div>
+      <div style="min-width:0"><div class="row-title">${esc(o.title)}</div><div class="row-sub">${esc(p ? p.name : (o.where || ''))}</div></div>
       <div class="row-end">${end}${o.example ? '<span class="example">Example</span>' : ''}</div>
     </button>`;
   }
@@ -377,7 +377,8 @@
     ${days.length ? `<div class="edays">${days.map(d => `<div class="tb eday"><div class="day"><span class="rusttag">${esc(dayLabel(d).toUpperCase())}</span></div>
       <div class="list">${list.filter(o => o.ymd === d).map(o => o.repeat ? marketCard(o) : evRow(o)).join('')}</div></div>`).join('')}</div>`
       : '<p class="empty">Nothing like that on the calendar yet. Try another, or check back soon.</p>'}
-    ${events.some(e => e.source === 'shopdowntowneaston') ? '<p class="empty" style="font-size:15px">Downtown events come in automatically from the Easton Main Street Initiative\'s <a href="https://www.shopdowntowneaston.com/calendar/" target="_blank" rel="noopener">Shop Downtown Easton calendar</a>.</p>' : ''}
+    ${(() => { const src = [...new Map(events.filter(e => e.sourceName).map(e => [e.source, e])).values()];
+      return src.length ? `<p class="empty" style="font-size:15px">Events come in automatically from the calendars of ${src.map((e, i) => `${i && i === src.length - 1 ? 'and ' : ''}<a href="${esc(SOURCE_PAGES[e.source] || e.url)}" target="_blank" rel="noopener">${esc(e.sourceName)}</a>`).join(src.length > 2 ? ', ' : ' ')}.</p>` : ''; })()}
     <p class="empty">Putting something on? <a href="/join/#event">Add your event, free</a>.</p>`;
   }
 
@@ -503,9 +504,9 @@
       <div class="kind glow-yellow">${esc(dayLabel(o.ymd).replace('Today · ', 'Today, ').replace('Tomorrow · ', 'Tomorrow, '))}</div></div>
       ${o.example ? '<span class="example">Example event</span>' : ''}
       <dl class="meta"><dt>When</dt><dd>${fmt(o.start)}${o.end ? '–' + fmt(o.end) : ''}</dd>
-      ${p ? `<dt>Where</dt><dd>${esc(p.name)}${p.addr ? ', ' + esc(shortAddr(p.addr)) : ''}</dd>` : ''}
+      ${p ? `<dt>Where</dt><dd>${esc(p.name)}${p.addr ? ', ' + esc(shortAddr(p.addr)) : ''}</dd>` : o.where ? `<dt>Where</dt><dd>${esc(o.where)}</dd>` : ''}
       <dt>Cost</dt><dd>${o.free ? 'Free' : esc(o.price || 'See details')}</dd>
-      ${o.url ? `<dt>More</dt><dd><a href="${esc(o.url)}" target="_blank" rel="noopener">${o.source === 'shopdowntowneaston' ? 'See it on Shop Downtown Easton' : esc(o.url.replace(/^https?:\/\//, ''))}</a></dd>` : ''}</dl>
+      ${o.url ? `<dt>More</dt><dd><a href="${esc(o.url)}" target="_blank" rel="noopener">${o.sourceName ? 'See it on ' + esc(o.sourceName) : esc(o.url.replace(/^https?:\/\//, ''))}</a></dd>` : ''}</dl>
       <p class="blurb">${esc(o.desc)}</p>
       <div class="btns"><button class="tube-btn" type="button" data-save="${esc(key)}">${on ? 'Take off my plan' : 'Add to my plan'}</button>
       ${p && p.lat != null ? `<button class="tube-btn off" type="button" data-showmap="${esc(p.id)}">On the map</button>` : ''}</div>`);
@@ -687,24 +688,30 @@
 
   const getJSON = f => fetch('/data/' + f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
   // downtown events from the Shop Downtown Easton calendar, read by netlify/functions/downtown-events.mjs
+  const SOURCE_PAGES = { shopdowntowneaston: 'https://www.shopdowntowneaston.com/calendar/', eastonpublicmarket: 'https://eastonpublicmarket.com/calendar/', eastonfarmersmarket: 'https://eastonfarmersmarket.com/events/' };
   const getFeed = () => fetch('/api/downtown-events').then(r => r.ok ? r.json() : null).catch(() => null);
-  // "A Christmas Carol at the State Theatre" -> the State Theatre listing, and the title without the venue
+  // Find the listing for a feed event: the calendar's own venue, its venue name or street address, or the venue in the
+  // title ("A Christmas Carol at the State Theatre" -> the State Theatre, titled "A Christmas Carol").
   function feedEvent(e) {
-    const norm = x => x.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^the /, '');
-    const out = { ...e, desc: 'From the Shop Downtown Easton calendar. Tickets, prices and details are on their page.' };
+    const norm = x => String(x || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^the /, '');
+    const byName = text => { const v = norm(text).split(' '); return places.find(p => {
+      const w = norm(p.name).split(' '), n = Math.min(3, w.length);
+      return w.length >= 2 && v.length >= Math.min(2, n) && w.slice(0, n).every((x, j) => v[j] === x); }); };
+    const byAddr = text => { const m = norm(text).match(/^(\d+) (\w+)/); return m && places.find(p => norm(p.addr).startsWith(m[1] + ' ' + m[2])); };
+    const name = e.sourceName || 'Shop Downtown Easton';
+    const out = { ...e, sourceName: name, desc: `From the ${name} calendar. Details${e.price ? ', tickets' : ''} and anything else you need are on their page.` };
+    let hit = (e.place && P[e.place]) || (e.where && (byName(e.where) || byAddr(e.where))) || null;
     const parts = e.title.split(/\s+at\s+/i);
     for (let i = parts.length - 1; i > 0; i--) {
       const venue = norm(parts.slice(i).join(' at ')).split(' ');
-      const hit = places.find(p => {
-        const w = norm(p.name).split(' '), n = Math.min(3, w.length);
-        return w.length >= 2 && venue.length >= Math.min(2, n) && w.slice(0, n).every((x, j) => venue[j] === x);
-      });
-      if (hit) {
-        out.place = hit.id;
-        if (venue.length <= norm(hit.name).split(' ').length) out.title = parts.slice(0, i).join(' at ').trim();
+      const t = byName(parts.slice(i).join(' at '));
+      if (t && (!hit || t === hit)) {
+        hit = t;
+        if (venue.length <= norm(t.name).split(' ').length) out.title = parts.slice(0, i).join(' at ').trim();
         break;
       }
     }
+    if (hit) out.place = hit.id; else delete out.place;
     return out;
   }
   Promise.all(['settings.json', 'places.json', 'events.json', 'artists.json', 'guides.json'].map(getJSON).concat(getJSON('takeovers.json').catch(() => null), getFeed())).then(([settings, pl, ev, ar, gu, takeovers, feed]) => {

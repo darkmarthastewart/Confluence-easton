@@ -1,102 +1,161 @@
-// Downtown events from the Shop Downtown Easton calendar (Easton Main Street Initiative).
-// Their site publishes an iCal feed of upcoming events. This function reads it, keeps the
-// title, date, time, categories and a link back to their event page (not their descriptions
-// or photos), and serves it to the app as JSON at /api/downtown-events. Netlify's CDN keeps a
-// copy for an hour, so their site is asked at most about once an hour, not once per visitor.
+// Downtown events, read from the public calendars of:
+//   - the Shop Downtown Easton calendar (Easton Main Street Initiative): an iCal feed
+//   - the Easton Public Market: The Events Calendar's public REST feed
+//   - the Easton Farmers' Market: the same kind of feed
+// For each event it keeps the title, date, time, venue, cost, categories and a link back to
+// the event's own page (not descriptions or photos), and serves them to the app as JSON at
+// /api/downtown-events. Netlify's CDN keeps a copy for an hour, so each site is asked about
+// once an hour, not once per visitor. If one calendar is down, the others still come through.
 
-const FEED = 'https://www.shopdowntowneaston.com/events.ics';
 const TZ = 'America/New_York';
+const UA = 'ConfluenceEaston/1.0 (+https://confluence-easton.netlify.app)';
+
+const SOURCES = [
+  { id: 'shopdowntowneaston', name: 'Shop Downtown Easton', page: 'https://www.shopdowntowneaston.com/calendar/',
+    kind: 'ics', url: 'https://www.shopdowntowneaston.com/events.ics' },
+  { id: 'eastonpublicmarket', name: 'Easton Public Market', page: 'https://eastonpublicmarket.com/calendar/',
+    kind: 'tribe', url: 'https://eastonpublicmarket.com/wp-json/tribe/events/v1/events', place: 'market', cats: ['food'],
+    // the market's opening-hours notices aren't events
+    skip: /^(market closed|special market hours|limited market hours)\b/i },
+  { id: 'eastonfarmersmarket', name: 'Easton Farmers’ Market', page: 'https://eastonfarmersmarket.com/events/',
+    kind: 'tribe', url: 'https://eastonfarmersmarket.com/wp-json/tribe/events/v1/events', place: 'farmers-market', cats: ['food', 'family'] },
+];
 
 // their categories -> the app's event filters
-const CATS = {
-  'arts & culture': 'art',
-  'live music': 'music',
-  'kids and family': 'family',
-  'dining': 'food',
-};
+const CATS = { 'arts & culture': 'art', 'live music': 'music', 'music': 'music', 'kids and family': 'family', 'family': 'family', 'dining': 'food', 'food': 'food' };
+// and a few words in the title that say the same
+const WORDS = [[/\b(trio|band|acoustic|jazz|concert|live music|dj)\b/i, 'music'], [/\b(story|kids|santa|family|bingo)\b/i, 'family'], [/\b(art|paint|gallery|craft|macrame)\b/i, 'art']];
 
-const unescapeText = s => s
+const decode = s => String(s || '')
+  .replace(/<[^>]*>/g, ' ')
   .replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1')
-  .replace(/&amp;/g, '&').replace(/&#0?39;|&apos;|&#8217;/g, '’').replace(/&quot;|&#8220;|&#8221;/g, '"')
-  .replace(/&#8211;|&#8212;/g, '–').replace(/\s+/g, ' ').trim();
+  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
+  .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, '’').replace(/&nbsp;/g, ' ')
+  .replace(/'/g, '’').replace(/\s+/g, ' ').trim();
 
-// "Easton, now" as YYYY-MM-DD
-function eastonYmd(d = new Date()) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' })
-    .formatToParts(d).map(x => [x.type, x.value]));
-  return `${p.year}-${p.month}-${p.day}`;
-}
 function eastonParts(d) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
     .formatToParts(d).map(x => [x.type, x.value]));
   return { ymd: `${p.year}-${p.month}-${p.day}`, hm: `${p.hour}:${p.minute}` };
 }
+const eastonYmd = () => eastonParts(new Date()).ymd;
 
-// one DTSTART/DTEND line -> { ymd, hm } in Easton time (hm is null for all-day events)
-function when(params, value) {
+function catsFor(names, title, base = []) {
+  const out = new Set(base);
+  for (const n of names) if (CATS[n.trim().toLowerCase()]) out.add(CATS[n.trim().toLowerCase()]);
+  for (const [re, c] of WORDS) if (re.test(title)) out.add(c);
+  return [...out];
+}
+const slug = s => String(s).replace(/@.*/, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
+
+/* ---------- iCal (Shop Downtown Easton) ---------- */
+function icsWhen(params, value) {
   const m = value.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})\d{0,2}(Z)?)?$/);
   if (!m) return null;
   const [, y, mo, d, h, mi, z] = m;
   if (!h || /VALUE=DATE(?!-)/.test(params)) return { ymd: `${y}-${mo}-${d}`, hm: null };
   if (z) return eastonParts(new Date(Date.UTC(+y, +mo - 1, +d, +h, +mi)));
-  return { ymd: `${y}-${mo}-${d}`, hm: `${h}:${mi}` }; // already local (TZID=America/New_York)
+  return { ymd: `${y}-${mo}-${d}`, hm: `${h}:${mi}` }; // already Easton time (TZID=America/New_York)
 }
-
-export function parse(ics) {
+export function parseIcs(ics, src) {
   const text = ics.replace(/\r\n/g, '\n').replace(/\n[ \t]/g, '');
   const out = [];
   for (const block of text.split('BEGIN:VEVENT').slice(1)) {
-    const body = block.split('END:VEVENT')[0];
     const field = {};
-    for (const line of body.split('\n')) {
+    for (const line of block.split('END:VEVENT')[0].split('\n')) {
       const i = line.indexOf(':'); if (i < 1) continue;
-      const head = line.slice(0, i), value = line.slice(i + 1);
-      const [name, ...params] = head.split(';');
-      if (!(name in field)) field[name] = { params: params.join(';'), value };
+      const [name, ...params] = line.slice(0, i).split(';');
+      if (!(name in field)) field[name] = { params: params.join(';'), value: line.slice(i + 1).trim() };
     }
     if (!field.SUMMARY || !field.DTSTART) continue;
-    const start = when(field.DTSTART.params, field.DTSTART.value.trim());
+    const start = icsWhen(field.DTSTART.params, field.DTSTART.value);
     if (!start) continue;
-    const end = field.DTEND ? when(field.DTEND.params, field.DTEND.value.trim()) : null;
-    const cats = [...new Set(unescapeText(field.CATEGORIES ? field.CATEGORIES.value : '').split(',')
-      .map(c => CATS[c.trim().toLowerCase()]).filter(Boolean))];
-    const uid = (field.UID ? field.UID.value : field.SUMMARY.value).trim();
+    const end = field.DTEND ? icsWhen(field.DTEND.params, field.DTEND.value) : null;
+    const title = decode(field.SUMMARY.value);
     out.push({
-      id: 'sde-' + uid.replace(/@.*/, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase(),
-      title: unescapeText(field.SUMMARY.value),
-      date: start.ymd,
-      start: start.hm,
+      id: src.id + '-' + slug(field.UID ? field.UID.value : title + start.ymd),
+      title, date: start.ymd, start: start.hm,
       end: end && end.ymd === start.ymd && end.hm && end.hm !== start.hm ? end.hm : null,
-      cats,
-      url: field.URL ? field.URL.value.trim() : 'https://www.shopdowntowneaston.com/calendar/',
-      source: 'shopdowntowneaston',
+      where: field.LOCATION ? decode(field.LOCATION.value) : null,
+      cats: catsFor(decode(field.CATEGORIES ? field.CATEGORIES.value : '').split(','), title),
+      url: field.URL ? field.URL.value : src.page,
     });
   }
   return out;
 }
 
-export default async () => {
+/* ---------- The Events Calendar (both markets) ---------- */
+export function parseTribe(json, src) {
+  return (json.events || []).filter(e => !e.hide_from_listings && (!e.status || e.status === 'publish')).map(e => {
+    const title = decode(e.title);
+    const v = Array.isArray(e.venue) ? e.venue[0] : e.venue;
+    const venue = v && (v.venue || v.address) ? decode(v.venue || v.address) : null;
+    const [sd, st] = String(e.start_date).split(' '), [ed, et] = String(e.end_date).split(' ');
+    const cost = decode(e.cost);
+    return {
+      id: src.id + '-' + e.id,
+      title, date: sd,
+      start: e.all_day ? null : (st || '').slice(0, 5) || null,
+      end: e.all_day || ed !== sd ? null : (et || '').slice(0, 5) || null,
+      where: venue,
+      free: /^free$/i.test(cost) || undefined,
+      price: cost && !/^free$/i.test(cost) ? cost : undefined,
+      cats: catsFor((e.categories || []).map(c => decode(c.name)), title, src.cats),
+      url: e.url || src.page,
+    };
+  });
+}
+
+async function get(url, as) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
   try {
-    const res = await fetch(FEED, { headers: { 'User-Agent': 'ConfluenceEaston/1.0 (+https://confluence-easton.netlify.app)' } });
-    if (!res.ok) throw new Error('feed ' + res.status);
-    const today = eastonYmd();
-    const events = parse(await res.text())
-      .filter(e => e.date >= today)
-      .sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
-    return new Response(JSON.stringify({ updated: new Date().toISOString(), source: 'https://www.shopdowntowneaston.com/calendar/', events }), {
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'public, max-age=0, must-revalidate',
-        'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=3600, stale-while-revalidate=86400',
-      },
-    });
-  } catch (e) {
-    // the app carries on with its own events if the feed is down
-    return new Response(JSON.stringify({ error: 'feed unavailable', events: [] }), {
-      status: 502,
-      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
-    });
+    const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: as === 'json' ? 'application/json' : 'text/calendar' }, signal: ctl.signal });
+    if (!res.ok) throw new Error(url + ' ' + res.status);
+    return as === 'json' ? res.json() : res.text();
+  } finally { clearTimeout(t); }
+}
+
+async function load(src, today) {
+  let list;
+  if (src.kind === 'ics') list = parseIcs(await get(src.url, 'text'), src);
+  else {
+    list = [];
+    let next = `${src.url}?per_page=50&start_date=${today}`;
+    for (let page = 0; next && page < 3; page++) {
+      const j = await get(next, 'json');
+      list = list.concat(parseTribe(j, src));
+      next = j.next_rest_url || null;
+    }
   }
+  return list
+    .filter(e => e.date >= today && !(src.skip && src.skip.test(e.title)))
+    .map(e => ({ ...e, source: src.id, sourceName: src.name, place: src.place && (!e.where || /market/i.test(e.where)) ? src.place : undefined }));
+}
+
+export default async () => {
+  const today = eastonYmd();
+  const results = await Promise.allSettled(SOURCES.map(s => load(s, today)));
+  const seen = new Set(), events = [];
+  results.forEach(r => {
+    if (r.status !== 'fulfilled') return;
+    for (const e of r.value) {
+      const key = [e.title.toLowerCase().replace(/[^a-z0-9]+/g, ''), e.date, e.start].join('|');
+      if (seen.has(key)) continue; // the same event on two calendars
+      seen.add(key); events.push(e);
+    }
+  });
+  events.sort((a, b) => (a.date + (a.start || '00:00')).localeCompare(b.date + (b.start || '00:00')));
+  const sources = SOURCES.map((s, i) => ({ id: s.id, name: s.name, page: s.page, ok: results[i].status === 'fulfilled' }));
+  const anyOk = sources.some(s => s.ok);
+  return new Response(JSON.stringify({ updated: new Date().toISOString(), sources, events }), {
+    status: anyOk ? 200 : 502,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'public, max-age=0, must-revalidate',
+      'Netlify-CDN-Cache-Control': anyOk ? 'public, durable, s-maxage=3600, stale-while-revalidate=86400' : 'no-store',
+    },
+  });
 };
 
 export const config = { path: '/api/downtown-events' };
