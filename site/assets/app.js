@@ -211,20 +211,9 @@
   const neon = (text, color = 'pink', seed) => `<span class="glow-${color}">${wear(text, seed)}</span>`;
   const pinColor = p => TYPES[p.type].pin;
 
-  function artSVG(colors, seed) {
-    let r = seed; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
-    let shapes = '';
-    for (let i = 0; i < 5; i++) {
-      const c = colors[i % 3], x = rnd() * 80, y = rnd() * 80, s = 20 + rnd() * 40;
-      shapes += i % 2 ? `<circle cx="${x + 10}" cy="${y + 10}" r="${s / 2}" fill="${c}"/>`
-        : `<rect x="${x}" y="${y}" width="${s}" height="${s * 0.7}" fill="${c}" transform="rotate(${rnd() * 40 - 20} ${x} ${y})"/>`;
-    }
-    return `<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${colors[2]}"/>${shapes}</svg>`;
-  }
-  // until an artist sends their own photo, a placeholder in the app's own inks, different for each name
-  const ART_INKS = [['#941818', '#F4E2CE', '#1E1A18'], ['#E5A91A', '#941818', '#2A1A10'], ['#F4E2CE', '#C42020', '#3A2A24'], ['#4A2238', '#F4E2CE', '#E5A91A'], ['#2A2623', '#E9C9A8', '#941818'], ['#C42020', '#2A1A10', '#E9C9A8']];
-  const nameSeed = n => [...n].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-  const artistArt = a => a.photo ? `<img class="art" src="${esc(a.photo)}" alt="" style="object-fit:cover">` : artSVG(a.colors || ART_INKS[nameSeed(a.name) % ART_INKS.length], nameSeed(a.name));
+  // until an artist sends their own photo: a plain head-and-shoulders silhouette on cream
+  const SILHOUETTE = '<svg class="art" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#E9D5BF"/><circle cx="50" cy="39" r="17" fill="#6B5A4E"/><path d="M13 100c0-24 16-37 37-37s37 13 37 37z" fill="#6B5A4E"/></svg>';
+  const artistArt = a => a.photo ? `<img class="art" src="${esc(a.photo)}" alt="" style="object-fit:cover">` : SILHOUETTE;
 
   /* ---------- the big sign ---------- */
   /* ---------- the sign at the top of Today ---------- */
