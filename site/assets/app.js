@@ -456,7 +456,7 @@
     const dead = h % 3 !== 0 ? letters[h % letters.length] : -1;
     let fl = letters[(h >>> 7) % letters.length];
     if (fl === dead || (h >>> 4) % 2) fl = -1;
-    return chars.map((c, i) => i === dead ? `<span class="dead">${esc(c)}</span>` : i === fl ? `<span class="flicker2">${esc(c)}</span>` : esc(c)).join('');
+    return chars.map((c, i) => i === dead ? `<span class="sputter">${esc(c)}</span>` : i === fl ? `<span class="flicker2">${esc(c)}</span>` : esc(c)).join('');
   }
   const neon = (text, color = 'pink', seed) => `<span class="glow-${color}">${wear(text, seed)}</span>`;
   const pinColor = p => TYPES[p.type].pin;

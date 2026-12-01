@@ -232,11 +232,19 @@ html[data-phase="golden"] .leaflet-tile-pane{filter:sepia(.55) saturate(1.1) bri
 html[data-season="christmas"]{--pink:#F4E2CE;--pink-glow:#E00024;--pink-tube:#FFC7C7;--yellow:#E3FFE9;--yellow-glow:#00B348}
 html[data-season="christmas"] .glow-pink{text-shadow:0 0 2px #FFF0F0,0 0 7px #FF4D4D,0 0 16px #E00024,0 0 30px rgba(224,0,36,.5)}
 html[data-season="christmas"] .glow-yellow,html[data-season="christmas"] .tab[aria-current="page"]{color:#E3FFE9;text-shadow:0 0 2px #F0FFF4,0 0 6px #4DFF8A,0 0 14px #00B348}
-html[data-season="christmas"] .app::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;opacity:.55;
-  background-image:radial-gradient(2px 2px at 20px 30px,#F4E2CE,transparent),radial-gradient(1.5px 1.5px at 90px 120px,#F4E2CE,transparent),radial-gradient(2px 2px at 160px 60px,#F4E2CE,transparent),radial-gradient(1.5px 1.5px at 240px 160px,#F4E2CE,transparent),radial-gradient(2px 2px at 310px 90px,#F4E2CE,transparent);
-  background-size:360px 220px;animation:snow 14s linear infinite}
+html[data-season="christmas"] .app::after,html[data-season="christmas"] .app::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:3}
+/* near flakes: bigger, bright white with a little glow, falling faster */
+html[data-season="christmas"] .app::after{opacity:.95;filter:drop-shadow(0 0 2px rgba(255,255,255,.8));
+  background-image:radial-gradient(3.2px 3.2px at 20px 30px,#fff 60%,transparent),radial-gradient(2.6px 2.6px at 92px 128px,#fff 60%,transparent),radial-gradient(3.6px 3.6px at 160px 62px,#fff 60%,transparent),radial-gradient(2.4px 2.4px at 238px 170px,#fff 60%,transparent),radial-gradient(3px 3px at 312px 96px,#fff 60%,transparent),radial-gradient(2.8px 2.8px at 60px 196px,#fff 60%,transparent),radial-gradient(3.4px 3.4px at 284px 14px,#fff 60%,transparent);
+  background-size:360px 220px;animation:snow 9s linear infinite}
+/* far flakes: smaller and softer, drifting slower the other way */
+html[data-season="christmas"] .app::before{opacity:.7;
+  background-image:radial-gradient(1.8px 1.8px at 40px 50px,#fff,transparent),radial-gradient(1.6px 1.6px at 130px 20px,#fff,transparent),radial-gradient(2px 2px at 210px 110px,#fff,transparent),radial-gradient(1.5px 1.5px at 300px 150px,#fff,transparent),radial-gradient(1.8px 1.8px at 100px 170px,#fff,transparent),radial-gradient(1.6px 1.6px at 250px 60px,#fff,transparent);
+  background-size:300px 190px;animation:snowfar 16s linear infinite}
 @keyframes snow{to{background-position:40px 220px}}
-html[data-season="christmas"][data-phase="day"] .app::after{opacity:.3}
+@keyframes snowfar{to{background-position:-30px 190px}}
+html[data-season="christmas"][data-phase="day"] .app::after{opacity:.85;filter:drop-shadow(0 0 2px rgba(0,0,0,.35))}
+html[data-season="christmas"][data-phase="day"] .app::before{opacity:.55}
 
 /* ---------- the supper club layer (app) ----------
    Headings in the supper club's chunky letters; the sign at the top is CONFLUENCE as red neon at night and
@@ -495,3 +503,8 @@ html[data-season="christmas"] .season .headliner{margin-top:70px}
 .a2hs-share{white-space:nowrap;font-family:var(--head);font-weight:900;font-size:15px;color:#941818}
 .a2hs-share svg{vertical-align:-2px;margin-left:2px}
 .a2hs-x{position:absolute;top:4px;right:6px;width:40px;height:40px;border:0;background:none;font-family:var(--head);font-weight:900;font-size:26px;color:#2A1A10;opacity:.7;cursor:pointer}
+
+/* old neon: the tired tube in a word sputters, dropping out for a blink now and then, instead of sitting burnt out */
+@keyframes sputter{0%,31%,34%,36%,72%,75%,100%{opacity:1}32%,35%{opacity:.18}73%{opacity:.35}74%{opacity:.85}}
+.sputter{animation:sputter 4.6s infinite steps(1)}
+html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:none}
