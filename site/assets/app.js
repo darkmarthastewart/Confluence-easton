@@ -235,6 +235,12 @@
     g.drawImage(card, 0, 0);
     const font = (f, px) => f.replace('%s', px);
     const HEAD = '900 %spx Grandstander, sans-serif', HAND = '%spx "Covered By Your Grace", cursive';
+    // the picture side: the same words as before, around the sign on the brick
+    g.save(); g.textAlign = 'center'; g.fillStyle = '#F4E2CE'; g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 12;
+    g.font = font(HAND, 74); g.fillText('Greetings from', 380, 385);
+    g.font = font(HEAD, 30); g.fillText('D O W N T O W N   E A S T O N ,   P A', 380, 680);
+    g.globalAlpha = .85; g.font = font(HEAD, 24); g.fillText('confluence-easton.netlify.app', 380, 990);
+    g.restore();
     // the postmark: town, date and year, inked into the empty circle
     const mx = 1102, my = 237;
     g.save(); g.translate(mx, my); g.rotate(-0.08); g.textAlign = 'center'; g.fillStyle = 'rgba(48,34,24,.72)';
