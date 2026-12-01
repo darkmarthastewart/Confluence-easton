@@ -313,16 +313,94 @@
       const canvas = await drawPostcard(spec);
       const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
       const url = URL.createObjectURL(blob);
-      postcard = { blob, file: new File([blob], 'easton-postcard.jpg', { type: 'image/jpeg' }) };
+      postcard = { blob, file: new File([blob], 'easton-postcard.jpg', { type: 'image/jpeg' }), text: null };
       const img = $('#pc-img'); if (!img) return;
       img.src = url; img.hidden = false; $('#pc-loading').remove();
       const save = $('#pc-save'); save.href = url; save.hidden = false;
       if (navigator.canShare && navigator.canShare({ files: [postcard.file] })) $('#pc-send').hidden = false;
     } catch (e) { const l = $('#pc-loading'); if (l) l.textContent = "The postcard didn't come out. Try again in a moment."; }
   }
+  /* ---------- Polaroids ----------
+     A selfie (or any photo) from an event or a place, framed as a Polaroid with what it was, where and when, and the
+     sign in the corner. Everything happens on the phone: the photo is never uploaded anywhere. */
+  let polaroidFor = null;
+  function pickPhoto(spec) {
+    polaroidFor = spec;
+    let input = $('#polaroid-input');
+    if (!input) {
+      input = document.createElement('input');
+      input.type = 'file'; input.accept = 'image/*'; input.id = 'polaroid-input'; input.hidden = true;
+      input.addEventListener('change', () => { const f = input.files && input.files[0]; input.value = ''; if (f && polaroidFor) polaroidSheet(polaroidFor, f); });
+      document.body.appendChild(input);
+    }
+    input.click();
+  }
+  async function drawPolaroid(spec, file) {
+    await Promise.all(['900 40px Grandstander', '40px "Covered By Your Grace"'].map(f => document.fonts && document.fonts.load ? document.fonts.load(f) : null));
+    const url = URL.createObjectURL(file);
+    const [photo, logo] = await Promise.all([loadImg(url), loadImg('/img/logo.png')]);
+    URL.revokeObjectURL(url);
+    const W = 1080, H = 1320, M = 60, S2 = W - 2 * M, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    // the frame: the off-white of instant film
+    g.fillStyle = '#FAF6EE'; g.fillRect(0, 0, W, H);
+    let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 1800; i++) { g.fillStyle = `rgba(120,100,80,${0.03 + rnd() * 0.04})`; g.fillRect(rnd() * W, rnd() * H, 1.4, 1.4); }
+    // the photo, square, from the middle, warmed a touch like old film
+    const side = Math.min(photo.naturalWidth || photo.width, photo.naturalHeight || photo.height);
+    const sx = ((photo.naturalWidth || photo.width) - side) / 2, sy = ((photo.naturalHeight || photo.height) - side) / 2;
+    g.save(); g.filter = 'contrast(1.06) saturate(1.12) sepia(0.14) brightness(1.02)';
+    g.drawImage(photo, sx, sy, side, side, M, M, S2, S2); g.restore();
+    const vg = g.createRadialGradient(W / 2, M + S2 / 2, S2 * 0.35, W / 2, M + S2 / 2, S2 * 0.75);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,20,10,.28)');
+    g.fillStyle = vg; g.fillRect(M, M, S2, S2);
+    g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 2; g.strokeRect(M, M, S2, S2);
+    // the caption, as if written on the frame in marker
+    const fit = (text, maxW) => { let t = text; while (g.measureText(t).width > maxW && t.length > 4) t = t.slice(0, -2); return t === text ? t : t.trimEnd() + '…'; };
+    g.save(); g.translate(M + 6, M + S2 + 112); g.rotate(-0.025);
+    g.fillStyle = '#2A1A10'; g.font = '74px "Covered By Your Grace", cursive'; g.textAlign = 'left';
+    g.fillText(fit(spec.title, W - 2 * M - 250), 0, 0);
+    g.fillStyle = '#941818'; g.font = '900 30px Grandstander, sans-serif';
+    g.fillText(fit(spec.line.toUpperCase(), W - 2 * M - 250), 4, 58);
+    g.restore();
+    // the sign, small, in the corner of the frame
+    g.save(); g.translate(W - M - 110, H - 120); g.rotate(-0.06);
+    const lw = 230, lh = lw * logo.height / logo.width; g.drawImage(logo, -lw / 2, -lh / 2, lw, lh); g.restore();
+    g.fillStyle = '#7A5A3A'; g.font = '900 20px Grandstander, sans-serif'; g.textAlign = 'right';
+    g.fillText('confluence-easton.netlify.app', W - M, H - 34);
+    return c;
+  }
+  async function polaroidSheet(spec, file) {
+    track({ k: 'polaroid', id: spec.id });
+    sheet(`<h2 class="title glow-pink">${wear('Your Polaroid')}</h2>
+      <p class="lede" style="color:var(--ink)">Made right here on your phone. Your photo isn't uploaded anywhere.</p>
+      <div class="pc-frame"><p class="loading" id="pc-loading">Shaking it like a Polaroid…</p><img id="pc-img" class="polaroid-img" alt="Your Polaroid: ${esc(spec.title)}" hidden></div>
+      <div class="btns"><button class="tube-btn" type="button" id="pc-send" hidden>Send it</button><a class="tube-btn off" id="pc-save" download="easton-polaroid.jpg" hidden>Save it</a>
+        <button class="tube-btn off" type="button" id="pc-again">Use another photo</button></div>`);
+    try {
+      const canvas = await drawPolaroid(spec, file);
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
+      const url = URL.createObjectURL(blob);
+      postcard = { blob, file: new File([blob], 'easton-polaroid.jpg', { type: 'image/jpeg' }), text: `${spec.title}, ${spec.line}. Found it on Confluence Easton: https://confluence-easton.netlify.app` };
+      const img = $('#pc-img'); if (!img) return;
+      img.src = url; img.hidden = false; $('#pc-loading').remove();
+      const save = $('#pc-save'); save.href = url; save.hidden = false;
+      if (navigator.canShare && navigator.canShare({ files: [postcard.file] })) $('#pc-send').hidden = false;
+    } catch (e) { const l = $('#pc-loading'); if (l) l.textContent = "That photo didn't take. Try another one."; }
+  }
+  const longDay = ymd => { const d = ymdDate(ymd); return `${DAY_NAMES[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
+  function eventPolaroidSpec(key) {
+    const o = occurrences.find(x => x.key === key); if (!o) return null;
+    const p = P[o.place];
+    return { id: o.id, title: o.title, line: [p ? p.name : o.where, longDay(o.ymd)].filter(Boolean).join(' · ') };
+  }
+  function placePolaroidSpec(id) {
+    const p = P[id]; if (!p) return null;
+    return { id, title: p.name, line: `Downtown Easton · ${longDay(NOW.ymd)}` };
+  }
   function sendPostcard() {
     if (!postcard || !navigator.share) return;
-    navigator.share({ files: [postcard.file], text: 'See you downtown. https://confluence-easton.netlify.app' }).catch(() => {});
+    navigator.share({ files: [postcard.file], text: postcard.text || 'See you downtown. Bring your camera, we\'re making a Polaroid. https://confluence-easton.netlify.app' }).catch(() => {});
   }
 
   /* ---------- helpers ---------- */
@@ -697,7 +775,8 @@
       ${o.url ? `<dt>More</dt><dd><a href="${esc(o.url)}" target="_blank" rel="noopener">${o.sourceName ? 'See it on ' + esc(o.sourceName) : esc(o.url.replace(/^https?:\/\//, ''))}</a></dd>` : ''}</dl>
       <p class="blurb">${esc(o.desc)}</p>
       <div class="btns"><button class="tube-btn" type="button" data-save="${esc(key)}">${on ? 'Take off my plan' : 'Add to my plan'}</button>
-      ${p && p.lat != null ? `<button class="tube-btn off" type="button" data-showmap="${esc(p.id)}">On the map</button>` : ''}</div>`);
+      ${p && p.lat != null ? `<button class="tube-btn off" type="button" data-showmap="${esc(p.id)}">On the map</button>` : ''}
+      <button class="tube-btn off" type="button" data-polaroid-ev="${esc(key)}">Make a Polaroid</button></div>`);
   }
   function placeSheet(id) {
     const p = P[id]; if (!p) return;
@@ -718,7 +797,8 @@
       ${evs.length ? `<div class="sec" style="margin-top:20px">Coming up here</div><div class="list">${evs.map(evRow).join('')}</div>` : ''}
       <div class="btns">${p.addr ? `<a class="tube-btn" href="${dirLink(p.addr)}" target="_blank" rel="noopener">Directions</a>` : ''}
         ${p.lat != null ? `<button class="tube-btn off" type="button" data-showmap="${esc(p.id)}">On the map</button>` : ''}
-        ${p.addr ? `<a class="tube-btn off" href="${dirLink(p.addr, 'apple')}" target="_blank" rel="noopener">Apple Maps</a>` : ''}</div>`);
+        ${p.addr ? `<a class="tube-btn off" href="${dirLink(p.addr, 'apple')}" target="_blank" rel="noopener">Apple Maps</a>` : ''}
+        <button class="tube-btn off" type="button" data-polaroid-place="${esc(p.id)}">Make a Polaroid</button></div>`);
   }
   function artistSheet(id) {
     const a = artists.find(x => x.id === id); if (!a) return;
@@ -865,6 +945,9 @@
     if (t.id === 'makepostcard') return postcardSheet(planPostcardSpec());
     if (d.postcard) return postcardSheet(guidePostcardSpec(d.postcard));
     if (t.id === 'pc-send') return sendPostcard();
+    if (d.polaroidEv) return pickPhoto(eventPolaroidSpec(d.polaroidEv));
+    if (d.polaroidPlace) return pickPhoto(placePolaroidSpec(d.polaroidPlace));
+    if (t.id === 'pc-again' && polaroidFor) return pickPhoto(polaroidFor);
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#welcome')) closeWelcome(); else closeSheet(); } });
   document.addEventListener('input', e => {

@@ -140,3 +140,7 @@ Today has a card under the weather with the Delaware at Easton and the Lehigh at
 ## Postcards
 
 My plan has "Make it a postcard", and each Day & Night guide has "Send as a postcard". The app draws a postcard on the phone itself: the brick and the lit sign on the picture side; the plan, a stamp (EASTON, where the rivers meet) and a postmark with the date on the message side, signed "See you downtown." People can send it straight from the share sheet or save it. The drawing is `drawPostcard()` in `site/assets/app.js`; a `stampColor` and `signoff` can be passed in for seasonal or sponsored versions later.
+
+## Polaroids
+
+Every event and place page has "Make a Polaroid". It opens the phone's camera or photo library; the app frames the photo as an instant photo (warmed slightly, square from the middle) with what it was, where and the date written on the frame, and the sign in the corner, then offers Send it and Save it. It's all drawn on the phone (`drawPolaroid()` in `site/assets/app.js`); the photo is never uploaded. Postcards now invite people to bring a camera, so a postcard sent ends in a Polaroid shared. Polaroids made are counted on the stats page by event or place (no photos are counted, only that one was made).
