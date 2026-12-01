@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Visitor Stats · Confluence Easton</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#211714">
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/assets/base.css">
+<style>
+.page{max-width:820px;margin:0 auto;padding-block:max(32px, env(safe-area-inset-top, 0px)) 64px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+h1{font-family:var(--head);font-weight:900;font-size:clamp(34px,7vw,52px);line-height:1.05;margin:34px 0 6px}
+.lede{font-size:19px;color:var(--soft);margin:0 0 22px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (min-width:640px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{padding:16px 14px 12px}
+.tile .k{font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7A5A3A}
+.tile .v{font-family:var(--head);font-weight:900;font-size:40px;line-height:1.05;color:#2A1A10;margin-top:4px;font-variant-numeric:tabular-nums}
+.tile .s{font-size:17px;color:#5A3E28}
+.card{padding:18px 16px 14px;margin-top:22px}
+.card h2{font-family:var(--head);font-weight:900;font-size:20px;margin:0 0 2px;color:#2A1A10}
+.card .note{font-size:16px;color:#5A3E28;margin:0 0 12px}
+.chart{position:relative;height:180px;display:flex;align-items:flex-end;gap:2px;border-bottom:1.5px solid rgba(42,26,16,.35);padding-top:8px}
+.bar{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;position:relative;cursor:default}
+.bar i{display:block;width:100%;background:#941818;border-radius:4px 4px 0 0;min-height:0}
+.bar:hover i,.bar:focus i{background:#C42020}
+.bar:focus{outline:none}
+.axis{display:flex;justify-content:space-between;font-size:14px;color:#5A3E28;margin-top:4px}
+.tip{position:absolute;pointer-events:none;background:#2A1A10;color:#F4E2CE;font-size:16px;line-height:1.2;padding:6px 9px;border-radius:4px;white-space:nowrap;transform:translate(-50%,-100%);top:0;opacity:0;transition:opacity .1s}
+.tip b{font-family:var(--head);font-weight:900}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 22px}
+@media (min-width:640px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+table{width:100%;border-collapse:collapse;font-size:17px;color:#2A1A10}
+th{font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#7A5A3A;text-align:left;padding:4px 0}
+th:last-child,td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+td{padding:5px 0;border-top:1px dashed rgba(42,26,16,.25)}
+.empty{font-size:17px;color:#5A3E28;margin:4px 0}
+.fine{font-size:16px;color:var(--soft);margin-top:24px}
+.fine a{color:inherit}
+details summary{cursor:pointer;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#7A5A3A;margin-top:10px}
+</style>
+</head>
+<body class="night">
+<div class="page">
+  <a class="wordmark" href="/"><img class="wordmark-logo" src="/img/logo-small.png" alt="Confluence Easton" width="480" height="144"></a>
+  <h1 class="glow-pink">Who's coming through</h1>
+  <p class="lede" id="lede">Counting…</p>
+
+  <div class="tiles">
+    <div class="tile enamel"><div class="k">Today</div><div class="v" id="t-today">–</div><div class="s" id="s-today">visitors</div></div>
+    <div class="tile enamel"><div class="k">Last 7 days</div><div class="v" id="t-7">–</div><div class="s" id="s-7">visitors</div></div>
+    <div class="tile enamel"><div class="k">Last 30 days</div><div class="v" id="t-30">–</div><div class="s" id="s-30">visitors</div></div>
+    <div class="tile enamel"><div class="k">Last 90 days</div><div class="v" id="t-90">–</div><div class="s" id="s-90">visitors</div></div>
+  </div>
+
+  <div class="card enamel">
+    <h2>Visitors each day</h2>
+    <p class="note">The last 30 days. Hover or tap a bar for the day.</p>
+    <div class="chart" id="chart" role="img" aria-label="Visitors each day for the last 30 days"></div>
+    <div class="axis"><span id="ax-start"></span><span id="ax-end"></span></div>
+    <details><summary>As a table</summary><table id="daily-table"><thead><tr><th>Day</th><th>Visitors</th><th>Screens viewed</th></tr></thead><tbody></tbody></table></details>
+  </div>
+
+  <div class="card enamel">
+    <h2>What people opened</h2>
+    <p class="note">The last 30 days.</p>
+    <div class="cols">
+      <div><table id="t-place"><thead><tr><th>Businesses</th><th>Opens</th></tr></thead><tbody></tbody></table></div>
+      <div><table id="t-event"><thead><tr><th>Events</th><th>Opens</th></tr></thead><tbody></tbody></table></div>
+      <div><table id="t-artist"><thead><tr><th>Creatives</th><th>Opens</th></tr></thead><tbody></tbody></table></div>
+      <div><table id="t-screens"><thead><tr><th>Screens</th><th>Views</th></tr></thead><tbody></tbody></table>
+        <table id="t-out" style="margin-top:14px"><thead><tr><th>Links tapped out to</th><th>Taps</th></tr></thead><tbody></tbody></table>
+        <table id="t-sponsor" style="margin-top:14px"><thead><tr><th>Sponsor spot</th><th>Taps</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  <p class="fine">How it counts: a visitor is one phone or computer on one day. A screen view is each time someone opens a section of the app or one of its pages. Nothing personal is kept: no cookies, no IP addresses, no names. Numbers are close, not exact. To keep your own visits out, open the app once at <a href="/?nocount">confluence-easton.netlify.app/?nocount</a> on each of your devices.</p>
+</div>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const label = ymd => { const [y, m, d] = ymd.split('-').map(Number); return `${MONTHS[m - 1]} ${d}`; };
+  const n = x => Number(x || 0).toLocaleString('en-US');
+  const SCREEN_NAMES = { today: 'Today', events: 'Events', map: 'Map', directory: 'Town', guides: 'Day/Night', welcome: 'Welcome', join: 'Get Listed', takeovers: 'Takeovers', thanks: 'Thanks page', stats: 'This page' };
+
+  Promise.all([
+    fetch('/api/stats', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    fetch('/data/places.json').then(r => r.json()).catch(() => []),
+    fetch('/data/artists.json').then(r => r.json()).catch(() => []),
+    fetch('/data/events.json').then(r => r.json()).catch(() => []),
+    fetch('/api/downtown-events').then(r => r.ok ? r.json() : { events: [] }).catch(() => ({ events: [] })),
+  ]).then(([s, places, artists, events, feed]) => {
+    const names = {
+      place: Object.fromEntries(places.map(p => [p.id, p.name])),
+      artist: Object.fromEntries(artists.map(a => [a.id, a.name])),
+      event: Object.fromEntries(events.concat(feed.events || []).map(e => [e.id, e.title])),
+    };
+    const T = s.totals;
+    $('#lede').textContent = T.last90.visitors ? `Counting since the counter went in. Today is ${label(s.today)}.` : 'Nobody counted yet. Numbers show up here as people use the app.';
+    [['today', T.today], ['7', T.last7], ['30', T.last30], ['90', T.last90]].forEach(([k, v]) => {
+      $('#t-' + k).textContent = n(v.visitors);
+      $('#s-' + k).textContent = `visitors · ${n(v.views)} screens`;
+    });
+
+    // daily visitors: one series, bars from the baseline
+    const days = s.daily, max = Math.max(1, ...days.map(d => d.visitors));
+    const chart = $('#chart'), tip = document.createElement('div'); tip.className = 'tip';
+    chart.innerHTML = days.map((d, i) => `<div class="bar" tabindex="0" data-i="${i}" aria-label="${label(d.day)}: ${d.visitors} visitors"><i style="height:${d.visitors / max * 100}%"></i></div>`).join('');
+    chart.appendChild(tip);
+    const show = el => { const d = days[+el.dataset.i], r = el.getBoundingClientRect(), c = chart.getBoundingClientRect();
+      tip.innerHTML = `<b>${label(d.day)}</b> · ${n(d.visitors)} visitors · ${n(d.views)} screens`;
+      tip.style.left = Math.min(Math.max(r.left - c.left + r.width / 2, 90), c.width - 90) + 'px'; tip.style.top = '-6px'; tip.style.opacity = 1; };
+    chart.addEventListener('pointerover', e => { const b = e.target.closest('.bar'); if (b) show(b); });
+    chart.addEventListener('focusin', e => { const b = e.target.closest('.bar'); if (b) show(b); });
+    chart.addEventListener('pointerleave', () => { tip.style.opacity = 0; });
+    chart.addEventListener('focusout', () => { tip.style.opacity = 0; });
+    $('#ax-start').textContent = label(days[0].day); $('#ax-end').textContent = label(days[days.length - 1].day);
+    $('#daily-table tbody').innerHTML = days.slice().reverse().map(d => `<tr><td>${label(d.day)}</td><td>${n(d.visitors)}</td><td>${n(d.views)}</td></tr>`).join('');
+
+    const fill = (id, rows, nameOf) => { $(id + ' tbody').innerHTML = rows.length ? rows.map(r => `<tr><td>${esc(nameOf(r.id))}</td><td>${n(r.n)}</td></tr>`).join('') : '<tr><td colspan="2" class="empty">None yet</td></tr>'; };
+    fill('#t-place', s.top.place, id => names.place[id] || id);
+    fill('#t-event', s.top.event, id => names.event[id] || id);
+    fill('#t-artist', s.top.artist, id => names.artist[id] || id);
+    fill('#t-out', s.top.out, id => id);
+    fill('#t-sponsor', s.top.sponsor, id => id === 'open-spot' ? '"Your name here?" (open spot)' : (names.place[id] || id));
+    const scr = Object.entries(s.screens).sort((a, b) => b[1] - a[1]).map(([id, v]) => ({ id, n: v }));
+    fill('#t-screens', scr, id => SCREEN_NAMES[id] || id);
+  }).catch(() => { $('#lede').textContent = "The counter didn't answer just now. Try again in a minute."; });
+})();
+</script>
+</body>
+</html>

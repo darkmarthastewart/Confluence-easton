@@ -1,0 +1,8 @@
+{
+  "name": "confluence-easton",
+  "private": true,
+  "description": "Confluence Easton. The site in site/ has no build step; this file only lists what the Netlify functions use.",
+  "dependencies": {
+    "@netlify/blobs": "11.1.9"
+  }
+}

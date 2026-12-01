@@ -519,6 +519,24 @@
   }
 
   /* ---------- sheets ---------- */
+  /* ---------- visitor counter ----------
+     Counts screen views and what people open, for the stats page (/stats/). Nothing personal is sent: just the screen
+     or the listing's id, and once a day a "new visitor today" mark that this phone remembers by date. Visiting with
+     ?nocount once stops this phone from being counted (for the owner); ?count turns it back on. */
+  const COUNT = (() => { try {
+    if (/[?&]nocount\b/.test(location.search)) localStorage.setItem('confluence-nocount', '1');
+    if (/[?&]count\b/.test(location.search)) localStorage.removeItem('confluence-nocount');
+    return localStorage.getItem('confluence-nocount') !== '1';
+  } catch (e) { return true; } })();
+  function track(data) {
+    if (!COUNT || !navigator.sendBeacon) return;
+    try {
+      const day = NOW.ymd;
+      if (localStorage.getItem('confluence-seen') !== day) { localStorage.setItem('confluence-seen', day); data = { ...data, n: 1 }; }
+    } catch (e) {}
+    try { navigator.sendBeacon('/api/hit', new Blob([JSON.stringify(data)], { type: 'text/plain' })); } catch (e) {}
+  }
+  let trackedTab = null;
   function sheet(html) {
     $('#sheetroot').innerHTML = `<div class="scrim" id="scrim"><div class="sheet enamel" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`;
     const f = $('#sheetroot .sheet button, #sheetroot .sheet a'); f && f.focus({ preventScroll: true });
@@ -527,6 +545,7 @@
   const rivets = '<span class="rivet" style="left:12px;top:12px"></span><span class="rivet" style="right:12px;top:12px"></span><span class="rivet" style="left:12px;bottom:12px"></span><span class="rivet" style="right:12px;bottom:12px"></span>';
   function evSheet(key) {
     const o = occurrences.find(x => x.key === key); if (!o) return;
+    track({ k: 'event', id: o.id });
     const p = P[o.place], on = saved.has(key);
     sheet(`<div class="signboard">${rivets}<div class="name glow-pink">${wear(o.title)}</div>
       <div class="kind glow-yellow">${esc(dayLabel(o.ymd).replace('Today · ', 'Today, ').replace('Tomorrow · ', 'Tomorrow, '))}</div></div>
@@ -541,6 +560,7 @@
   }
   function placeSheet(id) {
     const p = P[id]; if (!p) return;
+    track({ k: 'place', id });
     const o = openState(p), evs = occurrences.filter(x => x.place === id).slice(0, 4);
     sheet(`<div class="signboard">${rivets}<div class="name glow-pink">${wear(p.name)}</div>
         <div class="kind glow-yellow">${wear(p.sub.toUpperCase(), 5)}</div></div>
@@ -561,6 +581,7 @@
   }
   function artistSheet(id) {
     const a = artists.find(x => x.id === id); if (!a) return;
+    track({ k: 'artist', id });
     sheet(`<div style="text-align:center"><div class="caps glow-yellow" style="font-size:12px">${wear('SOMEONE YOU SHOULD KNOW', 4)}</div>
       <div class="frame" style="margin:18px auto 0;max-width:280px">${artistArt(a)}</div>
       <div class="glow-pink" style="font-family:var(--script);font-size:46px;line-height:1.05;margin-top:20px">${wear(a.name)}</div>
@@ -643,6 +664,7 @@
   }
   function render(keepScroll, fitMap) {
     const scr = $('#screen'), isMap = S.tab === 'map';
+    if (S.tab !== trackedTab) { trackedTab = S.tab; track({ p: S.tab }); }
     scr.hidden = isMap; $('#mapview').hidden = !isMap;
     if (isMap) { renderMap(fitMap); if (map) setTimeout(() => map.invalidateSize(), 0); }
     else {
@@ -670,6 +692,10 @@
 
   /* ---------- interactions ---------- */
   document.addEventListener('click', e => {
+    const pres = e.target.closest('.presented');
+    if (pres) track({ k: 'sponsor', id: TO.sponsor ? (TO.sponsor.place || TO.sponsor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')) : 'open-spot' });
+    const out = e.target.closest('a[target="_blank"]');
+    if (out) { try { track({ k: 'out', id: new URL(out.href).hostname.replace(/^www\./, '') }); } catch (err) {} }
     const t = e.target.closest('button, a, #scrim');
     if (!t) return;
     if (t.id === 'scrim') { if (e.target.id === 'scrim') closeSheet(); return; }
@@ -682,7 +708,7 @@
     if (d.ev) return evSheet(d.ev);
     if (d.place) return placeSheet(d.place);
     if (d.artist) return artistSheet(d.artist);
-    if (d.guide) return go('guides', { guide: d.guide });
+    if (d.guide) { track({ k: 'guide', id: d.guide }); return go('guides', { guide: d.guide }); }
     if (d.route) return go('map', { route: d.route, sel: null, pick: false }, true);
     if (d.showmap) return go('map', { route: null, sel: d.showmap, mapCat: 'all', pick: false }, true);
     if (d.save) { saved.has(d.save) ? saved.delete(d.save) : saved.add(d.save); persist(); evSheet(d.save); if (S.tab !== 'map') render(true); else renderTabs(); return; }

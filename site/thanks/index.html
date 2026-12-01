@@ -26,5 +26,14 @@ p{font-size:20px}
   <a class="makers" href="https://marthathinkstoomuch.com" target="_blank" rel="noopener"><span class="hex">DMS</span>made in Easton by Dark Martha Stewart</a>
 </div>
 <script src="/assets/ballpoint.js" defer></script>
+<script>
+// visitor counter: this page's view, nothing personal (see netlify/functions/visits.mjs)
+(function(){ try {
+  if (localStorage.getItem('confluence-nocount') === '1' || !navigator.sendBeacon) return;
+  var d = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()), b = { p: 'thanks' };
+  if (localStorage.getItem('confluence-seen') !== d) { localStorage.setItem('confluence-seen', d); b.n = 1; }
+  navigator.sendBeacon('/api/hit', new Blob([JSON.stringify(b)], { type: 'text/plain' }));
+} catch (e) {} })();
+</script>
 </body>
 </html>

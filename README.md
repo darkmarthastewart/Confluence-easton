@@ -128,3 +128,7 @@ Town has two sections: Businesses and Creatives. Creatives holds artists and cre
 ## Presenting sponsor
 
 Under the sign on Today there's a "Presented by" line. Until someone sponsors the app it reads "your name here?" and links to the sponsor card on `/takeovers/#sponsor`, where it can be requested like any takeover. To fill it, set `sponsor` in `site/data/takeovers.json`, for example `{"name": "Terra Cafe", "place": "terra-cafe", "from": "2027-01-01", "until": "2027-12-31"}` (`place` links to their listing; or give `url` for a website). Set `prices.sponsorYear` to show a price; null shows "Ask about pricing".
+
+## Visitor counter
+
+A small private counter, so there are real numbers to show sponsors. The app reports each screen view and what people open (a listing, an event, a creative, a guide, the sponsor spot, a link out) to `/api/hit`; `netlify/functions/visits.mjs` keeps daily totals in Netlify Blobs (`package.json` lists the one package it needs). Nothing personal is stored: no cookies, no IP addresses, no device details. A "visitor" is one phone or computer on one day, which the app marks itself by remembering the date in that device's own storage. The numbers are at `/stats/` (not linked from the app, and hidden from search engines). Open the app once with `?nocount` on each of your own devices to keep your visits out; `?count` turns counting back on.
