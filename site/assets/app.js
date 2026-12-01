@@ -247,7 +247,7 @@
     </button>`;
   }
   function plaque(p, lit) {
-    if (p.photo) return `<div class="plaque"><img src="${esc(p.photo)}" alt=""></div>`;
+    if (p.photo || p.logo) return `<div class="plaque${p.logo ? ' has-logo' : ''}"><img src="${esc(p.photo || p.logo)}" alt=""></div>`;
     return `<div class="plaque ${lit ? 'glow-' + TYPES[p.type].glow : 'dead'}">${esc(initials(p.name))}</div>`;
   }
   function placeRow(p, offer) {
@@ -276,7 +276,7 @@
 
   /* ---------- takeovers ---------- */
   // Paid and traded spots, always labeled: a business each week, an artist each month, and seasons (Christmas) with vendor spots.
-  let TO = { season: null, artist: null, business: null, data: null };
+  let TO = { season: null, artist: null, business: null, featured: null, data: null };
   const mondayOf = ymd => addDays(ymd, -((dowOf(ymd) + 6) % 7));
   const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function pickTakeovers(data, keep) {
@@ -285,7 +285,8 @@
     if (season) season.vendorsLive = (season.vendors || []).filter(keep).filter(v => P[v.place]);
     const artist = (data.artists || []).filter(keep).find(x => x.month === month && artists.some(a => a.id === x.artist)) || null;
     const business = (data.businesses || []).filter(keep).find(x => x.weekOf === week && P[x.place]) || null;
-    return { season, artist, business, data };
+    const featured = (data.featuredBusinesses || []).filter(keep).find(x => P[x.place] && (!x.from || NOW.ymd >= x.from) && (!x.until || NOW.ymd <= x.until)) || null;
+    return { season, artist, business, featured, data };
   }
   const takeoverTag = '<span class="to-tag">Takeover</span>';
   // winter pieces: Aerin's own vintage holiday collage stickers (img/winter). Sheet music and a snowflake on the season sign;
@@ -322,6 +323,19 @@
         <span class="foot">${o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : ''}${p.example ? '<span class="example">Example</span>' : ''}</span>
       </button>`;
   }
+  // the featured business, next to the featured artist on Today
+  function featuredBusinessBlock() {
+    const f = TO.featured; if (!f) return '';
+    const p = P[f.place], o = openState(p);
+    return `<div class="sec">${esc(f.title || 'Featured business')}</div>
+      <button class="artist enamel feature bizfeature" type="button" data-place="${esc(p.id)}">
+        <div class="frame">${p.logo ? `<img class="art" src="${esc(p.logo)}" alt="${esc(p.name)} logo">` : `<div class="art biz-initials">${esc(initials(p.name))}</div>`}</div>
+        <div style="min-width:0"><div class="who glow-pink">${wear(p.name)}</div>
+          <div class="med">${esc(p.sub)}${p.addr ? ' · ' + esc(shortAddr(p.addr)) : ''}</div>
+          ${f.note ? `<p>${esc(f.note)}</p>` : ''}
+          ${o ? `<div style="margin-top:8px">${o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>'}</div>` : ''}</div>
+      </button>`;
+  }
   function artistBlock() {
     const t = TO.artist, a = t && artists.find(x => x.id === t.artist);
     if (!a) { const f = artists.find(x => x.featured) || artists[0]; return f ? `<div class="sec">Someone you should know</div>${artistCard(f, true)}` : ''; }
@@ -356,6 +370,7 @@
     <div class="tb">${businessBlock()}</div>
     ${guides.length ? `<div class="tb"><div class="sec">Make a day of it <a href="#guides">See all</a></div><div class="hcards">${guides.map(guideCard).join('')}</div></div>` : ''}
     <div class="tb">${artistBlock()}</div>
+    ${TO.featured ? `<div class="tb">${featuredBusinessBlock()}</div>` : ''}
     ${openNow.length ? `<div class="tb"><div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div></div>` : ''}
     <div class="tb"><p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p></div>
     </div>
@@ -519,7 +534,7 @@
     const o = openState(p), evs = occurrences.filter(x => x.place === id).slice(0, 4);
     sheet(`<div class="signboard">${rivets}<div class="name glow-pink">${wear(p.name)}</div>
         <div class="kind glow-yellow">${wear(p.sub.toUpperCase(), 5)}</div></div>
-      ${p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:100%;border:3px solid var(--rust-dark);margin-bottom:12px">` : ''}
+      ${p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:100%;border:3px solid var(--rust-dark);margin-bottom:12px">` : p.logo ? `<img src="${esc(p.logo)}" alt="${esc(p.name)} logo" style="display:block;width:120px;height:120px;margin:4px auto 12px">` : ''}
       ${o ? `<div class="statusline">${o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>'}<span class="tag">${esc(o.txt.toUpperCase())}${p.price ? ' · ' + p.price : ''}</span></div>` : ''}
       ${p.example ? '<p style="margin:12px 0 0"><span class="example">Example listing</span></p>' : ''}
       ${p.blurb ? `<p class="blurb">${esc(p.blurb)}</p>` : ''}

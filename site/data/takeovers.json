@@ -1,5 +1,5 @@
 {
-  "_how": "Prices: a number shows as $N on the booking page; null shows 'Ask about pricing'. vendorEarly gives a lower vendor price until its date. foundingNote shows under the prices while set. Weeks run Monday to Sunday (weekOf is a Monday). Months are YYYY-MM. A season's headliner (name, when, hours, place, desc, url) shows as the big card under the season sign. An artist entry with a title shows that heading instead of the month's 'artist takeover · Trade'.",
+  "_how": "Prices: a number shows as $N on the booking page; null shows 'Ask about pricing'. vendorEarly gives a lower vendor price until its date. foundingNote shows under the prices while set. Weeks run Monday to Sunday (weekOf is a Monday). Months are YYYY-MM. A season's headliner (name, when, hours, place, desc, url) shows as the big card under the season sign. An artist entry with a title shows that heading instead of the month's 'artist takeover · Trade'. featuredBusinesses: a business shown next to the featured artist on Today, from its 'from' date until its 'until' date (leave 'until' out to keep it up); 'note' is the line under its name.",
   "prices": {
     "businessWeek": 75,
     "vendorSpot": 99,
@@ -56,5 +56,13 @@
       "title": "Featured artist"
     }
   ],
-  "businesses": []
+  "businesses": [],
+  "featuredBusinesses": [
+    {
+      "place": "terra-cafe",
+      "from": "2026-12-01",
+      "title": "Featured business",
+      "note": "Where this app was made, one table at a time."
+    }
+  ]
 }
