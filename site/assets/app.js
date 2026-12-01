@@ -335,7 +335,9 @@
     const h = Math.floor(NOW.min / 60);
     const hello = h < 5 ? 'Still up, Easton?' : h < 12 ? 'Morning, Easton.' : h < 17 ? 'Afternoon, Easton.' : h < 22 ? 'Evening, Easton.' : 'Still up, Easton?';
     const todays = occurrences.filter(o => o.ymd === NOW.ymd);
-    const upcoming = todays.length ? todays : occurrences.slice(0, 4);
+    // the board: what's on today, then the next few days, each day under its own date
+    const upcoming = occurrences.slice(0, Math.max(5, todays.length));
+    const boardDays = [...new Set(upcoming.map(o => o.ymd))];
     const mine = occurrences.filter(o => saved.has(o.key));
     const openNow = places.filter(p => (p.type === 'food' || p.type === 'shop') && openState(p)?.open).slice(0, 4);
     // wrapped in blocks so a wide screen (iPad) can set them in two columns without splitting one in half
@@ -348,7 +350,7 @@
     ${mine.length ? `<div class="sec">Your plan</div><div class="list">${mine.map(evRow).join('')}</div>` : ''}
     <div class="enamel board" style="margin-top:20px">
       <div class="board-head glow-yellow">${wear(todays.length ? 'ON TODAY' : 'COMING UP', 3)}</div>
-      ${upcoming.length ? upcoming.map(evRow).join('') : '<p class="empty">Quiet week on the calendar so far. Wander anyway; downtown has a way of surprising you.</p>'}
+      ${upcoming.length ? boardDays.map(d => `<div class="board-day">${esc(dayLabel(d))}</div>${upcoming.filter(o => o.ymd === d).map(evRow).join('')}`).join('') : '<p class="empty">Quiet week on the calendar so far. Wander anyway; downtown has a way of surprising you.</p>'}
     </div>
     <p style="text-align:right;margin:8px 0 0"><a href="#events" class="tag" style="text-decoration:none">See everything →</a></p></div>
     <div class="tb">${businessBlock()}</div>
