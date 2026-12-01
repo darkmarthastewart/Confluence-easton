@@ -471,3 +471,16 @@ html[data-season="christmas"] .season .headliner{margin-top:70px}
 
 /* Polaroids */
 .pc-frame .polaroid-img{max-width:420px;margin:0 auto;transform:rotate(1.5deg)}
+
+/* every sheet can be closed from its corner */
+.sheet{position:relative}
+.sheet-close{position:absolute;top:8px;right:10px;width:44px;height:44px;border:0;background:none;font-family:var(--head);font-weight:900;font-size:30px;line-height:1;color:var(--ink);opacity:.7;cursor:pointer;z-index:2}
+.sheet-close:hover,.sheet-close:focus-visible{opacity:1}
+/* the postcard and Polaroid previews stay short enough that their buttons show on a phone */
+.pc-frame img{max-height:46vh;width:auto;max-width:100%;margin:0 auto}
+.pc-frame .polaroid-img{max-height:46vh;width:auto}
+
+/* Mancha, the research assistant, in chalk on the wall */
+.mancha{margin:36px auto 8px;text-align:center}
+.mancha img{display:block;width:170px;height:auto;margin:0 auto;transform:rotate(-2deg);opacity:.92;filter:drop-shadow(0 0 1px rgba(255,255,255,.25))}
+.mancha figcaption{font-family:var(--hand);font-size:24px;color:rgba(246,242,232,.9);margin-top:10px;transform:rotate(-1.5deg);text-shadow:0 0 1px rgba(255,255,255,.35),1px 1px 0 rgba(0,0,0,.25);letter-spacing:.02em}

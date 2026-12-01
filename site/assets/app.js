@@ -308,7 +308,7 @@
     sheet(`<h2 class="title glow-pink">${wear('Greetings from Easton')}</h2>
       <p class="lede" style="color:var(--ink)">Your plan as a postcard. Send it to whoever's coming.</p>
       <div class="pc-frame"><p class="loading" id="pc-loading">Writing it out…</p><img id="pc-img" alt="A postcard from Easton with your plan" hidden></div>
-      <div class="btns"><button class="tube-btn" type="button" id="pc-send" hidden>Send it</button><a class="tube-btn off" id="pc-save" download="easton-postcard.jpg" hidden>Save it</a></div>`);
+      <div class="btns"><button class="tube-btn" type="button" id="pc-send" hidden>Send it</button><a class="tube-btn off" id="pc-save" download="easton-postcard.jpg" hidden>Save it</a><button class="tube-btn off" type="button" id="pc-done">Done</button></div>`);
     try {
       const canvas = await drawPostcard(spec);
       const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
@@ -376,7 +376,7 @@
       <p class="lede" style="color:var(--ink)">Made right here on your phone. Your photo isn't uploaded anywhere.</p>
       <div class="pc-frame"><p class="loading" id="pc-loading">Shaking it like a Polaroid…</p><img id="pc-img" class="polaroid-img" alt="Your Polaroid: ${esc(spec.title)}" hidden></div>
       <div class="btns"><button class="tube-btn" type="button" id="pc-send" hidden>Send it</button><a class="tube-btn off" id="pc-save" download="easton-polaroid.jpg" hidden>Save it</a>
-        <button class="tube-btn off" type="button" id="pc-again">Use another photo</button></div>`);
+        <button class="tube-btn off" type="button" id="pc-again">Use another photo</button><button class="tube-btn off" type="button" id="pc-done">Done</button></div>`);
     try {
       const canvas = await drawPolaroid(spec, file);
       const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
@@ -678,7 +678,7 @@
     return `<h2 class="title glow-pink">${wear("Day or night, Easton's yours")}</h2><p class="lede">Plans you can walk, from the first coffee to the last light on the river. Each one maps its own route.</p>
       ${day.length ? `<div class="sec">While the sun's up</div><div class="gridguides">${day.map(guideCard).join('')}</div>` : ''}
       ${night.length ? `<div class="sec">After dark</div><div class="gridguides">${night.map(guideCard).join('')}</div>` : ''}
-      <img class="assistant-img" src="/assets/research-assistant.png" alt="" width="120" height="129">`;
+      <figure class="mancha"><img src="/img/mancha-chalk.png" alt="Mancha, drawn in chalk, holding a paintbrush in her mouth" width="412" height="442"><figcaption>Make sure you say hi to Mancha!</figcaption></figure>`;
   }
 
   /* ---------- map ---------- */
@@ -757,7 +757,7 @@
   }
   let trackedTab = null;
   function sheet(html) {
-    $('#sheetroot').innerHTML = `<div class="scrim" id="scrim"><div class="sheet enamel" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`;
+    $('#sheetroot').innerHTML = `<div class="scrim" id="scrim"><div class="sheet enamel" role="dialog" aria-modal="true"><div class="grab"></div><button class="sheet-close" type="button" id="sheetclose" aria-label="Close">×</button>${html}</div></div>`;
     const f = $('#sheetroot .sheet button, #sheetroot .sheet a'); f && f.focus({ preventScroll: true });
   }
   const closeSheet = () => { $('#sheetroot').innerHTML = ''; };
@@ -844,7 +844,7 @@
         <div class="wel-where">Downtown Easton, PA</div>
         <button class="tube-btn" type="button" id="comein" ${mode === 'quick' ? 'tabindex="-1"' : ''}>Come on in</button>
       </div>
-      <div class="foot">EVENTS · PLACES · CREATIVES · ARTISTS</div>`;
+      <div class="foot">EVENTS · PLACES · CREATIVES · ARTISTS · YOU</div>`;
     document.querySelector('.app').appendChild(el);
     // the rivers meet wherever the sign lands
     const place = () => {
@@ -944,6 +944,7 @@
     if (t.id === 'planbtn') return planSheet();
     if (t.id === 'makepostcard') return postcardSheet(planPostcardSpec());
     if (d.postcard) return postcardSheet(guidePostcardSpec(d.postcard));
+    if (t.id === 'sheetclose' || t.id === 'pc-done') return closeSheet();
     if (t.id === 'pc-send') return sendPostcard();
     if (d.polaroidEv) return pickPhoto(eventPolaroidSpec(d.polaroidEv));
     if (d.polaroidPlace) return pickPhoto(placePolaroidSpec(d.polaroidPlace));
