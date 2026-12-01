@@ -132,3 +132,11 @@ Under the sign on Today there's a "Presented by" line. Until someone sponsors th
 ## Visitor counter
 
 A small private counter, so there are real numbers to show sponsors. The app reports each screen view and what people open (a listing, an event, a creative, a guide, the sponsor spot, a link out) to `/api/hit`; `netlify/functions/visits.mjs` keeps daily totals in Netlify Blobs (`package.json` lists the one package it needs). Nothing personal is stored: no cookies, no IP addresses, no device details. A "visitor" is one phone or computer on one day, which the app marks itself by remembering the date in that device's own storage. The numbers are at `/stats/` (not linked from the app, and hidden from search engines). Open the app once with `?nocount` on each of your own devices to keep your visits out; `?count` turns counting back on.
+
+## The rivers, live
+
+Today has a card under the weather with the Delaware at Easton and the Lehigh at Glendon (just above where it meets the Delaware): the level now, rising or falling over three hours, how far below flood stage, the Lehigh's flow, and a line of the last two days. `netlify/functions/rivers.mjs` reads NOAA's National Water Prediction Service (gauges ESTN4 and GLDP1, run with the USGS) and serves `/api/rivers`, cached 15 minutes. At or near flood stage the card says so in red.
+
+## Postcards
+
+My plan has "Make it a postcard", and each Day & Night guide has "Send as a postcard". The app draws a postcard on the phone itself: the brick and the lit sign on the picture side; the plan, a stamp (EASTON, where the rivers meet) and a postmark with the date on the message side, signed "See you downtown." People can send it straight from the share sheet or save it. The drawing is `drawPostcard()` in `site/assets/app.js`; a `stampColor` and `signoff` can be passed in for seasonal or sponsored versions later.

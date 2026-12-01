@@ -185,6 +185,146 @@
     </section>`;
   }
 
+  /* ---------- the rivers, live ----------
+     The Delaware at Easton and the Lehigh at Glendon, from /api/rivers (netlify/functions/rivers.mjs). */
+  let rivers = null;
+  function loadRivers() {
+    fetch('/api/rivers').then(r => r.ok ? r.json() : null).then(j => {
+      if (j && Array.isArray(j.rivers) && j.rivers.length) { rivers = j.rivers; const el = $('#rivers'); if (el) el.outerHTML = riversBox(); }
+    }).catch(() => {});
+  }
+  function riverSpark(pts) {
+    if (!pts || pts.length < 2) return '';
+    const lo = Math.min(...pts), hi = Math.max(...pts), span = Math.max(hi - lo, 0.4), mid = (hi + lo) / 2;
+    const y = v => (14 - (v - mid) / span * 20).toFixed(1), x = i => (2 + i * 96 / (pts.length - 1)).toFixed(1);
+    const line = pts.map((v, i) => `${x(i)},${y(v)}`).join(' ');
+    return `<svg class="rv-spark" viewBox="0 0 100 28" role="img" aria-label="The level over the last two days"><polyline points="${line}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="${x(pts.length - 1)}" cy="${y(pts[pts.length - 1])}" r="3"/></svg>`;
+  }
+  const FLOOD_WORDS = { action: 'Near flood stage', minor: 'Minor flooding', moderate: 'Moderate flooding', major: 'Major flooding' };
+  function riversBox() {
+    if (!rivers) return '<section id="rivers" hidden></section>';
+    const arrow = { rising: '↗', falling: '↘', steady: '→' };
+    return `<section class="rivers enamel" id="rivers" aria-label="The rivers right now">
+      <div class="rv-head"><span class="rv-title">The rivers</span><span class="rv-sub">where they meet, right now</span></div>
+      <div class="rv-grid">${rivers.map(r => {
+        const alert = FLOOD_WORDS[r.floodCategory];
+        const below = r.floodStage != null ? r.floodStage - r.stage : null;
+        return `<div class="rv${alert ? ' rv-alert' : ''}">
+          <div class="rv-name">${esc(r.name)} <small>${esc(r.where)}</small></div>
+          <div class="rv-num">${r.stage.toFixed(1)}<small> ft</small></div>
+          <div class="rv-trend">${r.trend ? `${arrow[r.trend]} ${esc(r.trend)}` : ''}</div>
+          ${riverSpark(r.spark)}
+          <div class="rv-note">${alert ? esc(alert) : below != null ? `${Math.round(below)} ft below flood stage` : ''}${r.flow ? ` · ${r.flow.toLocaleString('en-US')} cubic ft a second` : ''}</div>
+        </div>`; }).join('')}</div>
+      <div class="credit">Live from the river gauges, via <a href="${esc(rivers[0].page)}" target="_blank" rel="noopener">NOAA</a> and the USGS. The line is the last two days.</div>
+    </section>`;
+  }
+
+  /* ---------- postcards ----------
+     Turns a plan (My plan, or a Day & Night guide) into a postcard image to text a friend. Drawn on a canvas from the
+     app's own pieces: the brick, the sign, a stamp and a postmark. */
+  let postcard = null;
+  const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  async function drawPostcard(spec) {
+    await Promise.all(['900 40px Grandstander', '40px "Covered By Your Grace"'].map(f => document.fonts && document.fonts.load ? document.fonts.load(f) : null));
+    const [brick, logo] = await Promise.all([loadImg('/img/brick.jpg'), loadImg('/img/logo.png')]);
+    const W = 1500, H = 1000, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const HEAD = '900 %spx Grandstander, sans-serif', HAND = '%spx "Covered By Your Grace", cursive';
+    const font = (f, px) => f.replace('%s', px);
+    // card stock with a little grain
+    g.fillStyle = '#F2E1CC'; g.fillRect(0, 0, W, H);
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(90,60,40,${0.04 + rnd() * 0.05})`; g.fillRect(rnd() * W, rnd() * H, 1.6, 1.6); }
+    // the picture side: the brick, darkened, with the sign lit on it
+    const px = 40, py = 40, pw = 700, ph = 920;
+    g.save(); g.beginPath(); g.rect(px, py, pw, ph); g.clip();
+    const sc = Math.max(pw / brick.width, ph / brick.height);
+    g.drawImage(brick, px + (pw - brick.width * sc) / 2, py + (ph - brick.height * sc) / 2, brick.width * sc, brick.height * sc);
+    g.fillStyle = 'rgba(16,8,6,.6)'; g.fillRect(px, py, pw, ph);
+    g.textAlign = 'center'; g.fillStyle = '#F4E2CE';
+    g.font = font(HAND, 70); g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 10; g.fillText('Greetings from', px + pw / 2, 250);
+    g.save(); g.translate(px + pw / 2, 450); g.rotate(-0.035);
+    g.shadowColor = '#C42020'; g.shadowBlur = 46;
+    const lw = 610, lh = lw * logo.height / logo.width; g.drawImage(logo, -lw / 2, -lh / 2, lw, lh); g.restore();
+    g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 8;
+    g.font = font(HEAD, 30); g.fillStyle = '#F4E2CE';
+    g.fillText('D O W N T O W N   E A S T O N ,   P A', px + pw / 2, 650);
+    g.font = font(HEAD, 26); g.globalAlpha = .8; g.fillText('confluence-easton.netlify.app', px + pw / 2, 900); g.globalAlpha = 1;
+    g.restore();
+    // the dividing line
+    g.strokeStyle = '#B89A7A'; g.lineWidth = 3; g.setLineDash([10, 10]); g.beginPath(); g.moveTo(800, 330); g.lineTo(800, 900); g.stroke(); g.setLineDash([]);
+    // the stamp: perforated edge, the star from the sign, EASTON
+    const sx = 1210, sy = 60, sw = 230, sh = 270;
+    g.fillStyle = '#FFF7EA'; g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 8; g.fillRect(sx, sy, sw, sh); g.shadowBlur = 0;
+    g.fillStyle = '#F2E1CC';
+    for (let x = sx; x <= sx + sw; x += 18) { g.beginPath(); g.arc(x, sy, 7, 0, 7); g.arc(x, sy + sh, 7, 0, 7); g.fill(); }
+    for (let y = sy; y <= sy + sh; y += 18) { g.beginPath(); g.arc(sx, y, 7, 0, 7); g.arc(sx + sw, y, 7, 0, 7); g.fill(); }
+    g.fillStyle = spec.stampColor || '#941818'; g.fillRect(sx + 18, sy + 18, sw - 36, sh - 36);
+    g.save(); g.translate(sx + sw / 2, sy + 108); g.fillStyle = '#F4E2CE'; g.beginPath();
+    for (let i = 0; i < 16; i++) { const r = i % 2 ? 16 : 46, a = i * Math.PI / 8 - Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    g.closePath(); g.fill(); g.restore();
+    g.fillStyle = '#F4E2CE'; g.textAlign = 'center'; g.font = font(HEAD, 38); g.fillText('EASTON', sx + sw / 2, sy + 200);
+    g.font = font(HEAD, 18); g.fillText('WHERE THE RIVERS MEET', sx + sw / 2, sy + 228);
+    // the postmark, over the stamp's corner
+    const mx = 1130, my = 250; g.strokeStyle = 'rgba(42,26,16,.55)'; g.fillStyle = 'rgba(42,26,16,.6)'; g.lineWidth = 4;
+    g.beginPath(); g.arc(mx, my, 92, 0, 7); g.stroke(); g.beginPath(); g.arc(mx, my, 70, 0, 7); g.stroke();
+    g.textAlign = 'center'; g.font = font(HEAD, 22); g.fillText('EASTON PA', mx, my - 22); g.font = font(HEAD, 34); g.fillText(spec.stampDate, mx, my + 14); g.font = font(HEAD, 20); g.fillText(spec.stampYear, mx, my + 44);
+    g.lineWidth = 4; for (let k = 0; k < 4; k++) { g.beginPath(); for (let x = 840; x <= 1030; x += 4) { const y = my - 45 + k * 30 + Math.sin(x / 16) * 7; x === 840 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); }
+    // the message: the plan, in the app's hand
+    g.textAlign = 'left'; g.fillStyle = '#2A1A10'; g.font = font(HAND, 58);
+    g.fillText(spec.title, 840, 420);
+    const fit = (text, maxW) => { let t = text; while (g.measureText(t).width > maxW && t.length > 4) t = t.slice(0, -2); return t === text ? t : t.trimEnd() + '…'; };
+    const shown = spec.stops.slice(0, 5);
+    shown.forEach((st, i) => {
+      const y = 500 + i * 76;
+      g.fillStyle = '#941818'; g.font = font(HEAD, 26); g.fillText(st.when, 840, y);
+      g.fillStyle = '#2A1A10'; g.font = font(HAND, 40); g.fillText(fit(st.what, 1440 - 1010), 1010, y + 2);
+      if (st.where) { g.fillStyle = '#7A5A3A'; g.font = font(HEAD, 17); g.fillText(fit(st.where.toUpperCase(), 1440 - 1010), 1012, y + 28); }
+    });
+    if (spec.stops.length > shown.length) { g.fillStyle = '#7A5A3A'; g.font = font(HAND, 34); g.fillText(`…and ${spec.stops.length - shown.length} more`, 1010, 500 + shown.length * 76); }
+    g.save(); g.translate(1110, 925); g.rotate(-0.05); g.fillStyle = '#941818'; g.font = font(HAND, 56); g.textAlign = 'center'; g.fillText(spec.signoff || 'See you downtown.', 0, 0); g.restore();
+    return c;
+  }
+  const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function planPostcardSpec() {
+    const mine = occurrences.filter(o => saved.has(o.key));
+    if (!mine.length) return null;
+    const days = [...new Set(mine.map(o => o.ymd))], first = ymdDate(days[0]), multi = days.length > 1;
+    const title = multi ? `${MONTHS[first.getUTCMonth()]} ${first.getUTCDate()} to ${(d => `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`)(ymdDate(days[days.length - 1]))}`
+      : `${DAY_NAMES[first.getUTCDay()]}, ${MONTHS[first.getUTCMonth()]} ${first.getUTCDate()}`;
+    return { id: 'plan', title, stampDate: `${MONTHS[first.getUTCMonth()].toUpperCase()} ${first.getUTCDate()}`, stampYear: String(first.getUTCFullYear()),
+      stops: mine.map(o => ({ when: (multi ? SHORT_DAYS[ymdDate(o.ymd).getUTCDay()] + ' ' : '') + fmt(o.start), what: o.title, where: P[o.place] ? P[o.place].name : (o.where || '') })) };
+  }
+  function guidePostcardSpec(id) {
+    const gd = G[id]; if (!gd) return null;
+    const d = ymdDate(NOW.ymd);
+    return { id, title: gd.title, stampDate: `${MONTHS[d.getUTCMonth()].toUpperCase()} ${d.getUTCDate()}`, stampYear: String(d.getUTCFullYear()),
+      stops: gd.stops.filter(st => P[st.place]).map(st => ({ when: fmt(st.at), what: P[st.place].name, where: '' })) };
+  }
+  async function postcardSheet(spec) {
+    if (!spec) return;
+    track({ k: 'postcard', id: spec.id });
+    sheet(`<h2 class="title glow-pink">${wear('Greetings from Easton')}</h2>
+      <p class="lede" style="color:var(--ink)">Your plan as a postcard. Send it to whoever's coming.</p>
+      <div class="pc-frame"><p class="loading" id="pc-loading">Writing it out…</p><img id="pc-img" alt="A postcard from Easton with your plan" hidden></div>
+      <div class="btns"><button class="tube-btn" type="button" id="pc-send" hidden>Send it</button><a class="tube-btn off" id="pc-save" download="easton-postcard.jpg" hidden>Save it</a></div>`);
+    try {
+      const canvas = await drawPostcard(spec);
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
+      const url = URL.createObjectURL(blob);
+      postcard = { blob, file: new File([blob], 'easton-postcard.jpg', { type: 'image/jpeg' }) };
+      const img = $('#pc-img'); if (!img) return;
+      img.src = url; img.hidden = false; $('#pc-loading').remove();
+      const save = $('#pc-save'); save.href = url; save.hidden = false;
+      if (navigator.canShare && navigator.canShare({ files: [postcard.file] })) $('#pc-send').hidden = false;
+    } catch (e) { const l = $('#pc-loading'); if (l) l.textContent = "The postcard didn't come out. Try again in a moment."; }
+  }
+  function sendPostcard() {
+    if (!postcard || !navigator.share) return;
+    navigator.share({ files: [postcard.file], text: 'See you downtown. https://confluence-easton.netlify.app' }).catch(() => {});
+  }
+
   /* ---------- helpers ---------- */
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -368,6 +508,7 @@
     ${sponsorLine()}
     <div class="today-cols">
     <div class="tb">${skyBox()}</div>
+    <div class="tb">${riversBox()}</div>
     <div class="tb">${seasonBlock()}</div>
     <div class="tb"><div class="notice">We're just getting started, so you'll see a few <span class="example">Example</span> listings while the real ones come in. Run a business, make things or put on events? <a href="/join/">Get on the map, free</a>.</div></div>
     <div class="tb"><h2 class="title glow-pink">${wear(hello)}</h2><p class="subtitle">${esc(dayLabel(NOW.ymd).replace('Today · ', ''))} · Here's what's on downtown</p>
@@ -453,7 +594,7 @@
       <ol class="timeline">${g.stops.map((s, i) => { const p = P[s.place]; return `<li${i === last - 1 ? ' class="dead-tube"' : ''}>
         <span class="ring${i === last ? ' dead' : ''}">${i + 1}</span><span class="time glow-pink" style="padding-top:5px">${(() => { const v = toMin(s.at); return `${Math.floor(v / 60) % 12 || 12}:${String(v % 60).padStart(2, '0')}`; })()}</span>
         <div style="min-width:0"><button class="stop" type="button" data-place="${esc(p.id)}">${esc(p.name)}</button><p>${esc(s.note)}</p></div></li>`; }).join('')}</ol>
-      <button class="tube-btn" style="width:100%" type="button" data-route="${esc(g.id)}">Show the route</button>`;
+      <div class="btns"><button class="tube-btn" type="button" data-route="${esc(g.id)}">Show the route</button><button class="tube-btn off" type="button" data-postcard="${esc(g.id)}">Send as a postcard</button></div>`;
     }
     const day = guides.filter(g => g.when !== 'night'), night = guides.filter(g => g.when === 'night');
     return `<h2 class="title glow-pink">${wear("Day or night, Easton's yours")}</h2><p class="lede">Plans you can walk, from the first coffee to the last light on the river. Each one maps its own route.</p>
@@ -595,7 +736,8 @@
   function planSheet() {
     const mine = occurrences.filter(o => saved.has(o.key));
     sheet(`<h2 class="title glow-pink">${wear('My plan')}</h2>${mine.length ? mine.map(o => `<div class="day"><span class="rusttag">${esc(dayLabel(o.ymd).toUpperCase())}</span></div><div class="list">${evRow(o)}</div>`).join('')
-      : '<p class="empty">Nothing saved yet. Tap any event, then “Add to my plan,” and it’ll wait for you here. Your plan stays on this phone.</p>'}`);
+      : '<p class="empty">Nothing saved yet. Tap any event, then “Add to my plan,” and it’ll wait for you here. Your plan stays on this phone.</p>'}
+      ${mine.length ? '<div class="btns" style="margin-top:18px"><button class="tube-btn" type="button" id="makepostcard" style="width:100%">Make it a postcard</button></div>' : ''}`);
   }
 
   /* ---------- welcome ----------
@@ -720,6 +862,9 @@
     if (t.id === 'closecard') { S.sel = null; return renderMap(); }
     if (t.id === 'backguides') { S.guide = null; return render(); }
     if (t.id === 'planbtn') return planSheet();
+    if (t.id === 'makepostcard') return postcardSheet(planPostcardSpec());
+    if (d.postcard) return postcardSheet(guidePostcardSpec(d.postcard));
+    if (t.id === 'pc-send') return sendPostcard();
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#welcome')) closeWelcome(); else closeSheet(); } });
   document.addEventListener('input', e => {
@@ -732,6 +877,8 @@
   /* ---------- load ---------- */
   applyPhase();
   loadWeather();
+  loadRivers();
+  setInterval(loadRivers, 15 * 60000);
   setInterval(() => { applyPhase(); if (S.tab === 'today') refreshSky(); }, 60000);
   setInterval(loadWeather, 30 * 60000);
   let welcomed = false;
