@@ -225,65 +225,37 @@
      app's own pieces: the brick, the sign, a stamp and a postmark. */
   let postcard = null;
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  // Aerin's postcard (site/img/postcard.jpg): the brick and the sign on the left, a stamp and an empty postmark on the
+  // right. The app writes the date into the postmark and the plan on the message side.
   async function drawPostcard(spec) {
     await Promise.all(['900 40px Grandstander', '40px "Covered By Your Grace"'].map(f => document.fonts && document.fonts.load ? document.fonts.load(f) : null));
-    const [brick, logo] = await Promise.all([loadImg('/img/brick.jpg'), loadImg('/img/logo.png')]);
-    const W = 1500, H = 1000, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const card = await loadImg('/img/postcard.jpg');
+    const W = card.width, H = card.height, c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
-    const HEAD = '900 %spx Grandstander, sans-serif', HAND = '%spx "Covered By Your Grace", cursive';
+    g.drawImage(card, 0, 0);
     const font = (f, px) => f.replace('%s', px);
-    // card stock with a little grain
-    g.fillStyle = '#F2E1CC'; g.fillRect(0, 0, W, H);
-    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-    for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(90,60,40,${0.04 + rnd() * 0.05})`; g.fillRect(rnd() * W, rnd() * H, 1.6, 1.6); }
-    // the picture side: the brick, darkened, with the sign lit on it
-    const px = 40, py = 40, pw = 700, ph = 920;
-    g.save(); g.beginPath(); g.rect(px, py, pw, ph); g.clip();
-    const sc = Math.max(pw / brick.width, ph / brick.height);
-    g.drawImage(brick, px + (pw - brick.width * sc) / 2, py + (ph - brick.height * sc) / 2, brick.width * sc, brick.height * sc);
-    g.fillStyle = 'rgba(16,8,6,.6)'; g.fillRect(px, py, pw, ph);
-    g.textAlign = 'center'; g.fillStyle = '#F4E2CE';
-    g.font = font(HAND, 70); g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 10; g.fillText('Greetings from', px + pw / 2, 250);
-    g.save(); g.translate(px + pw / 2, 450); g.rotate(-0.035);
-    g.shadowColor = '#C42020'; g.shadowBlur = 46;
-    const lw = 610, lh = lw * logo.height / logo.width; g.drawImage(logo, -lw / 2, -lh / 2, lw, lh); g.restore();
-    g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 8;
-    g.font = font(HEAD, 30); g.fillStyle = '#F4E2CE';
-    g.fillText('D O W N T O W N   E A S T O N ,   P A', px + pw / 2, 650);
-    g.font = font(HEAD, 26); g.globalAlpha = .8; g.fillText('confluence-easton.netlify.app', px + pw / 2, 900); g.globalAlpha = 1;
+    const HEAD = '900 %spx Grandstander, sans-serif', HAND = '%spx "Covered By Your Grace", cursive';
+    // the postmark: town, date and year, inked into the empty circle
+    const mx = 1102, my = 237;
+    g.save(); g.translate(mx, my); g.rotate(-0.08); g.textAlign = 'center'; g.fillStyle = 'rgba(48,34,24,.72)';
+    g.font = font(HEAD, 17); g.fillText('EASTON PA', 0, -24);
+    g.font = font(HEAD, 30); g.fillText(spec.stampDate, 0, 10);
+    g.font = font(HEAD, 17); g.fillText(spec.stampYear, 0, 36);
     g.restore();
-    // the dividing line
-    g.strokeStyle = '#B89A7A'; g.lineWidth = 3; g.setLineDash([10, 10]); g.beginPath(); g.moveTo(800, 330); g.lineTo(800, 900); g.stroke(); g.setLineDash([]);
-    // the stamp: perforated edge, the star from the sign, EASTON
-    const sx = 1210, sy = 60, sw = 230, sh = 270;
-    g.fillStyle = '#FFF7EA'; g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 8; g.fillRect(sx, sy, sw, sh); g.shadowBlur = 0;
-    g.fillStyle = '#F2E1CC';
-    for (let x = sx; x <= sx + sw; x += 18) { g.beginPath(); g.arc(x, sy, 7, 0, 7); g.arc(x, sy + sh, 7, 0, 7); g.fill(); }
-    for (let y = sy; y <= sy + sh; y += 18) { g.beginPath(); g.arc(sx, y, 7, 0, 7); g.arc(sx + sw, y, 7, 0, 7); g.fill(); }
-    g.fillStyle = spec.stampColor || '#941818'; g.fillRect(sx + 18, sy + 18, sw - 36, sh - 36);
-    g.save(); g.translate(sx + sw / 2, sy + 108); g.fillStyle = '#F4E2CE'; g.beginPath();
-    for (let i = 0; i < 16; i++) { const r = i % 2 ? 16 : 46, a = i * Math.PI / 8 - Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
-    g.closePath(); g.fill(); g.restore();
-    g.fillStyle = '#F4E2CE'; g.textAlign = 'center'; g.font = font(HEAD, 38); g.fillText('EASTON', sx + sw / 2, sy + 200);
-    g.font = font(HEAD, 18); g.fillText('WHERE THE RIVERS MEET', sx + sw / 2, sy + 228);
-    // the postmark, over the stamp's corner
-    const mx = 1130, my = 250; g.strokeStyle = 'rgba(42,26,16,.55)'; g.fillStyle = 'rgba(42,26,16,.6)'; g.lineWidth = 4;
-    g.beginPath(); g.arc(mx, my, 92, 0, 7); g.stroke(); g.beginPath(); g.arc(mx, my, 70, 0, 7); g.stroke();
-    g.textAlign = 'center'; g.font = font(HEAD, 22); g.fillText('EASTON PA', mx, my - 22); g.font = font(HEAD, 34); g.fillText(spec.stampDate, mx, my + 14); g.font = font(HEAD, 20); g.fillText(spec.stampYear, mx, my + 44);
-    g.lineWidth = 4; for (let k = 0; k < 4; k++) { g.beginPath(); for (let x = 840; x <= 1030; x += 4) { const y = my - 45 + k * 30 + Math.sin(x / 16) * 7; x === 840 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); }
-    // the message: the plan, in the app's hand
-    g.textAlign = 'left'; g.fillStyle = '#2A1A10'; g.font = font(HAND, 58);
-    g.fillText(spec.title, 840, 420);
+    // the message side, in the app's hand
+    const X = 800, R = 1395;
     const fit = (text, maxW) => { let t = text; while (g.measureText(t).width > maxW && t.length > 4) t = t.slice(0, -2); return t === text ? t : t.trimEnd() + '…'; };
-    const shown = spec.stops.slice(0, 5);
+    g.textAlign = 'left'; g.fillStyle = '#2A1A10'; g.font = font(HAND, 54);
+    g.fillText(fit(spec.title, R - X), X, 420);
+    const shown = spec.stops.slice(0, 6), step = shown.length > 5 ? 70 : 78;
     shown.forEach((st, i) => {
-      const y = 500 + i * 76;
-      g.fillStyle = '#941818'; g.font = font(HEAD, 26); g.fillText(st.when, 840, y);
-      g.fillStyle = '#2A1A10'; g.font = font(HAND, 40); g.fillText(fit(st.what, 1440 - 1010), 1010, y + 2);
-      if (st.where) { g.fillStyle = '#7A5A3A'; g.font = font(HEAD, 17); g.fillText(fit(st.where.toUpperCase(), 1440 - 1010), 1012, y + 28); }
+      const y = 500 + i * step;
+      g.fillStyle = '#941818'; g.font = font(HEAD, 24); g.fillText(st.when, X, y);
+      g.fillStyle = '#2A1A10'; g.font = font(HAND, 38); g.fillText(fit(st.what, R - 960), 960, y + 2);
+      if (st.where) { g.fillStyle = '#7A5A3A'; g.font = font(HEAD, 16); g.fillText(fit(st.where.toUpperCase(), R - 962), 962, y + 26); }
     });
-    if (spec.stops.length > shown.length) { g.fillStyle = '#7A5A3A'; g.font = font(HAND, 34); g.fillText(`…and ${spec.stops.length - shown.length} more`, 1010, 500 + shown.length * 76); }
-    g.save(); g.translate(1110, 925); g.rotate(-0.05); g.fillStyle = '#941818'; g.font = font(HAND, 56); g.textAlign = 'center'; g.fillText(spec.signoff || 'See you downtown.', 0, 0); g.restore();
+    if (spec.stops.length > shown.length) { g.fillStyle = '#7A5A3A'; g.font = font(HAND, 32); g.fillText(`…and ${spec.stops.length - shown.length} more`, 960, 500 + shown.length * step); }
+    g.save(); g.translate(1100, 990); g.rotate(-0.05); g.fillStyle = '#941818'; g.font = font(HAND, 54); g.textAlign = 'center'; g.fillText(spec.signoff || 'See you downtown.', 0, 0); g.restore();
     return c;
   }
   const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

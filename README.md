@@ -139,7 +139,7 @@ Today has a card under the weather with the Delaware at Easton and the Lehigh at
 
 ## Postcards
 
-My plan has "Make it a postcard", and each Day & Night guide has "Send as a postcard". The app draws a postcard on the phone itself: the brick and the lit sign on the picture side; the plan, a stamp (EASTON, where the rivers meet) and a postmark with the date on the message side, signed "See you downtown." People can send it straight from the share sheet or save it. The drawing is `drawPostcard()` in `site/assets/app.js`; a `stampColor` and `signoff` can be passed in for seasonal or sponsored versions later.
+My plan has "Make it a postcard", and each Day & Night guide has "Send as a postcard". The app writes the plan onto Aerin's postcard (`site/img/postcard.jpg`: the brick and the sign on the left, a red star stamp and an empty postmark on the right): the date inked into the postmark, the day, each stop with its time and venue, signed "See you downtown." People can send it straight from the share sheet or save it. The drawing is `drawPostcard()` in `site/assets/app.js`; a `signoff` can be passed in, and a seasonal or sponsored card only needs a new image with the same layout.
 
 ## Polaroids
 
