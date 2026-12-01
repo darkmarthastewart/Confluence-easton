@@ -3,7 +3,8 @@
 //   GET  /api/stats  totals for the stats page (/stats/)
 // Nothing personal is kept: no cookies, no IP addresses, no device details. "Visitors" are counted by the app
 // itself sending n: 1 on a phone's first view of the day (it remembers the date in that phone's own storage).
-// Counts are kept per day in Netlify Blobs. Two visits landing in the same instant can, rarely, count as one,
+// Counts are kept per day in Netlify Blobs, read with strong consistency so each visit sees the last one's count.
+// Two visits landing in the very same instant can, rarely, count as one,
 // so treat the numbers as close, not exact.
 
 import { getStore } from '@netlify/blobs';
@@ -58,7 +59,7 @@ export async function stats(store, days = 90) {
   };
 }
 
-export default async (req, context, store = getStore('visits')) => {
+export default async (req, context, store = getStore({ name: 'visits', consistency: 'strong' })) => {
   const path = new URL(req.url).pathname;
   try {
     if (path.endsWith('/hit')) {
