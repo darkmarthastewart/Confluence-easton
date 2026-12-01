@@ -120,7 +120,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
         <li class="enamel"><b>Your events on the calendar</b><span>Shows, sales, classes, open studios. People save them to their plan and show up.</span></li>
         <li class="enamel"><b>A spot in Day &amp; Night guides</b><span>Date nights, kids' days and art walks send people from one stop to the next. Yours could be one of them.</span></li>
         <li class="enamel"><b>Creatives get hired</b><span>Photographers, designers, printers and musicians, listed right where local businesses go looking.</span></li>
-        <li class="enamel"><b>Artists get featured</b><span>Each week an artist gets the home screen, along with where to see or buy the work.</span></li>
+        <li class="enamel"><b>Artists get featured</b><span>Each month an artist gets the home screen, along with where to see or buy the work.</span></li>
       </ul>
 
       <h2>How it works</h2>
@@ -139,8 +139,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
           <legend>What are you listing?</legend>
           <div class="types">
             <label><input type="radio" name="listing_type" value="business" id="t-business" checked><span>Business</span></label>
-            <label><input type="radio" name="listing_type" value="creative" id="t-creative"><span>Creative service</span></label>
-            <label><input type="radio" name="listing_type" value="artist" id="t-artist"><span>Artist</span></label>
+            <label><input type="radio" name="listing_type" value="creative" id="t-creative"><span>Creative</span></label>
             <label><input type="radio" name="listing_type" value="event" id="t-event"><span>Event</span></label>
           </div>
         </fieldset>
@@ -160,13 +159,8 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
             </select>
           </div>
           <div class="field" data-for="creative">
-            <label for="f-services">What do you offer?</label>
-            <input type="text" id="f-services" name="services" maxlength="120" placeholder="Logos, menus, websites">
-            <small>A few short phrases, separated by commas.</small>
-          </div>
-          <div class="field" data-for="artist">
-            <label for="f-medium">Medium</label>
-            <input type="text" id="f-medium" name="medium" maxlength="80" placeholder="Printmaking, murals, jazz guitar…">
+            <label for="f-medium">What do you make or do?</label>
+            <input type="text" id="f-medium" name="medium" maxlength="80" placeholder="Painting, portraits, printmaking, jazz guitar…">
           </div>
           <div class="field" data-for="event">
             <div class="three">
@@ -192,7 +186,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
             <input type="text" id="f-address" name="address" maxlength="120" placeholder="325 Northampton St" autocomplete="street-address">
             <small id="s-address">Puts you on the map.</small>
           </div>
-          <div class="field" data-for="business creative">
+          <div class="field" data-for="business">
             <label for="f-hours">Hours</label>
             <textarea id="f-hours" name="hours" maxlength="300" placeholder="Mon closed&#10;Tue–Thu 11 AM–9 PM&#10;Fri–Sat 11 AM–11 PM&#10;Sun 10 AM–3 PM"></textarea>
             <small>Write them however's easiest. They're what light up your OPEN sign.</small>
@@ -202,10 +196,13 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
             <select id="f-price" name="price"><option value="">Doesn't apply</option><option>$</option><option>$$</option><option>$$$</option><option>$$$$</option></select>
           </div>
           <div class="field" data-for="creative">
-            <label for="f-rate">Starting rates</label>
-            <input type="text" id="f-rate" name="rate" maxlength="80" placeholder="From $175 a session">
+            <label class="check"><input type="checkbox" name="for_hire" value="yes" id="f-hire"><span>I'm available for hire: commissions, freelance work or gigs.</span></label>
           </div>
-          <div class="field" data-for="artist">
+          <div class="field" data-for="creative" id="rate-field">
+            <label for="f-rate">What you offer and starting rates</label>
+            <input type="text" id="f-rate" name="rate" maxlength="120" placeholder="Portraits from $175 a session">
+          </div>
+          <div class="field" data-for="creative">
             <label for="f-see">Where can people see or buy your work?</label>
             <input type="text" id="f-see" name="see_work" maxlength="140" placeholder="A shop, gallery, venue or website">
           </div>
@@ -223,7 +220,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
             <input type="file" id="f-photo" name="photo" accept="image/*">
             <small>Optional. Your storefront, your work or your face. Under 8 MB.</small>
           </div>
-          <label class="check" data-for="artist"><input type="checkbox" name="featured_interest" value="yes" id="f-feature"><span>I'd like to be considered as a featured artist on the home screen.</span></label>
+          <label class="check" data-for="creative"><input type="checkbox" name="featured_interest" value="yes" id="f-feature"><span>I'd like to be considered as a featured artist on the home screen.</span></label>
         </fieldset>
 
         <fieldset>
@@ -276,12 +273,11 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
   const form = document.forms.listing;
   const labels = {
     business:{name:'Business name', ph:'Your business', addr:'Street address', addrNote:'Puts you on the map.', desc:'Describe your business in a sentence or two', glow:'glow-pink'},
-    creative:{name:'Your name or studio name', ph:'Your studio', addr:'Studio address', addrNote:'Optional. Only if clients can visit you.', desc:'Describe what you do in a sentence or two', glow:'glow-teal'},
-    artist:{name:'Artist name', ph:'Your name', addr:'', addrNote:'', desc:'Tell people about your work in a sentence or two', glow:'glow-yellow'},
+    creative:{name:'Your name or studio name', ph:'Your name', addr:'Studio address', addrNote:'Optional. Only if people can visit you.', desc:'Tell people about your work in a sentence or two', glow:'glow-yellow'},
     event:{name:'Event name', ph:'Your event', addr:'Where is it?', addrNote:'Venue name and street address.', desc:'Describe the event in a sentence or two', glow:'glow-red'}
   };
   // which fields are required for each type
-  const required = {business:['f-category','f-address'], creative:['f-services'], artist:['f-medium'], event:['f-date','f-start','f-address']};
+  const required = {business:['f-category','f-address'], creative:['f-medium'], event:['f-date','f-start','f-address']};
   const allReq = [...new Set(Object.values(required).flat())];
   const type = () => form.listing_type.value;
 
@@ -306,9 +302,9 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     let sub = '', sign = '', meta = [];
     if (t==='business'){ sub = [v('category')||'Category', v('price')].filter(Boolean).join(' · '); sign = 'OPEN';
       if (v('address')) meta.push(['Address', v('address')]); if (v('hours')) meta.push(['Hours', v('hours')]); }
-    if (t==='creative'){ sub = v('services') ? v('services').split(',').map(s=>s.trim()).filter(Boolean).join(' · ') : 'What you offer';
-      if (v('rate')) meta.push(['Rates', v('rate')]); if (v('address')) meta.push(['Studio', v('address')]); }
-    if (t==='artist'){ sub = v('medium') || 'Medium'; if (v('see_work')) meta.push(['See the work', v('see_work')]); }
+    if (t==='creative'){ sub = v('medium') || 'What you make or do'; const hire = form.for_hire.checked; sign = hire ? 'FOR HIRE' : '';
+      $('#rate-field').hidden = !hire;
+      if (v('see_work')) meta.push(['See the work', v('see_work')]); if (hire && v('rate')) meta.push(['Rates', v('rate')]); if (v('address')) meta.push(['Studio', v('address')]); }
     if (t==='event'){ const d = v('event_date'); let when = '';
       if (d){ const dt = new Date(d+'T12:00:00'); when = dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}); }
       if (v('event_start')) when += (when?' · ':'') + fmtTime(v('event_start')) + (v('event_end')?'–'+fmtTime(v('event_end')):'');
@@ -323,7 +319,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     $('#desc-count').textContent = `${v('description').length} / 280`;
   }
   form.addEventListener('input', preview);
-  form.addEventListener('change', e => { if (e.target.name === 'listing_type') applyType(); });
+  form.addEventListener('change', e => { if (e.target.name === 'listing_type') applyType(); else preview(); });
   $('#f-photo').addEventListener('change', e => {
     const f = e.target.files[0], th = $('#pv-thumb');
     if (!f) { th.innerHTML = ''; preview(); return; }
@@ -331,7 +327,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     e.target.setCustomValidity('');
     const img = new Image(); img.alt = ''; img.src = URL.createObjectURL(f); th.innerHTML = ''; th.appendChild(img);
   });
-  const pre = location.hash.slice(1);
+  const pre = location.hash.slice(1) === 'artist' ? 'creative' : location.hash.slice(1);
   if (labels[pre]) form.listing_type.value = pre;
   if (pre) $('#form-title').scrollIntoView();
   applyType();

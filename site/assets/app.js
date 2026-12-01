@@ -375,10 +375,10 @@
   }
 
   function directory() {
-    const segs = [['businesses', 'Businesses'], ['creatives', 'Creatives'], ['artists', 'Artists']];
+    const segs = [['businesses', 'Businesses'], ['creatives', 'Creatives']];
     const q = S.q.trim().toLowerCase();
     const match = (...f) => !q || f.join(' ').toLowerCase().includes(q);
-    const ph = { businesses: 'Search shops, food, coffee', creatives: 'Search services, like logo or portraits', artists: 'Search artists or mediums' }[S.seg];
+    const ph = { businesses: 'Search shops, food, coffee', creatives: 'Search names or what they do, like portraits' }[S.seg];
     const none = '<p class="empty">Nobody by that name yet. Try another word.</p>';
     let body = '';
     if (S.seg === 'businesses') {
@@ -388,14 +388,22 @@
         match(p.name, p.sub, p.blurb)).sort((a, b) => a.name.localeCompare(b.name));
       body = `<div class="chips">${cats.map(([k, l]) => `<button class="chip" type="button" data-dircat="${k}" aria-pressed="${S.dirCat === k}">${l}</button>`).join('')}</div>
         <div class="list cols2">${list.length ? list.map(placeRow).join('') : none}</div>`;
-    } else if (S.seg === 'creatives') {
-      const list = places.filter(p => p.type === 'creative' && match(p.name, p.sub, p.blurb, (p.tags || []).join(' ')));
-      body = `<p class="lede" style="margin:0 0 6px">The photographers, designers, printers and players who make Easton look and sound like Easton. Hire local.</p>
-        <div class="list cols2">${list.length ? list.map(placeRow).join('') : none}</div>`;
     } else {
-      const list = artists.filter(a => match(a.name, a.medium, a.bio));
-      body = `<div class="stack" style="margin-top:8px">${list.length ? list.map(a => artistCard(a, false)).join('') : none}</div>
-        ${artists.some(a => a.source === 'ace') ? '<p class="empty" style="font-size:15px">Artists marked ACE are members of the <a href="https://www.eastonart.org/ace-artists" target="_blank" rel="noopener">Arts Community of Easton</a>. On the list? <a href="/join/#artist">Send your photos, links and a few words</a> to fill in your page.</p>' : ''}`;
+      // Creatives: artists and creative services in one place, filtered by what they do or whether they take paid work
+      const cats = [['all', 'All'], ['paint', 'Painters'], ['photo', 'Photographers'], ['make', 'Makers'], ['mixed', 'Mixed media'], ['hire', 'Available for hire']];
+      const fits = (a, c) => { const m = ((a.medium || '') + ' ' + (a.tags || []).join(' ')).toLowerCase();
+        return c === 'all' || (c === 'hire' ? !!a.hire
+          : c === 'paint' ? /paint|watercolor|oil|pastel|mural/.test(m)
+          : c === 'photo' ? /photo/.test(m)
+          : c === 'make' ? /ceramic|sculpt|print|resin|collag|wood|jewel|fiber|textile|glass|macrame/.test(m)
+          : /mixed|multidisciplin|illustrat|design/.test(m)); };
+      const people = artists.filter(a => fits(a, S.dirCat) && match(a.name, a.medium, a.bio));
+      const services = places.filter(p => p.type === 'creative' && fits({ ...p, medium: p.sub, hire: true }, S.dirCat) && match(p.name, p.sub, p.blurb, (p.tags || []).join(' ')));
+      body = `<div class="chips">${cats.map(([k, l]) => `<button class="chip" type="button" data-dircat="${k}" aria-pressed="${S.dirCat === k}">${l}</button>`).join('')}</div>
+        ${people.length ? `<div class="stack" style="margin-top:8px">${people.map(a => artistCard(a, false)).join('')}</div>` : ''}
+        ${services.length ? `<div class="list"${people.length ? ' style="margin-top:18px"' : ''}>${services.map(placeRow).join('')}</div>` : ''}
+        ${people.length || services.length ? '' : S.dirCat === 'hire' && !S.q.trim() ? '<p class="empty">Nobody has marked themselves available for hire yet. Creatives can do that on the <a href="/join/#creative">Get Listed form</a>.</p>' : none}
+        ${artists.some(a => a.source === 'ace') ? '<p class="empty" style="font-size:15px">Creatives marked ACE are members of the <a href="https://www.eastonart.org/ace-artists" target="_blank" rel="noopener">Arts Community of Easton</a>. On the list? <a href="/join/#creative">Send your photos, links and a few words</a> to fill in your page.</p>' : ''}`;
     }
     return `<h2 class="title glow-pink">${wear('Around town')}</h2>
       <div class="seg" role="group" aria-label="Directory section">${segs.map(([k, l]) => `<button class="enamel" type="button" data-seg="${k}" aria-pressed="${S.seg === k}">${l.toUpperCase()}</button>`).join('')}</div>
@@ -534,7 +542,7 @@
       ${(a.about || [a.bio]).map(t => `<p class="blurb" style="text-align:center">${esc(t)}</p>`).join('')}
       <dl class="meta">${a.see ? `<dt>See the work</dt><dd>${esc(a.see)}</dd>` : ''}
       ${a.url ? `<dt>Web</dt><dd><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.url.replace(/^https?:\/\/(www\.)?/, ''))}</a></dd>` : ''}</dl>
-      ${a.source === 'ace' ? `<p class="blurb" style="text-align:center">Listed from the <a href="https://www.eastonart.org/ace-artists" target="_blank" rel="noopener">ACE artist directory</a>. ${esc(a.name)}, is this you? <a href="/join/#artist">Send your photos, links and a few words</a> and we'll fill in your page.</p>` : ''}`);
+      ${a.source === 'ace' ? `<p class="blurb" style="text-align:center">Listed from the <a href="https://www.eastonart.org/ace-artists" target="_blank" rel="noopener">ACE artist directory</a>. ${esc(a.name)}, is this you? <a href="/join/#creative">Send your photos, links and a few words</a> and we'll fill in your page.</p>` : ''}`);
   }
   function planSheet() {
     const mine = occurrences.filter(o => saved.has(o.key));
@@ -627,7 +635,7 @@
     if (h === 'welcome') { if (!$('#welcome')) welcome('full'); return; }
     if (h === 'pick') return go('map', { pick: true, route: null, sel: null });
     if (h === 'directory-creatives') return go('directory', { seg: 'creatives', q: '' });
-    if (h === 'directory-artists') return go('directory', { seg: 'artists', q: '' });
+    if (h === 'directory-artists') return go('directory', { seg: 'creatives', q: '' });
     if (h === 'directory') return go('directory', { seg: 'businesses' });
     if (h === 'guides') return go('guides', { guide: null });
     if (TABS[h]) return go(h);
