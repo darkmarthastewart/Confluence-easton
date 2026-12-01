@@ -404,6 +404,37 @@
     navigator.share({ files: [postcard.file], text: postcard.text || 'See you downtown. Bring your camera, we\'re making a Polaroid. https://confluence-easton.netlify.app' }).catch(() => {});
   }
 
+  /* ---------- put it on your home screen ----------
+     A one-time tip, shown once someone has been looking around for a bit. Android and desktop Chrome get a real
+     Install button; iPhone gets the two taps to do it from Safari's share menu. Never shown once the app is already
+     on the home screen, or after it's been closed. */
+  let installPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
+  const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function homeScreenTip() {
+    if (standalone() || $('#a2hs') || $('#welcome') || $('#scrim')) return;
+    try { if (localStorage.getItem('confluence-a2hs')) return; } catch (e) { return; }
+    const ios = isIOS();
+    if (!ios && !installPrompt) return;
+    const el = document.createElement('aside');
+    el.className = 'a2hs enamel'; el.id = 'a2hs'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Put Confluence Easton on your home screen');
+    el.innerHTML = `<button class="a2hs-x" type="button" id="a2hs-close" aria-label="No thanks">×</button>
+      <img src="/icon-192.png" alt="" width="52" height="52">
+      <div><b>Keep Easton in your pocket</b>
+        <p>${ios ? 'Tap <span class="a2hs-share" aria-label="the Share button">Share <svg viewBox="0 0 16 20" width="13" height="16" aria-hidden="true"><path d="M8 1v12M3.5 5.5 8 1l4.5 4.5M2 9v9h12V9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>, then <b>Add to Home Screen</b>. It opens like an app, no download.'
+          : 'Put it on your home screen. It opens like an app, no download.'}</p>
+        ${ios ? '' : '<button class="tube-btn" type="button" id="a2hs-install">Add it</button>'}</div>`;
+    document.querySelector('.app').appendChild(el);
+  }
+  function closeHomeScreenTip(done) {
+    const el = $('#a2hs'); if (el) el.remove();
+    try { localStorage.setItem('confluence-a2hs', done ? 'added' : 'no-thanks'); } catch (e) {}
+  }
+  // after a minute of looking around, or after opening a few things
+  let sheetsOpened = 0;
+  setTimeout(homeScreenTip, 60000);
+
   /* ---------- helpers ---------- */
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -602,7 +633,7 @@
     <div class="tb">${artistBlock()}</div>
     ${TO.featured ? `<div class="tb">${featuredBusinessBlock()}</div>` : ''}
     ${openNow.length ? `<div class="tb"><div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div></div>` : ''}
-    <div class="tb"><p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p></div>
+    <div class="tb"><p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a></p></div>
     </div>
     ${MAKERS}`;
   }
@@ -758,6 +789,7 @@
   }
   let trackedTab = null;
   function sheet(html) {
+    if (++sheetsOpened === 3) setTimeout(homeScreenTip, 1500);
     $('#sheetroot').innerHTML = `<div class="scrim" id="scrim"><div class="sheet enamel" role="dialog" aria-modal="true"><div class="grab"></div><button class="sheet-close" type="button" id="sheetclose" aria-label="Close">×</button>${html}</div></div>`;
     const f = $('#sheetroot .sheet button, #sheetroot .sheet a'); f && f.focus({ preventScroll: true });
   }
@@ -946,6 +978,8 @@
     if (t.id === 'makepostcard') return postcardSheet(planPostcardSpec());
     if (d.postcard) return postcardSheet(guidePostcardSpec(d.postcard));
     if (t.id === 'sheetclose' || t.id === 'pc-done') return closeSheet();
+    if (t.id === 'a2hs-close') return closeHomeScreenTip(false);
+    if (t.id === 'a2hs-install' && installPrompt) { installPrompt.prompt(); installPrompt.userChoice.then(c => closeHomeScreenTip(c && c.outcome === 'accepted')).catch(() => closeHomeScreenTip(false)); installPrompt = null; return; }
     if (t.id === 'pc-send') return sendPostcard();
     if (d.polaroidEv) return pickPhoto(eventPolaroidSpec(d.polaroidEv));
     if (d.polaroidPlace) return pickPhoto(placePolaroidSpec(d.polaroidPlace));

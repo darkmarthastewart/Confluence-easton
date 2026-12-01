@@ -484,3 +484,14 @@ html[data-season="christmas"] .season .headliner{margin-top:70px}
 .mancha{margin:36px auto 8px;text-align:center}
 .mancha img{display:block;width:170px;height:auto;margin:0 auto;transform:rotate(-2deg);opacity:.92;filter:drop-shadow(0 0 1px rgba(255,255,255,.25))}
 .mancha figcaption{font-family:var(--hand);font-size:24px;color:rgba(246,242,232,.9);margin-top:10px;transform:rotate(-1.5deg);text-shadow:0 0 1px rgba(255,255,255,.35),1px 1px 0 rgba(0,0,0,.25);letter-spacing:.02em}
+
+/* the home-screen tip: a paper note above the tab bar */
+.a2hs{position:absolute;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom, 0px));z-index:1500;display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start;padding:16px 40px 14px 14px;color:var(--ink);box-shadow:0 10px 26px rgba(0,0,0,.55);animation:up .25s ease-out;max-width:520px;margin:0 auto}
+.a2hs img{border-radius:12px;display:block}
+.a2hs b{font-family:var(--head);font-weight:900;font-size:17px;color:#2A1A10}
+.a2hs p{margin:4px 0 0;font-size:17px;line-height:1.3;color:#2A1A10}
+.a2hs p b{font-size:15px}
+.a2hs .tube-btn{margin-top:10px;min-height:42px;padding:0 20px;font-size:12px}
+.a2hs-share{white-space:nowrap;font-family:var(--head);font-weight:900;font-size:15px;color:#941818}
+.a2hs-share svg{vertical-align:-2px;margin-left:2px}
+.a2hs-x{position:absolute;top:4px;right:6px;width:40px;height:40px;border:0;background:none;font-family:var(--head);font-weight:900;font-size:26px;color:#2A1A10;opacity:.7;cursor:pointer}

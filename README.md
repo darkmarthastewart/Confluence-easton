@@ -144,3 +144,7 @@ My plan has "Make it a postcard", and each Day & Night guide has "Send as a post
 ## Polaroids
 
 Every event and place page has "Make a Polaroid". It opens the phone's camera or photo library; the app puts the photo in one of Aerin's five aged Polaroid frames (`site/img/polaroid/frame-1.png` to `frame-5.png`, each with its own Confluence Easton stamp), writes what it was, where and the date on the frame clear of the stamp, and lays it on the brick, then offers Send it, Save it and Another frame. Each frame's photo window and caption spot are listed in `FRAMES` in `site/assets/app.js`; a new frame needs only its file and those numbers. It's all drawn on the phone (`drawPolaroid()` in `site/assets/app.js`); the photo is never uploaded. Postcards now invite people to bring a camera, so a postcard sent ends in a Polaroid shared. Polaroids made are counted on the stats page by event or place (no photos are counted, only that one was made).
+
+## Home screen and privacy
+
+After a minute in the app, or after opening three things, a one-time paper note suggests putting Confluence Easton on the home screen: an Add it button on Android and desktop Chrome, and the Share → Add to Home Screen taps on iPhone. It never shows once the app is on the home screen or after it's closed (`confluence-a2hs` in the phone's storage). `/privacy/` says in plain words what the app keeps and doesn't; it's linked from Today, Get Listed, Takeovers and the stats page. Update its date when anything it describes changes.
