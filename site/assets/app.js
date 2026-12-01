@@ -276,7 +276,7 @@
 
   /* ---------- takeovers ---------- */
   // Paid and traded spots, always labeled: a business each week, an artist each month, and seasons (Christmas) with vendor spots.
-  let TO = { season: null, artist: null, business: null, featured: null, data: null };
+  let TO = { season: null, artist: null, business: null, featured: null, sponsor: null, data: null };
   const mondayOf = ymd => addDays(ymd, -((dowOf(ymd) + 6) % 7));
   const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function pickTakeovers(data, keep) {
@@ -286,7 +286,8 @@
     const artist = (data.artists || []).filter(keep).find(x => x.month === month && artists.some(a => a.id === x.artist)) || null;
     const business = (data.businesses || []).filter(keep).find(x => x.weekOf === week && P[x.place]) || null;
     const featured = (data.featuredBusinesses || []).filter(keep).find(x => P[x.place] && (!x.from || NOW.ymd >= x.from) && (!x.until || NOW.ymd <= x.until)) || null;
-    return { season, artist, business, featured, data };
+    const sp = data.sponsor, sponsor = sp && sp.name && (!sp.from || NOW.ymd >= sp.from) && (!sp.until || NOW.ymd <= sp.until) ? sp : null;
+    return { season, artist, business, featured, sponsor, data };
   }
   const takeoverTag = '<span class="to-tag">Takeover</span>';
   // winter pieces: Aerin's own vintage holiday collage stickers (img/winter). Sheet music and a snowflake on the season sign;
@@ -323,6 +324,14 @@
         <span class="foot">${o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : ''}${p.example ? '<span class="example">Example</span>' : ''}</span>
       </button>`;
   }
+  // the presenting sponsor, under the sign on Today. Until someone takes it, the open spot links to sponsoring.
+  function sponsorLine() {
+    const sp = TO.sponsor;
+    if (!sp) return '<a class="presented open" href="/takeovers/#sponsor"><span class="by">Presented by</span><span class="who">your name here?</span></a>';
+    const inner = `<span class="by">Presented by</span><span class="who">${esc(sp.name)}</span>`;
+    if (sp.place && P[sp.place]) return `<button class="presented" type="button" data-place="${esc(sp.place)}">${inner}</button>`;
+    return sp.url ? `<a class="presented" href="${esc(sp.url)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="presented">${inner}</div>`;
+  }
   // the featured business, next to the featured artist on Today
   function featuredBusinessBlock() {
     const f = TO.featured; if (!f) return '';
@@ -356,6 +365,7 @@
     const openNow = places.filter(p => (p.type === 'food' || p.type === 'shop') && openState(p)?.open).slice(0, 4);
     // wrapped in blocks so a wide screen (iPad) can set them in two columns without splitting one in half
     return `${heroSign()}
+    ${sponsorLine()}
     <div class="today-cols">
     <div class="tb">${skyBox()}</div>
     <div class="tb">${seasonBlock()}</div>

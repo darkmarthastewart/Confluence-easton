@@ -438,3 +438,10 @@ html[data-season="christmas"] .season .headliner{margin-top:70px}
 .biz-initials{display:grid;place-items:center;font-family:var(--head);font-weight:900;font-size:34px;color:var(--wine)}
 .plaque.has-logo{background:transparent;border:0;padding:0}
 .plaque.has-logo img{width:100%;height:100%;object-fit:contain}
+
+/* the presenting sponsor line under the sign on Today */
+.presented{display:flex;flex-direction:column;align-items:center;gap:2px;margin:10px auto 18px;width:max-content;max-width:100%;background:none;border:0;padding:4px 10px;text-decoration:none;color:#F4E2CE;cursor:pointer;text-align:center}
+.presented .by{font-family:var(--head);font-weight:900;font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.75}
+.presented .who{font-family:var(--head);font-weight:900;font-size:20px;line-height:1.1;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+.presented.open .who{font-family:var(--hand);font-weight:400;font-size:22px;opacity:.8;border-bottom:1.5px dashed rgba(244,226,206,.6)}
+.presented.open:hover .who,.presented.open:focus-visible .who{opacity:1}

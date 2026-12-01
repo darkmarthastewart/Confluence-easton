@@ -1,5 +1,5 @@
 {
-  "_how": "Prices: a number shows as $N on the booking page; null shows 'Ask about pricing'. vendorEarly gives a lower vendor price until its date. foundingNote shows under the prices while set. Weeks run Monday to Sunday (weekOf is a Monday). Months are YYYY-MM. A season's headliner (name, when, hours, place, desc, url) shows as the big card under the season sign. An artist entry with a title shows that heading instead of the month's 'artist takeover · Trade'. featuredBusinesses: a business shown next to the featured artist on Today, from its 'from' date until its 'until' date (leave 'until' out to keep it up); 'note' is the line under its name.",
+  "_how": "Prices: a number shows as $N on the booking page; null shows 'Ask about pricing'. vendorEarly gives a lower vendor price until its date. foundingNote shows under the prices while set. Weeks run Monday to Sunday (weekOf is a Monday). Months are YYYY-MM. A season's headliner (name, when, hours, place, desc, url) shows as the big card under the season sign. An artist entry with a title shows that heading instead of the month's 'artist takeover · Trade'. featuredBusinesses: a business shown next to the featured artist on Today, from its 'from' date until its 'until' date (leave 'until' out to keep it up); 'note' is the line under its name. sponsor: the presenting sponsor shown under the sign on Today ({name, url, place, from, until}); null leaves the spot open, with a link to sponsor it. prices.sponsorYear: the yearly price (null shows 'Ask about pricing').",
   "prices": {
     "businessWeek": 75,
     "vendorSpot": 99,
@@ -7,7 +7,8 @@
       "price": 79,
       "by": "2026-11-15"
     },
-    "foundingNote": "Founding prices. Book now and keep your rate for a year, even after prices go up."
+    "foundingNote": "Founding prices. Book now and keep your rate for a year, even after prices go up.",
+    "sponsorYear": null
   },
   "businessesPerMonth": 4,
   "seasons": [
@@ -64,5 +65,6 @@
       "title": "Featured business",
       "note": "Where this app was made, one table at a time."
     }
-  ]
+  ],
+  "sponsor": null
 }

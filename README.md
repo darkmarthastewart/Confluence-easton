@@ -124,3 +124,7 @@ Events come in automatically from three public calendars: the Easton Main Street
 ## Creatives
 
 Town has two sections: Businesses and Creatives. Creatives holds artists and creative services together (artists from `site/data/artists.json`, plus any place with `"type": "creative"`), with filters for Painters, Photographers, Makers, Mixed media and Available for hire. A creative is "available for hire" when their entry has `"hire": true`; they choose it with the checkbox on the Get Listed form, where Creative is one option (the old Artist and Creative service options were merged; `/join/#artist` still opens it).
+
+## Presenting sponsor
+
+Under the sign on Today there's a "Presented by" line. Until someone sponsors the app it reads "your name here?" and links to the sponsor card on `/takeovers/#sponsor`, where it can be requested like any takeover. To fill it, set `sponsor` in `site/data/takeovers.json`, for example `{"name": "Terra Cafe", "place": "terra-cafe", "from": "2027-01-01", "until": "2027-12-31"}` (`place` links to their listing; or give `url` for a website). Set `prices.sponsorYear` to show a price; null shows "Ask about pricing".
