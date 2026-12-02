@@ -543,3 +543,11 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
   .bf-post{flex:1 1 0}
   .bf-dots{display:none}
 }
+
+/* the sticky note under Open right now, asking open businesses to send their hours. It pops onto the wall once. */
+.opennote{display:block;position:relative;max-width:300px;margin:18px 0 6px auto;padding:16px 16px 14px;background:#F6D86B;color:#2A1A10;text-decoration:none;
+  transform:rotate(2.5deg);box-shadow:0 8px 16px rgba(0,0,0,.4);font-family:var(--hand);font-size:18px;line-height:1.25;animation:notepop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:.6s}
+.opennote::before{content:"";position:absolute;left:50%;top:-9px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#E8574A,#941818 70%);box-shadow:0 2px 3px rgba(0,0,0,.45)}
+.opennote b{display:block;font-family:var(--head);font-weight:900;font-size:16px;line-height:1.15;margin-bottom:4px}
+.opennote span{display:block;margin-top:8px;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#941818}
+@keyframes notepop{0%{opacity:0;transform:rotate(-8deg) scale(.6)}100%{opacity:1;transform:rotate(2.5deg) scale(1)}}

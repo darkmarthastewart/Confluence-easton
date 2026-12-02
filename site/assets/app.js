@@ -655,7 +655,8 @@
     ${guides.length ? `<div class="tb"><div class="sec">Make a day of it <a href="#guides">See all</a></div><div class="hcards">${guides.map(guideCard).join('')}</div></div>` : ''}
     <div class="tb">${artistBlock()}</div>
     ${TO.featured ? `<div class="tb tb-wide">${featuredBusinessBlock()}</div>` : ''}
-    ${openNow.length ? `<div class="tb"><div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div></div>` : ''}
+    <div class="tb"><div class="sec">Open right now <a href="#directory">Around town</a></div>${openNow.length ? `<div class="list">${openNow.map(placeRow).join('')}</div>` : ''}
+      <a class="opennote" href="/join/#business"><b>${esc(T('Open right now and not on this list?'))}</b>${esc(T('Tell us your hours and your OPEN sign lights up here.'))}<span>${esc(T('Add your hours →'))}</span></a></div>
     <div class="tb"><p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a></p></div>
     </div>
     ${MAKERS}`;
