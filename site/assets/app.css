@@ -299,7 +299,7 @@ html[data-phase="day"] .hero .hero-script{color:var(--sc-red);-webkit-text-strok
 .gcard .m{color:var(--soft)}
 .hcards .gcard:nth-child(odd),.gridguides .gcard:nth-child(4n+1),.gridguides .gcard:nth-child(4n+4){transform:rotate(-1.6deg)}
 .hcards .gcard:nth-child(even),.gridguides .gcard:nth-child(4n+2),.gridguides .gcard:nth-child(4n+3){transform:rotate(1.4deg)}
-.hcards{padding-top:14px}
+.hcards{padding-top:22px}
 .gridguides{gap:18px 14px;padding-top:10px}
 
 /* everything else that used the neon script */

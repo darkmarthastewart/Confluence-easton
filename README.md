@@ -168,3 +168,7 @@ Listings sent through Get Listed (and takeover requests) no longer need to be do
 **One-time setup:** in Netlify, Site configuration → Environment variables, add `ADMIN_PASSWORD` with a password only you know, then redeploy. Until it's set, /admin/ says so and nothing private is shown.
 
 Listings sent before this went live are in `site/data` already; to move one of those to /admin/ control, nothing is needed: publishing a business with the same name from /admin/ updates it.
+
+## Tape
+
+Every paper scrap (`.enamel`, `.tin`, `.shoppe`) gets a strip of real tape across its top edge, sitting a little over half on the paper. `site/assets/tape.js` deals the strips in page order from a deck of nine (`site/img/tape`: cream-yellow, grey, orange, grid, mustard, white, chartreuse, yellowed, orange), ordered so neighbours never match and look-alikes stay apart; each has its own tilt, length and spot (the `[data-tape]` rules in `site/assets/base.css`). To add a colour, cut it to a PNG with a transparent background, add it to the deck in base.css and raise `DECK` in tape.js.
