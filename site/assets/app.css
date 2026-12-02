@@ -509,3 +509,6 @@ html[data-season="christmas"] .season .headliner{margin-top:96px;margin-bottom:4
 @keyframes sputter{0%,31%,34%,36%,72%,75%,100%{opacity:1}32%,35%{opacity:.18}73%{opacity:.35}74%{opacity:.85}}
 .sputter{animation:sputter 4.6s infinite steps(1)}
 html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:none}
+
+/* the season sign keeps its words clear of the stickers on either side, in any language */
+.season-name{padding-left:34px;padding-right:50px}

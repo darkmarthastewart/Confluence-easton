@@ -150,3 +150,9 @@ Every event and place page has "Make a Polaroid". It opens the phone's camera or
 ## Home screen and privacy
 
 After a minute in the app, or after opening three things, a one-time paper note suggests putting Confluence Easton on the home screen: an Add it button on Android and desktop Chrome, and the Share → Add to Home Screen taps on iPhone. It never shows once the app is on the home screen or after it's closed (`confluence-a2hs` in the phone's storage). `/privacy/` says in plain words what the app keeps and doesn't; it's linked from Today, Get Listed, Takeovers and the stats page. Update its date when anything it describes changes.
+
+## English and Spanish
+
+Every page can be read in English or Spanish. The **EN / ES** switch is in the app's top bar, on the welcome screen and at the top of Get Listed, Takeovers, Thanks and Privacy. The first visit follows the phone's language; after that the choice is remembered (`confluence-lang` in the phone's storage). `site/assets/i18n.js` holds the Spanish and swaps the text as each screen appears: buttons, labels, headings, help text, placeholders, alt text, dates and times ("Jue 3 dic", "7:30 p.m."), weather, river levels, the guides, Winter Village and the featured artist's bio, and the words drawn on postcards and Polaroids. Names of businesses, artists and places stay as they are, and so do events that come in from the outside calendars (they arrive in English). Forms still send their answers to Netlify with the same field names, so submissions look the same either way.
+
+**Adding or changing English text:** add the same words with their Spanish to `ES` in `site/assets/i18n.js`, or the Spanish page shows them in English. Text with dates, times or numbers is handled by the patterns below the dictionary. The Spanish uses a friendly *tú* for Easton's Puerto Rican and Dominican neighbors; have a native speaker read it before announcing it.

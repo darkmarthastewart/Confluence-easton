@@ -158,3 +158,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .wordmark-logo{display:block;height:36px;width:auto;filter:drop-shadow(0 0 3px rgba(196,32,32,.9)) drop-shadow(0 0 10px rgba(196,32,32,.55))}
 html[data-phase="day"] .wordmark-logo{filter:drop-shadow(2px 3px 0 rgba(0,0,0,.35))}
 .top .wordmark-logo,.page > .wordmark .wordmark-logo{height:46px}
+
+/* English / Spanish switch */
+.lang-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:36px;padding:0 10px;border:2px solid var(--dead-line);border-radius:20px;background:rgba(20,10,8,.35);color:#F4E2CE;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.14em;cursor:pointer}
+.lang-toggle:hover,.lang-toggle:focus-visible{border-color:#F4E2CE}
+.lang-corner{position:absolute;top:max(28px, env(safe-area-inset-top, 0px));right:max(16px, env(safe-area-inset-right, 0px));z-index:5}
+.wel-lang{position:absolute;top:calc(14px + env(safe-area-inset-top, 0px));left:max(14px, env(safe-area-inset-left, 0px));z-index:3}
+.top-right{display:flex;align-items:center;gap:12px}

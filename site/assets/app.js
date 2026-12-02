@@ -237,31 +237,31 @@
     const HEAD = '900 %spx Grandstander, sans-serif', HAND = '%spx "Covered By Your Grace", cursive';
     // the picture side: the same words as before, around the sign on the brick
     g.save(); g.textAlign = 'center'; g.fillStyle = '#F4E2CE'; g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 12;
-    g.font = font(HAND, 74); g.fillText('Greetings from', 380, 385);
-    g.font = font(HEAD, 30); g.fillText('D O W N T O W N   E A S T O N ,   P A', 380, 680);
+    g.font = font(HAND, 74); g.fillText(T('Greetings from'), 380, 385);
+    g.font = font(HEAD, 30); g.fillText(T('D O W N T O W N   E A S T O N ,   P A'), 380, 680);
     g.globalAlpha = .85; g.font = font(HEAD, 24); g.fillText('confluence-easton.netlify.app', 380, 990);
     g.restore();
     // the postmark: town, date and year, inked into the empty circle
     const mx = 1102, my = 237;
     g.save(); g.translate(mx, my); g.rotate(-0.08); g.textAlign = 'center'; g.fillStyle = 'rgba(48,34,24,.72)';
     g.font = font(HEAD, 17); g.fillText('EASTON PA', 0, -24);
-    g.font = font(HEAD, 30); g.fillText(spec.stampDate, 0, 10);
+    g.font = font(HEAD, 30); g.fillText(T(spec.stampDate), 0, 10);
     g.font = font(HEAD, 17); g.fillText(spec.stampYear, 0, 36);
     g.restore();
     // the message side, in the app's hand
     const X = 800, R = 1395;
     const fit = (text, maxW) => { let t = text; while (g.measureText(t).width > maxW && t.length > 4) t = t.slice(0, -2); return t === text ? t : t.trimEnd() + '…'; };
     g.textAlign = 'left'; g.fillStyle = '#2A1A10'; g.font = font(HAND, 54);
-    g.fillText(fit(spec.title, R - X), X, 420);
+    g.fillText(fit(T(spec.title), R - X), X, 420);
     const shown = spec.stops.slice(0, 6), step = shown.length > 5 ? 70 : 78;
     shown.forEach((st, i) => {
       const y = 500 + i * step;
-      g.fillStyle = '#941818'; g.font = font(HEAD, 24); g.fillText(st.when, X, y);
+      g.fillStyle = '#941818'; g.font = font(HEAD, 24); g.fillText(T(st.when), X, y);
       g.fillStyle = '#2A1A10'; g.font = font(HAND, 38); g.fillText(fit(st.what, R - 960), 960, y + 2);
       if (st.where) { g.fillStyle = '#7A5A3A'; g.font = font(HEAD, 16); g.fillText(fit(st.where.toUpperCase(), R - 962), 962, y + 26); }
     });
     if (spec.stops.length > shown.length) { g.fillStyle = '#7A5A3A'; g.font = font(HAND, 32); g.fillText(`…and ${spec.stops.length - shown.length} more`, 960, 500 + shown.length * step); }
-    g.save(); g.translate(1100, 990); g.rotate(-0.05); g.fillStyle = '#941818'; g.font = font(HAND, 54); g.textAlign = 'center'; g.fillText(spec.signoff || 'See you downtown.', 0, 0); g.restore();
+    g.save(); g.translate(1100, 990); g.rotate(-0.05); g.fillStyle = '#941818'; g.font = font(HAND, 54); g.textAlign = 'center'; g.fillText(T(spec.signoff || 'See you downtown.'), 0, 0); g.restore();
     return c;
   }
   const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -325,6 +325,7 @@
   let frameIndex = Math.floor(Math.random() * FRAMES.length);
   async function drawPolaroid(spec, file) {
     await Promise.all(['900 40px Grandstander', '40px "Covered By Your Grace"'].map(f => document.fonts && document.fonts.load ? document.fonts.load(f) : null));
+    spec = { ...spec, line: T(spec.line) };
     const fr = FRAMES[frameIndex % FRAMES.length];
     const url = URL.createObjectURL(file);
     const [photo, frame, brick] = await Promise.all([loadImg(url), loadImg(fr.src), loadImg('/img/brick.jpg')]);
@@ -382,7 +383,7 @@
       const canvas = await drawPolaroid(spec, file);
       const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
       const url = URL.createObjectURL(blob);
-      postcard = { blob, file: new File([blob], 'easton-polaroid.jpg', { type: 'image/jpeg' }), text: `${spec.title}, ${spec.line}. Found it on Confluence Easton: https://confluence-easton.netlify.app` };
+      postcard = { blob, file: new File([blob], 'easton-polaroid.jpg', { type: 'image/jpeg' }), text: (window.I18N && I18N.lang === 'es') ? `${spec.title}, ${T(spec.line)}. Lo encontré en Confluence Easton: https://confluence-easton.netlify.app` : `${spec.title}, ${spec.line}. Found it on Confluence Easton: https://confluence-easton.netlify.app` };
       const img = $('#pc-img'); if (!img) return;
       img.src = url; img.hidden = false; $('#pc-loading').remove();
       const save = $('#pc-save'); save.href = url; save.hidden = false;
@@ -401,7 +402,7 @@
   }
   function sendPostcard() {
     if (!postcard || !navigator.share) return;
-    navigator.share({ files: [postcard.file], text: postcard.text || 'See you downtown. Bring your camera, we\'re making a Polaroid. https://confluence-easton.netlify.app' }).catch(() => {});
+    navigator.share({ files: [postcard.file], text: postcard.text || ((window.I18N && I18N.lang === 'es') ? 'Nos vemos en el centro. Trae la cámara, vamos a hacer una Polaroid. https://confluence-easton.netlify.app' : 'See you downtown. Bring your camera, we\'re making a Polaroid. https://confluence-easton.netlify.app') }).catch(() => {});
   }
 
   /* ---------- put it on your home screen ----------
@@ -436,6 +437,7 @@
   setTimeout(homeScreenTip, 60000);
 
   /* ---------- helpers ---------- */
+  const T = s => (window.I18N ? I18N.t(s) : s);   // Spanish when it's chosen (site/assets/i18n.js)
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const initials = n => n.replace(/&/g, '').split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
@@ -448,6 +450,7 @@
   // Old neon: in a lit word, one tube may be burned out and another may flicker.
   // Seeded from the text, so a word always wears the same way.
   function wear(text, seed = 0) {
+    text = T(text);
     const chars = [...String(text)];
     const letters = chars.map((c, i) => /[A-Za-z]/.test(c) && i > 0 ? i : -1).filter(i => i >= 0);
     if (letters.length < 3) return esc(text);
@@ -871,6 +874,7 @@
         <text class="t-del" x="126" y="-262" transform="rotate(70 126 -262)">Delaware</text>
         <text class="t-leh" x="-188" y="-124" transform="rotate(8 -188 -124)">Lehigh</text>
       </svg></div>
+      <div class="wel-lang" data-lang-slot></div>
       <div class="wel-main">
         <img class="wel-logo" src="/img/logo.png" alt="Confluence Easton" width="1200" height="361">
         <div class="motto">Where the city comes together.</div>
@@ -879,6 +883,8 @@
       </div>
       <div class="foot">EVENTS · PLACES · CREATIVES · ARTISTS · YOU</div>`;
     document.querySelector('.app').appendChild(el);
+    const ls = el.querySelector('[data-lang-slot]');
+    if (ls && window.I18N) { ls.removeAttribute('data-lang-slot'); ls.appendChild(I18N.toggleButton()); }
     // the rivers meet wherever the sign lands
     const place = () => {
       const logo = el.querySelector('.wel-logo'); if (!logo || !el.isConnected) return;

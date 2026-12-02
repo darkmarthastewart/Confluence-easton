@@ -1,0 +1,416 @@
+/* Confluence Easton in English or Spanish.
+   The pages are written in English. When Spanish is chosen, this swaps every piece of text a person sees or hears
+   (text, placeholders, alt text, labels) for its Spanish, as each screen appears. Names of businesses, artists and
+   events from outside calendars stay as they are. The choice is remembered on the phone; the first visit follows the
+   phone's language. Spanish written for Easton's Puerto Rican and Dominican neighbors, in a friendly "tú". */
+(function () {
+  'use strict';
+  let lang = 'en';
+  try {
+    const saved = localStorage.getItem('confluence-lang');
+    lang = saved === 'es' || saved === 'en' ? saved : ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en';
+  } catch (e) {}
+  document.documentElement.lang = lang;
+
+  /* ---------- the dictionary: English as written in the app -> Spanish ---------- */
+  const ES = {
+    // top bar, tabs, welcome
+    'GET LISTED': 'ANÚNCIATE', 'MY PLAN': 'MI PLAN', 'Today': 'Hoy', 'Events': 'Eventos', 'Map': 'Mapa', 'Town': 'Ciudad', 'Day/Night': 'Día/Noche',
+    'TODAY': 'HOY', 'EVENTS': 'EVENTOS', 'MAP': 'MAPA', 'TOWN': 'CIUDAD', 'DAY/NIGHT': 'DÍA/NOCHE', 'Sections': 'Secciones',
+    'Where the city comes together.': 'Donde la ciudad se junta.', 'Downtown Easton, PA': 'Centro de Easton, PA', 'Come on in': 'Pasa adelante',
+    'EVENTS · PLACES · CREATIVES · ARTISTS · YOU': 'EVENTOS · LUGARES · CREATIVOS · ARTISTAS · TÚ',
+    'Welcome to Confluence Easton': 'Bienvenido a Confluence Easton', 'Lighting up Easton…': 'Encendiendo Easton…',
+    "We couldn't load Easton just now. Check your connection and try again.": 'No pudimos cargar Easton ahora mismo. Revisa tu conexión y vuelve a intentarlo.',
+    'Presented by': 'Presentado por', 'your name here?': '¿tu nombre aquí?', 'Close': 'Cerrar', 'Done': 'Listo',
+    // sky and weather
+    'Dawn': 'Amanecer', 'Daylight': 'De día', 'Golden hour': 'Hora dorada', 'Blue hour': 'Hora azul', 'Night': 'De noche',
+    'Sky and weather over Easton': 'El cielo y el tiempo en Easton', 'Weather from the': 'El tiempo, del', 'National Weather Service': 'Servicio Nacional de Meteorología',
+    'Sunny': 'Soleado', 'Mostly Sunny': 'Mayormente soleado', 'Partly Sunny': 'Parcialmente soleado', 'Clear': 'Despejado', 'Mostly Clear': 'Mayormente despejado',
+    'Partly Cloudy': 'Parcialmente nublado', 'Mostly Cloudy': 'Mayormente nublado', 'Cloudy': 'Nublado', 'Overcast': 'Cubierto', 'Fog': 'Neblina', 'Patchy Fog': 'Neblina dispersa', 'Areas Of Fog': 'Neblina en algunas zonas',
+    'Rain': 'Lluvia', 'Light Rain': 'Lluvia ligera', 'Heavy Rain': 'Lluvia fuerte', 'Rain Showers': 'Aguaceros', 'Chance Rain Showers': 'Posibles aguaceros', 'Slight Chance Rain Showers': 'Poca probabilidad de aguaceros',
+    'Rain Showers Likely': 'Aguaceros probables', 'Drizzle': 'Llovizna', 'Snow': 'Nieve', 'Light Snow': 'Nieve ligera', 'Snow Showers': 'Nevadas', 'Chance Snow Showers': 'Posibles nevadas',
+    'Snow Showers Likely': 'Nevadas probables', 'Rain And Snow': 'Lluvia y nieve', 'Freezing Rain': 'Lluvia helada', 'Sleet': 'Aguanieve', 'Thunderstorms': 'Tormentas eléctricas',
+    'Showers And Thunderstorms': 'Aguaceros y tormentas', 'Chance Showers And Thunderstorms': 'Posibles aguaceros y tormentas', 'Windy': 'Ventoso', 'Breezy': 'Con brisa', 'Haze': 'Bruma', 'Smoke': 'Humo',
+    // the rivers
+    'The rivers': 'Los ríos', 'where they meet, right now': 'donde se juntan, ahora mismo', 'The rivers right now': 'Los ríos ahora mismo',
+    'at Easton': 'en Easton', 'at Glendon': 'en Glendon', 'ft': 'pies', 'rising': 'subiendo', 'falling': 'bajando', 'steady': 'estable',
+    'Near flood stage': 'Cerca del nivel de inundación', 'Minor flooding': 'Inundación menor', 'Moderate flooding': 'Inundación moderada', 'Major flooding': 'Inundación mayor',
+    'Live from the river gauges, via': 'En vivo desde los medidores del río, vía', 'and the USGS. The line is the last two days.': 'y el USGS. La línea muestra los últimos dos días.',
+    'The level over the last two days': 'El nivel en los últimos dos días',
+    // Christmas season and takeovers
+    'Christmas in Easton': 'Navidad en Easton', 'Headliner': 'Destacado', 'FREE': 'GRATIS', 'Free': 'Gratis', 'Holiday vendors': 'Vendedores navideños',
+    'Dozens of local vendors in huts around the Circle (Centre Square), a new artist market, live music, Santa, firepits in the Winter Garden and Sunday movie matinees. Free to wander.':
+      'Decenas de vendedores locales en casetas alrededor del Círculo (Centre Square), un mercado nuevo de artistas, música en vivo, Santa Claus, fogatas en el Winter Garden y películas los domingos por la tarde. Entrada libre para pasear.',
+    'The holiday market around the Circle: local vendors in wooden huts, an artist market, live music, Santa and firepits in the Winter Garden. Free to wander.':
+      'El mercado navideño alrededor del Círculo: vendedores locales en casetas de madera, un mercado de artistas, música en vivo, Santa Claus y fogatas en el Winter Garden. Entrada libre para pasear.',
+    "Easton's been doing this since 1752: the country's oldest continuous open-air market. Come early for the best pick.":
+      'Easton lo hace desde 1752: es el mercado al aire libre más antiguo del país que nunca ha parado. Llega temprano para escoger lo mejor.',
+    'The midweek market on the Circle, June through September. A good way to end a workday.': 'El mercado de mitad de semana en el Círculo, de junio a septiembre. Una buena manera de terminar el día de trabajo.',
+    'Takeover': 'Promoción', 'Trade': 'Intercambio', "This week's takeover": 'La promoción de esta semana', 'Paid spots': 'Espacios pagados',
+    'Featured artist': 'Artista destacado', 'Featured business': 'Negocio destacado', 'Someone you should know': 'Alguien que debes conocer', 'SOMEONE YOU SHOULD KNOW': 'ALGUIEN QUE DEBES CONOCER',
+    'Where this app was made, one table at a time.': 'Donde se hizo esta app, una mesa a la vez.',
+    'Dark Martha Stewart draws the town': 'Dark Martha Stewart dibuja la ciudad',
+    'We\'re just getting started, so you\'ll see a few': 'Apenas estamos empezando, así que verás algunos anuncios de',
+    'Example': 'Ejemplo', 'Example artist': 'Artista de ejemplo', 'Example event': 'Evento de ejemplo', 'Example listing': 'Anuncio de ejemplo', 'Example plan': 'Plan de ejemplo',
+    'listings while the real ones come in. Run a business, make things or put on events?': 'mientras llegan los de verdad. ¿Tienes un negocio, creas cosas u organizas eventos?',
+    'Get on the map, free': 'Ponte en el mapa, gratis',
+    // greetings and the board
+    'Still up, Easton?': '¿Todavía despierto, Easton?', 'Morning, Easton.': 'Buenos días, Easton.', 'Afternoon, Easton.': 'Buenas tardes, Easton.', 'Evening, Easton.': 'Buenas noches, Easton.',
+    "Here's what's on downtown": 'Esto es lo que hay en el centro', 'Your plan': 'Tu plan', 'ON TODAY': 'HOY', 'COMING UP': 'PRÓXIMAMENTE',
+    'Quiet week on the calendar so far. Wander anyway; downtown has a way of surprising you.': 'Semana tranquila en el calendario por ahora. Sal a caminar igual; el centro siempre sorprende.',
+    'See everything →': 'Ver todo →', 'Make a day of it': 'Haz un día completo', 'See all': 'Ver todos', 'Open right now': 'Abierto ahora mismo', 'Around town': 'Por la ciudad',
+    'Want the app for a week?': '¿Quieres la app para ti una semana?', 'Take it over': 'Tómala', 'Privacy, in plain words': 'Privacidad, en palabras claras',
+    'made in Easton by Dark Martha Stewart': 'hecho en Easton por Dark Martha Stewart', 'All day': 'Todo el día', 'OPEN': 'ABIERTO', 'CLOSED': 'CERRADO', 'Closed': 'Cerrado',
+    'Closed for the day': 'Cerrado por hoy', 'Closed today': 'Cerrado hoy',
+    // guides
+    'For two': 'Para dos', 'Ages 3–10': 'De 3 a 10 años', 'All ages': 'Todas las edades', 'Anyone': 'Cualquiera', 'Grown-ups': 'Adultos', 'Groups': 'Grupos',
+    'Date night': 'Noche de cita', "Kids' day": 'Día de niños', 'Family in from out of town': 'Familia de visita', 'Rainy afternoon': 'Tarde de lluvia', 'Art walk': 'Paseo de arte', 'Night out with friends': 'Noche con amigos',
+    'A drink, dinner, a show and a nightcap, all within a few blocks.': 'Un trago, la cena, un show y el último trago, todo a pocas cuadras.',
+    'A drink to start.': 'Un trago para empezar.', 'Dinner. Booking ahead is a good idea on weekends.': 'La cena. Los fines de semana conviene reservar.',
+    "See what's on at the State Theatre.": 'Mira qué hay en el State Theatre.', 'One more before home.': 'Uno más antes de volver a casa.',
+    'Breakfast treats, color, lunch, a run by the rivers and ice cream to finish.': 'Dulces para el desayuno, colores, almuerzo, una corrida junto a los ríos y helado para terminar.',
+    'Breakfast treats.': 'Dulces para el desayuno.', 'Plan on a couple of hours.': 'Calcula un par de horas.', 'Lunch. Everyone picks a different counter.': 'Almuerzo. Cada quien escoge un mostrador distinto.',
+    'Watch two rivers meet, and let them run.': 'Mira cómo se juntan dos ríos, y déjalos correr.', 'Ice cream to finish.': 'Helado para terminar.',
+    'Show them the market, the history and the rivers, then feed everybody.': 'Enséñales el mercado, la historia y los ríos, y después dales de comer a todos.',
+    'On a market Saturday, start here.': 'Si es sábado de mercado, empieza aquí.', "Easton's story, from the Forks to now.": 'La historia de Easton, desde las Forks hasta hoy.', 'Lunch.': 'Almuerzo.',
+    'One of the oldest buildings in Northampton County.': 'Uno de los edificios más antiguos del condado de Northampton.', 'Walk across the Delaware and back.': 'Cruza el Delaware a pie, ida y vuelta.',
+    'Short dashes between dry places, each with something good inside.': 'Carreritas cortas entre lugares secos, cada uno con algo bueno adentro.',
+    'Lunch indoors.': 'Almuerzo bajo techo.', 'Books and coffee.': 'Libros y café.', 'Flip through the records.': 'Busca entre los discos.', 'Warm up.': 'Caliéntate.',
+    'The creek trail, two galleries, then a drink.': 'El sendero del arroyo, dos galerías y después un trago.', 'The sculpture trail along the Bushkill Creek.': 'El sendero de esculturas a lo largo del Bushkill Creek.',
+    'A gallery stop.': 'Una parada en una galería.', 'Another gallery, a few blocks over.': 'Otra galería, a pocas cuadras.', 'Talk it over.': 'Coméntalo todo.',
+    'Pizza, a show and one more round.': 'Pizza, un show y una ronda más.', 'Pizza for the table.': 'Pizza para la mesa.', "Catch whatever's on.": 'Mira lo que haya.', 'One more round on the Circle.': 'Una ronda más en el Círculo.',
+    "Day or night, Easton's yours": 'De día o de noche, Easton es tuyo',
+    'Plans you can walk, from the first coffee to the last light on the river. Each one maps its own route.': 'Planes para hacer a pie, desde el primer café hasta la última luz sobre el río. Cada uno tiene su ruta en el mapa.',
+    "While the sun's up": 'Mientras hay sol', 'After dark': 'Cuando oscurece', '← ALL PLANS': '← TODOS LOS PLANES', 'Show the route': 'Ver la ruta', 'Send as a postcard': 'Enviar como postal',
+    'Make sure you say hi to Mancha!': '¡No te olvides de saludar a Mancha!', 'Mancha, drawn in chalk, holding a paintbrush in her mouth': 'Mancha, dibujada en tiza, con un pincel en la boca',
+    'Night in Easton': 'Noche en Easton', 'Day in Easton': 'Día en Easton', 'NIGHT IN EASTON': 'NOCHE EN EASTON', 'DAY IN EASTON': 'DÍA EN EASTON',
+    // events
+    "What's on": 'Qué hay', 'The next two weeks, from the Circle down to the river': 'Las próximas dos semanas, del Círculo hasta el río', 'Filter events': 'Filtrar eventos',
+    'All': 'Todo', 'Music': 'Música', 'Art': 'Arte', 'Family': 'Familia', 'Food': 'Comida',
+    'Nothing like that on the calendar yet. Try another, or check back soon.': 'Todavía no hay nada así en el calendario. Prueba otro, o vuelve pronto.',
+    'Events come in automatically from the calendars of': 'Los eventos llegan solos de los calendarios de', ', and': ', y', 'and': 'y',
+    'Putting something on?': '¿Vas a organizar algo?', 'Add your event, free': 'Agrega tu evento, gratis',
+    'When': 'Cuándo', 'Where': 'Dónde', 'Cost': 'Costo', 'More': 'Más', 'See details': 'Ver detalles', 'Add to my plan': 'Agregar a mi plan', 'Take off my plan': 'Quitar de mi plan', 'Saved': 'Guardado',
+    'On the map': 'En el mapa', 'Make a Polaroid': 'Hacer una Polaroid', 'Coming up here': 'Próximamente aquí',
+    // places
+    'Address': 'Dirección', 'Hours': 'Horario', 'Phone': 'Teléfono', 'Web': 'Web', 'Directions': 'Cómo llegar', 'Apple Maps': 'Apple Maps', 'Offers': 'Ofrece', 'Rates': 'Tarifas', 'Details': 'Detalles',
+    'Restaurant': 'Restaurante', 'Shop': 'Tienda', 'Service': 'Servicio', 'Health & well-being': 'Salud y bienestar', 'Apparel & footwear': 'Ropa y calzado', 'Coffee': 'Café', 'Sweet treats': 'Dulces',
+    'Specialty shop': 'Tienda especializada', 'Museum & attraction': 'Museo y atracción', 'Antiques & collectibles': 'Antigüedades y coleccionables', 'Education': 'Educación', 'Bar & nightlife': 'Bar y vida nocturna',
+    'Personal care': 'Cuidado personal', 'Gallery & studio': 'Galería y estudio', 'Lodging': 'Hospedaje', 'Realty': 'Bienes raíces', 'Bank': 'Banco', 'Public square': 'Plaza pública', 'Food hall': 'Mercado de comida',
+    'Family attraction': 'Atracción familiar', 'Performing arts': 'Artes escénicas', 'History museum': 'Museo de historia', 'Library': 'Biblioteca', 'Riverfront park': 'Parque junto al río', 'Walkable bridge': 'Puente peatonal',
+    'Trail with outdoor art': 'Sendero con arte al aire libre', 'Farmers’ market': 'Mercado de agricultores', "Kids' activity": 'Actividad para niños', 'Church': 'Iglesia',
+    // directory
+    'BUSINESSES': 'NEGOCIOS', 'CREATIVES': 'CREATIVOS', 'Businesses': 'Negocios', 'Creatives': 'Creativos', 'Directory section': 'Sección del directorio',
+    'Food & drink': 'Comida y bebida', 'Shops': 'Tiendas', 'Services': 'Servicios', 'Landmarks': 'Lugares de interés', 'Open now': 'Abierto ahora', 'Creative': 'Creativos', 'Outdoors': 'Aire libre',
+    'Search shops, food, coffee': 'Busca tiendas, comida, café', 'Search names or what they do, like portraits': 'Busca nombres o lo que hacen, como retratos',
+    'Nobody by that name yet. Try another word.': 'Todavía no hay nadie con ese nombre. Prueba otra palabra.',
+    "Downtown business listings come from the Easton Main Street Initiative's": 'Los negocios del centro vienen del directorio',
+    'directory.': 'de la Easton Main Street Initiative.', 'Someone missing?': '¿Falta alguien?', 'Add a listing, free': 'Agrega un anuncio, gratis', ', or send them the link.': ', o mándale el enlace.',
+    'Painters': 'Pintores', 'Photographers': 'Fotógrafos', 'Makers': 'Artesanos', 'Mixed media': 'Técnica mixta', 'Available for hire': 'Disponibles para contratar',
+    'Nobody has marked themselves available for hire yet. Creatives can do that on the': 'Todavía nadie se ha marcado como disponible para contratar. Los creativos pueden hacerlo en el',
+    'Get Listed form': 'formulario de anuncios',
+    'Creatives marked ACE are members of the': 'Los creativos marcados ACE son miembros de la', 'Arts Community of Easton': 'Arts Community of Easton', '. On the list?': '. ¿Estás en la lista?',
+    'Send your photos, links and a few words': 'Mándanos tus fotos, enlaces y unas palabras', 'to fill in your page.': 'para completar tu página.',
+    'A member artist of the Arts Community of Easton (ACE).': 'Artista miembro de la Arts Community of Easton (ACE).', 'Listed from the': 'Tomado del', 'ACE artist directory': 'directorio de artistas de ACE',
+    "and we'll fill in your page.": 'y completamos tu página.', 'See the work': 'Ver su obra',
+    'Painter': 'Pintor/a', 'Photographer': 'Fotógrafo/a', 'Printmaker': 'Grabador/a', 'Mixed Media Artist': 'Artista de técnica mixta', 'Mixed Media Illustrator': 'Ilustrador/a de técnica mixta',
+    'Multidisciplinary Artist': 'Artista multidisciplinario/a', 'Resin Artist': 'Artista en resina', 'Sculptor/Collagist': 'Escultor/a y collagista', 'Ceramics, Collage, Sculptor': 'Cerámica, collage, escultura',
+    'Painter Mixed Media Artist': 'Pintor/a y artista de técnica mixta', 'Painter in Oils, Pastels, Mixed-Media': 'Pintor/a en óleo, pastel y técnica mixta', 'Watercolor, Oil, Pen and Ink': 'Acuarela, óleo, pluma y tinta',
+    'Artist · Designer · Creative production': 'Artista · Diseñadora · Producción creativa',
+    'The creative practice of artist, designer and creative director Aerin Soroka: paintings, murals, websites, brand identities, guest experiences and workshops.':
+      'La práctica creativa de la artista, diseñadora y directora creativa Aerin Soroka: pinturas, murales, sitios web, identidades de marca, experiencias para el público y talleres.',
+    'DARK MARTHA STEWART is the creative practice of artist, designer, and creative director Aerin Soroka. With a career spanning fine art, branding, hospitality, and experiential design, Aerin has never believed creativity belongs to a single medium. What began as a childhood obsession with making things has evolved into a multidisciplinary career creating everything from original paintings and murals to websites, brand identities, immersive guest experiences, and educational workshops. Every project is approached with equal parts curiosity, craftsmanship, and a healthy disregard for staying in one lane.':
+      'DARK MARTHA STEWART es la práctica creativa de la artista, diseñadora y directora creativa Aerin Soroka. Con una carrera que abarca las bellas artes, el diseño de marca, la hospitalidad y el diseño de experiencias, Aerin nunca ha creído que la creatividad pertenezca a un solo medio. Lo que empezó como una obsesión de niña por hacer cosas se convirtió en una carrera multidisciplinaria: desde pinturas y murales originales hasta sitios web, identidades de marca, experiencias inmersivas y talleres. Cada proyecto lleva partes iguales de curiosidad, oficio y un sano desinterés por quedarse en un solo carril.',
+    "Whether you're dreaming of a new painting, mural, website, menu, brand identity, beverage program, or need a creative solution that doesn't fit neatly into a category, you're in the right place. Dark Martha Stewart is a home for bold ideas, thoughtful design and exciting collaborations.":
+      'Ya sea que sueñes con una pintura nueva, un mural, un sitio web, un menú, una identidad de marca, un programa de bebidas, o necesites una solución creativa que no cabe en ninguna categoría, estás en el lugar correcto. Dark Martha Stewart es un hogar para ideas audaces, diseño bien pensado y colaboraciones emocionantes.',
+    // map
+    'Map of downtown Easton': 'Mapa del centro de Easton', 'A JavaScript library for interactive maps': 'Una biblioteca de JavaScript para mapas interactivos', 'Clear route': 'Quitar la ruta', 'Zoom in': 'Acercar', 'Zoom out': 'Alejar', 'contributors': 'colaboradores', 'Pin location': 'Marcar ubicación',
+    // plan, postcards, Polaroids
+    'My plan': 'Mi plan', 'Nothing saved yet. Tap any event, then “Add to my plan,” and it’ll wait for you here. Your plan stays on this phone.':
+      'Todavía no has guardado nada. Toca cualquier evento y luego “Agregar a mi plan”, y te esperará aquí. Tu plan se queda en este teléfono.',
+    'Make it a postcard': 'Hazla postal', 'Greetings from Easton': 'Saludos desde Easton', 'Your plan as a postcard. Send it to whoever\'s coming.': 'Tu plan convertido en postal. Mándasela a quien venga contigo.',
+    'Writing it out…': 'Escribiéndola…', 'Send it': 'Enviar', 'Save it': 'Guardar', 'A postcard from Easton with your plan': 'Una postal de Easton con tu plan',
+    "The postcard didn't come out. Try again in a moment.": 'La postal no salió. Inténtalo de nuevo en un momento.',
+    'Your Polaroid': 'Tu Polaroid', 'Made right here on your phone. Your photo isn\'t uploaded anywhere.': 'Hecha aquí mismo en tu teléfono. Tu foto no se sube a ningún lado.',
+    'Shaking it like a Polaroid…': 'Sacudiéndola como una Polaroid…', 'Another frame': 'Otro marco', 'Use another photo': 'Usar otra foto', "That photo didn't take. Try another one.": 'Esa foto no funcionó. Prueba con otra.',
+    'Greetings from': 'Saludos desde', 'D O W N T O W N   E A S T O N ,   P A': 'C E N T R O   D E   E A S T O N ,   P A', 'See you downtown.': 'Nos vemos en el centro.',
+    'Downtown Easton': 'Centro de Easton',
+    // home-screen tip
+    'Keep Easton in your pocket': 'Lleva Easton en el bolsillo', 'Share': 'Compartir', ', then': ', y luego', 'Add to Home Screen': 'Agregar a inicio',
+    '. It opens like an app, no download.': '. Se abre como una app, sin descargar nada.', 'Put it on your home screen. It opens like an app, no download.': 'Ponla en tu pantalla de inicio. Se abre como una app, sin descargar nada.',
+    'Add it': 'Agregarla', 'No thanks': 'No, gracias', 'Put Confluence Easton on your home screen': 'Pon Confluence Easton en tu pantalla de inicio', 'the Share button': 'el botón Compartir',
+
+    // Get listed page
+    'SEE THE APP →': 'VER LA APP →', 'For Easton businesses, creatives & artists': 'Para negocios, creativos y artistas de Easton', 'TWO RIVERS MEET HERE.': 'AQUÍ SE JUNTAN DOS RÍOS.',
+    'So does everyone else.': 'Y todos los demás también.', 'Take over the app.': 'Toma la app.',
+    'Confluence Easton is a new, free guide to downtown, for the folks who live here and the folks just visiting. It puts the events, the map, the shops and restaurants, the creatives and the artists all in one place, with plans for a day or a night out. Your listing is free and takes about five minutes.':
+      'Confluence Easton es una guía nueva y gratis del centro, para la gente que vive aquí y la que está de visita. Reúne los eventos, el mapa, las tiendas y restaurantes, los creativos y los artistas en un solo lugar, con planes para salir de día o de noche. Tu anuncio es gratis y toma unos cinco minutos.',
+    'What you get': 'Lo que recibes', 'A pin on the downtown map': 'Un punto en el mapa del centro', 'Plus one-tap directions, so people can actually find your door.': 'Con indicaciones de un toque, para que la gente encuentre tu puerta de verdad.',
+    'A live OPEN sign': 'Un letrero de ABIERTO en vivo', 'Your hours show open or closed in real time. No more "are they open?" calls.': 'Tu horario muestra si estás abierto o cerrado en tiempo real. Se acabaron las llamadas de "¿están abiertos?".',
+    'Your events on the calendar': 'Tus eventos en el calendario', 'Shows, sales, classes, open studios. People save them to their plan and show up.': 'Shows, ventas, clases, estudios abiertos. La gente los guarda en su plan y llega.',
+    'A spot in Day & Night guides': 'Un lugar en las guías de Día y Noche', 'Date nights, kids\' days and art walks send people from one stop to the next. Yours could be one of them.':
+      'Las noches de cita, los días de niños y los paseos de arte llevan a la gente de una parada a la otra. La tuya podría ser una de ellas.',
+    'Creatives get hired': 'A los creativos los contratan', 'Photographers, designers, printers and musicians, listed right where local businesses go looking.': 'Fotógrafos, diseñadores, imprentas y músicos, justo donde los negocios locales van a buscar.',
+    'Artists get featured': 'Los artistas se destacan', 'Each month an artist gets the home screen, along with where to see or buy the work.': 'Cada mes un artista ocupa la pantalla principal, con dónde ver o comprar su obra.',
+    'How it works': 'Cómo funciona', 'Tell us about you': 'Cuéntanos de ti', 'Fill out the form below. Add a photo if you have a good one.': 'Llena el formulario de abajo. Agrega una foto si tienes una buena.',
+    'A person reads it': 'Una persona lo lee', 'Not a bot. We check every listing before it goes live, usually within a few days.': 'No un robot. Revisamos cada anuncio antes de publicarlo, casi siempre en unos pocos días.',
+    "You're on the map": 'Ya estás en el mapa', 'Your listing shows up in the app. Something changes? Send the form again with the same name.': 'Tu anuncio aparece en la app. ¿Cambió algo? Manda el formulario otra vez con el mismo nombre.',
+    'Tell us about your place': 'Cuéntanos de tu lugar', 'Leave this empty': 'Deja esto vacío', 'What are you listing?': '¿Qué vas a anunciar?', 'Business': 'Negocio', 'Event': 'Evento',
+    'What people will see': 'Lo que la gente verá', 'Business name': 'Nombre del negocio', 'Category': 'Categoría', 'Choose one': 'Escoge uno', 'Café or bakery': 'Café o panadería', 'Bar': 'Bar',
+    'Attraction or venue': 'Atracción o local de eventos', 'Other': 'Otro', 'Street address': 'Dirección', 'Puts you on the map.': 'Te pone en el mapa.',
+    "Write them however's easiest. They're what light up your OPEN sign.": 'Escríbelo como te sea más fácil. Es lo que enciende tu letrero de ABIERTO.',
+    'Price range': 'Rango de precios', "Doesn't apply": 'No aplica', 'Describe your business in a sentence or two': 'Describe tu negocio en una o dos oraciones', 'Website or Instagram': 'Sitio web o Instagram',
+    'Public phone': 'Teléfono público', 'Photo': 'Foto', 'Optional. Your storefront, your work or your face. Under 8 MB.': 'Opcional. Tu fachada, tu trabajo o tu cara. Menos de 8 MB.',
+    'Just for us': 'Solo para nosotros', 'We only use these to check in with you. They never show up in the app.': 'Solo los usamos para comunicarnos contigo. Nunca aparecen en la app.',
+    'Your name': 'Tu nombre', 'Email': 'Correo electrónico', 'Optional.': 'Opcional.',
+    'I can speak for this listing, and I agree it can be shown publicly in Confluence Easton.': 'Puedo hablar por este anuncio, y acepto que se muestre públicamente en Confluence Easton.',
+    'Send my listing': 'Enviar mi anuncio', 'Good questions': 'Buenas preguntas', 'Does it cost anything?': '¿Cuesta algo?',
+    'No. Listings are free and always will be. Guides are picked for what makes a good day in Easton, and nobody can buy their way into one. The one paid spot is a':
+      'No. Los anuncios son gratis y siempre lo serán. Las guías se escogen por lo que hace un buen día en Easton, y nadie puede pagar para salir en una. El único espacio pagado es una',
+    'takeover': 'promoción', ', and takeovers are always labeled.': ', y las promociones siempre están marcadas.',
+    'Who is behind Confluence Easton?': '¿Quién está detrás de Confluence Easton?',
+    "Neighbors. It's an independent project built here in Easton, to make downtown easier to explore for the people who live here and the people passing through.":
+      'Vecinos. Es un proyecto independiente hecho aquí en Easton, para que sea más fácil explorar el centro, tanto para quienes viven aquí como para quienes están de paso.',
+    'How do I change my listing later?': '¿Cómo cambio mi anuncio después?', 'Send this form again with the same name and tell us what changed. We\'ll take care of it.': 'Manda este formulario otra vez con el mismo nombre y dinos qué cambió. Nosotros nos encargamos.',
+    'What are the "Example" listings in the app?': '¿Qué son los anuncios de "Ejemplo" en la app?',
+    "We're just getting started. The examples show how things will look, and they step aside as real listings come in.": 'Apenas estamos empezando. Los ejemplos muestran cómo se verán las cosas, y se van quitando a medida que llegan anuncios de verdad.',
+    'Who sees my email and phone?': '¿Quién ve mi correo y mi teléfono?', "Only the person who reviews listings. We use them to check details with you, and they're never published.": 'Solo la persona que revisa los anuncios. Los usamos para confirmar detalles contigo, y nunca se publican.',
+    'Your listing will look like this': 'Tu anuncio se verá así', 'Your business': 'Tu negocio', 'Your description appears here.': 'Tu descripción aparece aquí.', 'This updates as you type.': 'Esto se actualiza mientras escribes.',
+    'Preview of your listing': 'Vista previa de tu anuncio', 'Category': 'Categoría',
+    'Painting, portraits, printmaking, jazz guitar…': 'Pintura, retratos, grabado, guitarra de jazz…', 'Free, $15, $28–$45': 'Gratis, $15, $28–$45', 'Every Thursday through December': 'Todos los jueves hasta diciembre',
+    'Mon closed\nTue–Thu 11 AM–9 PM\nFri–Sat 11 AM–11 PM\nSun 10 AM–3 PM': 'lun cerrado\nmar–jue 11 a. m.–9 p. m.\nvie–sáb 11 a. m.–11 p. m.\ndom 10 a. m.–3 p. m.',
+    'Portraits from $175 a session': 'Retratos desde $175 la sesión', 'A shop, gallery, venue or website': 'Una tienda, galería, local o sitio web', 'Your name or studio name': 'Tu nombre o el de tu estudio',
+    'What do you make or do?': '¿Qué haces o creas?', 'Studio address': 'Dirección del estudio', 'Optional. Only if people can visit you.': 'Opcional. Solo si la gente puede visitarte.',
+    "I'm available for hire: commissions, freelance work or gigs.": 'Estoy disponible para contratar: encargos, trabajos independientes o presentaciones.',
+    'What you offer and starting rates': 'Lo que ofreces y tus precios desde', 'Where can people see or buy your work?': '¿Dónde puede la gente ver o comprar tu obra?',
+    'Tell people about your work in a sentence or two': 'Cuéntale a la gente de tu trabajo en una o dos oraciones', "I'd like to be considered as a featured artist on the home screen.": 'Me gustaría que me consideren como artista destacado en la pantalla principal.',
+    'What you make or do': 'Lo que haces o creas', 'Event name': 'Nombre del evento', 'Date': 'Fecha', 'Starts': 'Empieza', 'Ends': 'Termina', 'Type of event': 'Tipo de evento', 'Market or sale': 'Mercado o venta',
+    'Does it repeat?': '¿Se repite?', 'Leave empty for a one-time event.': 'Déjalo vacío si es un evento de una sola vez.', 'Where is it?': '¿Dónde es?', 'Venue name and street address.': 'Nombre del lugar y dirección.',
+    'Describe the event in a sentence or two': 'Describe el evento en una o dos oraciones', 'Your event': 'Tu evento', 'Venue': 'Lugar', 'Your studio': 'Tu estudio', 'FOR HIRE': 'SE CONTRATA',
+    'What you offer': 'Lo que ofreces', 'See the work': 'Ver su obra', 'Studio': 'Estudio',
+    'Get listed · Confluence Easton': 'Anúnciate · Confluence Easton',
+
+    // Takeovers page
+    'For Easton businesses, vendors & artists': 'Para negocios, vendedores y artistas de Easton', 'Take over the': 'Toma la',
+    "Listings are free and always will be. Takeovers are the one spot on Confluence Easton you can book: a business each week, an artist each month, and extra vendor spots when the holidays roll in. Every takeover is labeled, so people always know what they're looking at.":
+      'Los anuncios son gratis y siempre lo serán. Las promociones son el único espacio de Confluence Easton que se puede reservar: un negocio cada semana, un artista cada mes y espacios extra para vendedores cuando llegan las fiestas. Cada promoción está marcada, así la gente siempre sabe lo que está viendo.',
+    'Four ways in': 'Cuatro maneras de entrar', 'Business · 4 a month': 'Negocio · 4 al mes', 'Week takeover': 'Promoción de una semana', 'One business owns the week, Monday to Sunday.': 'Un negocio es dueño de la semana, de lunes a domingo.',
+    'Your sign at the top of Today, lit in neon': 'Tu letrero arriba en Hoy, encendido en neón', 'An offer or news, in your words': 'Una oferta o noticia, en tus palabras', 'A Takeover tag on your listing and pin': 'Una etiqueta de Promoción en tu anuncio y en tu punto del mapa',
+    '· per week': '· por semana', 'Artist · 1 a month': 'Artista · 1 al mes', 'Artist takeover': 'Promoción de artista', 'A trade: your graphics for a month on the front of the app.': 'Un intercambio: tus gráficos por un mes en la portada de la app.',
+    'Your artwork across the top of Today': 'Tu arte de lado a lado arriba en Hoy', 'Your profile featured all month, with a credit and a link': 'Tu perfil destacado todo el mes, con crédito y enlace', "Your work becomes part of the app's look": 'Tu obra pasa a ser parte del look de la app',
+    '· no fee either way': '· nadie le paga a nadie', 'Vendor spot': 'Espacio de vendedor', 'Holiday season': 'Temporada navideña',
+    'During the holidays, Today gets a vendors section. We push Christmas in these parts.': 'En las fiestas, Hoy tiene una sección de vendedores. Por aquí la Navidad se celebra en grande.',
+    'Your listing in the holiday vendors list': 'Tu anuncio en la lista de vendedores navideños', 'Your holiday offer, all season': 'Tu oferta navideña, toda la temporada', "Lit in the season's colors": 'Encendido con los colores de la temporada',
+    '· per season': '· por temporada', 'Presenting sponsor · 1 a year': 'Patrocinador principal · 1 al año', 'Presented by you': 'Presentado por ti',
+    'One business or group puts its name on the whole app for a year, and helps keep it free for everyone.': 'Un negocio o grupo pone su nombre en toda la app por un año, y ayuda a que siga siendo gratis para todos.',
+    '"Presented by" your name, under the Confluence Easton sign on Today, every day': '"Presentado por" tu nombre, debajo del letrero de Confluence Easton en Hoy, todos los días',
+    'A link to your listing or your site': 'Un enlace a tu anuncio o tu sitio', 'Only one sponsor at a time': 'Un solo patrocinador a la vez', 'Ask about pricing': 'Pregunta por el precio',
+    'Open.': 'Disponible.', 'Nobody has it yet.': 'Nadie lo tiene todavía.', 'Taken': 'Tomado', 'Ask to be next.': 'Pide ser el próximo.',
+    'Founding prices. Book now and keep your rate for a year, even after prices go up.': 'Precios de lanzamiento. Reserva ahora y mantén tu precio por un año, aunque suban los precios.',
+    "What's open": 'Qué hay disponible', 'Business weeks': 'Semanas para negocios', 'Artist months': 'Meses para artistas', 'Holiday vendor spots': 'Espacios para vendedores navideños',
+    'spots left.': 'espacios disponibles.', 'Booked': 'Reservado', 'Open': 'Disponible',
+    "The calendar didn't load. You can still send a request below.": 'El calendario no cargó. Igual puedes mandar una solicitud abajo.', 'Loading the calendar…': 'Cargando el calendario…',
+    'Request a takeover': 'Pide una promoción', 'What kind?': '¿De qué tipo?', 'Business week': 'Semana de negocio', 'Artist month': 'Mes de artista', 'Holiday vendor': 'Vendedor navideño', 'Presenting sponsor': 'Patrocinador principal',
+    'The details': 'Los detalles', "Booked slots aren't shown.": 'Los espacios reservados no aparecen.', 'Any time that works': 'Cuando funcione',
+    'What would you show or offer?': '¿Qué mostrarías u ofrecerías?', "An offer, news, a launch. Write it plainly; we'll fit it to the app.": 'Una oferta, una noticia, un lanzamiento. Escríbelo sencillo; nosotros lo acomodamos a la app.',
+    'Website, Instagram or portfolio': 'Sitio web, Instagram o portafolio',
+    "I understand this is a request. If it's approved I'll get an invoice, and the spot is mine once it's paid. Takeovers are labeled in the app.": 'Entiendo que esto es una solicitud. Si la aprueban recibiré una factura, y el espacio es mío cuando la pague. Las promociones se marcan en la app.',
+    'Send my request': 'Enviar mi solicitud', 'How do I pay?': '¿Cómo pago?',
+    "You don't pay to ask. We read every request, and if it's a fit you get an invoice. The spot is yours once it's paid.": 'Preguntar no cuesta. Leemos cada solicitud, y si encaja te llega una factura. El espacio es tuyo cuando la pagas.',
+    'Does a takeover change my free listing?': '¿Una promoción cambia mi anuncio gratis?', 'No. Your listing stays free and stays put. A takeover adds a spotlight on top of it for the week.': 'No. Tu anuncio sigue gratis y en su lugar. La promoción le agrega un reflector por esa semana.',
+    "Will people know it's a takeover?": '¿La gente sabrá que es una promoción?', "Yes. Every takeover carries a Takeover tag. Guides, the featured listings and the regular directory can't be bought.": 'Sí. Cada promoción lleva una etiqueta de Promoción. Las guías, los anuncios destacados y el directorio normal no se pueden comprar.',
+    'What do artists send?': '¿Qué mandan los artistas?',
+    'A wide piece for the top of the app (about 2400 by 1200 pixels, or a drawing we can scan), plus anything you want to lend the app that month: lettering, icons, little drawings. You keep the rights; we credit you everywhere it shows.':
+      'Una pieza ancha para la parte de arriba de la app (unos 2400 por 1200 píxeles, o un dibujo que podamos escanear), y lo que quieras prestarle a la app ese mes: letras, íconos, dibujitos. Los derechos son tuyos; te damos crédito en todos lados donde aparezca.',
+    'Can we say anything we want?': '¿Podemos decir lo que queramos?', 'Almost. Keep it true and specific. No "best in town" claims, no hype words. We\'ll help it sound like Easton.': 'Casi. Que sea cierto y específico. Nada de "lo mejor de la ciudad", nada de exageraciones. Te ayudamos a que suene a Easton.',
+    'Artist name': 'Nombre del artista', 'What would you make for the app?': '¿Qué harías para la app?', 'A sketch of the idea is plenty. Link to your work below.': 'Con un boceto de la idea basta. Pon el enlace a tu obra abajo.',
+    'I understand this is a trade: my graphics for a month on the app, with credit. No fee either way. I keep the rights.': 'Entiendo que esto es un intercambio: mis gráficos por un mes en la app, con crédito. Nadie le paga a nadie. Los derechos siguen siendo míos.',
+    'What will you offer this season?': '¿Qué vas a ofrecer esta temporada?', "A year, starting when it's approved": 'Un año, desde que lo aprueben', "Tell us about you, and how you'd like your name to read": 'Cuéntanos de ti, y cómo quieres que se lea tu nombre',
+    'Takeovers · Confluence Easton': 'Promociones · Confluence Easton',
+
+    // thanks page
+    "Thanks. You're in the current now.": 'Gracias. Ya estás en la corriente.',
+    "A real person will read your listing, usually within a few days, and we'll reach out if anything needs a second look. Once it's approved, you're on the map.": 'Una persona de verdad leerá tu anuncio, casi siempre en unos pocos días, y te escribiremos si algo necesita otra mirada. Cuando lo aprueben, ya estás en el mapa.',
+    'Know another business, maker or artist who belongs here? Send them this page. The more of Easton that flows in, the better it gets.': '¿Conoces otro negocio, artesano o artista que debería estar aquí? Mándale esta página. Mientras más de Easton fluya hacia acá, mejor se pone.',
+    'Open the app': 'Abrir la app', 'Send another listing': 'Enviar otro anuncio', 'Thanks · Confluence Easton': 'Gracias · Confluence Easton',
+
+    // privacy page
+    'Privacy · Confluence Easton': 'Privacidad · Confluence Easton', 'Privacy, in plain words': 'Privacidad, en palabras claras',
+    "Confluence Easton is a free guide to downtown. It doesn't need to know who you are, so it mostly doesn't.": 'Confluence Easton es una guía gratis del centro. No necesita saber quién eres, así que casi no lo sabe.',
+    'No accounts.': 'Sin cuentas.', 'Nobody signs up or logs in.': 'Nadie se registra ni inicia sesión.', 'No ads, no trackers.': 'Sin anuncios publicitarios ni rastreadores.',
+    'Nothing from ad networks or social media runs in the app.': 'Nada de redes de publicidad ni de redes sociales funciona dentro de la app.', 'No cookies.': 'Sin cookies.', 'None, from us or anyone else.': 'Ninguna, ni nuestra ni de nadie más.',
+    'Your photos stay on your phone.': 'Tus fotos se quedan en tu teléfono.', 'Polaroids and postcards are made on your device and never uploaded.': 'Las Polaroids y las postales se hacen en tu teléfono y nunca se suben.',
+    'What stays on your phone': 'Lo que se queda en tu teléfono', "A few things are saved in your own browser's storage, and nowhere else:": 'Unas pocas cosas se guardan en tu propio navegador, y en ningún otro lugar:',
+    'Your plan (the events you save)': 'Tu plan (los eventos que guardas)', 'Whether you chose English or Spanish': 'Si escogiste inglés o español',
+    "That you've seen the welcome screen, and today's date (so the visitor count below counts you once a day)": 'Que ya viste la pantalla de bienvenida, y la fecha de hoy (para que el conteo de visitas de abajo te cuente una vez al día)',
+    'A note of where the weather comes from, so it loads faster': 'Una nota de dónde viene el tiempo, para que cargue más rápido',
+    "Clearing your browser's data for this site removes all of it.": 'Si borras los datos de tu navegador para este sitio, se borra todo.',
+    'The visitor count': 'El conteo de visitas',
+    'To know whether the app is useful (and to show sponsors it\'s worth supporting), it counts visits. For each visit it records only which screen was opened, and which listing, event, creative, guide or link out was tapped, or that a postcard or Polaroid was made. Once a day your phone adds one to "visitors today."':
+      'Para saber si la app es útil (y para mostrarles a los patrocinadores que vale la pena apoyarla), cuenta las visitas. De cada visita solo anota qué pantalla se abrió, y qué anuncio, evento, creativo, guía o enlace externo se tocó, o que se hizo una postal o una Polaroid. Una vez al día tu teléfono suma uno a "visitantes de hoy".',
+    'It does not record your IP address, your device, your location or anything that could identify you. The totals are the only thing kept.': 'No anota tu dirección IP, tu aparato, tu ubicación ni nada que pueda identificarte. Solo se guardan los totales.',
+    'Polaroids and postcards': 'Polaroids y postales',
+    "When you make a Polaroid, the photo is framed right on your phone. It isn't sent to us or anyone else unless you choose to share it yourself. The app only counts that a Polaroid or postcard was made, and for which event or place.":
+      'Cuando haces una Polaroid, la foto se enmarca ahí mismo en tu teléfono. No nos llega a nosotros ni a nadie, a menos que tú decidas compartirla. La app solo cuenta que se hizo una Polaroid o una postal, y para qué evento o lugar.',
+    'Forms you send us': 'Formularios que nos mandas',
+    "The Get Listed and Takeover forms are sent through Netlify, which hosts the site. What you write about your business, art or event is meant to be shown in the app once it's approved. Your contact name, email and phone are only used to reach you about that listing or request. They're never shown in the app, shared or sold.":
+      'Los formularios de anuncios y de promociones se envían a través de Netlify, que aloja el sitio. Lo que escribes sobre tu negocio, tu arte o tu evento es para mostrarse en la app cuando se apruebe. Tu nombre de contacto, correo y teléfono solo se usan para comunicarnos contigo sobre ese anuncio o solicitud. Nunca se muestran en la app, ni se comparten ni se venden.',
+    'Who else is involved': 'Quién más participa', 'Netlify': 'Netlify', 'hosts the site. Like any web host, its servers see standard request information (such as your IP address) to deliver pages.': 'aloja el sitio. Como cualquier servicio de alojamiento, sus servidores ven la información normal de cada visita (como tu dirección IP) para entregar las páginas.',
+    'The National Weather Service': 'El Servicio Nacional de Meteorología', "provides the weather. Your phone asks it for Easton's forecast directly.": 'da el tiempo. Tu teléfono le pide el pronóstico de Easton directamente.',
+    'provides the map. Your phone loads the map pictures from its servers.': 'da el mapa. Tu teléfono carga las imágenes del mapa desde sus servidores.', 'Events and river levels': 'Los eventos y el nivel de los ríos',
+    "are fetched by our server from the public calendars of Shop Downtown Easton, the Easton Public Market and the Easton Farmers' Market, and from NOAA's river gauges. Your phone doesn't contact those sites unless you tap a link to them.":
+      'los busca nuestro servidor en los calendarios públicos de Shop Downtown Easton, el Easton Public Market y el Easton Farmers\' Market, y en los medidores de río de NOAA. Tu teléfono no se comunica con esos sitios a menos que toques un enlace hacia ellos.',
+    'Links out to websites, menus and tickets take you to other sites with their own privacy rules.': 'Los enlaces a sitios web, menús y boletos te llevan a otros sitios con sus propias reglas de privacidad.',
+    'Questions': 'Preguntas',
+    'Confluence Easton is made in Easton by Dark Martha Stewart. Questions about privacy, or a listing you want changed or taken down: get in touch through': 'Confluence Easton se hace en Easton, por Dark Martha Stewart. Para preguntas sobre privacidad, o un anuncio que quieras cambiar o quitar, escríbenos a través de',
+    'Last updated December 1, 2026. If this changes, the date above changes with it.': 'Última actualización: 1 de diciembre de 2026. Si esto cambia, la fecha de arriba cambia también.',
+    "What Confluence Easton keeps, and what it doesn't. In plain words.": 'Lo que Confluence Easton guarda, y lo que no. En palabras claras.',
+  };
+
+  /* ---------- dates and times ---------- */
+  const DAY = { mon: 'lun', tue: 'mar', wed: 'mié', thu: 'jue', fri: 'vie', sat: 'sáb', sun: 'dom' };
+  const MON = { jan: 'ene', feb: 'feb', mar: 'mar', apr: 'abr', may: 'may', jun: 'jun', jul: 'jul', aug: 'ago', sep: 'sep', oct: 'oct', nov: 'nov', dec: 'dic' };
+  const MONTH = { january: 'enero', february: 'febrero', march: 'marzo', april: 'abril', may: 'mayo', june: 'junio', july: 'julio', august: 'agosto', september: 'septiembre', october: 'octubre', november: 'noviembre', december: 'diciembre' };
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const D = '(Mon|Tue|Wed|Thu|Fri|Sat|Sun)', M = '(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)';
+  const TIME = '(?:\\d{1,2}(?::\\d\\d)?(?: ?(?:AM|PM))?|noon|late)';
+  const times = s => s.replace(/\b(\d{1,2}(?::\d\d)?) ?AM\b/g, '$1\u00a0a.m.').replace(/\b(\d{1,2}(?::\d\d)?) ?PM\b/g, '$1\u00a0p.m.').replace(/\bnoon\b/g, 'mediodía').replace(/–late\b/g, ' en adelante');
+  const day = d => DAY[d.toLowerCase()], mon = m => MON[m.toLowerCase()];
+  const date = (d, m, n, y) => `${d ? cap(day(d)) + ' ' : ''}${n} ${mon(m)}${y ? ' ' + y : ''}`;
+  const P = [
+    [new RegExp(`^${D},? ${M} (\\d{1,2})(?:, (\\d{4}))?$`, 'i'), (_, d, m, n, y) => date(d, m, n, y)],
+    [new RegExp(`^${M} (\\d{1,2})(?:, (\\d{4}))?$`, 'i'), (_, m, n, y) => date(null, m, n, y)],
+    [new RegExp(`^${M} (\\d{1,2}) to ${M} (\\d{1,2})$`, 'i'), (_, m1, n1, m2, n2) => `del ${n1} ${mon(m1)} al ${n2} ${mon(m2)}`],
+    [new RegExp(`^, ${M} (\\d{1,2}) to ${M} (\\d{1,2}):$`, 'i'), (_, m1, n1, m2, n2) => `, del ${n1} ${mon(m1)} al ${n2} ${mon(m2)}:`],
+    [new RegExp(`^${M} (\\d{1,2})–${M} (\\d{1,2})$`, 'i'), (_, m1, n1, m2, n2) => `${n1} ${mon(m1)}–${n2} ${mon(m2)}`],
+    [new RegExp(`^${D}–${D}$`, 'i'), (_, a, b) => `${day(a)}–${day(b)}`],
+    [/^Week of (.+)$/i, (_, x) => 'Semana del ' + tr(x)],
+    [/^(January|February|March|April|May|June|July|August|September|October|November|December)(?: (\d{4}))?$/i, (_, m, y) => cap(MONTH[m.toLowerCase()]) + (y ? ' ' + y : '')],
+    [/^(January|February|March|April|May|June|July|August|September|October|November|December)'s artist takeover$/i, (_, m) => `Artista invitado de ${MONTH[m.toLowerCase()]}`],
+    [/^(Today|Tomorrow)(, | · )(.+)$/i, (_, w, sep, x) => (/^today$/i.test(w) ? 'Hoy' : 'Mañana') + sep + tr(x)],
+    [new RegExp(`^${TIME}(?:–${TIME})?$`, 'i'), s => times(s)],
+    [new RegExp(`^${D}(?:–${D})?:? ${TIME}(?:–${TIME})?$`, 'i'), s => times(s.replace(new RegExp(D, 'gi'), d => day(d)))],
+    [/^till (.+)$/i, (_, x) => 'hasta ' + times(x)],
+    [/^Open till (.+)$/i, (_, x) => 'Abierto hasta las ' + times(x)],
+    [/^Opens (.+)$/i, (_, x) => 'Abre a las ' + times(x)],
+    [/^Sunset at (.+)$/i, (_, x) => 'Se pone el sol a las ' + times(x)],
+    [/^Sun's up at (.+)$/i, (_, x) => 'Sale el sol a las ' + times(x)],
+    [/^Sun's up tomorrow at (.+)$/i, (_, x) => 'Mañana sale el sol a las ' + times(x)],
+    [/^(↑|↓) (.+)$/, (_, a, x) => a + ' ' + times(x)],
+    [/^(↗|↘|→) (rising|falling|steady)$/i, (_, a, w) => a + ' ' + ES[w.toLowerCase()]],
+    [/^(\d+) ft below flood stage$/i, (_, n) => `${n} pies bajo el nivel de inundación`],
+    [/^([\d,]+) cubic ft a second$/i, (_, n) => `${n} pies cúbicos por segundo`],
+    [/^High (-?\d+)°$/i, (_, n) => `Máx. ${n}°`], [/^low (-?\d+)°$/i, (_, n) => `mín. ${n}°`],
+    [/^(\d+)% chance of rain$/i, (_, n) => `${n}% de probabilidad de lluvia`],
+    [/^(\d+) stops?$/i, (_, n) => `${n} ${n === '1' ? 'parada' : 'paradas'}`],
+    [/^(\d+) spots?$/i, (_, n) => `${n} espacios`],
+    [/^(\d+) of (\d+)$/, (_, a, b) => `${a} de ${b}`],
+    [/^Taken until (.+)\. Ask to be next\.$/i, (_, x) => `Tomado hasta el ${tr(x)}. Pide ser el próximo.`],
+    [/^@(\S+) on Instagram$/i, (_, h) => `@${h} en Instagram`],
+    [/^Their links: (.+)$/i, (_, x) => `Sus enlaces: ${x}`],
+    [/^\. (.+), is this you\?$/, (_, n) => `. ${n}, ¿eres tú?`],
+    [/^Your Polaroid: (.+)$/, (_, n) => `Tu Polaroid: ${n}`],
+    [/^(.+) logo$/, (_, n) => `Logo de ${n}`],
+    [/^Artwork by (.+)$/, (_, n) => `Obra de ${n}`],
+    [/^See it on (.+)$/, (_, n) => `Míralo en ${n}`],
+    [/^From the (.+) calendar\. Details(, tickets)? and anything else you need are on their page\.$/, (_, n, tk) => `Del calendario de ${n}. Los detalles${tk ? ', los boletos' : ''} y todo lo demás están en su página.`],
+    [/^Takeover by (.+)$/, (_, n) => `Promoción de ${n}`],
+    [/^…and (\d+) more$/, (_, n) => `…y ${n} más`],
+    [new RegExp(`^${M} (\\d{1,2}) to ${M} (\\d{1,2}), Today gets a holiday vendors section\\. We push Christmas in these parts\\.$`, 'i'),
+      (_, m1, n1, m2, n2) => `Del ${n1} ${mon(m1)} al ${n2} ${mon(m2)}, Hoy tiene una sección de vendedores navideños. Por aquí la Navidad se celebra en grande.`],
+  ];
+
+  const LOWER = {};
+  for (const k in ES) LOWER[k.toLowerCase()] = ES[k];
+  const isUpper = s => /[A-Z]/.test(s) && s === s.toUpperCase();
+  function pattern(s) {
+    for (const [re, fn] of P) { const m = s.match(re); if (m) return fn(...m); }
+    return null;
+  }
+  // English text -> Spanish, or the same text when there's no translation (names, outside events)
+  function tr(s) {
+    if (lang !== 'es' || s == null) return s;
+    const str = String(s), norm = str.replace(/[ \t\u00a0]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim();
+    if (!norm || !/[A-Za-z]/.test(norm)) return str;
+    let out = ES[norm];
+    if (out == null) out = pattern(norm);
+    if (out == null && LOWER[norm.toLowerCase()] != null) { out = LOWER[norm.toLowerCase()]; if (isUpper(norm)) out = out.toUpperCase(); }
+    if (out == null && isUpper(norm)) { const p = pattern(norm.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase())); if (p != null) out = p.toUpperCase(); }
+    if (out == null && norm.includes(' · ')) {
+      const parts = norm.split(' · '), done = parts.map(tr);
+      if (done.some((x, i) => x !== parts[i])) out = done.join(' · ');
+    }
+    if (out == null) return str;
+    if (isUpper(norm) && /[a-záéíóúñ]/.test(out)) out = out.toUpperCase();
+    const lead = str.match(/^\s*/)[0], trail = str.match(/\s*$/)[0];
+    return lead + out + trail;
+  }
+
+  /* ---------- swapping the page's text ---------- */
+  const ATTRS = ['placeholder', 'aria-label', 'alt', 'title'];
+  const WHOLE = 'h1, .lit, .rusted';
+  const skip = el => !el || el.closest('script,style,[translate="no"],.notranslate,textarea:not([placeholder])');
+  function translateTree(root) {
+    if (lang !== 'es' || !root) return;
+    if (root.nodeType === 3) { translateText(root); return; }
+    if (root.nodeType !== 1 || skip(root)) return;
+    // neon headings with a flickering letter inside: translate the whole line, keeping its first flicker
+    const heads = root.matches && root.matches(WHOLE) ? [root] : [];
+    (root.querySelectorAll ? root.querySelectorAll(WHOLE) : []).forEach(h => heads.push(h));
+    heads.forEach(h => {
+      if (skip(h) || !h.querySelector('span')) return;
+      const key = h.textContent.replace(/\s+/g, ' ').trim(), es = ES[key];
+      if (es) h.textContent = es;
+    });
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n; const list = [];
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(translateText);
+    const els = root.querySelectorAll ? [root, ...root.querySelectorAll('[placeholder],[aria-label],[alt],[title],option')] : [];
+    els.forEach(el => {
+      if (skip(el)) return;
+      ATTRS.forEach(a => { const v = el.getAttribute && el.getAttribute(a); if (v) { const t = tr(v); if (t !== v) el.setAttribute(a, t); } });
+      // options submit their text when they have no value: keep the English value for the form
+      if (el.tagName === 'OPTION' && !el.hasAttribute('value')) el.setAttribute('value', el.textContent);
+    });
+  }
+  function translateText(n) {
+    const el = n.parentElement; if (skip(el)) return;
+    const v = n.nodeValue, t = tr(v);
+    if (t !== v) n.nodeValue = t;
+  }
+
+  function setLang(l) { try { localStorage.setItem('confluence-lang', l); } catch (e) {} location.reload(); }
+  function toggleButton() {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'lang-toggle'; b.setAttribute('translate', 'no');
+    b.setAttribute('aria-label', lang === 'es' ? 'Switch to English' : 'Cambiar a español');
+    b.innerHTML = lang === 'es' ? '<span>EN</span>' : '<span>ES</span>';
+    b.addEventListener('click', () => setLang(lang === 'es' ? 'en' : 'es'));
+    return b;
+  }
+
+  window.I18N = { lang, t: tr, setLang, toggleButton };
+
+  function start() {
+    if (lang === 'es') {
+      document.title = tr(document.title);
+      translateTree(document.body);
+      new MutationObserver(muts => {
+        for (const m of muts) {
+          if (m.type === 'characterData') translateText(m.target);
+          else m.addedNodes.forEach(translateTree);
+        }
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+    // a language switch on every page: in the app's top bar, or at the top of the other pages
+    document.querySelectorAll('[data-lang-slot]').forEach(slot => slot.appendChild(toggleButton()));
+    const page = document.querySelector('.page');
+    if (page && !document.querySelector('.lang-toggle')) {
+      const link = page.querySelector('.top > a.link'), b = toggleButton();
+      if (link) { const g = document.createElement('span'); g.className = 'top-right'; link.before(g); g.append(b, link); }
+      else { b.classList.add('lang-corner'); page.style.position = 'relative'; page.prepend(b); }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
