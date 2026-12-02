@@ -156,3 +156,7 @@ After a minute in the app, or after opening three things, a one-time paper note 
 Every page can be read in English or Spanish. The **EN / ES** switch is in the app's top bar, on the welcome screen and at the top of Get Listed, Takeovers, Thanks and Privacy. The first visit follows the phone's language; after that the choice is remembered (`confluence-lang` in the phone's storage). `site/assets/i18n.js` holds the Spanish and swaps the text as each screen appears: buttons, labels, headings, help text, placeholders, alt text, dates and times ("Jue 3 dic", "7:30 p.m."), weather, river levels, the guides, Winter Village and the featured artist's bio, and the words drawn on postcards and Polaroids. Names of businesses, artists and places stay as they are, and so do events that come in from the outside calendars (they arrive in English). Forms still send their answers to Netlify with the same field names, so submissions look the same either way.
 
 **Adding or changing English text:** add the same words with their Spanish to `ES` in `site/assets/i18n.js`, or the Spanish page shows them in English. Text with dates, times or numbers is handled by the patterns below the dictionary. The Spanish uses a friendly *tú* for Easton's Puerto Rican and Dominican neighbors; have a native speaker read it before announcing it.
+
+## Who can be listed
+
+Downtown Easton and the West Ward. Listings outside downtown are fine as long as they're in the West Ward; they go on the map at their real address.
