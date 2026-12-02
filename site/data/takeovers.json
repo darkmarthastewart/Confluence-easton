@@ -65,7 +65,26 @@
       "title": "Featured business",
       "note": "Where this app was made, one table at a time.",
       "instagram": "terracafeeaston",
-      "posts": []
+      "posts": [
+        {
+          "img": "/img/featured/terra-organic-chili.jpg",
+          "url": "https://www.instagram.com/terracafeeaston/",
+          "caption": "Meet our newest menu addition! Organic chili with true bone broth, 100% gluten free.",
+          "alt": "Organic chili with true bone broth, topped with cheese, sour cream and scallions"
+        },
+        {
+          "img": "/img/featured/terra-cocoa-cake-pops.jpg",
+          "url": "https://www.instagram.com/terracafeeaston/",
+          "caption": "Let it snow… and let the cocoa cake pops steal the show. With @soul_nd_sweets",
+          "alt": "A cocoa-mug cake pop with marshmallows next to a snowman"
+        },
+        {
+          "img": "/img/featured/terra-happy-sunday.jpg",
+          "url": "https://www.instagram.com/terracafeeaston/",
+          "caption": "Happy Sunday from Terra Cafe!",
+          "alt": "An iced latte with coffee beans: Happy Sunday!"
+        }
+      ]
     }
   ],
   "sponsor": null

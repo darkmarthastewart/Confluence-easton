@@ -268,6 +268,7 @@
     "What Confluence Easton keeps, and what it doesn't. In plain words.": 'Lo que Confluence Easton guarda, y lo que no. En palabras claras.',
 
     'Open right now and not on this list?': '¿Abierto ahora y no estás en esta lista?', 'Tell us your hours and your OPEN sign lights up here.': 'Mándanos tu horario y tu letrero de ABIERTO se enciende aquí.', 'Add your hours →': 'Agrega tu horario →',
+    'Meet our newest menu addition! Organic chili with true bone broth, 100% gluten free.': '¡Lo nuevo del menú! Chili orgánico con caldo de hueso de verdad, 100% sin gluten.', 'Let it snow… and let the cocoa cake pops steal the show. With @soul_nd_sweets': 'Que nieve… y que los cake pops de chocolate se roben el show. Con @soul_nd_sweets', 'Happy Sunday from Terra Cafe!': '¡Feliz domingo desde Terra Cafe!',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)
     'Turkish café': 'Café turco', 'Tattoo & piercing': 'Tatuajes y perforaciones', 'Stationery designer': 'Diseñadora de papelería',

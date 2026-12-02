@@ -528,7 +528,7 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
 .bf-post{flex:0 0 78%;scroll-snap-align:start;display:block;text-decoration:none;color:#2A1A10;background:#FFF9F0;padding:8px 8px 10px;box-shadow:0 6px 14px rgba(0,0,0,.28);transform:rotate(-1deg)}
 .bf-post:nth-child(2){transform:rotate(1.2deg)}
 .bf-post:nth-child(3){transform:rotate(-.6deg)}
-.bf-post img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.bf-post img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
 .bf-cap{color:#2A1A10;display:block;font-family:var(--hand);font-size:17px;line-height:1.25;margin-top:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .bf-dots{display:flex;justify-content:center;gap:8px;margin-top:4px}
 .bf-dots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:rgba(42,26,16,.25);cursor:pointer}
