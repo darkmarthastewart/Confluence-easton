@@ -112,7 +112,7 @@ The app is the Easton Supper Club's flyers taped to a red brick wall (`site/img/
 
 **The opening.** On a first visit the Delaware draws in running south, the Lehigh flows into it from the west, and the sign at the confluence flickers on (by day it fades in instead); then "Come on in." On later visits, once per session, only the sign catches over the running rivers, about a second, then the app. A tap skips it, and with reduced motion the first visit shows the finished screen and later visits skip it. The code is `welcome()` in `site/assets/app.js`; the styles are at the end of `site/assets/app.css`.
 
-Dark Martha Stewart's brand shows up in the look, never as extra copy: the ballpoint ink trail (`site/assets/ballpoint.js`, the same one as marthathinkstoomuch.com), her lime for saved things, the research assistant drawn in chalk on the Day & Night screen, and a small hexagon maker's mark. Permanent Marker is under the Apache License 2.0.
+Dark Martha Stewart's brand shows up in the look, never as extra copy: the gold Stardust trail that follows the cursor or a finger and gilds a word when it's tapped (`site/assets/stardust.js`, the same one as the Stone Gallery concept), her lime for saved things, the research assistant drawn in chalk on the Day & Night screen, and a small hexagon maker's mark. Permanent Marker is under the Apache License 2.0.
 
 
 ## Downtown events feed
