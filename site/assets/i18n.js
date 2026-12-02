@@ -265,6 +265,24 @@
     'Confluence Easton is made in Easton by Dark Martha Stewart. Questions about privacy, or a listing you want changed or taken down: get in touch through': 'Confluence Easton se hace en Easton, por Dark Martha Stewart. Para preguntas sobre privacidad, o un anuncio que quieras cambiar o quitar, escríbenos a través de',
     'Last updated December 1, 2026. If this changes, the date above changes with it.': 'Última actualización: 1 de diciembre de 2026. Si esto cambia, la fecha de arriba cambia también.',
     "What Confluence Easton keeps, and what it doesn't. In plain words.": 'Lo que Confluence Easton guarda, y lo que no. En palabras claras.',
+
+    // listings sent in through Get Listed (December 2026)
+    'Turkish café': 'Café turco', 'Tattoo & piercing': 'Tatuajes y perforaciones', 'Stationery designer': 'Diseñadora de papelería',
+    'Mobile creative workshop facilitator': 'Facilitadora de talleres creativos a domicilio', 'Hire': 'Contratar',
+    'Group fitness': 'Ejercicio en grupo', 'Personal training': 'Entrenamiento personal', 'Massage therapy': 'Masajes terapéuticos', 'Workshops': 'Talleres', 'Special events': 'Eventos especiales',
+    'This uniquely Turkish cafe offers traditional drinks, a cozy atmosphere and perfect post-date hours, with an expanded food menu coming soon!':
+      'Un café turco único, con bebidas tradicionales, un ambiente acogedor y el horario perfecto para después de una cita. ¡Pronto con un menú de comida más amplio!',
+    '5th Layer Studios is a tattoo and piercing studio founded in January 2019, in beautiful historic downtown Easton.':
+      '5th Layer Studios es un estudio de tatuajes y perforaciones fundado en enero de 2019, en el bello centro histórico de Easton.',
+    'Flexible memberships, corporate and group discounts, no joining fee, no contracts, no nonsense. Just fitness, fun and community. Sundays are for special events and workshops.':
+      'Membresías flexibles, descuentos para empresas y grupos, sin cuota de inscripción, sin contratos, sin complicaciones. Solo ejercicio, diversión y comunidad. Los domingos son para eventos especiales y talleres.',
+    'I specialize in wedding stationery: invitations, save the dates, signage and more. I also design stationery for corporate events and fundraisers!':
+      'Me especializo en papelería de bodas: invitaciones, "save the dates", letreros y más. ¡También diseño papelería para eventos de empresa y recaudaciones de fondos!',
+    'Custom design work starting at $500.': 'Diseños a la medida desde $500.',
+    'I bring recess back to grownups! Through The Playground Collective, I offer mobile creative and recreational experiences featuring arts and crafts, nostalgic toys, classic childhood games and imaginative play.':
+      '¡Les devuelvo el recreo a los adultos! Con The Playground Collective ofrezco experiencias creativas y recreativas a domicilio, con manualidades, juguetes de antes, juegos clásicos de la niñez y juego imaginativo.',
+    'Tickets average $35, or a flat fee for private events beginning at $250.': 'Las entradas cuestan unos $35, o una tarifa fija para eventos privados desde $250.',
+    'A hot band! Free beer! A gender-queer wiseass! An exciting concert with a swinging horn section!': '¡Una banda que quema! ¡Cerveza gratis! ¡Una persona de género queer con mucha chispa! ¡Un concierto emocionante con una sección de vientos que se mueve!',
   };
 
   /* ---------- dates and times ---------- */
@@ -310,6 +328,7 @@
     [/^Their links: (.+)$/i, (_, x) => `Sus enlaces: ${x}`],
     [/^\. (.+), is this you\?$/, (_, n) => `. ${n}, ¿eres tú?`],
     [/^Your Polaroid: (.+)$/, (_, n) => `Tu Polaroid: ${n}`],
+    [/^Available for hire(?:\. (.+))?$/, (_, r) => 'Disponible para contratar' + (r ? '. ' + tr(r) : '')],
     [/^(.+) logo$/, (_, n) => `Logo de ${n}`],
     [/^Artwork by (.+)$/, (_, n) => `Obra de ${n}`],
     [/^See it on (.+)$/, (_, n) => `Míralo en ${n}`],

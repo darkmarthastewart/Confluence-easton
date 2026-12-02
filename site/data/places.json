@@ -710,11 +710,20 @@
     "id": "vera-cafe",
     "name": "Vera Cafe",
     "type": "food",
-    "sub": "Coffee",
-    "addr": "237 Ferry Street, Easton PA, Easton, PA 18042",
+    "sub": "Turkish café",
+    "addr": "237 Ferry St., Easton, PA 18042",
     "lat": 40.690084,
     "lng": -75.209244,
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "price": "$",
+    "hours": {
+      "default": "09:00-21:00",
+      "sun": "09:00-18:00"
+    },
+    "url": "https://instagram.com/veracafeeaston",
+    "photo": "/img/listings/vera-cafe.jpg",
+    "blurb": "This uniquely Turkish cafe offers traditional drinks, a cozy atmosphere and perfect post-date hours, with an expanded food menu coming soon!",
+    "listed": "2026-12-02"
   },
   {
     "id": "agamon-bakery",
@@ -2262,5 +2271,52 @@
     "lat": 40.69294,
     "lng": -75.209056,
     "source": "shopdowntowneaston"
+  },
+  {
+    "id": "5th-layer-studios",
+    "name": "5th Layer Studios Tattoos & Piercings",
+    "type": "service",
+    "sub": "Tattoo & piercing",
+    "price": "$$",
+    "addr": "137 Northampton St., Easton, PA 18042",
+    "lat": 40.691422,
+    "lng": -75.206212,
+    "phone": "908-878-8686",
+    "url": "https://www.5thlayerstudios.com",
+    "hours": {
+      "default": "12:00-19:00",
+      "sun": "closed",
+      "mon": "closed"
+    },
+    "photo": "/img/listings/5th-layer-studios.jpg",
+    "blurb": "5th Layer Studios is a tattoo and piercing studio founded in January 2019, in beautiful historic downtown Easton.",
+    "listed": "2026-12-02"
+  },
+  {
+    "id": "jiva-fitness",
+    "name": "Jiva Fitness 2.0",
+    "type": "service",
+    "sub": "Health & well-being",
+    "price": "$$",
+    "addr": "1005 Palmer St., Easton, PA 18042",
+    "lat": 40.684221,
+    "lng": -75.235679,
+    "phone": "610-330-6787",
+    "url": "https://www.jivafitness.com",
+    "hours": {
+      "default": "07:00-19:00",
+      "sat": "08:00-16:00",
+      "sun": "closed"
+    },
+    "photo": "/img/listings/jiva-fitness.jpg",
+    "tags": [
+      "Group fitness",
+      "Personal training",
+      "Massage therapy",
+      "Workshops",
+      "Special events"
+    ],
+    "blurb": "Flexible memberships, corporate and group discounts, no joining fee, no contracts, no nonsense. Just fitness, fun and community. Sundays are for special events and workshops.",
+    "listed": "2026-12-02"
   }
 ]

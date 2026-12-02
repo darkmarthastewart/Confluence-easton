@@ -804,6 +804,7 @@
     const p = P[o.place], on = saved.has(key);
     sheet(`<div class="signboard">${rivets}<div class="name glow-pink">${wear(o.title)}</div>
       <div class="kind glow-yellow">${esc(dayLabel(o.ymd).replace('Today · ', 'Today, ').replace('Tomorrow · ', 'Tomorrow, '))}</div></div>
+      ${o.photo ? `<img src="${esc(o.photo)}" alt="" style="display:block;width:100%;max-height:52vh;object-fit:contain;border:3px solid var(--rust-dark);margin:0 0 12px">` : ''}
       ${o.example ? '<span class="example">Example event</span>' : ''}
       <dl class="meta"><dt>When</dt><dd>${fmt(o.start)}${o.end ? '–' + fmt(o.end) : ''}</dd>
       ${p ? `<dt>Where</dt><dd>${esc(p.name)}${p.addr ? ', ' + esc(shortAddr(p.addr)) : ''}</dd>` : o.where ? `<dt>Where</dt><dd>${esc(o.where)}</dd>` : ''}
@@ -845,7 +846,9 @@
       <div class="caps" style="font-size:12px;color:var(--rust-light);margin-top:8px">${esc(a.medium)}</div>
       ${a.example ? '<p style="margin:10px 0 0"><span class="example">Example artist</span></p>' : ''}</div>
       ${(a.about || [a.bio]).map(t => `<p class="blurb" style="text-align:center">${esc(t)}</p>`).join('')}
-      <dl class="meta">${a.see ? `<dt>See the work</dt><dd>${esc(a.see)}</dd>` : ''}
+      <dl class="meta">${a.hire ? `<dt>Hire</dt><dd>Available for hire${a.rate ? '. ' + esc(a.rate) : ''}</dd>` : ''}
+      ${a.see ? `<dt>See the work</dt><dd>${esc(a.see)}</dd>` : ''}
+      ${a.phone ? `<dt>Phone</dt><dd>${esc(a.phone)}</dd>` : ''}
       ${a.url ? `<dt>Web</dt><dd><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.url.replace(/^https?:\/\/(www\.)?/, ''))}</a></dd>` : ''}</dl>
       ${a.source === 'ace' ? `<p class="blurb" style="text-align:center">Listed from the <a href="https://www.eastonart.org/ace-artists" target="_blank" rel="noopener">ACE artist directory</a>. ${esc(a.name)}, is this you? <a href="/join/#creative">Send your photos, links and a few words</a> and we'll fill in your page.</p>` : ''}`);
   }

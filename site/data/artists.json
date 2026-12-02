@@ -20,6 +20,31 @@
     "hire": true
   },
   {
+    "id": "julia-kay-design",
+    "name": "Julia Kay Design",
+    "medium": "Stationery designer",
+    "hire": true,
+    "rate": "Custom design work starting at $500.",
+    "bio": "I specialize in wedding stationery: invitations, save the dates, signage and more. I also design stationery for corporate events and fundraisers!",
+    "url": "https://www.juliakaydesign.com",
+    "see": "@juliakaydesign on Instagram",
+    "photo": "/img/listings/julia-kay-design.jpg",
+    "listed": "2026-12-02"
+  },
+  {
+    "id": "lisa-ferrara",
+    "name": "Lisa Ferrara",
+    "medium": "Mobile creative workshop facilitator",
+    "hire": true,
+    "rate": "Tickets average $35, or a flat fee for private events beginning at $250.",
+    "bio": "I bring recess back to grownups! Through The Playground Collective, I offer mobile creative and recreational experiences featuring arts and crafts, nostalgic toys, classic childhood games and imaginative play.",
+    "url": "https://classbento.com/w/4sukI",
+    "see": "@poetry.emotion.nj on Instagram",
+    "phone": "(732) 816-8237",
+    "photo": "/img/listings/lisa-ferrara.jpg",
+    "listed": "2026-12-02"
+  },
+  {
     "id": "ace-jonathan-acheson",
     "name": "Jonathan Acheson",
     "medium": "Painter",
