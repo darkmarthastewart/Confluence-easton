@@ -14,7 +14,9 @@ const KINDS = { place: 'places', artist: 'artists', event: 'events' };
 const SAFE_ID = /^[a-z0-9][a-z0-9-]{0,120}$/;
 
 function authed(req) {
-  const want = (globalThis.Netlify && Netlify.env.get('ADMIN_PASSWORD')) || process.env.ADMIN_PASSWORD;
+  // ADMIN_PASSWORD, spelled in capitals or not
+  const env = k => (globalThis.Netlify && Netlify.env.get(k)) || process.env[k];
+  const want = env('ADMIN_PASSWORD') || env('admin_password') || env('Admin_Password');
   if (!want) return 'unset';
   const got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (got.length !== want.length) return false;
