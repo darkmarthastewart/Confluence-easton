@@ -267,6 +267,7 @@
     'Last updated December 1, 2026. If this changes, the date above changes with it.': 'Última actualización: 1 de diciembre de 2026. Si esto cambia, la fecha de arriba cambia también.',
     "What Confluence Easton keeps, and what it doesn't. In plain words.": 'Lo que Confluence Easton guarda, y lo que no. En palabras claras.',
 
+    'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)
     'Turkish café': 'Café turco', 'Tattoo & piercing': 'Tatuajes y perforaciones', 'Stationery designer': 'Diseñadora de papelería',
     'Mobile creative workshop facilitator': 'Facilitadora de talleres creativos a domicilio', 'Hire': 'Contratar',

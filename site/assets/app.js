@@ -586,18 +586,38 @@
     return sp.url ? `<a class="presented" href="${esc(sp.url)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="presented">${inner}</div>`;
   }
   // the featured business, next to the featured artist on Today
+  // The featured business: a wide paper card across Today, with up to three of their recent posts in a carousel.
+  // Posts are kept in the app (takeovers.json featuredBusinesses[].posts: img, url, caption), never embedded from
+  // Instagram, so no social media code runs in the app. Each post links to the real one.
   function featuredBusinessBlock() {
     const f = TO.featured; if (!f) return '';
-    const p = P[f.place], o = openState(p);
-    return `<div class="sec">${esc(f.title || 'Featured business')}</div>
-      <button class="artist enamel feature bizfeature" type="button" data-place="${esc(p.id)}">
+    const p = P[f.place], o = openState(p), posts = (f.posts || []).filter(x => x && x.img).slice(0, 3);
+    const handle = f.instagram ? String(f.instagram).replace(/^@/, '') : '';
+    const head = `<div class="bf-head">
         <div class="frame">${p.logo ? `<img class="art" src="${esc(p.logo)}" alt="${esc(p.name)} logo">` : `<div class="art biz-initials">${esc(initials(p.name))}</div>`}</div>
         <div style="min-width:0"><div class="who glow-pink">${wear(p.name)}</div>
           <div class="med">${esc(p.sub)}${p.addr ? ' · ' + esc(shortAddr(p.addr)) : ''}</div>
           ${f.note ? `<p>${esc(f.note)}</p>` : ''}
-          ${o ? `<div style="margin-top:8px">${o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>'}</div>` : ''}</div>
-      </button>`;
+          <div class="bf-actions">${o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : ''}
+            <button class="bf-link" type="button" data-place="${esc(p.id)}">See the listing →</button></div></div>
+      </div>`;
+    const strip = posts.length ? `<div class="bf-posts" role="region" aria-label="${esc(T('Latest from') + ' ' + (handle ? '@' + handle : p.name))}" tabindex="0">
+        ${posts.map((x, i) => `<a class="bf-post" href="${esc(x.url || (handle ? 'https://www.instagram.com/' + handle + '/' : p.url || '#'))}" target="_blank" rel="noopener">
+          <img src="${esc(x.img)}" alt="${esc(x.alt || x.caption || p.name + ' post ' + (i + 1))}" loading="lazy">
+          ${x.caption ? `<span class="bf-cap">${esc(x.caption)}</span>` : ''}</a>`).join('')}
+      </div>
+      ${posts.length > 1 ? `<div class="bf-dots" aria-hidden="true">${posts.map((x, i) => `<button type="button" tabindex="-1" data-bfdot="${i}"${i ? '' : ' class="on"'}></button>`).join('')}</div>` : ''}` : '';
+    const follow = handle ? `<a class="bf-follow" href="https://www.instagram.com/${esc(handle)}/" target="_blank" rel="noopener">${esc(T('Follow'))} @${esc(handle)} ${esc(T('on Instagram'))}</a>` : '';
+    return `<div class="sec">${esc(f.title || 'Featured business')}</div>
+      <section class="bizfeature-wide enamel${posts.length ? ' has-posts' : ''}">${head}${strip}${follow}</section>`;
   }
+  // the carousel's dots follow the swipe, and tapping a dot slides to that post
+  document.addEventListener('scroll', e => {
+    const st = e.target; if (!st.classList || !st.classList.contains('bf-posts')) return;
+    const posts = st.querySelectorAll('.bf-post'); if (!posts.length) return;
+    const w = posts[0].getBoundingClientRect().width + 14, i = Math.round(st.scrollLeft / w);
+    st.parentElement.querySelectorAll('[data-bfdot]').forEach((d, k) => d.classList.toggle('on', k === i));
+  }, true);
   function artistBlock() {
     const t = TO.artist, a = t && artists.find(x => x.id === t.artist);
     if (!a) { const f = artists.find(x => x.featured) || artists[0]; return f ? `<div class="sec">Someone you should know</div>${artistCard(f, true)}` : ''; }
@@ -634,7 +654,7 @@
     <div class="tb">${businessBlock()}</div>
     ${guides.length ? `<div class="tb"><div class="sec">Make a day of it <a href="#guides">See all</a></div><div class="hcards">${guides.map(guideCard).join('')}</div></div>` : ''}
     <div class="tb">${artistBlock()}</div>
-    ${TO.featured ? `<div class="tb">${featuredBusinessBlock()}</div>` : ''}
+    ${TO.featured ? `<div class="tb tb-wide">${featuredBusinessBlock()}</div>` : ''}
     ${openNow.length ? `<div class="tb"><div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div></div>` : ''}
     <div class="tb"><p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a></p></div>
     </div>
@@ -984,6 +1004,7 @@
     if (t.id === 'closecard') { S.sel = null; return renderMap(); }
     if (t.id === 'backguides') { S.guide = null; return render(); }
     if (t.id === 'planbtn') return planSheet();
+    if (d.bfdot) { const st = t.closest('.bizfeature-wide').querySelector('.bf-posts'), post = st.querySelectorAll('.bf-post')[+d.bfdot]; if (post) st.scrollTo({ left: post.offsetLeft - st.offsetLeft, behavior: 'smooth' }); return; }
     if (t.id === 'makepostcard') return postcardSheet(planPostcardSpec());
     if (d.postcard) return postcardSheet(guidePostcardSpec(d.postcard));
     if (t.id === 'sheetclose' || t.id === 'pc-done') return closeSheet();

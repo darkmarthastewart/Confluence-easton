@@ -512,3 +512,34 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
 
 /* the season sign keeps its words clear of the stickers on either side, in any language */
 .season-name{padding-left:34px;padding-right:50px}
+
+/* the featured business: a wide card, with a carousel of their recent posts */
+.bizfeature-wide{padding:22px 18px 16px;position:relative;color:var(--ink)}
+.bizfeature-wide .bf-head{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center}
+.bizfeature-wide .frame{border-width:8px;background:#F4E2CE}
+.bizfeature-wide .frame .art{object-fit:contain;padding:6px;background:#F4E2CE}
+.bizfeature-wide .who{font-family:var(--head);font-weight:900;font-size:30px;line-height:1.05}
+.bizfeature-wide .med{font-family:var(--caps);font-weight:800;font-size:10px;letter-spacing:.2em;color:var(--rust-light);text-transform:uppercase;margin-top:6px}
+.bizfeature-wide p{margin:8px 0 0;color:var(--ink)}
+.bf-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.bf-link{background:none;border:0;padding:4px 0;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--wine);cursor:pointer}
+.bf-posts{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:18px -18px 0;padding:6px 18px 10px}
+.bf-posts::-webkit-scrollbar{display:none}
+.bf-post{flex:0 0 78%;scroll-snap-align:start;display:block;text-decoration:none;color:#2A1A10;background:#FFF9F0;padding:8px 8px 10px;box-shadow:0 6px 14px rgba(0,0,0,.28);transform:rotate(-1deg)}
+.bf-post:nth-child(2){transform:rotate(1.2deg)}
+.bf-post:nth-child(3){transform:rotate(-.6deg)}
+.bf-post img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.bf-cap{color:#2A1A10;display:block;font-family:var(--hand);font-size:17px;line-height:1.25;margin-top:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bf-dots{display:flex;justify-content:center;gap:8px;margin-top:4px}
+.bf-dots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:rgba(42,26,16,.25);cursor:pointer}
+.bf-dots button.on{background:var(--wine)}
+.bf-follow{display:block;text-align:center;margin-top:10px;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--wine);text-decoration:none}
+@media (min-width:760px){
+  .today-cols > .tb.tb-wide{column-span:all;margin-top:8px}
+  .bizfeature-wide{padding:26px 26px 18px}
+  .bizfeature-wide .bf-head{grid-template-columns:150px minmax(0,1fr)}
+  .bizfeature-wide .who{font-size:38px}
+  .bf-posts{margin:20px 0 0;padding:6px 4px 10px;overflow:visible;scroll-snap-type:none}
+  .bf-post{flex:1 1 0}
+  .bf-dots{display:none}
+}
