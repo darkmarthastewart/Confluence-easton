@@ -413,7 +413,10 @@ html[data-season="christmas"] .season .headliner{margin-top:96px;margin-bottom:4
 @media (min-width:760px){.headliner .winter .w-star{right:-12px}.season > .winter .w-music{right:-16px}}
 
 /* the featured artist on Today sits on a paper card so the bio reads easily against the brick */
-.artist.enamel.feature{padding:22px 18px 18px;position:relative}
+.artist.enamel.feature{padding:26px 18px 18px;position:relative}
+.artist.enamel.feature .who,.artist.enamel.feature .med{padding-top:0}
+/* the tape stays above the words: a card's text starts below the strip */
+.artist.enamel.feature > div:last-child{padding-top:6px}
 .artist.enamel.feature p{color:var(--ink)}
 
 /* iPad and wider: the app fills the screen instead of sitting in a phone-width column.
@@ -551,3 +554,14 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
 .opennote b{display:block;font-family:var(--head);font-weight:900;font-size:16px;line-height:1.15;margin-bottom:4px}
 .opennote span{display:block;margin-top:8px;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#941818}
 @keyframes notepop{0%{opacity:0;transform:rotate(-8deg) scale(.6)}100%{opacity:1;transform:rotate(2.5deg) scale(1)}}
+
+/* Send Easton home: the postcard and a Polaroid pinned to the wall */
+.keepsakes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;align-items:start}
+.ks{text-align:center;color:#F4E2CE}
+.ks img{display:block;width:100%;height:auto;margin:0 auto 10px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+.ks-postcard{transform:rotate(-3deg);border:0}
+.ks-polaroid{max-width:200px;transform:rotate(3deg)}
+.ks b{display:block;font-family:var(--head);font-weight:900;font-size:20px;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+.ks p{font-family:var(--hand);font-size:16px;line-height:1.25;margin:4px 0 10px;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+.ks .tube-btn{min-height:44px;padding:0 16px;font-size:12px;background:rgba(30,12,8,.55)}
+@media (min-width:760px){.keepsakes{gap:24px 40px;max-width:760px;margin:0 auto;align-items:end}.ks-postcard{max-width:340px}.ks-polaroid{max-width:210px}.ks p{font-size:18px}}

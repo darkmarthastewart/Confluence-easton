@@ -280,6 +280,33 @@
     return { id, title: gd.title, stampDate: `${MONTHS[d.getUTCMonth()].toUpperCase()} ${d.getUTCDate()}`, stampYear: String(d.getUTCFullYear()),
       stops: gd.stops.filter(st => P[st.place]).map(st => ({ when: fmt(st.at), what: P[st.place].name, where: '' })) };
   }
+  // "Send Easton home" on Today: the postcard and a Polaroid pinned side by side, each one tap from making your own
+  function keepsakesBlock() {
+    const hasPlan = occurrences.some(o => saved.has(o.key));
+    return `<div class="sec">Send Easton home</div>
+      <section class="keepsakes">
+        <div class="ks">
+          <img class="ks-postcard" src="/img/postcard-small.jpg" alt="A Confluence Easton postcard" loading="lazy" width="900" height="675">
+          <b>Postcards</b><p>Turn your plan, or any Day &amp; Night guide, into a postcard and text it to whoever's coming.</p>
+          <button class="tube-btn" type="button" data-ks="postcard">Make a postcard</button>
+        </div>
+        <div class="ks">
+          <img class="ks-polaroid" src="/img/polaroid/sample.png" alt="A Confluence Easton Polaroid" loading="lazy" width="480" height="600">
+          <b>Polaroids</b><p>Snap a selfie while you're out and get it back framed, with where you were and when.</p>
+          <button class="tube-btn" type="button" data-ks="polaroid">Make a Polaroid</button>
+        </div>
+      </section>`;
+  }
+  function keepsakePostcard() {
+    if (occurrences.some(o => saved.has(o.key))) return postcardSheet(planPostcardSpec());
+    sheet(`<h2 class="title glow-pink">${wear('Make a postcard')}</h2>
+      <p class="lede" style="color:var(--ink)">Pick a plan to send. Or save a few events to My plan and make a postcard of your own night.</p>
+      <div class="list">${guides.map(g => `<button class="row" type="button" data-postcard="${esc(g.id)}"><div style="min-width:0"><div class="row-title">${esc(g.title)}</div><div class="row-sub">${esc(g.who)} · ${esc(g.time)}</div></div></button>`).join('')}</div>`);
+  }
+  function keepsakePolaroid() {
+    const now = occurrences.find(o => o.ymd === NOW.ymd && o.start && toMin(o.start) <= NOW.min + 30 && (!o.end || toMin(o.end) > NOW.min));
+    pickPhoto(now ? eventPolaroidSpec(now.key) : { id: 'downtown', title: T('Downtown Easton'), line: `Easton, PA · ${longDay(NOW.ymd)}` });
+  }
   async function postcardSheet(spec) {
     if (!spec) return;
     track({ k: 'postcard', id: spec.id });
@@ -652,6 +679,7 @@
     </div>
     <p style="text-align:right;margin:8px 0 0"><a href="#events" class="tag" style="text-decoration:none">See everything →</a></p></div>
     <div class="tb">${businessBlock()}</div>
+    <div class="tb tb-wide">${keepsakesBlock()}</div>
     ${guides.length ? `<div class="tb"><div class="sec">Make a day of it <a href="#guides">See all</a></div><div class="hcards">${guides.map(guideCard).join('')}</div></div>` : ''}
     <div class="tb">${artistBlock()}</div>
     ${TO.featured ? `<div class="tb tb-wide">${featuredBusinessBlock()}</div>` : ''}
@@ -1005,6 +1033,8 @@
     if (t.id === 'closecard') { S.sel = null; return renderMap(); }
     if (t.id === 'backguides') { S.guide = null; return render(); }
     if (t.id === 'planbtn') return planSheet();
+    if (d.ks === 'postcard') return keepsakePostcard();
+    if (d.ks === 'polaroid') return keepsakePolaroid();
     if (d.bfdot) { const st = t.closest('.bizfeature-wide').querySelector('.bf-posts'), post = st.querySelectorAll('.bf-post')[+d.bfdot]; if (post) st.scrollTo({ left: post.offsetLeft - st.offsetLeft, behavior: 'smooth' }); return; }
     if (t.id === 'makepostcard') return postcardSheet(planPostcardSpec());
     if (d.postcard) return postcardSheet(guidePostcardSpec(d.postcard));

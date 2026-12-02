@@ -269,6 +269,11 @@
 
     'Open right now and not on this list?': '¿Abierto ahora y no estás en esta lista?', 'Tell us your hours and your OPEN sign lights up here.': 'Mándanos tu horario y tu letrero de ABIERTO se enciende aquí.', 'Add your hours →': 'Agrega tu horario →',
     'Meet our newest menu addition! Organic chili with true bone broth, 100% gluten free.': '¡Lo nuevo del menú! Chili orgánico con caldo de hueso de verdad, 100% sin gluten.', 'Let it snow… and let the cocoa cake pops steal the show. With @soul_nd_sweets': 'Que nieve… y que los cake pops de chocolate se roben el show. Con @soul_nd_sweets', 'Happy Sunday from Terra Cafe!': '¡Feliz domingo desde Terra Cafe!',
+    'Send Easton home': 'Llévate Easton', 'Postcards': 'Postales', 'Polaroids': 'Polaroids', 'Make a postcard': 'Hacer una postal',
+    "Turn your plan, or any Day & Night guide, into a postcard and text it to whoever's coming.": 'Convierte tu plan, o cualquier guía de Día y Noche, en una postal y mándasela a quien venga contigo.',
+    "Snap a selfie while you're out and get it back framed, with where you were and when.": 'Tómate un selfie cuando salgas y te lo devolvemos enmarcado, con dónde estabas y cuándo.',
+    'Pick a plan to send. Or save a few events to My plan and make a postcard of your own night.': 'Escoge un plan para enviar. O guarda algunos eventos en Mi plan y haz una postal de tu propia noche.',
+    'A Confluence Easton postcard': 'Una postal de Confluence Easton', 'A Confluence Easton Polaroid': 'Una Polaroid de Confluence Easton',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)
     'Turkish café': 'Café turco', 'Tattoo & piercing': 'Tatuajes y perforaciones', 'Stationery designer': 'Diseñadora de papelería',
