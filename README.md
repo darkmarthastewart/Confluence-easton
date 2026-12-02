@@ -160,3 +160,11 @@ Every page can be read in English or Spanish. The **EN / ES** switch is in the a
 ## Who can be listed
 
 Downtown Easton and the West Ward. Listings outside downtown are fine as long as they're in the West Ward; they go on the map at their real address.
+
+## Reviewing listings at /admin/
+
+Listings sent through Get Listed (and takeover requests) no longer need to be downloaded. Each time a form is sent, `netlify/functions/submission-created.mjs` runs on its own: it saves the answers, saves the photo right away (Netlify's photo links expire), places the address on the map with the U.S. Census geocoder and reads the hours into the app's format (`netlify/lib/listing-tools.mjs`). Everything waits at **/admin/**, a private page (password, hidden from search engines) where each submission is filled in the way the app will show it: fix anything, then Publish or Reject. Published listings live in Netlify Blobs and the app reads them from `/api/listings` (`netlify/functions/listings.mjs`), adding them to, or updating, the ones in `site/data`. Photos are shrunk to 1200px when published. Published listings can be taken down again from the same page. Takeover requests show as read-only cards: reply, invoice, then Mark handled.
+
+**One-time setup:** in Netlify, Site configuration → Environment variables, add `ADMIN_PASSWORD` with a password only you know, then redeploy. Until it's set, /admin/ says so and nothing private is shown.
+
+Listings sent before this went live are in `site/data` already; to move one of those to /admin/ control, nothing is needed: publishing a business with the same name from /admin/ updates it.

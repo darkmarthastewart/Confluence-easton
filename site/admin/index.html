@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Review Listings · Confluence Easton</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#211714">
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/assets/base.css">
+<style>
+.page{max-width:760px;margin:0 auto;padding-block:max(28px, env(safe-area-inset-top, 0px)) 64px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+h1{font-family:var(--head);font-weight:900;font-size:clamp(32px,7vw,48px);line-height:1.05;margin:28px 0 6px}
+.lede{font-size:19px;color:#F4E2CE;margin:0 0 18px}
+.sec{font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:#F4E2CE;opacity:.85;margin:30px 0 8px}
+.card{padding:18px 16px 14px;margin-top:22px;color:#2A1A10}
+.card h2{font-family:var(--head);font-weight:900;font-size:22px;margin:0;color:#2A1A10}
+.kind{font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#941818}
+.when{font-size:16px;color:#7A5A3A}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 14px;margin-top:12px}
+@media (min-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .wide{grid-column:1/-1}}
+label{display:block;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7A5A3A;margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;font-size:17px;padding:8px 10px;border:1.5px solid #B89A7A;border-radius:6px;background:#FFF9F0;color:#2A1A10}
+textarea{min-height:76px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.days input{font-size:15px;padding:7px 6px;text-align:center}
+.days span{display:block;text-align:center;font-family:var(--head);font-weight:900;font-size:10px;color:#7A5A3A}
+.photo{display:block;max-width:220px;max-height:220px;border:3px solid #6E2E14;margin-top:10px}
+.sent{font-size:15px;color:#5A3E28;background:rgba(122,90,58,.08);border-radius:6px;padding:8px 10px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:12px 18px;border-radius:999px;border:2px solid #2A1A10;background:#941818;color:#F4E2CE;cursor:pointer}
+.btn.off{background:transparent;color:#2A1A10}
+.btn[disabled]{opacity:.5;cursor:default}
+.note{font-size:16px;color:#7A5A3A;margin-top:6px}
+.err{color:#C42020;font-family:var(--head);font-weight:900;font-size:14px;margin-top:8px}
+.live{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed rgba(42,26,16,.25);font-size:18px}
+.login{padding:20px 16px;margin-top:24px;color:#2A1A10}
+.empty{font-size:19px;color:#F4E2CE;opacity:.85}
+</style>
+</head>
+<body class="night">
+<div class="page">
+  <a class="wordmark" href="/"><img class="wordmark-logo" src="/img/logo-small.png" alt="Confluence Easton" width="480" height="144"></a>
+  <h1 class="glow-pink">Waiting for you</h1>
+  <p class="lede">Listings people sent through Get Listed, and takeover requests. Check them, fix anything, then publish.</p>
+  <form class="login enamel" id="login" hidden>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <div class="row"><button class="btn" type="submit">Open</button></div>
+    <p class="err" id="loginerr" hidden></p>
+  </form>
+  <div id="main"></div>
+</div>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const DAYS = ['mon','tue','wed','thu','fri','sat','sun'], DAY_L = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const TYPES = { 'Restaurant': ['food','Restaurant'], 'Café or bakery': ['food','Coffee'], 'Bar': ['food','Bar & nightlife'], 'Shop': ['shop','Shop'], 'Attraction or venue': ['landmark','Museum & attraction'], 'Service': ['service','Service'], 'Other': ['service','Service'] };
+  const SUBS = ['Restaurant','Coffee','Sweet treats','Bar & nightlife','Food hall','Shop','Specialty shop','Apparel & footwear','Antiques & collectibles','Gallery & studio','Service','Health & well-being','Personal care','Education','Lodging','Realty','Bank','Museum & attraction','Family attraction','Performing arts'];
+  const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60) || 'listing';
+  const url = u => { u = String(u || '').trim(); if (!u) return ''; if (/^https?:\/\//i.test(u)) return u; u = u.replace(/^instagram\//i, 'instagram.com/'); return 'https://' + u; };
+  const ig = u => { const m = String(u || '').match(/instagram\.com\/([A-Za-z0-9_.]+)/i); return m ? '@' + m[1] + ' on Instagram' : ''; };
+  let pw = ''; try { pw = sessionStorage.getItem('ce-admin') || ''; } catch (e) {}
+  let places = [], artists = [], data = { pending: [], live: [] };
+
+  const api = (path, body) => fetch(path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + pw, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined })
+    .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || r.status), { status: r.status }); return j; });
+
+  function showLogin(msg) { $('#login').hidden = false; $('#main').innerHTML = ''; const e = $('#loginerr'); e.hidden = !msg; e.textContent = msg || ''; $('#pw').focus(); }
+  $('#login').addEventListener('submit', e => { e.preventDefault(); pw = $('#pw').value; try { sessionStorage.setItem('ce-admin', pw); } catch (er) {} load(); });
+
+  function load() {
+    Promise.all([api('/api/admin/pending'), fetch('/data/places.json').then(r => r.json()), fetch('/data/artists.json').then(r => r.json())])
+      .then(([d, pl, ar]) => { data = d; places = pl; artists = ar; $('#login').hidden = true; $('#loginerr').hidden = true; render(); })
+      .catch(e => showLogin(e.status === 401 ? 'That password didn\'t work.' : e.status === 503 ? 'Set ADMIN_PASSWORD in Netlify first (see the README).' : 'Couldn\'t load: ' + e.message));
+  }
+
+  // the best guess at what each submission should become in the app
+  function draft(s) {
+    const d = s.data, t = d.listing_type;
+    if (t === 'business') {
+      const existing = places.find(p => slug(p.name) === slug(d.name));
+      const [type, sub] = TYPES[d.category] || ['service', 'Service'];
+      return { kind: 'place', updates: existing ? existing.name : '', entry: { id: existing ? existing.id : slug(d.name), name: (d.name || '').trim(), type: existing ? existing.type : type, sub: existing ? existing.sub : sub,
+        addr: (d.address || '').trim(), lat: s.geo ? s.geo.lat : existing && existing.lat, lng: s.geo ? s.geo.lng : existing && existing.lng, phone: (d.public_phone || '').trim(), url: url(d.website),
+        price: d.price || '', hours: s.hours || null, blurb: (d.description || '').trim(), source: 'get-listed' } };
+    }
+    if (t === 'creative') {
+      const web = url(d.website), see = url(d.see_work);
+      return { kind: 'artist', entry: { id: slug(d.name), name: (d.name || '').trim(), medium: (d.medium || '').trim(), hire: d.for_hire === 'yes', rate: (d.rate || '').trim(), bio: (d.description || '').trim(),
+        url: /instagram/i.test(web) && see ? see : web || see, see: ig(web) || ig(see) || '', phone: (d.public_phone || '').trim(), featured_interest: d.featured_interest === 'yes' } };
+    }
+    // event: match the venue to a listing when it can
+    const where = (d.address || '').toLowerCase();
+    const venue = places.find(p => where.includes(p.name.toLowerCase().replace(/^the /, '').replace(/[.’']/g, '').slice(0, 14))) ||
+      places.find(p => { const m = (p.addr || '').match(/^(\d+)\s+(\w+)/); return m && where.includes(m[1] + ' ' + m[2].toLowerCase()); });
+    const cost = (d.event_cost || '').trim();
+    return { kind: 'event', entry: { id: slug(d.name) + '-' + (d.event_date || ''), title: (d.name || '').trim(), date: d.event_date || '', start: d.event_start || '', end: d.event_end || '',
+      place: venue ? venue.id : '', where: venue ? '' : (d.address || '').trim(), free: /^free$/i.test(cost), price: /^free$/i.test(cost) ? '' : cost,
+      cats: [{ Music: 'music', Art: 'art', Family: 'family', 'Food & drink': 'food' }[d.event_category]].filter(Boolean), url: url(d.website), desc: (d.description || '').trim(), repeats: (d.event_repeat || '').trim() } };
+  }
+
+  const field = (k, label, v, opts = {}) => `<div class="${opts.wide ? 'wide' : ''}"><label for="${k}">${label}</label>${opts.area ? `<textarea id="${k}" data-k="${opts.key || ''}">${esc(v)}</textarea>`
+    : opts.select ? `<select id="${k}" data-k="${opts.key || ''}">${opts.select.map(([val, l]) => `<option value="${esc(val)}" ${String(val) === String(v ?? '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`
+    : `<input id="${k}" data-k="${opts.key || ''}" type="${opts.type || 'text'}" value="${esc(v)}">`}</div>`;
+
+  function takeoverCard(s, i) {
+    const d = s.data, received = new Date(s.received).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const kind = { 'business-week': 'Business week', 'artist-month': 'Artist month', 'vendor-spot': 'Holiday vendor', sponsor: 'Presenting sponsor' }[d.kind] || 'Takeover';
+    return `<section class="card enamel" data-i="${i}"><div class="kind">Takeover request · ${esc(kind)}</div><h2>${esc(d.name || '(no name)')}</h2>
+      <div class="when">Sent ${esc(received)} by ${esc(d.contact_name || '')} · ${esc(d.contact_email || '')}${d.contact_phone ? ' · ' + esc(d.contact_phone) : ''}</div>
+      <div class="sent">${esc(Object.entries(d).filter(([k]) => !['ip','user_agent','referrer','bot-field','agree'].includes(k) && d[k]).map(([k, v]) => k + ': ' + v).join('\n'))}</div>
+      <p class="note">Reply by email and send the invoice. When it's paid, send me the details and I'll put it in the app.</p>
+      <div class="row"><button class="btn off" type="button" data-reject="${i}" data-quiet="1">Mark handled</button></div><p class="err" hidden></p></section>`;
+  }
+  function card(s, i) {
+    if (s.form && s.form !== 'listing') return takeoverCard(s, i);
+    const dr = draft(s), e = dr.entry, d = s.data, n = 'p' + i;
+    const received = new Date(s.received).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    let f = '';
+    if (dr.kind === 'place') {
+      f += field(n + 'name', 'Name', e.name, { key: 'name' }) + field(n + 'sub', 'Kind of place', e.sub, { key: 'sub', select: [...new Set([e.sub, ...SUBS])].map(x => [x, x]) });
+      f += field(n + 'type', 'Map group', e.type, { key: 'type', select: [['food','Food & drink'],['shop','Shops'],['service','Services'],['landmark','Landmarks'],['outdoors','Outdoors']] });
+      f += field(n + 'price', 'Price', e.price, { key: 'price', select: [['',"Doesn't apply"],['$','$'],['$$','$$'],['$$$','$$$'],['$$$$','$$$$']] });
+      f += field(n + 'addr', 'Address', e.addr, { key: 'addr', wide: true });
+      f += field(n + 'lat', 'Latitude', e.lat ?? '', { key: 'lat' }) + field(n + 'lng', 'Longitude', e.lng ?? '', { key: 'lng' });
+      f += `<div class="wide"><label>Hours (like 09:00-17:00, or closed)</label><div class="days">${DAYS.map((dy, k) => `<div><span>${DAY_L[k]}</span><input data-day="${dy}" value="${esc(e.hours ? (e.hours[dy] || e.hours.default || '') : '')}"></div>`).join('')}</div></div>`;
+      f += field(n + 'phone', 'Phone', e.phone, { key: 'phone' }) + field(n + 'url', 'Website', e.url, { key: 'url' }) + field(n + 'blurb', 'Description', e.blurb, { key: 'blurb', area: true, wide: true });
+    } else if (dr.kind === 'artist') {
+      f += field(n + 'name', 'Name', e.name, { key: 'name' }) + field(n + 'medium', 'What they make or do', e.medium, { key: 'medium' });
+      f += field(n + 'hire', 'Available for hire', e.hire ? 'yes' : '', { key: 'hire', select: [['yes', 'Yes'], ['', 'No']] }) + field(n + 'rate', 'Rates', e.rate, { key: 'rate' });
+      f += field(n + 'url', 'Website', e.url, { key: 'url' }) + field(n + 'see', 'Where to see the work', e.see, { key: 'see' }) + field(n + 'phone', 'Public phone', e.phone, { key: 'phone' });
+      f += field(n + 'bio', 'About', e.bio, { key: 'bio', area: true, wide: true });
+    } else {
+      f += field(n + 'title', 'Event', e.title, { key: 'title', wide: true }) + field(n + 'date', 'Date', e.date, { key: 'date', type: 'date' });
+      f += field(n + 'start', 'Starts', e.start, { key: 'start', type: 'time' }) + field(n + 'end', 'Ends', e.end, { key: 'end', type: 'time' });
+      f += field(n + 'place', 'Venue on the map', e.place, { key: 'place', select: [['', '(not listed: use the text below)'], ...places.slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => [p.id, p.name])] });
+      f += field(n + 'where', 'Where, if not listed', e.where, { key: 'where' }) + field(n + 'price', 'Cost', e.free ? 'Free' : e.price, { key: 'price' });
+      f += field(n + 'cats', 'Type', e.cats[0] || '', { key: 'cats', select: [['', 'Other'], ['music', 'Music'], ['art', 'Art'], ['family', 'Family'], ['food', 'Food & drink']] });
+      f += field(n + 'url', 'Link', e.url, { key: 'url' }) + field(n + 'desc', 'Description', e.desc, { key: 'desc', area: true, wide: true });
+    }
+    const notes = [];
+    if (dr.updates) notes.push(`Already in the app as “${dr.updates}”: publishing updates that listing.`);
+    if (dr.kind === 'place' && e.lat == null) notes.push('The address couldn\'t be placed on the map. Fix the address, or fill in latitude and longitude.');
+    if (dr.kind === 'artist' && e.featured_interest) notes.push('Asked to be considered for featured artist.');
+    if (dr.kind === 'event' && e.repeats) notes.push('Repeats: ' + e.repeats + '. Publishing adds the first date; send me the rest.');
+    if (dr.kind === 'event' && e.start && e.start < '10:00') notes.push('Starts before 10 AM. Double-check it isn\'t meant to be PM.');
+    const kindLabel = { place: d.listing_type === 'business' ? 'Business' : 'Place', artist: 'Creative', event: 'Event' }[dr.kind];
+    return `<section class="card enamel" data-i="${i}">
+      <div class="kind">${kindLabel}</div><h2>${esc(d.name || '(no name)')}</h2><div class="when">Sent ${esc(received)} by ${esc(d.contact_name || '')} · ${esc(d.contact_email || '')}${d.contact_phone ? ' · ' + esc(d.contact_phone) : ''}</div>
+      ${s.photo ? `<img class="photo" src="${esc(s.photo)}" alt="">` : ''}
+      ${notes.map(x => `<p class="note">${esc(x)}</p>`).join('')}
+      <div class="grid">${f}</div>
+      <details><summary class="note" style="cursor:pointer">What they sent</summary><div class="sent">${esc(Object.entries(d).filter(([k]) => !['ip','user_agent','referrer','bot-field','photo'].includes(k) && d[k]).map(([k, v]) => k + ': ' + v).join('\n'))}</div></details>
+      <div class="row"><button class="btn" type="button" data-publish="${i}">Publish</button><button class="btn off" type="button" data-reject="${i}">Reject</button></div>
+      <p class="err" hidden></p>
+    </section>`;
+  }
+
+  function render() {
+    const { pending, live } = data;
+    const lv = live.map(l => ({ key: l.key, name: l.entry.name || l.entry.title, kind: { place: 'Business', artist: 'Creative', event: 'Event' }[l.kind], on: l.entry.listed }));
+    $('#main').innerHTML = `<div id="pending">${pending.length ? pending.map(card).join('') : EMPTY}</div><div class="sec">Published from here</div><div class="card enamel" id="live"></div>`;
+    renderLive(lv);
+  }
+  const EMPTY = '<p class="empty">Nothing waiting. New listings show up here the moment they\'re sent.</p>';
+  function renderLive(lv) {
+    $('#live').innerHTML = lv.length ? lv.map(l => `<div class="live"><span><b>${esc(l.name)}</b> · ${esc(l.kind)}${l.on ? ' · ' + esc(l.on) : ''}</span><button class="btn off" type="button" data-unpub="${esc(l.key)}">Unpublish</button></div>`).join('') : '<p class="note">Nothing yet.</p>';
+  }
+  // after publishing or rejecting one, only that card goes away, so edits in the others are kept
+  function done(box) {
+    box.remove();
+    if (!document.querySelector('#pending .card')) $('#pending').innerHTML = EMPTY;
+    api('/api/admin/pending').then(d => renderLive(d.live.map(l => ({ key: l.key, name: l.entry.name || l.entry.title, kind: { place: 'Business', artist: 'Creative', event: 'Event' }[l.kind], on: l.entry.listed })))).catch(() => {});
+  }
+
+  // shrink a photo to 1200px on the longest side before publishing it
+  async function shrink(src) {
+    const img = new Image(); img.src = src; await img.decode();
+    const k = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.82);
+  }
+
+  document.addEventListener('click', async ev => {
+    const pub = ev.target.closest('[data-publish]'), rej = ev.target.closest('[data-reject]'), un = ev.target.closest('[data-unpub]');
+    if (!pub && !rej && !un) return;
+    if (un) { if (!confirm('Take this listing down from the app?')) return; un.disabled = true; try { await api('/api/admin/unpublish', { key: un.dataset.unpub }); un.closest('.live').remove(); } catch (e) { alert(e.message); un.disabled = false; } return; }
+    const i = +(pub || rej).dataset[pub ? 'publish' : 'reject'], s = data.pending[i], box = document.querySelector(`[data-i="${i}"]`), err = box.querySelector('.err');
+    const btn = pub || rej; btn.disabled = true; err.hidden = true;
+    try {
+      if (rej) { if (!rej.dataset.quiet && !confirm('Throw this submission away?')) { btn.disabled = false; return; } await api('/api/admin/reject', { id: s.id }); return done(box); }
+      const dr = draft(s), e = { ...dr.entry };
+      box.querySelectorAll('[data-k]').forEach(el => { if (el.dataset.k) e[el.dataset.k] = el.value.trim(); });
+      if (dr.kind === 'place') {
+        const byDay = {}; box.querySelectorAll('[data-day]').forEach(el => { const v = el.value.trim().toLowerCase(); if (v) byDay[el.dataset.day] = v === 'closed' ? 'closed' : v.replace(/\s+/g, ''); });
+        const bad = Object.values(byDay).find(v => v !== 'closed' && !/^(\d\d:\d\d-\d\d:\d\d)(,\d\d:\d\d-\d\d:\d\d)*$/.test(v));
+        if (bad) throw new Error(`Hours “${bad}” should look like 09:00-17:00, or say closed.`);
+        const vals = Object.values(byDay); e.hours = null;
+        if (vals.length) { const cnt = {}; vals.forEach(v => cnt[v] = (cnt[v] || 0) + 1); const def = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0]; e.hours = { default: def }; DAYS.forEach(dy => { const v = byDay[dy] || 'closed'; if (v !== def) e.hours[dy] = v; }); }
+        e.lat = e.lat === '' ? null : +e.lat; e.lng = e.lng === '' ? null : +e.lng;
+        if (e.lat == null || isNaN(e.lat) || e.lng == null || isNaN(e.lng)) throw new Error('This needs a spot on the map: fix the address or fill in latitude and longitude.');
+        const existing = places.find(p => p.id === e.id); if (existing && existing.source) e.source = existing.source;
+      }
+      if (dr.kind === 'artist') { e.hire = e.hire === 'yes'; delete e.featured_interest; }
+      if (dr.kind === 'event') { e.cats = e.cats ? [e.cats] : []; if (/^free$/i.test(e.price)) { e.free = true; e.price = ''; } else e.free = false; if (!e.date || !e.start) throw new Error('An event needs a date and a start time.'); delete e.repeats; }
+      if (dr.kind !== 'event') { const base = e.id; let k = 2; const taken = dr.kind === 'artist' ? artists : []; while (taken.some(a => a.id === e.id)) e.id = base + '-' + k++; }
+      Object.keys(e).forEach(k => { if (e[k] === '' || e[k] == null) delete e[k]; });
+      const photo = s.photo ? await shrink(s.photo).catch(() => null) : null;
+      await api('/api/admin/publish', { id: s.id, kind: dr.kind, entry: e, photo });
+      if (dr.kind === 'artist') artists.push(e);
+      done(box);
+    } catch (e) { err.textContent = e.message; err.hidden = false; btn.disabled = false; }
+  });
+
+  if (pw) load(); else showLogin();
+})();
+</script>
+</body>
+</html>
