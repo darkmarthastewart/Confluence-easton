@@ -10,6 +10,8 @@ There is no build step. Netlify publishes the `site/` folder as is.
 
 ## Artwork rule
 
+**Decorations never block text.** A sticker, tape strip, drawing or any other decoration may touch text only if it covers no more than 10% of it and every letter stays fully legible. Check every new or moved decoration at phone sizes (360 to 440 wide) and iPad sizes, letter by letter.
+
 **Never use any graphic as is, and never promote one.** Licensed packs (like CinCin) and other reference material can inspire the app's art, but their drawings don't go in as they are: not cropped, traced, recolored, masked or lit up as neon. They're also never featured, credited as the app's art or shown off in its marketing. What ships is drawn new for this app. The exception is finished art the owner supplies for the app themselves, like the brick wall photo, which goes in as given.
 
 ## Put it online (Netlify)

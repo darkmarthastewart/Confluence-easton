@@ -398,18 +398,19 @@ html[data-phase="day"] .welcome.quick .wel-logo{animation:wfade .4s both}
 .headliner{text-decoration:none;margin-top:4px}
 .headliner .foot{flex-wrap:wrap;justify-content:center}
 
-/* winter pieces (Aerin's own collage stickers): a hand hangs an ornament over the season sign; the headliner card gets a hand with a star, a bow, snowflakes and a candy cane */
+/* winter pieces (Aerin's own collage stickers): a hand hangs an ornament over the season sign; the headliner card gets a hand with a star, a bow and a snowflake */
 .season{position:relative;z-index:0}
 .season .winter img,.headliner .winter img{position:absolute;pointer-events:none;height:auto}
 .season > .winter .w-music{right:-34px;top:-14px;width:84px;z-index:-1;transform:rotate(6deg)}
 .season > .winter .w-flake2{left:-14px;top:-24px;width:52px;z-index:2;transform:rotate(-12deg)}
 .headliner{position:relative;overflow:visible}
-.headliner .winter .w-star{right:-52px;top:-122px;width:128px;z-index:3}
-.headliner .winter .w-orn{left:-56px;top:-96px;width:134px;z-index:3}
+.headliner .winter .w-star{right:-34px;top:-124px;width:110px;z-index:3}
+.headliner .winter .w-orn{left:-40px;top:-118px;width:112px;z-index:3}
 .headliner .winter .w-bow{left:50%;top:-62px;width:84px;margin-left:-42px;z-index:3}
-.headliner .winter .w-flake{right:-20px;bottom:-38px;width:62px;transform:rotate(14deg);z-index:3}
-.headliner .winter .w-cane{left:-14px;bottom:-44px;width:40px;transform:rotate(-16deg);z-index:3}
-html[data-season="christmas"] .season .headliner{margin-top:70px}
+.headliner .winter .w-flake{right:-16px;bottom:-50px;width:52px;transform:rotate(14deg);z-index:3}
+html[data-season="christmas"] .season .headliner{margin-top:96px;margin-bottom:44px}
+/* stickers hang in the gaps around the words, never over them (checked letter by letter at phone and iPad sizes) */
+@media (min-width:760px){.headliner .winter .w-star{right:-12px}.season > .winter .w-music{right:-16px}}
 
 /* the featured artist on Today sits on a paper card so the bio reads easily against the brick */
 .artist.enamel.feature{padding:22px 18px 18px;position:relative}

@@ -543,7 +543,7 @@
   // winter pieces: Aerin's own vintage holiday collage stickers (img/winter). Sheet music and a snowflake on the season sign;
   // two hands dangle a disco-ball ornament and a gold star over the headliner card's corners, with a bow, a snowflake and a candy cane
   const WINTER_SIGN = '<span class="winter" aria-hidden="true"><img class="w-music" src="/img/winter/music.png" alt=""><img class="w-flake2" src="/img/winter/snowflake-b.png" alt=""></span>';
-  const WINTER_CARD = '<span class="winter" aria-hidden="true"><img class="w-orn" src="/img/winter/hand-ornament.png" alt=""><img class="w-star" src="/img/winter/hand-star.png" alt=""><img class="w-bow" src="/img/winter/bow.png" alt=""><img class="w-flake" src="/img/winter/snowflake-a.png" alt=""><img class="w-cane" src="/img/winter/candycane.png" alt=""></span>';
+  const WINTER_CARD = '<span class="winter" aria-hidden="true"><img class="w-orn" src="/img/winter/hand-ornament.png" alt=""><img class="w-star" src="/img/winter/hand-star.png" alt=""><img class="w-bow" src="/img/winter/bow.png" alt=""><img class="w-flake" src="/img/winter/snowflake-a.png" alt=""></span>';
   function seasonBlock() {
     const z = TO.season; if (!z) return '';
     const banner = z.art && z.art.banner
