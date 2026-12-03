@@ -408,7 +408,7 @@ html[data-phase="day"] .welcome.quick .wel-logo{animation:wfade .4s both}
 .headliner .winter .w-orn{left:-40px;top:-118px;width:112px;z-index:3}
 .headliner .winter .w-bow{left:50%;top:-62px;width:84px;margin-left:-42px;z-index:3}
 .headliner .winter .w-flake{right:-16px;bottom:-50px;width:52px;transform:rotate(14deg);z-index:3}
-html[data-season="christmas"] .season .headliner{margin-top:96px;margin-bottom:44px}
+html[data-season="christmas"] .season .headliner{margin-top:84px;margin-bottom:44px}
 /* stickers hang in the gaps around the words, never over them (checked letter by letter at phone and iPad sizes) */
 @media (min-width:760px){.headliner .winter .w-star{right:-12px}.season > .winter .w-music{right:-16px}}
 
@@ -429,7 +429,8 @@ html[data-season="christmas"] .season .headliner{margin-top:96px;margin-bottom:4
   .screen > *{max-width:1180px;margin-left:auto;margin-right:auto}
   .tabs{padding-left:max(28px, env(safe-area-inset-left, 0px));padding-right:max(28px, env(safe-area-inset-right, 0px))}
   .tab{font-size:13px}
-  .today-cols{column-count:2;column-gap:36px}
+  .today-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px;align-items:start}
+  .today-cols > .tcol{min-width:0}
   .today-cols > .tb{break-inside:avoid;display:flow-root}
   .screen > .list.cols2{column-count:2;column-gap:28px}
   .screen > .list.cols2 > *{break-inside:avoid}
