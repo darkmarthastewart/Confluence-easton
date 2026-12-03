@@ -538,7 +538,8 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
 .bf-dots button.on{background:var(--wine)}
 .bf-follow{display:block;text-align:center;margin-top:10px;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--wine);text-decoration:none}
 @media (min-width:760px){
-  .today-cols > .tb.tb-wide{column-span:all;margin-top:8px}
+  .tb-wide{margin-top:8px}
+  .today-cols:empty{display:none}
   .bizfeature-wide{padding:26px 26px 18px}
   .bizfeature-wide .bf-head{grid-template-columns:150px minmax(0,1fr)}
   .bizfeature-wide .who{font-size:38px}
