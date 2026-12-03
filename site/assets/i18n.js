@@ -1,4 +1,4 @@
-/* Confluence Easton in English or Spanish.
+/* The Easton Crier in English or Spanish.
    The pages are written in English. When Spanish is chosen, this swaps every piece of text a person sees or hears
    (text, placeholders, alt text, labels) for its Spanish, as each screen appears. Names of businesses, artists and
    events from outside calendars stay as they are. The choice is remembered on the phone; the first visit follows the
@@ -19,7 +19,7 @@
     'TODAY': 'HOY', 'EVENTS': 'EVENTOS', 'MAP': 'MAPA', 'TOWN': 'CIUDAD', 'DAY/NIGHT': 'DÍA/NOCHE', 'Sections': 'Secciones',
     'Where the city comes together.': 'Donde la ciudad se junta.', 'Downtown Easton, PA': 'Centro de Easton, PA', 'Come on in': 'Pasa adelante',
     'EVENTS · PLACES · CREATIVES · ARTISTS · YOU': 'EVENTOS · LUGARES · CREATIVOS · ARTISTAS · TÚ',
-    'Welcome to Confluence Easton': 'Bienvenido a Confluence Easton', 'Lighting up Easton…': 'Encendiendo Easton…',
+    'Welcome to The Easton Crier': 'Bienvenido a The Easton Crier', 'Lighting up Easton…': 'Encendiendo Easton…',
     "We couldn't load Easton just now. Check your connection and try again.": 'No pudimos cargar Easton ahora mismo. Revisa tu conexión y vuelve a intentarlo.',
     'Presented by': 'Presentado por', 'your name here?': '¿tu nombre aquí?', 'Close': 'Cerrar', 'Done': 'Listo',
     // sky and weather
@@ -138,13 +138,13 @@
     // home-screen tip
     'Keep Easton in your pocket': 'Lleva Easton en el bolsillo', 'Share': 'Compartir', ', then': ', y luego', 'Add to Home Screen': 'Agregar a inicio',
     '. It opens like an app, no download.': '. Se abre como una app, sin descargar nada.', 'Put it on your home screen. It opens like an app, no download.': 'Ponla en tu pantalla de inicio. Se abre como una app, sin descargar nada.',
-    'Add it': 'Agregarla', 'No thanks': 'No, gracias', 'Put Confluence Easton on your home screen': 'Pon Confluence Easton en tu pantalla de inicio', 'the Share button': 'el botón Compartir',
+    'Add it': 'Agregarla', 'No thanks': 'No, gracias', 'Put The Easton Crier on your home screen': 'Pon The Easton Crier en tu pantalla de inicio', 'the Share button': 'el botón Compartir',
 
     // Get listed page
     'SEE THE APP →': 'VER LA APP →', 'For Easton businesses, creatives & artists': 'Para negocios, creativos y artistas de Easton', 'TWO RIVERS MEET HERE.': 'AQUÍ SE JUNTAN DOS RÍOS.',
     'So does everyone else.': 'Y todos los demás también.', 'Take over the app.': 'Toma la app.',
-    'Confluence Easton is a new, free guide to downtown, for the folks who live here and the folks just visiting. It puts the events, the map, the shops and restaurants, the creatives and the artists all in one place, with plans for a day or a night out. Your listing is free and takes about five minutes.':
-      'Confluence Easton es una guía nueva y gratis del centro, para la gente que vive aquí y la que está de visita. Reúne los eventos, el mapa, las tiendas y restaurantes, los creativos y los artistas en un solo lugar, con planes para salir de día o de noche. Tu anuncio es gratis y toma unos cinco minutos.',
+    'The Easton Crier is a new, free guide to downtown, for the folks who live here and the folks just visiting. It puts the events, the map, the shops and restaurants, the creatives and the artists all in one place, with plans for a day or a night out. Your listing is free and takes about five minutes.':
+      'The Easton Crier es una guía nueva y gratis del centro, para la gente que vive aquí y la que está de visita. Reúne los eventos, el mapa, las tiendas y restaurantes, los creativos y los artistas en un solo lugar, con planes para salir de día o de noche. Tu anuncio es gratis y toma unos cinco minutos.',
     'What you get': 'Lo que recibes', 'A pin on the downtown map': 'Un punto en el mapa del centro', 'Plus one-tap directions, so people can actually find your door.': 'Con indicaciones de un toque, para que la gente encuentre tu puerta de verdad.',
     'A live OPEN sign': 'Un letrero de ABIERTO en vivo', 'Your hours show open or closed in real time. No more "are they open?" calls.': 'Tu horario muestra si estás abierto o cerrado en tiempo real. Se acabaron las llamadas de "¿están abiertos?".',
     'Your events on the calendar': 'Tus eventos en el calendario', 'Shows, sales, classes, open studios. People save them to their plan and show up.': 'Shows, ventas, clases, estudios abiertos. La gente los guarda en su plan y llega.',
@@ -163,12 +163,12 @@
     'Public phone': 'Teléfono público', 'Photo': 'Foto', 'Optional. Your storefront, your work or your face. Under 8 MB.': 'Opcional. Tu fachada, tu trabajo o tu cara. Menos de 8 MB.',
     'Just for us': 'Solo para nosotros', 'We only use these to check in with you. They never show up in the app.': 'Solo los usamos para comunicarnos contigo. Nunca aparecen en la app.',
     'Your name': 'Tu nombre', 'Email': 'Correo electrónico', 'Optional.': 'Opcional.',
-    'I can speak for this listing, and I agree it can be shown publicly in Confluence Easton.': 'Puedo hablar por este anuncio, y acepto que se muestre públicamente en Confluence Easton.',
+    'I can speak for this listing, and I agree it can be shown publicly in The Easton Crier.': 'Puedo hablar por este anuncio, y acepto que se muestre públicamente en The Easton Crier.',
     'Send my listing': 'Enviar mi anuncio', 'Good questions': 'Buenas preguntas', 'Does it cost anything?': '¿Cuesta algo?',
     'No. Listings are free and always will be. Guides are picked for what makes a good day in Easton, and nobody can buy their way into one. The one paid spot is a':
       'No. Los anuncios son gratis y siempre lo serán. Las guías se escogen por lo que hace un buen día en Easton, y nadie puede pagar para salir en una. El único espacio pagado es una',
     'takeover': 'promoción', ', and takeovers are always labeled.': ', y las promociones siempre están marcadas.',
-    'Who is behind Confluence Easton?': '¿Quién está detrás de Confluence Easton?',
+    'Who is behind The Easton Crier?': '¿Quién está detrás de The Easton Crier?',
     "Neighbors. It's an independent project built here in Easton, to make downtown easier to explore for the people who live here and the people passing through.":
       'Vecinos. Es un proyecto independiente hecho aquí en Easton, para que sea más fácil explorar el centro, tanto para quienes viven aquí como para quienes están de paso.',
     'How do I change my listing later?': '¿Cómo cambio mi anuncio después?', 'Send this form again with the same name and tell us what changed. We\'ll take care of it.': 'Manda este formulario otra vez con el mismo nombre y dinos qué cambió. Nosotros nos encargamos.',
@@ -188,12 +188,12 @@
     'Does it repeat?': '¿Se repite?', 'Leave empty for a one-time event.': 'Déjalo vacío si es un evento de una sola vez.', 'Where is it?': '¿Dónde es?', 'Venue name and street address.': 'Nombre del lugar y dirección.',
     'Describe the event in a sentence or two': 'Describe el evento en una o dos oraciones', 'Your event': 'Tu evento', 'Venue': 'Lugar', 'Your studio': 'Tu estudio', 'FOR HIRE': 'SE CONTRATA',
     'What you offer': 'Lo que ofreces', 'See the work': 'Ver su obra', 'Studio': 'Estudio',
-    'Get listed · Confluence Easton': 'Anúnciate · Confluence Easton',
+    'Get listed · The Easton Crier': 'Anúnciate · The Easton Crier',
 
     // Takeovers page
     'For Easton businesses, vendors & artists': 'Para negocios, vendedores y artistas de Easton', 'Take over the': 'Toma la',
-    "Listings are free and always will be. Takeovers are the one spot on Confluence Easton you can book: a business each week, an artist each month, and extra vendor spots when the holidays roll in. Every takeover is labeled, so people always know what they're looking at.":
-      'Los anuncios son gratis y siempre lo serán. Las promociones son el único espacio de Confluence Easton que se puede reservar: un negocio cada semana, un artista cada mes y espacios extra para vendedores cuando llegan las fiestas. Cada promoción está marcada, así la gente siempre sabe lo que está viendo.',
+    "Listings are free and always will be. Takeovers are the one spot on The Easton Crier you can book: a business each week, an artist each month, and extra vendor spots when the holidays roll in. Every takeover is labeled, so people always know what they're looking at.":
+      'Los anuncios son gratis y siempre lo serán. Las promociones son el único espacio de The Easton Crier que se puede reservar: un negocio cada semana, un artista cada mes y espacios extra para vendedores cuando llegan las fiestas. Cada promoción está marcada, así la gente siempre sabe lo que está viendo.',
     'Four ways in': 'Cuatro maneras de entrar', 'Business · 4 a month': 'Negocio · 4 al mes', 'Week takeover': 'Promoción de una semana', 'One business owns the week, Monday to Sunday.': 'Un negocio es dueño de la semana, de lunes a domingo.',
     'Your sign at the top of Today, lit in neon': 'Tu letrero arriba en Hoy, encendido en neón', 'An offer or news, in your words': 'Una oferta o noticia, en tus palabras', 'A Takeover tag on your listing and pin': 'Una etiqueta de Promoción en tu anuncio y en tu punto del mapa',
     '· per week': '· por semana', 'Artist · 1 a month': 'Artista · 1 al mes', 'Artist takeover': 'Promoción de artista', 'A trade: your graphics for a month on the front of the app.': 'Un intercambio: tus gráficos por un mes en la portada de la app.',
@@ -203,7 +203,7 @@
     'Your listing in the holiday vendors list': 'Tu anuncio en la lista de vendedores navideños', 'Your holiday offer, all season': 'Tu oferta navideña, toda la temporada', "Lit in the season's colors": 'Encendido con los colores de la temporada',
     '· per season': '· por temporada', 'Presenting sponsor · 1 a year': 'Patrocinador principal · 1 al año', 'Presented by you': 'Presentado por ti',
     'One business or group puts its name on the whole app for a year, and helps keep it free for everyone.': 'Un negocio o grupo pone su nombre en toda la app por un año, y ayuda a que siga siendo gratis para todos.',
-    '"Presented by" your name, under the Confluence Easton sign on Today, every day': '"Presentado por" tu nombre, debajo del letrero de Confluence Easton en Hoy, todos los días',
+    '"Presented by" your name, under The Easton Crier sign on Today, every day': '"Presentado por" tu nombre, debajo del letrero de The Easton Crier en Hoy, todos los días',
     'A link to your listing or your site': 'Un enlace a tu anuncio o tu sitio', 'Only one sponsor at a time': 'Un solo patrocinador a la vez', 'Ask about pricing': 'Pregunta por el precio',
     'Open.': 'Disponible.', 'Nobody has it yet.': 'Nadie lo tiene todavía.', 'Taken': 'Tomado', 'Ask to be next.': 'Pide ser el próximo.',
     'Founding prices. Book now and keep your rate for a year, even after prices go up.': 'Precios de lanzamiento. Reserva ahora y mantén tu precio por un año, aunque suban los precios.',
@@ -226,17 +226,17 @@
     'Artist name': 'Nombre del artista', 'What would you make for the app?': '¿Qué harías para la app?', 'A sketch of the idea is plenty. Link to your work below.': 'Con un boceto de la idea basta. Pon el enlace a tu obra abajo.',
     'I understand this is a trade: my graphics for a month on the app, with credit. No fee either way. I keep the rights.': 'Entiendo que esto es un intercambio: mis gráficos por un mes en la app, con crédito. Nadie le paga a nadie. Los derechos siguen siendo míos.',
     'What will you offer this season?': '¿Qué vas a ofrecer esta temporada?', "A year, starting when it's approved": 'Un año, desde que lo aprueben', "Tell us about you, and how you'd like your name to read": 'Cuéntanos de ti, y cómo quieres que se lea tu nombre',
-    'Takeovers · Confluence Easton': 'Promociones · Confluence Easton',
+    'Takeovers · The Easton Crier': 'Promociones · The Easton Crier',
 
     // thanks page
     "Thanks. You're in the current now.": 'Gracias. Ya estás en la corriente.',
     "A real person will read your listing, usually within a few days, and we'll reach out if anything needs a second look. Once it's approved, you're on the map.": 'Una persona de verdad leerá tu anuncio, casi siempre en unos pocos días, y te escribiremos si algo necesita otra mirada. Cuando lo aprueben, ya estás en el mapa.',
     'Know another business, maker or artist who belongs here? Send them this page. The more of Easton that flows in, the better it gets.': '¿Conoces otro negocio, artesano o artista que debería estar aquí? Mándale esta página. Mientras más de Easton fluya hacia acá, mejor se pone.',
-    'Open the app': 'Abrir la app', 'Send another listing': 'Enviar otro anuncio', 'Thanks · Confluence Easton': 'Gracias · Confluence Easton',
+    'Open the app': 'Abrir la app', 'Send another listing': 'Enviar otro anuncio', 'Thanks · The Easton Crier': 'Gracias · The Easton Crier',
 
     // privacy page
-    'Privacy · Confluence Easton': 'Privacidad · Confluence Easton', 'Privacy, in plain words': 'Privacidad, en palabras claras',
-    "Confluence Easton is a free guide to downtown. It doesn't need to know who you are, so it mostly doesn't.": 'Confluence Easton es una guía gratis del centro. No necesita saber quién eres, así que casi no lo sabe.',
+    'Privacy · The Easton Crier': 'Privacidad · The Easton Crier', 'Privacy, in plain words': 'Privacidad, en palabras claras',
+    "The Easton Crier is a free guide to downtown. It doesn't need to know who you are, so it mostly doesn't.": 'The Easton Crier es una guía gratis del centro. No necesita saber quién eres, así que casi no lo sabe.',
     'No accounts.': 'Sin cuentas.', 'Nobody signs up or logs in.': 'Nadie se registra ni inicia sesión.', 'No ads, no trackers.': 'Sin anuncios publicitarios ni rastreadores.',
     'Nothing from ad networks or social media runs in the app.': 'Nada de redes de publicidad ni de redes sociales funciona dentro de la app.', 'No cookies.': 'Sin cookies.', 'None, from us or anyone else.': 'Ninguna, ni nuestra ni de nadie más.',
     'Your photos stay on your phone.': 'Tus fotos se quedan en tu teléfono.', 'Polaroids and postcards are made on your device and never uploaded.': 'Las Polaroids y las postales se hacen en tu teléfono y nunca se suben.',
@@ -263,9 +263,9 @@
     'Links out to websites, menus and tickets take you to other sites with their own privacy rules.': 'Los enlaces a sitios web, menús y boletos te llevan a otros sitios con sus propias reglas de privacidad.',
     "Photos sent with a listing are kept with the site so they can be shown once the listing is approved. A listing that's turned down is deleted, photo and all.": 'Las fotos que se mandan con un anuncio se guardan con el sitio para poder mostrarlas cuando se apruebe el anuncio. Si un anuncio no se aprueba, se borra, con foto y todo.',
     'Questions': 'Preguntas',
-    'Confluence Easton is made in Easton by Dark Martha Stewart. Questions about privacy, or a listing you want changed or taken down: get in touch through': 'Confluence Easton se hace en Easton, por Dark Martha Stewart. Para preguntas sobre privacidad, o un anuncio que quieras cambiar o quitar, escríbenos a través de',
+    'The Easton Crier is made in Easton by Dark Martha Stewart. Questions about privacy, or a listing you want changed or taken down: get in touch through': 'The Easton Crier se hace en Easton, por Dark Martha Stewart. Para preguntas sobre privacidad, o un anuncio que quieras cambiar o quitar, escríbenos a través de',
     'Last updated December 1, 2026. If this changes, the date above changes with it.': 'Última actualización: 1 de diciembre de 2026. Si esto cambia, la fecha de arriba cambia también.',
-    "What Confluence Easton keeps, and what it doesn't. In plain words.": 'Lo que Confluence Easton guarda, y lo que no. En palabras claras.',
+    "What The Easton Crier keeps, and what it doesn't. In plain words.": 'Lo que The Easton Crier guarda, y lo que no. En palabras claras.',
 
     'Open right now and not on this list?': '¿Abierto ahora y no estás en esta lista?', 'Tell us your hours and your OPEN sign lights up here.': 'Mándanos tu horario y tu letrero de ABIERTO se enciende aquí.', 'Add your hours →': 'Agrega tu horario →',
     'Meet our newest menu addition! Organic chili with true bone broth, 100% gluten free.': '¡Lo nuevo del menú! Chili orgánico con caldo de hueso de verdad, 100% sin gluten.', 'Let it snow… and let the cocoa cake pops steal the show. With @soul_nd_sweets': 'Que nieve… y que los cake pops de chocolate se roben el show. Con @soul_nd_sweets', 'Happy Sunday from Terra Cafe!': '¡Feliz domingo desde Terra Cafe!',
@@ -273,7 +273,8 @@
     "Turn your plan, or any Day & Night guide, into a postcard and text it to whoever's coming.": 'Convierte tu plan, o cualquier guía de Día y Noche, en una postal y mándasela a quien venga contigo.',
     "Snap a selfie while you're out and get it back framed, with where you were and when.": 'Tómate un selfie cuando salgas y te lo devolvemos enmarcado, con dónde estabas y cuándo.',
     'Pick a plan to send. Or save a few events to My plan and make a postcard of your own night.': 'Escoge un plan para enviar. O guarda algunos eventos en Mi plan y haz una postal de tu propia noche.',
-    'A Confluence Easton postcard': 'Una postal de Confluence Easton', 'A Confluence Easton Polaroid': 'Una Polaroid de Confluence Easton',
+    'A postcard from The Easton Crier': 'Una postal de The Easton Crier', 'A Polaroid from The Easton Crier': 'Una Polaroid de The Easton Crier',
+    'Greetings from Easton!': '¡Saludos desde Easton!',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)
     'Turkish café': 'Café turco', 'Tattoo & piercing': 'Tatuajes y perforaciones', 'Stationery designer': 'Diseñadora de papelería',

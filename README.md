@@ -1,4 +1,4 @@
-# Confluence Easton
+# The Easton Crier
 
 A free public app for downtown Easton, PA: events, a map, businesses, creative services, artists, and Day & Night guides.
 
@@ -108,7 +108,7 @@ Guide notes stay plain on purpose: they say what to do at a stop, never claim an
 
 ## The look
 
-The app is the Easton Supper Club's flyers taped to a red brick wall (`site/img/brick.jpg`, a photo supplied by the owner, pinned in place so everything scrolls over it, and darkened by the time of day) under neon, with the Confluence Easton oval logo (`site/img/logo.png`, a small copy in `logo-small.png`) as the sign: it glows red after dark and sits flat with a shadow by day. Content sits on torn paper scraps (cream, wine, navy and lined paper) with a strip of tape, in the supper club's fonts: Grandstander for headings (standing in for More Sugar) and Covered By Your Grace for text. The sign at the top of Today is CONFLUENCE in the supper club's letters, lit as red neon after dark and outlined red by day. Text on paper uses the supper club's inks; neon only glows on the brick. The paper layer is at the end of `site/assets/base.css`; the app's version is at the end of `site/assets/app.css`.
+The app is the Easton Supper Club's flyers taped to a red brick wall (`site/img/brick.jpg`, a photo supplied by the owner, pinned in place so everything scrolls over it, and darkened by the time of day) under neon, with the The Easton Crier oval logo (`site/img/logo.png`, a small copy in `logo-small.png`) as the sign: it glows red after dark and sits flat with a shadow by day. Content sits on torn paper scraps (cream, wine, navy and lined paper) with a strip of tape, in the supper club's fonts: Grandstander for headings (standing in for More Sugar) and Covered By Your Grace for text. The sign at the top of Today is CONFLUENCE in the supper club's letters, lit as red neon after dark and outlined red by day. Text on paper uses the supper club's inks; neon only glows on the brick. The paper layer is at the end of `site/assets/base.css`; the app's version is at the end of `site/assets/app.css`.
 
 **The opening.** On a first visit the Delaware draws in running south, the Lehigh flows into it from the west, and the sign at the confluence flickers on (by day it fades in instead); then "Come on in." On later visits, once per session, only the sign catches over the running rivers, about a second, then the app. A tap skips it, and with reduced motion the first visit shows the finished screen and later visits skip it. The code is `welcome()` in `site/assets/app.js`; the styles are at the end of `site/assets/app.css`.
 
@@ -145,11 +145,11 @@ My plan has "Make it a postcard", and each Day & Night guide has "Send as a post
 
 ## Polaroids
 
-Every event and place page has "Make a Polaroid". It opens the phone's camera or photo library; the app puts the photo in one of Aerin's five aged Polaroid frames (`site/img/polaroid/frame-1.png` to `frame-5.png`, each with its own Confluence Easton stamp), writes what it was, where and the date on the frame clear of the stamp, and lays it on the brick, then offers Send it, Save it and Another frame. Each frame's photo window and caption spot are listed in `FRAMES` in `site/assets/app.js`; a new frame needs only its file and those numbers. It's all drawn on the phone (`drawPolaroid()` in `site/assets/app.js`); the photo is never uploaded. Postcards now invite people to bring a camera, so a postcard sent ends in a Polaroid shared. Polaroids made are counted on the stats page by event or place (no photos are counted, only that one was made).
+Every event and place page has "Make a Polaroid". It opens the phone's camera or photo library; the app puts the photo in one of Aerin's seven aged Easton Crier Polaroid frames (`site/img/polaroid/frame-1.png` to `frame-7.png`, each with an Easton Crier stamp in a different spot), writes what it was, where and the date on the frame clear of the stamp, and lays it on the brick, then offers Send it, Save it and Another frame. Each frame's photo window and caption spot are listed in `FRAMES` in `site/assets/app.js`; a new frame needs only its file and those numbers. It's all drawn on the phone (`drawPolaroid()` in `site/assets/app.js`); the photo is never uploaded. Postcards now invite people to bring a camera, so a postcard sent ends in a Polaroid shared. Polaroids made are counted on the stats page by event or place (no photos are counted, only that one was made).
 
 ## Home screen and privacy
 
-After a minute in the app, or after opening three things, a one-time paper note suggests putting Confluence Easton on the home screen: an Add it button on Android and desktop Chrome, and the Share → Add to Home Screen taps on iPhone. It never shows once the app is on the home screen or after it's closed (`confluence-a2hs` in the phone's storage). `/privacy/` says in plain words what the app keeps and doesn't; it's linked from Today, Get Listed, Takeovers and the stats page. Update its date when anything it describes changes.
+After a minute in the app, or after opening three things, a one-time paper note suggests putting The Easton Crier on the home screen: an Add it button on Android and desktop Chrome, and the Share → Add to Home Screen taps on iPhone. It never shows once the app is on the home screen or after it's closed (`confluence-a2hs` in the phone's storage). `/privacy/` says in plain words what the app keeps and doesn't; it's linked from Today, Get Listed, Takeovers and the stats page. Update its date when anything it describes changes.
 
 ## English and Spanish
 
@@ -172,3 +172,7 @@ Listings sent before this went live are in `site/data` already; to move one of t
 ## Tape
 
 Every paper scrap (`.enamel`, `.tin`, `.shoppe`) gets a strip of real tape across its top edge, sitting a little over half on the paper. `site/assets/tape.js` deals the strips in page order from a deck of nine (`site/img/tape`: cream-yellow, grey, orange, grid, mustard, white, chartreuse, yellowed, orange), ordered so neighbours never match and look-alikes stay apart; each has its own tilt, length and spot (the `[data-tape]` rules in `site/assets/base.css`). To add a colour, cut it to a PNG with a transparent background, add it to the deck in base.css and raise `DECK` in tape.js.
+
+## The Easton Crier (renamed from Confluence Easton)
+
+The app is **The Easton Crier**. The sign is Aerin's distressed cardboard oval (`site/img/logo.png`, `logo-small.png`), lit red at night like before; the app icon and share image use the crier pup badge (`site/img/crier-pup.png`, `site/icon-*.png`, `site/og.png`). Postcards are written onto the Crier postcard with the star and river stamps (`site/img/postcard.jpg`), and Polaroids use the seven Crier frames. The web address is still `confluence-easton.netlify.app` until it's renamed in Netlify or a domain is bought; the phone's saved settings keep their old `confluence-` names so nobody loses their plan.

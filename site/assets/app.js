@@ -1,4 +1,4 @@
-// Confluence Easton app. Reads everything from /data/*.json; no build step.
+// The Easton Crier app. Reads everything from /data/*.json; no build step.
 (function () {
   'use strict';
 
@@ -227,6 +227,8 @@
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
   // Aerin's postcard (site/img/postcard.jpg): the brick and the sign on the left, a stamp and an empty postmark on the
   // right. The app writes the date into the postmark and the plan on the message side.
+  // Aerin's Easton Crier postcard (site/img/postcard.jpg): the oval top-left, a star stamp, a river stamp and an empty
+  // postmark top-right. The app inks the date into the postmark and writes the plan across the card.
   async function drawPostcard(spec) {
     await Promise.all(['900 40px Grandstander', '40px "Covered By Your Grace"'].map(f => document.fonts && document.fonts.load ? document.fonts.load(f) : null));
     const card = await loadImg('/img/postcard.jpg');
@@ -235,33 +237,29 @@
     g.drawImage(card, 0, 0);
     const font = (f, px) => f.replace('%s', px);
     const HEAD = '900 %spx Grandstander, sans-serif', HAND = '%spx "Covered By Your Grace", cursive';
-    // the picture side: the same words as before, around the sign on the brick
-    g.save(); g.textAlign = 'center'; g.fillStyle = '#F4E2CE'; g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 12;
-    g.font = font(HAND, 74); g.fillText(T('Greetings from'), 380, 385);
-    g.font = font(HEAD, 30); g.fillText(T('D O W N T O W N   E A S T O N ,   P A'), 380, 680);
-    g.globalAlpha = .85; g.font = font(HEAD, 24); g.fillText('confluence-easton.netlify.app', 380, 990);
-    g.restore();
-    // the postmark: town, date and year, inked into the empty circle
-    const mx = 1102, my = 237;
-    g.save(); g.translate(mx, my); g.rotate(-0.08); g.textAlign = 'center'; g.fillStyle = 'rgba(48,34,24,.72)';
-    g.font = font(HEAD, 17); g.fillText('EASTON PA', 0, -24);
-    g.font = font(HEAD, 30); g.fillText(T(spec.stampDate), 0, 10);
-    g.font = font(HEAD, 17); g.fillText(spec.stampYear, 0, 36);
-    g.restore();
-    // the message side, in the app's hand
-    const X = 800, R = 1395;
     const fit = (text, maxW) => { let t = text; while (g.measureText(t).width > maxW && t.length > 4) t = t.slice(0, -2); return t === text ? t : t.trimEnd() + '…'; };
-    g.textAlign = 'left'; g.fillStyle = '#2A1A10'; g.font = font(HAND, 54);
-    g.fillText(fit(T(spec.title), R - X), X, 420);
-    const shown = spec.stops.slice(0, 6), step = shown.length > 5 ? 70 : 78;
+    // the postmark: in the open part of the ring, below the star stamp's corner
+    g.save(); g.translate(1300, 300); g.rotate(-0.08); g.textAlign = 'center'; g.fillStyle = 'rgba(40,28,20,.75)';
+    g.font = font(HEAD, 15); g.fillText('EASTON PA', 0, -16);
+    g.font = font(HEAD, 26); g.fillText(T(spec.stampDate), 0, 12);
+    g.font = font(HEAD, 15); g.fillText(spec.stampYear, 0, 34);
+    g.restore();
+    // the message, in the app's hand, across the card
+    const X = 110, R = 1420, WX = 330;
+    g.textAlign = 'left'; g.fillStyle = '#941818'; g.font = font(HAND, 46);
+    g.fillText(T('Greetings from Easton!'), X, 420);
+    g.fillStyle = '#2A1A10'; g.font = font(HAND, 58);
+    g.fillText(fit(T(spec.title), R - X), X, 490);
+    const shown = spec.stops.slice(0, 6), step = shown.length > 5 ? 66 : 74;
     shown.forEach((st, i) => {
-      const y = 500 + i * step;
-      g.fillStyle = '#941818'; g.font = font(HEAD, 24); g.fillText(T(st.when), X, y);
-      g.fillStyle = '#2A1A10'; g.font = font(HAND, 38); g.fillText(fit(st.what, R - 960), 960, y + 2);
-      if (st.where) { g.fillStyle = '#7A5A3A'; g.font = font(HEAD, 16); g.fillText(fit(st.where.toUpperCase(), R - 962), 962, y + 26); }
+      const y = 580 + i * step;
+      g.fillStyle = '#941818'; g.font = font(HEAD, 26); g.fillText(fit(T(st.when), WX - X - 16), X, y);
+      g.fillStyle = '#2A1A10'; g.font = font(HAND, 40); g.fillText(fit(st.what, R - WX), WX, y + 2);
+      if (st.where) { g.fillStyle = '#7A5A3A'; g.font = font(HEAD, 17); g.fillText(fit(st.where.toUpperCase(), R - WX), WX + 2, y + 27); }
     });
-    if (spec.stops.length > shown.length) { g.fillStyle = '#7A5A3A'; g.font = font(HAND, 32); g.fillText(`…and ${spec.stops.length - shown.length} more`, 960, 500 + shown.length * step); }
-    g.save(); g.translate(1100, 990); g.rotate(-0.05); g.fillStyle = '#941818'; g.font = font(HAND, 54); g.textAlign = 'center'; g.fillText(T(spec.signoff || 'See you downtown.'), 0, 0); g.restore();
+    if (spec.stops.length > shown.length) { g.fillStyle = '#7A5A3A'; g.font = font(HAND, 32); g.fillText(`…and ${spec.stops.length - shown.length} more`, WX, 580 + shown.length * step); }
+    g.save(); g.translate(1170, 975); g.rotate(-0.05); g.fillStyle = '#941818'; g.font = font(HAND, 54); g.textAlign = 'center'; g.fillText(T(spec.signoff || 'See you downtown.'), 0, 0); g.restore();
+    g.fillStyle = 'rgba(90,62,40,.75)'; g.font = font(HEAD, 18); g.textAlign = 'left'; g.fillText('confluence-easton.netlify.app', X, 985);
     return c;
   }
   const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -286,12 +284,12 @@
     return `<div class="sec">Send Easton home</div>
       <section class="keepsakes">
         <div class="ks">
-          <img class="ks-postcard" src="/img/postcard-small.jpg" alt="A Confluence Easton postcard" loading="lazy" width="900" height="675">
+          <img class="ks-postcard" src="/img/postcard-small.png" alt="A postcard from The Easton Crier" loading="lazy" width="900" height="600">
           <b>Postcards</b><p>Turn your plan, or any Day &amp; Night guide, into a postcard and text it to whoever's coming.</p>
           <button class="tube-btn" type="button" data-ks="postcard">Make a postcard</button>
         </div>
         <div class="ks">
-          <img class="ks-polaroid" src="/img/polaroid/sample.png" alt="A Confluence Easton Polaroid" loading="lazy" width="480" height="600">
+          <img class="ks-polaroid" src="/img/polaroid/sample.png" alt="A Polaroid from The Easton Crier" loading="lazy" width="480" height="600">
           <b>Polaroids</b><p>Snap a selfie while you're out and get it back framed, with where you were and when.</p>
           <button class="tube-btn" type="button" data-ks="polaroid">Make a Polaroid</button>
         </div>
@@ -342,12 +340,14 @@
   }
   // Aerin's Polaroid frames (site/img/polaroid). For each: the photo window, and where the caption goes so it
   // stays clear of the frame's stamp (x is the left edge, or the right edge when align is 'right').
-  const FRAMES = [
-    { src: '/img/polaroid/frame-1.png', win: [98, 137, 1022, 1049], cap: { x: 120, y: 1150, w: 880, align: 'left' } },
-    { src: '/img/polaroid/frame-2.png', win: [111, 125, 1009, 1031], cap: { x: 120, y: 1120, w: 470, align: 'left' } },
-    { src: '/img/polaroid/frame-3.png', win: [114, 128, 1006, 1031], cap: { x: 125, y: 1122, w: 470, align: 'left' } },
-    { src: '/img/polaroid/frame-4.png', win: [107, 137, 1011, 1082], cap: { x: 1005, y: 1160, w: 500, align: 'right' } },
-    { src: '/img/polaroid/frame-5.png', win: [118, 145, 1005, 1074], cap: { x: 1000, y: 1158, w: 380, align: 'right' } },
+  const FRAMES = [   // stamps: 1 and 5 top-left, 2 and 6 top-centre, 3 and 7 bottom-left, 4 bottom-right
+    { src: '/img/polaroid/frame-1.png', win: [110, 158, 1013, 1047], cap: { x: 130, y: 1150, w: 860, align: 'left' } },
+    { src: '/img/polaroid/frame-2.png', win: [118, 174, 1003, 1036], cap: { x: 140, y: 1140, w: 840, align: 'left' } },
+    { src: '/img/polaroid/frame-3.png', win: [110, 142, 1009, 1074], cap: { x: 1000, y: 1165, w: 490, align: 'right' } },
+    { src: '/img/polaroid/frame-4.png', win: [111, 125, 1003, 1028], cap: { x: 130, y: 1130, w: 400, align: 'left' } },
+    { src: '/img/polaroid/frame-5.png', win: [117, 168, 1004, 1048], cap: { x: 137, y: 1150, w: 840, align: 'left' } },
+    { src: '/img/polaroid/frame-6.png', win: [115, 177, 1006, 1052], cap: { x: 135, y: 1155, w: 840, align: 'left' } },
+    { src: '/img/polaroid/frame-7.png', win: [104, 133, 1010, 1034], cap: { x: 1005, y: 1145, w: 420, align: 'right' } },
   ];
   let frameIndex = Math.floor(Math.random() * FRAMES.length);
   async function drawPolaroid(spec, file) {
@@ -410,7 +410,7 @@
       const canvas = await drawPolaroid(spec, file);
       const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
       const url = URL.createObjectURL(blob);
-      postcard = { blob, file: new File([blob], 'easton-polaroid.jpg', { type: 'image/jpeg' }), text: (window.I18N && I18N.lang === 'es') ? `${spec.title}, ${T(spec.line)}. Lo encontré en Confluence Easton: https://confluence-easton.netlify.app` : `${spec.title}, ${spec.line}. Found it on Confluence Easton: https://confluence-easton.netlify.app` };
+      postcard = { blob, file: new File([blob], 'easton-polaroid.jpg', { type: 'image/jpeg' }), text: (window.I18N && I18N.lang === 'es') ? `${spec.title}, ${T(spec.line)}. Lo encontré en The Easton Crier: https://confluence-easton.netlify.app` : `${spec.title}, ${spec.line}. Found it on The Easton Crier: https://confluence-easton.netlify.app` };
       const img = $('#pc-img'); if (!img) return;
       img.src = url; img.hidden = false; $('#pc-loading').remove();
       const save = $('#pc-save'); save.href = url; save.hidden = false;
@@ -446,7 +446,7 @@
     const ios = isIOS();
     if (!ios && !installPrompt) return;
     const el = document.createElement('aside');
-    el.className = 'a2hs enamel'; el.id = 'a2hs'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Put Confluence Easton on your home screen');
+    el.className = 'a2hs enamel'; el.id = 'a2hs'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Put The Easton Crier on your home screen');
     el.innerHTML = `<button class="a2hs-x" type="button" id="a2hs-close" aria-label="No thanks">×</button>
       <img src="/icon-192.png" alt="" width="52" height="52">
       <div><b>Keep Easton in your pocket</b>
@@ -500,7 +500,7 @@
   // A real photo of an Easton sign goes here (settings.json "heroPhoto"); until then, just the neon script.
   let heroPhoto = null;
   function heroSign() {
-    const script = `<img class="hero-logo" src="/img/logo.png" alt="Confluence Easton" width="1200" height="361">`;
+    const script = `<img class="hero-logo" src="/img/logo.png" alt="The Easton Crier" width="1200" height="400">`;
     const ta = TO.artist && TO.artist.art && TO.artist.art.banner ? TO.artist : null;
     if (ta) { const who = artists.find(x => x.id === ta.artist); return `<figure class="hero has-photo"><div class="photo"><img src="${esc(ta.art.banner)}" alt="${esc(ta.art.alt || 'Artwork by ' + (who ? who.name : 'this month\'s artist'))}">
       <figcaption>Takeover by ${esc(who ? who.name : 'this month\'s artist')}</figcaption></div>${script}</figure>`; }
@@ -917,7 +917,7 @@
   const calm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function welcome(mode = 'full') {
     const el = document.createElement('section');
-    el.className = 'welcome ' + mode; el.id = 'welcome'; el.setAttribute('aria-label', 'Welcome to Confluence Easton');
+    el.className = 'welcome ' + mode; el.id = 'welcome'; el.setAttribute('aria-label', 'Welcome to The Easton Crier');
     el.innerHTML = `
       <div class="wel-rivers" aria-hidden="true"><svg viewBox="-700 -900 1400 1800" width="1400" height="1800">
         <path class="bank del" d="${RIV_DEL}"/><path class="bank leh" d="${RIV_LEH}"/>
@@ -928,7 +928,7 @@
       </svg></div>
       <div class="wel-lang" data-lang-slot></div>
       <div class="wel-main">
-        <img class="wel-logo" src="/img/logo.png" alt="Confluence Easton" width="1200" height="361">
+        <img class="wel-logo" src="/img/logo.png" alt="The Easton Crier" width="1200" height="400">
         <div class="motto">Where the city comes together.</div>
         <div class="wel-where">Downtown Easton, PA</div>
         <button class="tube-btn" type="button" id="comein" ${mode === 'quick' ? 'tabindex="-1"' : ''}>Come on in</button>
