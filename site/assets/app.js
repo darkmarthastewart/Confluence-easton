@@ -508,7 +508,7 @@
       <figcaption>Takeover by ${esc(who ? who.name : 'this month\'s artist')}</figcaption></div>${script}</figure>`; }
     if (heroPhoto) return `<figure class="hero has-photo" style="margin-bottom:0"><div class="photo"><img src="${esc(heroPhoto.src)}" alt="${esc(heroPhoto.alt || 'A sign in downtown Easton')}">
       ${heroPhoto.credit ? `<figcaption>${esc(heroPhoto.credit)}</figcaption>` : ''}</div>${script}</figure>`;
-    return `<div class="hero">${script}</div>`;
+    return `<div class="hero"><span class="hero-stk" aria-hidden="true"><img class="hs-mega" src="/img/hero-megaphone.png" alt=""><img class="hs-watch" src="/img/hero-watch.png" alt=""></span>${script}</div>`;
   }
 
   /* ---------- rows & cards ---------- */

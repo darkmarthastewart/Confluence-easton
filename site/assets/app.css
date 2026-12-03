@@ -582,3 +582,14 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
 .ks-card .ks-postcard{transform:none;margin-bottom:0}
 .ks-card{margin-bottom:10px}
 .ks-note{transform:rotate(-2deg)}
+
+/* the megaphone and the pocket watch, cut out and stuck to the wall on either side of the sign */
+.hero-stk img{position:absolute;pointer-events:none;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));z-index:0}
+.hero .hero-logo{position:relative;z-index:1}
+/* phones: below the sign, either side of "Presented by" */
+.hs-mega{width:66px;left:2px;top:calc(100% + 2px);transform:rotate(-14deg)}
+.hs-watch{width:84px;right:0;top:calc(100% + 10px);transform:rotate(8deg)}
+.hero{margin-bottom:0}
+@media (min-width:600px){.hs-mega{width:110px;left:1%;top:calc(100% - 40px)}.hs-watch{width:130px;right:0;top:calc(100% - 20px)}}
+/* wide screens: out to the sides of the sign, like a collage */
+@media (min-width:1000px){.hs-mega{width:170px;left:7%;top:-4%}.hs-watch{width:190px;right:5%;top:24%}}
