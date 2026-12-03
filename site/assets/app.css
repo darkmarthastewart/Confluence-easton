@@ -567,3 +567,6 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
 .ks p{font-family:var(--hand);font-size:16px;line-height:1.25;margin:4px 0 10px;text-shadow:0 2px 6px rgba(0,0,0,.8)}
 .ks .tube-btn{min-height:44px;padding:0 16px;font-size:12px;background:rgba(30,12,8,.55)}
 @media (min-width:760px){.keepsakes{gap:24px 40px;max-width:760px;margin:0 auto;align-items:end}.ks-postcard{max-width:340px}.ks-polaroid{max-width:210px}.ks p{font-size:18px}}
+
+/* on iPad the sticky note sits beside Open right now */
+@media (min-width:760px){.today-cols .opennote{margin:46px auto 6px 0}}

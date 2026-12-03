@@ -694,9 +694,10 @@
     <div class="today-cols">
     <div class="tcol">
     <div class="tb"><div class="sec">Open right now <a href="#directory">Around town</a></div>${openNow.length ? `<div class="list">${openNow.map(placeRow).join('')}</div>` : ''}
-      <a class="opennote" href="/join/#business"><b>${esc(T('Open right now and not on this list?'))}</b>${esc(T('Tell us your hours and your OPEN sign lights up here.'))}<span>${esc(T('Add your hours →'))}</span></a></div>
+</div>
     </div>
     <div class="tcol">
+    <div class="tb"><a class="opennote" href="/join/#business"><b>${esc(T('Open right now and not on this list?'))}</b>${esc(T('Tell us your hours and your OPEN sign lights up here.'))}<span>${esc(T('Add your hours →'))}</span></a></div>
     <div class="tb"><p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a></p></div>
     </div>
     </div>
