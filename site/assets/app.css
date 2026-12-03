@@ -247,7 +247,7 @@ html[data-season="christmas"][data-phase="day"] .app::after{opacity:.85;filter:d
 html[data-season="christmas"][data-phase="day"] .app::before{opacity:.55}
 
 /* ---------- the supper club layer (app) ----------
-   Headings in the supper club's chunky letters; the sign at the top is The Easton Crier oval, lit red at night and
+   Headings in the supper club's chunky letters; the sign at the top is CONFLUENCE as red neon at night and
    the supper club's outlined red letters by day; lists and boards are flyers taped to the brick. */
 .title{font-family:var(--head);font-weight:900;font-size:34px;line-height:1.05;letter-spacing:-.01em}
 .sec{font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.16em;color:#E9C9A8}
