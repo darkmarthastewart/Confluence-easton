@@ -1,4 +1,4 @@
-// Easton Confluence app. Reads everything from /data/*.json; no build step.
+// Little Apple Easton app. Reads everything from /data/*.json; no build step.
 (function () {
   'use strict';
 
@@ -286,12 +286,12 @@
     return `<div class="sec">Send Easton home</div>
       <section class="keepsakes">
         <div class="ks">
-          <div class="ks-card"><img class="ks-postcard" src="/img/postcard-small.jpg" alt="An Easton Confluence postcard" loading="lazy" width="900" height="600"><span class="ks-note" translate="no">${esc(T('you + me'))}<br>📍Easton</span></div>
+          <div class="ks-card"><img class="ks-postcard" src="/img/postcard-small.jpg" alt="A Little Apple Easton postcard" loading="lazy" width="900" height="600"><span class="ks-note" translate="no">${esc(T('you + me'))}<br>📍Easton</span></div>
           <b>Postcards</b><p>${esc(T('Skip the boring text invite. Plan the day and send it as a digital postcard.'))}</p>
           <button class="tube-btn" type="button" data-ks="postcard">Make a postcard</button>
         </div>
         <div class="ks">
-          <img class="ks-polaroid" src="/img/polaroid/sample.png" alt="A Polaroid selfie made with Easton Confluence" loading="lazy" width="515" height="640">
+          <img class="ks-polaroid" src="/img/polaroid/sample.png" alt="A Polaroid selfie made with Little Apple Easton" loading="lazy" width="515" height="640">
           <b>Polaroids</b><p>${esc(T("Instafamous! Document your day or night in the Little Apple and share your adventures with your people. After all… it's a great day."))}</p>
           <button class="tube-btn" type="button" data-ks="polaroid">Make a Polaroid</button>
         </div>
@@ -342,14 +342,18 @@
   }
   // Aerin's Polaroid frames (site/img/polaroid). For each: the photo window, and where the caption goes so it
   // stays clear of the frame's stamp (x is the left edge, or the right edge when align is 'right').
-  const FRAMES = [   // stamps: 1 and 5 bottom-left, 4 bottom-right, 2 and 6 top-centre, 3 and 7 top-left
-    { src: '/img/polaroid/frame-1.png', win: [100, 102, 1021, 1059], cap: { x: 1010, y: 1160, w: 420, align: 'right' } },
-    { src: '/img/polaroid/frame-2.png', win: [87, 196, 1032, 1074], cap: { x: 110, y: 1180, w: 880, align: 'left' } },
-    { src: '/img/polaroid/frame-3.png', win: [86, 227, 1035, 1046], cap: { x: 110, y: 1150, w: 880, align: 'left' } },
-    { src: '/img/polaroid/frame-4.png', win: [91, 114, 1026, 1041], cap: { x: 120, y: 1140, w: 400, align: 'left' } },
-    { src: '/img/polaroid/frame-5.png', win: [87, 106, 1029, 1078], cap: { x: 1010, y: 1175, w: 470, align: 'right' } },
-    { src: '/img/polaroid/frame-6.png', win: [89, 205, 1027, 1079], cap: { x: 115, y: 1180, w: 880, align: 'left' } },
-    { src: '/img/polaroid/frame-7.png', win: [70, 196, 1048, 1042], cap: { x: 100, y: 1150, w: 900, align: 'left' } },
+  const FRAMES = [   // Little Apple frames. Stamps on top: 1, 2, 5, 6, 8. Bottom-left: 3, 9 (and faint ones on 7, 11). Bottom-right: 4, 10.
+    { src: '/img/polaroid/frame-1.png', win: [142, 161, 979, 1071], cap: { x: 155, y: 1170, w: 810, align: 'left' } },
+    { src: '/img/polaroid/frame-2.png', win: [169, 181, 950, 1099], cap: { x: 180, y: 1195, w: 760, align: 'left' } },
+    { src: '/img/polaroid/frame-3.png', win: [152, 137, 966, 1101], cap: { x: 960, y: 1185, w: 440, align: 'right' } },
+    { src: '/img/polaroid/frame-4.png', win: [149, 115, 972, 1078], cap: { x: 160, y: 1160, w: 400, align: 'left' } },
+    { src: '/img/polaroid/frame-5.png', win: [160, 176, 961, 1102], cap: { x: 175, y: 1200, w: 780, align: 'left' } },
+    { src: '/img/polaroid/frame-6.png', win: [132, 171, 982, 1074], cap: { x: 150, y: 1175, w: 820, align: 'left' } },
+    { src: '/img/polaroid/frame-7.png', win: [155, 166, 964, 1103], cap: { x: 960, y: 1185, w: 520, align: 'right' } },
+    { src: '/img/polaroid/frame-8.png', win: [100, 152, 1013, 1082], cap: { x: 115, y: 1185, w: 890, align: 'left' } },
+    { src: '/img/polaroid/frame-9.png', win: [101, 152, 1017, 1073], cap: { x: 1005, y: 1165, w: 460, align: 'right' } },
+    { src: '/img/polaroid/frame-10.png', win: [100, 149, 1014, 1074], cap: { x: 115, y: 1160, w: 450, align: 'left' } },
+    { src: '/img/polaroid/frame-11.png', win: [102, 153, 1015, 1075], cap: { x: 1005, y: 1170, w: 540, align: 'right' } },
   ];
   let frameIndex = Math.floor(Math.random() * FRAMES.length);
   async function drawPolaroid(spec, file) {
@@ -412,7 +416,7 @@
       const canvas = await drawPolaroid(spec, file);
       const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
       const url = URL.createObjectURL(blob);
-      postcard = { blob, file: new File([blob], 'easton-polaroid.jpg', { type: 'image/jpeg' }), text: (window.I18N && I18N.lang === 'es') ? `${spec.title}, ${T(spec.line)}. Lo encontré en Easton Confluence: https://confluence-easton.netlify.app` : `${spec.title}, ${spec.line}. Found it on Easton Confluence: https://confluence-easton.netlify.app` };
+      postcard = { blob, file: new File([blob], 'easton-polaroid.jpg', { type: 'image/jpeg' }), text: (window.I18N && I18N.lang === 'es') ? `${spec.title}, ${T(spec.line)}. Lo encontré en Little Apple Easton: https://confluence-easton.netlify.app` : `${spec.title}, ${spec.line}. Found it on Little Apple Easton: https://confluence-easton.netlify.app` };
       const img = $('#pc-img'); if (!img) return;
       img.src = url; img.hidden = false; $('#pc-loading').remove();
       const save = $('#pc-save'); save.href = url; save.hidden = false;
@@ -448,7 +452,7 @@
     const ios = isIOS();
     if (!ios && !installPrompt) return;
     const el = document.createElement('aside');
-    el.className = 'a2hs enamel'; el.id = 'a2hs'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Put Easton Confluence on your home screen');
+    el.className = 'a2hs enamel'; el.id = 'a2hs'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Put Little Apple Easton on your home screen');
     el.innerHTML = `<button class="a2hs-x" type="button" id="a2hs-close" aria-label="No thanks">×</button>
       <img src="/icon-192.png" alt="" width="52" height="52">
       <div><b>Keep Easton in your pocket</b>
@@ -502,7 +506,7 @@
   // A real photo of an Easton sign goes here (settings.json "heroPhoto"); until then, just the neon script.
   let heroPhoto = null;
   function heroSign() {
-    const script = `<img class="hero-logo" src="/img/logo.png" alt="Easton Confluence" width="1200" height="380">`;
+    const script = `<img class="hero-logo" src="/img/logo.png" alt="Little Apple Easton" width="1200" height="422">`;
     const ta = TO.artist && TO.artist.art && TO.artist.art.banner ? TO.artist : null;
     if (ta) { const who = artists.find(x => x.id === ta.artist); return `<figure class="hero has-photo"><div class="photo"><img src="${esc(ta.art.banner)}" alt="${esc(ta.art.alt || 'Artwork by ' + (who ? who.name : 'this month\'s artist'))}">
       <figcaption>Takeover by ${esc(who ? who.name : 'this month\'s artist')}</figcaption></div>${script}</figure>`; }
@@ -940,7 +944,7 @@
   const calm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function welcome(mode = 'full') {
     const el = document.createElement('section');
-    el.className = 'welcome ' + mode; el.id = 'welcome'; el.setAttribute('aria-label', 'Welcome to Easton Confluence');
+    el.className = 'welcome ' + mode; el.id = 'welcome'; el.setAttribute('aria-label', 'Welcome to Little Apple Easton');
     el.innerHTML = `
       <div class="wel-rivers" aria-hidden="true"><svg viewBox="-700 -900 1400 1800" width="1400" height="1800">
         <path class="bank del" d="${RIV_DEL}"/><path class="bank leh" d="${RIV_LEH}"/>
@@ -951,8 +955,8 @@
       </svg></div>
       <div class="wel-lang" data-lang-slot></div>
       <div class="wel-main">
-        <img class="wel-logo" src="/img/logo.png" alt="Easton Confluence" width="1200" height="380">
-        <div class="motto">Where the city comes together.</div>
+        <img class="wel-logo" src="/img/logo.png" alt="Little Apple Easton" width="1200" height="422">
+        <div class="motto">All the good stuff… in one bite.</div>
         <div class="wel-where">Downtown Easton, PA</div>
         <button class="tube-btn" type="button" id="comein" ${mode === 'quick' ? 'tabindex="-1"' : ''}>Come on in</button>
       </div>
