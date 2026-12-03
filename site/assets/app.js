@@ -706,7 +706,7 @@
         <div class="frame"><img class="art" src="/img/biz/thomas-odonnell.jpg" alt="Thomas O'Donnell, laughing" style="object-fit:cover"></div>
         <div style="min-width:0"><div class="who glow-pink">Thomas O'Donnell</div>
           <div class="med">Tomatillo Social · tomatillosocial.com</div>
-          <p>${esc(T("What does he win? Jack! Kidding. Thomas gets bragging rights and a little free advertising. He's Easton's go-to social media guru: get in touch and see how Tomatillo Social can help your business thrive in a digital world."))}</p>
+          <p>${esc(T("What does he win? Jack! Kidding. Thomas gets bragging rights and a little free advertising. He's Easton's go-to social media guru. Get in touch and see how Tomatillo Social can help your business thrive in a digital world."))}</p>
           <span class="winner-go">${esc(T('Visit Tomatillo Social →'))}</span></div>
         <img class="winner-badge" src="/img/biz/tomatillo-social.png" alt="Tomatillo Social">
       </a>`;
