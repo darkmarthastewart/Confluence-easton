@@ -512,7 +512,30 @@
       <figcaption>Takeover by ${esc(who ? who.name : 'this month\'s artist')}</figcaption></div>${script}</figure>`; }
     if (heroPhoto) return `<figure class="hero has-photo" style="margin-bottom:0"><div class="photo"><img src="${esc(heroPhoto.src)}" alt="${esc(heroPhoto.alt || 'A sign in downtown Easton')}">
       ${heroPhoto.credit ? `<figcaption>${esc(heroPhoto.credit)}</figcaption>` : ''}</div>${script}</figure>`;
-    return `<div class="hero"><span class="hero-stk" aria-hidden="true"><img class="hs-mega" src="/img/hero-megaphone.png" alt=""><span class="hs-watch"><img src="/img/hero-watch.png" alt=""><svg class="hs-hands" viewBox="-100 -100 200 200"><g class="hs-h"><path d="M0 12 L-5 0 L0 -50 L5 0 Z"/></g><g class="hs-m"><path d="M0 14 L-3.4 0 L0 -78 L3.4 0 Z"/></g><circle r="7"/></svg></span></span>${script}</div>`;
+    return `<div class="hero">${radioButton()}<span class="hero-stk" aria-hidden="true"><img class="hs-mega" src="/img/hero-megaphone.png" alt=""><span class="hs-watch"><img src="/img/hero-watch.png" alt=""><svg class="hs-hands" viewBox="-100 -100 200 200"><g class="hs-h"><path d="M0 12 L-5 0 L0 -50 L5 0 Z"/></g><g class="hs-m"><path d="M0 14 L-3.4 0 L0 -78 L3.4 0 Z"/></g><circle r="7"/></svg></span></span>${script}</div>`;
+  }
+
+  // WJRH 104.9, Lafayette College radio, live. iPad and computer only, next to the megaphone. The player lives outside
+  // the screens, so the music keeps going while people move around the app.
+  const RADIO_URL = 'https://internetstreamer.lafayette.edu/';
+  let radio = null, radioOn = false;
+  function radioButton() {
+    return `<button class="radio-btn${radioOn ? ' on' : ''}" type="button" id="radiobtn" aria-pressed="${radioOn}" aria-label="${esc(T(radioOn ? 'Stop WJRH, Lafayette College radio' : 'Play WJRH, Lafayette College radio, live'))}">
+      <span class="rb-icon" aria-hidden="true">${radioOn ? '<i></i><i></i><i></i>' : '▶'}</span><span class="rb-txt"><b>WJRH 104.9</b><small>${esc(T(radioOn ? 'Live now' : 'Lafayette radio'))}</small></span></button>`;
+  }
+  function refreshRadio() { const b = $('#radiobtn'); if (b) b.outerHTML = radioButton(); }
+  function toggleRadio() {
+    if (!radio) {
+      radio = new Audio(); radio.preload = 'none';
+      radio.addEventListener('pause', () => { radioOn = false; refreshRadio(); });
+      radio.addEventListener('playing', () => { radioOn = true; refreshRadio(); });
+      radio.addEventListener('error', () => { radioOn = false; refreshRadio(); const b = $('#radiobtn small'); if (b) b.textContent = T("Can't reach it now"); });
+    }
+    if (radioOn) { radio.pause(); radio.removeAttribute('src'); radio.load(); radioOn = false; refreshRadio(); return; }
+    radio.src = RADIO_URL + '?t=' + Date.now();   // always join the live broadcast, not a stale buffer
+    radioOn = true; refreshRadio();
+    radio.play().catch(() => { radioOn = false; refreshRadio(); });
+    track({ k: 'out', id: 'wjrh-radio' });
   }
 
   // the pocket watch beside the sign keeps Easton time
@@ -1061,6 +1084,7 @@
     if (t.id === 'closecard') { S.sel = null; return renderMap(); }
     if (t.id === 'backguides') { S.guide = null; return render(); }
     if (t.id === 'planbtn') return planSheet();
+    if (t.id === 'radiobtn') return toggleRadio();
     if (d.ks === 'postcard') return keepsakePostcard();
     if (d.ks === 'polaroid') return keepsakePolaroid();
     if (d.bfdot) { const st = t.closest('.bizfeature-wide').querySelector('.bf-posts'), post = st.querySelectorAll('.bf-post')[+d.bfdot]; if (post) st.scrollTo({ left: post.offsetLeft - st.offsetLeft, behavior: 'smooth' }); return; }

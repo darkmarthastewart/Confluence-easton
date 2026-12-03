@@ -278,6 +278,9 @@
     'Skip the boring text invite. Plan the day and send it as a digital postcard.': 'Olvídate de la invitación aburrida por texto. Planea el día y mándalo como una postal digital.',
     "Instafamous! Document your day or night in the Little Apple and share your adventures with your people. After all… it's a great day.": '¡Famoso en Instagram! Documenta tu día o tu noche en la Little Apple y comparte tus aventuras con tu gente. Después de todo… es un gran día.',
     'A Polaroid selfie made with Little Apple Easton': 'Un selfie Polaroid hecho con Little Apple Easton',
+    'Play WJRH, Lafayette College radio, live': 'Escuchar WJRH, la radio de Lafayette College, en vivo', 'Stop WJRH, Lafayette College radio': 'Parar WJRH, la radio de Lafayette College',
+    'Live now': 'En vivo', 'Lafayette radio': 'Radio Lafayette', "Can't reach it now": 'No conecta ahora',
+    'WJRH radio': 'La radio WJRH', "(Lafayette College's student station) streams from Lafayette's server, only if you tap play.": '(la emisora estudiantil de Lafayette College) se transmite desde el servidor de Lafayette, solo si tocas reproducir.',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)
     'Turkish café': 'Café turco', 'Tattoo & piercing': 'Tatuajes y perforaciones', 'Stationery designer': 'Diseñadora de papelería',

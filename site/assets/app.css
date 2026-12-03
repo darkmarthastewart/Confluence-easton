@@ -597,3 +597,18 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
 @media (min-width:600px){.hs-mega{width:110px;left:1%;top:calc(100% - 40px)}.hs-watch{width:130px;right:0;top:calc(100% - 20px)}}
 /* wide screens: out to the sides of the sign, like a collage */
 @media (min-width:1000px){.hs-mega{width:170px;left:7%;top:-4%}.hs-watch{width:190px;right:5%;top:24%}}
+
+/* WJRH radio button beside the megaphone: iPad and computer only */
+.radio-btn{display:none}
+@media (min-width:760px){
+  .radio-btn{display:inline-flex;align-items:center;gap:8px;position:absolute;z-index:2;left:calc(1% + 104px);top:calc(100% - 4px);padding:6px 12px 6px 6px;border-radius:999px;border:2px solid rgba(244,226,206,.7);background:rgba(20,10,8,.6);color:#F4E2CE;cursor:pointer;text-align:left;font:inherit}
+  .radio-btn:hover,.radio-btn:focus-visible{border-color:#F4E2CE}
+  .rb-icon{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#F6D86B;color:#2A1A10;font-size:11px;padding-left:2px;flex:none}
+  .radio-btn.on .rb-icon{display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:7px 0 7px 0;background:#C42020}
+  .radio-btn.on .rb-icon i{display:block;width:3px;background:#F4E2CE;border-radius:1px;animation:rbbar 1s ease-in-out infinite}
+  .radio-btn.on .rb-icon i:nth-child(2){animation-delay:.25s}.radio-btn.on .rb-icon i:nth-child(3){animation-delay:.5s}
+  .rb-txt b{display:block;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.1em;line-height:1.1}
+  .rb-txt small{display:block;font-family:var(--hand);font-size:13px;line-height:1.1;opacity:.85}
+}
+@media (min-width:1000px){.radio-btn{left:calc(7% + 150px);top:118px}}
+@keyframes rbbar{0%,100%{height:4px}50%{height:12px}}

@@ -176,3 +176,7 @@ Every paper scrap (`.enamel`, `.tin`, `.shoppe`) gets a strip of real tape acros
 ## Little Apple Easton
 
 The app is **Little Apple Easton** ("All the good stuff… in one bite."), a nod to the New Yorkers moving in. The sign is Aerin's cream Little Apple oval; Polaroids use her eleven Little Apple frames; the postcard carries the new sign on its brick side. The web address is confluence-easton.netlify.app (eastonconfluence.app once it's connected).
+
+## WJRH radio
+
+On iPad and computer, a small "WJRH 104.9" button sits next to the megaphone on Today. Tapping it plays Lafayette College's student station live (the stream from `https://internetstreamer.lafayette.edu/`, the same one wjrh.org uses); tapping again stops it. The player lives outside the screens, so it keeps playing while people move around the app. Hidden on phones.
