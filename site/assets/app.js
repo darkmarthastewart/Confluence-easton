@@ -508,8 +508,16 @@
       <figcaption>Takeover by ${esc(who ? who.name : 'this month\'s artist')}</figcaption></div>${script}</figure>`; }
     if (heroPhoto) return `<figure class="hero has-photo" style="margin-bottom:0"><div class="photo"><img src="${esc(heroPhoto.src)}" alt="${esc(heroPhoto.alt || 'A sign in downtown Easton')}">
       ${heroPhoto.credit ? `<figcaption>${esc(heroPhoto.credit)}</figcaption>` : ''}</div>${script}</figure>`;
-    return `<div class="hero"><span class="hero-stk" aria-hidden="true"><img class="hs-mega" src="/img/hero-megaphone.png" alt=""><img class="hs-watch" src="/img/hero-watch.png" alt=""></span>${script}</div>`;
+    return `<div class="hero"><span class="hero-stk" aria-hidden="true"><img class="hs-mega" src="/img/hero-megaphone.png" alt=""><span class="hs-watch"><img src="/img/hero-watch.png" alt=""><svg class="hs-hands" viewBox="-100 -100 200 200"><g class="hs-h"><path d="M0 12 L-5 0 L0 -50 L5 0 Z"/></g><g class="hs-m"><path d="M0 14 L-3.4 0 L0 -78 L3.4 0 Z"/></g><circle r="7"/></svg></span></span>${script}</div>`;
   }
+
+  // the pocket watch beside the sign keeps Easton time
+  function setWatch() {
+    const m = eastonNow().min, h = $('#screen .hs-h'), mm = $('#screen .hs-m');
+    if (h) h.setAttribute('transform', `rotate(${((m / 60) % 12) * 30})`);
+    if (mm) mm.setAttribute('transform', `rotate(${(m % 60) * 6})`);
+  }
+  setInterval(setWatch, 20000);
 
   /* ---------- rows & cards ---------- */
   function evRow(o) {
@@ -1001,6 +1009,7 @@
       scr.scrollTop = keepScroll ? top : 0;
     }
     renderTabs();
+    setWatch();
   }
   function go(tab, opts = {}, fitMap) {
     Object.assign(S, opts); S.tab = tab; closeSheet(); render(false, fitMap);

@@ -584,7 +584,11 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
 .ks-note{transform:rotate(-2deg)}
 
 /* the megaphone and the pocket watch, cut out and stuck to the wall on either side of the sign */
-.hero-stk img{position:absolute;pointer-events:none;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));z-index:0}
+.hero-stk > img,.hero-stk > .hs-watch{position:absolute;pointer-events:none;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));z-index:0}
+.hs-watch img{display:block;width:100%;height:auto}
+/* real hands over the painted-out face: the face is centred at 40% across, 53.7% down, radius 11.2% of the width */
+.hs-hands{position:absolute;left:28.8%;top:34.3%;width:22.4%;height:auto;aspect-ratio:1;overflow:visible}
+.hs-hands path,.hs-hands circle{fill:#14100E}
 .hero .hero-logo{position:relative;z-index:1}
 /* phones: below the sign, either side of "Presented by" */
 .hs-mega{width:66px;left:2px;top:calc(100% + 2px);transform:rotate(-14deg)}
