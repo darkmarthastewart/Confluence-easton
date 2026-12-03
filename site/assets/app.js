@@ -36,7 +36,24 @@
     };
   }
   const NOW = eastonNow();
-  const MAKERS = '<a class="makers" href="https://marthathinkstoomuch.com" target="_blank" rel="noopener"><span class="hex">DMS</span>made in Easton by Dark Martha Stewart</a>';
+  const MAKERS = `<footer class="dms-foot">
+  <div class="dms-card">
+    <span class="hex" aria-hidden="true">DMS</span>
+    <p class="dms-like">Like this app?</p>
+    <p class="dms-line">I make things like this: apps, websites, brands, murals and menus, by hand, in Easton.</p>
+    <a class="dms-hire" href="https://www.darkmarthastewart.com/?from=littleapple" target="_blank" rel="noopener">Work with Dark Martha Stewart →</a>
+  </div>
+  <nav class="dms-links" aria-label="More from Dark Martha Stewart">
+    <span class="dms-more">More from Dark Martha Stewart</span>
+    <a href="https://www.darkmarthastewart.com/?from=littleapple" target="_blank" rel="noopener">The studio</a>
+    <a href="https://marthathinkstoomuch.com/?from=littleapple" target="_blank" rel="noopener">Martha Thinks Too Much</a>
+    <a href="https://marthathinkstoomuch.com/martha/?from=littleapple" target="_blank" rel="noopener">Martha, the study app</a>
+    <a href="https://marthathinkstoomuch.com/cafe/?from=littleapple" target="_blank" rel="noopener">Café Marta</a>
+    <a href="https://www.eastonsupperclub.com/?from=littleapple" target="_blank" rel="noopener">Easton Supper Club</a>
+    <a href="https://www.instagram.com/darkmarthastewart/" target="_blank" rel="noopener">@darkmarthastewart</a>
+  </nav>
+  <p class="dms-made">Made in Easton by Dark Martha Stewart</p>
+</footer>`;
   const ymdDate = ymd => { const [y, m, d] = ymd.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
   const addDays = (ymd, n) => { const d = ymdDate(ymd); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const dowOf = ymd => ymdDate(ymd).getUTCDay();

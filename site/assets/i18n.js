@@ -281,6 +281,9 @@
     'Play WJRH, Lafayette College radio, live': 'Escuchar WJRH, la radio de Lafayette College, en vivo', 'Stop WJRH, Lafayette College radio': 'Parar WJRH, la radio de Lafayette College',
     'Live now': 'En vivo', 'Lafayette radio': 'Radio Lafayette', "Can't reach it now": 'No conecta ahora',
     'WJRH radio': 'La radio WJRH', "(Lafayette College's student station) streams from Lafayette's server, only if you tap play.": '(la emisora estudiantil de Lafayette College) se transmite desde el servidor de Lafayette, solo si tocas reproducir.',
+    'Like this app?': '¿Te gusta esta app?', 'I make things like this: apps, websites, brands, murals and menus, by hand, in Easton.': 'Hago cosas como esta: apps, sitios web, marcas, murales y menús, a mano, en Easton.',
+    'Work with Dark Martha Stewart →': 'Trabaja con Dark Martha Stewart →', 'More from Dark Martha Stewart': 'Más de Dark Martha Stewart', 'The studio': 'El estudio',
+    'Martha, the study app': 'Martha, la app para estudiar', 'Made in Easton by Dark Martha Stewart': 'Hecho en Easton por Dark Martha Stewart', 'More from Dark Martha Stewart ': 'Más de Dark Martha Stewart',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)
     'Turkish café': 'Café turco', 'Tattoo & piercing': 'Tatuajes y perforaciones', 'Stationery designer': 'Diseñadora de papelería',
