@@ -274,6 +274,10 @@
     "Snap a selfie while you're out and get it back framed, with where you were and when.": 'Tómate un selfie cuando salgas y te lo devolvemos enmarcado, con dónde estabas y cuándo.',
     'Pick a plan to send. Or save a few events to My plan and make a postcard of your own night.': 'Escoge un plan para enviar. O guarda algunos eventos en Mi plan y haz una postal de tu propia noche.',
     'An Easton Confluence postcard': 'Una postal de Easton Confluence', 'An Easton Confluence Polaroid': 'Una Polaroid de Easton Confluence',
+    'you + me': 'tú + yo',
+    'Skip the boring text invite. Plan the day and send it as a digital postcard.': 'Olvídate de la invitación aburrida por texto. Planea el día y mándalo como una postal digital.',
+    "Instafamous! Document your day or night in the Little Apple and share your adventures with your people. After all… it's a great day.": '¡Famoso en Instagram! Documenta tu día o tu noche en la Little Apple y comparte tus aventuras con tu gente. Después de todo… es un gran día.',
+    'A Polaroid selfie made with Easton Confluence': 'Un selfie Polaroid hecho con Easton Confluence',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)
     'Turkish café': 'Café turco', 'Tattoo & piercing': 'Tatuajes y perforaciones', 'Stationery designer': 'Diseñadora de papelería',

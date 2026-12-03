@@ -286,13 +286,13 @@
     return `<div class="sec">Send Easton home</div>
       <section class="keepsakes">
         <div class="ks">
-          <img class="ks-postcard" src="/img/postcard-small.jpg" alt="An Easton Confluence postcard" loading="lazy" width="900" height="600">
-          <b>Postcards</b><p>Turn your plan, or any Day &amp; Night guide, into a postcard and text it to whoever's coming.</p>
+          <div class="ks-card"><img class="ks-postcard" src="/img/postcard-small.jpg" alt="An Easton Confluence postcard" loading="lazy" width="900" height="600"><span class="ks-note" translate="no">${esc(T('you + me'))}<br>📍Easton</span></div>
+          <b>Postcards</b><p>${esc(T('Skip the boring text invite. Plan the day and send it as a digital postcard.'))}</p>
           <button class="tube-btn" type="button" data-ks="postcard">Make a postcard</button>
         </div>
         <div class="ks">
-          <img class="ks-polaroid" src="/img/polaroid/sample.png" alt="An Easton Confluence Polaroid" loading="lazy" width="480" height="600">
-          <b>Polaroids</b><p>Snap a selfie while you're out and get it back framed, with where you were and when.</p>
+          <img class="ks-polaroid" src="/img/polaroid/sample.png" alt="A Polaroid selfie made with Easton Confluence" loading="lazy" width="515" height="640">
+          <b>Polaroids</b><p>${esc(T("Instafamous! Document your day or night in the Little Apple and share your adventures with your people. After all… it's a great day."))}</p>
           <button class="tube-btn" type="button" data-ks="polaroid">Make a Polaroid</button>
         </div>
       </section>`;
@@ -698,10 +698,10 @@
     </div>
     <div class="tcol">
     <div class="tb"><a class="opennote" href="/join/#business"><b>${esc(T('Open right now and not on this list?'))}</b>${esc(T('Tell us your hours and your OPEN sign lights up here.'))}<span>${esc(T('Add your hours →'))}</span></a></div>
-    <div class="tb"><p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a></p></div>
     </div>
     </div>
     <div class="tb-wide">${keepsakesBlock()}</div>
+    <div class="today-foot"><p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a></p></div>
     ${MAKERS}`;
   }
 
