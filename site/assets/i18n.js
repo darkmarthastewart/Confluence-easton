@@ -284,6 +284,8 @@
     'Like this app?': '¿Te gusta esta app?', 'I make things like this: apps, websites, brands, murals and menus, by hand, in Easton.': 'Hago cosas como esta: apps, sitios web, marcas, murales y menús, a mano, en Easton.',
     'Work with Dark Martha Stewart →': 'Trabaja con Dark Martha Stewart →', 'More from Dark Martha Stewart': 'Más de Dark Martha Stewart', 'The studio': 'El estudio',
     'Martha, the study app': 'Martha, la app para estudiar', 'Made in Easton by Dark Martha Stewart': 'Hecho en Easton por Dark Martha Stewart', 'More from Dark Martha Stewart ': 'Más de Dark Martha Stewart',
+    'Name this app: winner!': '¡El ganador de ponle nombre a la app!', 'Visit Tomatillo Social →': 'Visita Tomatillo Social →',
+    "What does he win? Jack! Kidding. Thomas gets bragging rights and a little free advertising. He's Easton's go-to social media guru: get in touch and see how Tomatillo Social can help your business thrive in a digital world.": '¿Y qué se gana? ¡Nada! Es broma. Thomas se lleva el derecho a presumir y un poco de publicidad gratis. Es el gurú de las redes sociales de Easton: escríbele y descubre cómo Tomatillo Social puede ayudar a tu negocio a crecer en el mundo digital.',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)
     'Turkish café': 'Café turco', 'Tattoo & piercing': 'Tatuajes y perforaciones', 'Stationery designer': 'Diseñadora de papelería',

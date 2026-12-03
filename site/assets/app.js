@@ -699,6 +699,18 @@
     const w = posts[0].getBoundingClientRect().width + 14, i = Math.round(st.scrollLeft / w);
     st.parentElement.querySelectorAll('[data-bfdot]').forEach((d, k) => d.classList.toggle('on', k === i));
   }, true);
+  // a one-off: the Name This App winner, in the same card as the featured artist
+  function winnerBlock() {
+    return `<div class="sec winner-sec">${esc(T('Name this app: winner!'))}</div>
+      <a class="artist enamel feature winner" href="https://tomatillosocial.com/?from=littleapple" target="_blank" rel="noopener">
+        <div class="frame"><img class="art" src="/img/biz/thomas-odonnell.jpg" alt="Thomas O'Donnell, laughing" style="object-fit:cover"></div>
+        <div style="min-width:0"><div class="who glow-pink">Thomas O'Donnell</div>
+          <div class="med">Tomatillo Social · tomatillosocial.com</div>
+          <p>${esc(T("What does he win? Jack! Kidding. Thomas gets bragging rights and a little free advertising. He's Easton's go-to social media guru: get in touch and see how Tomatillo Social can help your business thrive in a digital world."))}</p>
+          <span class="winner-go">${esc(T('Visit Tomatillo Social →'))}</span></div>
+        <img class="winner-badge" src="/img/biz/tomatillo-social.png" alt="Tomatillo Social">
+      </a>`;
+  }
   function artistBlock() {
     const t = TO.artist, a = t && artists.find(x => x.id === t.artist);
     if (!a) { const f = artists.find(x => x.featured) || artists[0]; return f ? `<div class="sec">Someone you should know</div>${artistCard(f, true)}` : ''; }
@@ -725,6 +737,7 @@
     <div class="tb">${skyBox()}</div>
     <div class="tb">${riversBox()}</div>
     <div class="tb">${seasonBlock()}</div>
+    <div class="tb">${winnerBlock()}</div>
     </div>
     <div class="tcol">
     <div class="tb"><div class="notice">We're just getting started, so you'll see a few <span class="example">Example</span> listings while the real ones come in. Run a business, make things or put on events? <a href="/join/">Get on the map, free</a>.</div></div>
