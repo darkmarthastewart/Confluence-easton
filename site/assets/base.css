@@ -182,3 +182,10 @@ html[data-phase="day"] .wordmark-logo{filter:drop-shadow(2px 3px 0 rgba(0,0,0,.3
 .dms-links a:hover,.dms-links a:focus-visible{color:#C8F07A}
 .dms-made{font-family:var(--head);font-weight:900;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin:16px 0 0}
 .screen > .dms-foot{max-width:620px}
+/* the maker's card, small: the drawing beside a few words */
+.dms-foot{max-width:440px}
+.dms-card{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:12px;align-items:center;text-align:left;padding:12px 14px}
+.dms-art{grid-row:span 3;width:64px;margin:0}
+.dms-like{font-size:17px}
+.dms-line{font-size:14px;line-height:1.25;margin:2px 0 0;max-width:none}
+.dms-hire{justify-self:start;margin-top:8px;padding:6px 12px;font-size:10px;letter-spacing:.1em}
