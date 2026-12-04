@@ -104,7 +104,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     <p>Listings are free and always will be. Takeovers are the one spot on Little Apple Easton you can book: four businesses each week, an artist each month, extra vendor spots when the holidays roll in, and sponsors who own a slice of the apple. Every takeover is labeled, so people always know what they're looking at.</p>
   </section>
 
-  <h2>Four ways in</h2>
+  <h2>Five ways in</h2>
   <div class="kinds">
     <div class="kind enamel">
       <div class="how">Business · 4 spots a week</div>
@@ -126,6 +126,14 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       <p id="season-text">During the holidays, Today gets a vendors section. We push Christmas in these parts.</p>
       <ul><li>Your listing in the holiday vendors list</li><li>Your holiday offer, all season</li><li>Lit in the season's colors</li></ul>
       <div class="price" id="price-vendor">Ask about pricing</div>
+    </div>
+    <div class="kind enamel" id="dayplan">
+      <div class="how">Business · limited spots</div>
+      <div class="name glow-pink">Day plan spot</div>
+      <p>Our ready-made days (date night, kids' day, rainy afternoons and more) change every month. Secure your business a stop in one.</p>
+      <ul><li>Your business as a stop in a day plan, all month</li><li>On the plan's map and in its postcard</li><li>A Paid spot tag, so people know</li></ul>
+      <div class="price" id="price-dayplan">Ask about pricing</div>
+      <div class="spots" id="dayplan-spots" style="color:var(--soft)">Limited spots each month.</div>
     </div>
     <div class="kind enamel" id="sponsor">
       <div class="how">Presenting sponsors · 3 tiers</div>
@@ -161,6 +169,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
         <label><input type="radio" name="kind" value="business-week" checked><span>Business week</span></label>
         <label><input type="radio" name="kind" value="artist-month"><span>Artist month</span></label>
         <label><input type="radio" name="kind" value="vendor-spot"><span>Holiday vendor</span></label>
+        <label><input type="radio" name="kind" value="day-plan"><span>Day plan spot</span></label>
         <label><input type="radio" name="kind" value="sponsor"><span>Own a slice (sponsor)</span></label>
       </div>
     </fieldset>
@@ -190,7 +199,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     <details><summary>How do I pay?</summary><p>You don't pay to ask. We read every request, and if it's a fit you get an invoice. The spot is yours once it's paid.</p></details>
     <details><summary>Does a takeover change my free listing?</summary><p>No. Your listing stays free and stays put. A takeover adds a spotlight on top of it for the week.</p></details>
     <details><summary>Where does sponsor money go?</summary><p>Into keeping Little Apple free: hosting, the live feeds, and the time it takes to keep every listing right. Sponsors never pay for placement in the directory, the map or the guides.</p></details>
-    <details><summary>Will people know it's a takeover?</summary><p>Yes. Every takeover carries a Takeover tag. Guides, the featured listings and the regular directory can't be bought.</p></details>
+    <details><summary>Will people know it's a takeover?</summary><p>Yes. Every takeover carries a Takeover tag. The featured business and the regular directory can't be bought. Paid stops in a day plan carry a Paid spot tag.</p></details>
     <details><summary>What do artists send?</summary><p>A wide piece for the top of the app (about 2400 by 1200 pixels, or a drawing we can scan), plus anything you want to lend the app that month: lettering, icons, little drawings. You keep the rights; we credit you everywhere it shows.</p></details>
     <details><summary>Can we say anything we want?</summary><p>Almost. Keep it true and specific. No "best in town" claims, no hype words. We'll help it sound like Easton.</p></details>
   </div>
@@ -238,6 +247,8 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       const early = pr.vendorEarly && today <= pr.vendorEarly.by ? pr.vendorEarly : null;
       $('#price-vendor').innerHTML = early ? `$${early.price}<small> · per season, if booked by ${label(early.by)} · then $${pr.vendorSpot}</small>` : `$${pr.vendorSpot}<small> · per season</small>`;
     }
+    if (pr.dayPlanSpot != null) $('#price-dayplan').innerHTML = `$${pr.dayPlanSpot}<small> · per month</small>`;
+    if (pr.dayPlanSpotsPerMonth) $('#dayplan-spots').textContent = `${pr.dayPlanSpotsPerMonth} spots a month.`;
     const tiers = pr.sponsorTiers || {}, maxSlices = pr.sponsorSlices || 5;
     ['apple', 'slice', 'seed'].forEach(k => { if (tiers[k] != null) $('#price-' + k).innerHTML = `$${tiers[k]}<small> · per month</small>`; });
     $('#slice-max').textContent = maxSlices;
@@ -282,7 +293,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     const k = form.kind.value, sel = $('#t-when');
     let opts = [];
     if (k === 'business-week') opts = open.weeks.map(w => [w, `Week of ${label(w)}`]);
-    if (k === 'artist-month') opts = open.months.map(m => [m.key, m.text]);
+    if (k === 'artist-month' || k === 'day-plan') opts = open.months.map(m => [m.key, m.text]);
     if (k === 'vendor-spot') opts = open.season ? [[open.season.id, open.season.name]] : [];
     if (k === 'sponsor') { const sp = open.sponsor || { apple: true, slice: true, tiers: {} }, pr = x => sp.tiers[x] != null ? ` · $${sp.tiers[x]}/month` : '';
       opts = [...(sp.apple ? [['apple', 'Whole Apple' + pr('apple')]] : []), ...(sp.slice ? [['slice', 'Slice' + pr('slice')]] : []), ['seed', 'Seed' + pr('seed')]]; }
@@ -291,7 +302,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     $('label[for="t-when"]').textContent = k === 'sponsor' ? 'Which slice' : 'When';
     $('#t-when-s').textContent = k === 'sponsor' ? 'Billed monthly. We confirm the details when we reply.' : "Booked slots aren't shown.";
     $('#t-name-l').textContent = artist ? 'Artist name' : 'Business name';
-    $('#t-pitch-l').textContent = artist ? 'What would you make for the app?' : k === 'vendor-spot' ? 'What will you offer this season?' : k === 'sponsor' ? "Tell us about you, and how you'd like your name to read" : 'What would you show or offer?';
+    $('#t-pitch-l').textContent = artist ? 'What would you make for the app?' : k === 'vendor-spot' ? 'What will you offer this season?' : k === 'day-plan' ? 'Which kind of day would you fit? (date night, kids, rainy day…)' : k === 'sponsor' ? "Tell us about you, and how you'd like your name to read" : 'What would you show or offer?';
     $('#t-pitch-s').textContent = artist ? 'A sketch of the idea is plenty. Link to your work below.' : 'An offer, news, a launch. Write it plainly; we\'ll fit it to the app.';
     $('#t-agree').textContent = artist ? 'I understand this is a trade: my graphics for a month on the app, with credit. No fee either way. I keep the rights.' : 'I understand this is a request. If it\'s approved I\'ll get an invoice, and the spot is mine once it\'s paid. Takeovers are labeled in the app.';
   }
@@ -299,6 +310,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
   const pre = location.hash.slice(1);
   if (pre === 'vendor') { form.kind.value = 'vendor-spot'; }
   if (pre === 'artist') { form.kind.value = 'artist-month'; }
+  if (pre === 'dayplan') { form.kind.value = 'day-plan'; setTimeout(() => $('#dayplan').scrollIntoView({ block: 'start' }), 0); }
   if (pre === 'sponsor') { form.kind.value = 'sponsor'; setTimeout(() => $('#sponsor').scrollIntoView({ block: 'start' }), 0); }
 })();
 </script>

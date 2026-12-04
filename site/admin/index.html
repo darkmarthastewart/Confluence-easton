@@ -43,7 +43,7 @@ textarea{min-height:76px}
 <div class="page">
   <a class="wordmark" href="/"><img class="wordmark-logo" src="/img/logo-small.png" alt="Little Apple Easton" width="480" height="169"></a>
   <h1 class="glow-pink">Waiting for you</h1>
-  <p class="lede">Listings people sent through Get Listed, and takeover requests. Check them, fix anything, then publish.</p>
+  <p class="lede">Listings people sent through Get Listed, takeover requests and nominations. Check them, fix anything, then publish.</p>
   <form class="login enamel" id="login" hidden>
     <label for="pw">Password</label>
     <input id="pw" type="password" autocomplete="current-password" required>
@@ -106,9 +106,16 @@ textarea{min-height:76px}
     : opts.select ? `<select id="${k}" data-k="${opts.key || ''}">${opts.select.map(([val, l]) => `<option value="${esc(val)}" ${String(val) === String(v ?? '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`
     : `<input id="${k}" data-k="${opts.key || ''}" type="${opts.type || 'text'}" value="${esc(v)}">`}</div>`;
 
+  function nominationCard(s, i) {
+    const d = s.data, received = new Date(s.received).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    return `<section class="card enamel" data-i="${i}"><div class="kind">Nomination · featured business</div><h2>${esc(d.spot || '(no spot)')}</h2>
+      <div class="when">Sent ${esc(received)}${d.your_name ? ' by ' + esc(d.your_name) : ''}${d.your_email ? ' · ' + esc(d.your_email) : ''}</div>
+      <div class="sent">${esc(d.why || '')}</div>
+      <div class="row"><button class="btn off" type="button" data-reject="${i}" data-quiet="1">Mark read</button></div><p class="err" hidden></p></section>`;
+  }
   function takeoverCard(s, i) {
     const d = s.data, received = new Date(s.received).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-    const kind = { 'business-week': 'Business week', 'artist-month': 'Artist month', 'vendor-spot': 'Holiday vendor', sponsor: 'Presenting sponsor' }[d.kind] || 'Takeover';
+    const kind = { 'business-week': 'Business week', 'artist-month': 'Artist month', 'vendor-spot': 'Holiday vendor', sponsor: 'Sponsor (own a slice)', 'day-plan': 'Day plan spot' }[d.kind] || 'Takeover';
     return `<section class="card enamel" data-i="${i}"><div class="kind">Takeover request · ${esc(kind)}</div><h2>${esc(d.name || '(no name)')}</h2>
       <div class="when">Sent ${esc(received)} by ${esc(d.contact_name || '')} · ${esc(d.contact_email || '')}${d.contact_phone ? ' · ' + esc(d.contact_phone) : ''}</div>
       <div class="sent">${esc(Object.entries(d).filter(([k]) => !['ip','user_agent','referrer','bot-field','agree'].includes(k) && d[k]).map(([k, v]) => k + ': ' + v).join('\n'))}</div>
@@ -116,6 +123,7 @@ textarea{min-height:76px}
       <div class="row"><button class="btn off" type="button" data-reject="${i}" data-quiet="1">Mark handled</button></div><p class="err" hidden></p></section>`;
   }
   function card(s, i) {
+    if (s.form === 'nominate') return nominationCard(s, i);
     if (s.form && s.form !== 'listing') return takeoverCard(s, i);
     const dr = draft(s), e = dr.entry, d = s.data, n = 'p' + i;
     const received = new Date(s.received).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });

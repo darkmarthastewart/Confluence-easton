@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nominate a spot · Little Apple Easton</title>
+<meta name="description" content="Nominate your favorite downtown Easton spot for Little Apple's featured business, and show them some love.">
+<meta name="theme-color" content="#211714">
+<meta property="og:title" content="Nominate your favorite Easton spot">
+<meta property="og:description" content="Show them some love: nominate a downtown spot for Little Apple's featured business.">
+<meta property="og:image" content="https://confluence-easton.netlify.app/og.png">
+<link rel="icon" href="/icon-192.png">
+<link rel="preload" href="/assets/fonts/grandstander-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/covered-by-your-grace-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/base.css">
+<style>
+.page{max-width:680px;margin:0 auto;padding-block:calc(18px + env(safe-area-inset-top, 0px)) 72px;padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.top a.link{font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.16em;text-decoration:none}
+h1{font-family:var(--head);font-weight:900;font-size:clamp(34px,7vw,52px);line-height:1.05;margin:40px 0 12px}
+.lede{font-size:19px;margin:0 0 8px}
+.how{font-size:16px;color:var(--soft);margin:0 0 18px}
+form{padding:20px;display:grid;gap:16px;margin-top:10px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:14px;min-width:0}
+legend{font-family:var(--head);font-weight:800;font-size:12px;letter-spacing:.2em;color:#941818;padding:0;margin-bottom:10px;text-transform:uppercase}
+.field{display:grid;gap:6px;min-width:0}
+.field label{font-family:var(--head);font-weight:800;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.field small{color:var(--muted);font-size:15px}
+.field input,.field textarea{width:100%;background:#141516;border:2px solid var(--rust-dark);padding:11px 12px;font-size:17px;color:var(--ink)}
+.field textarea{min-height:110px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+.hp{position:absolute;left:-9999px}
+form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
+</style>
+<script src="/assets/i18n.js"></script>
+<script src="/assets/tape.js" defer></script>
+</head>
+<body class="night">
+<div class="page">
+  <header class="top">
+    <a class="wordmark" href="/"><img class="wordmark-logo" src="/img/logo-small.png" alt="Little Apple Easton" width="480" height="169"></a>
+    <a class="link glow-yellow" href="/">SEE THE APP →</a>
+  </header>
+
+  <h1 class="glow-pink">Nominate your favorite spot.</h1>
+  <p class="lede">Show them some love. Tell us the downtown place you'd send everyone to, and why.</p>
+  <p class="how">The featured business is picked by hand and can't be bought. Your nominations help us choose who's next.</p>
+
+  <form class="enamel" name="nominate" method="POST" action="/nominate/thanks/" data-netlify="true" netlify-honeypot="bot-field" aria-label="Nominate a spot">
+    <input type="hidden" name="form-name" value="nominate">
+    <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <fieldset>
+      <legend>Your favorite spot</legend>
+      <div class="field"><label for="n-spot">The spot</label><input id="n-spot" name="spot" type="text" required maxlength="100" list="n-places" autocomplete="off"><small>A café, shop, bar, studio, anywhere downtown.</small></div>
+      <datalist id="n-places"></datalist>
+      <div class="field"><label for="n-why">Why do you love it?</label><textarea id="n-why" name="why" required maxlength="800"></textarea><small>The dish, the people, the feeling. A sentence or two is plenty.</small></div>
+    </fieldset>
+    <fieldset>
+      <legend>About you (optional)</legend>
+      <div class="two">
+        <div class="field"><label for="n-name">Your name</label><input id="n-name" name="your_name" type="text" maxlength="80" autocomplete="name"></div>
+        <div class="field"><label for="n-email">Email</label><input id="n-email" name="your_email" type="email" maxlength="120" autocomplete="email"></div>
+      </div>
+      <small style="color:var(--muted);font-size:15px">Only if you'd like to hear when your pick gets featured. We never share it.</small>
+    </fieldset>
+    <button class="tube-btn" type="submit">Send my nomination</button>
+  </form>
+  <p style="font-size:15px;color:var(--soft);margin-top:20px"><a href="/privacy/" style="color:inherit">Privacy, in plain words</a></p>
+</div>
+<script>
+// suggest the places already in the app as people type
+fetch('/data/places.json', { cache: 'no-cache' }).then(r => r.json()).then(list => {
+  const dl = document.getElementById('n-places');
+  list.filter(p => p.type === 'food' || p.type === 'shop' || p.type === 'fun').forEach(p => { const o = document.createElement('option'); o.value = p.name; dl.appendChild(o); });
+}).catch(() => {});
+</script>
+<script src="/assets/stardust.js" defer></script>
+</body>
+</html>

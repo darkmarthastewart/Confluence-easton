@@ -30,7 +30,7 @@ body{background:#120C0A}
 .empty a{color:var(--pink)}
 
 /* the sign at the top of Today: a real photo with the neon name over it, or the neon name alone */
-.hero{position:relative;margin:18px 0 0;text-align:center}
+.hero{position:relative;margin-block:18px 0;text-align:center}
 .hero-script{font-family:var(--script);font-size:68px;line-height:1.05}
 .hero-place{font-size:12px;letter-spacing:.42em;color:var(--rust-light);margin-top:2px}
 .hero.has-photo{margin:14px -16px 0;border-top:3px solid var(--rust-dark)}
@@ -574,7 +574,7 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
 .ks-card{position:relative;max-width:100%}
 .ks-note{position:absolute;left:58%;top:40%;transform:rotate(-4deg);font-family:var(--hand);font-size:clamp(15px,3.4vw,26px);line-height:1.15;color:#2A1A10;text-align:left;pointer-events:none;white-space:nowrap}
 .ks p{max-width:360px;margin-left:auto;margin-right:auto}
-.today-foot{text-align:center;margin:30px 0 4px}
+.today-foot{text-align:center;margin-block:30px 4px}
 .today-foot p{margin:0;padding:4px 0}
 @media (min-width:760px){.ks-card{max-width:340px;margin:0 auto}.ks-note{font-size:24px}}
 .ks-card{transform:rotate(-3deg)}
@@ -617,7 +617,7 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
 .rb-live{font-size:10px;letter-spacing:.14em;background:#C42020;color:#F4E2CE;border-radius:4px;padding:2px 5px 1px;animation:rblive 1.6s ease-in-out infinite}
 @keyframes rblive{0%,100%{box-shadow:0 0 0 0 rgba(196,32,32,.7)}50%{box-shadow:0 0 0 5px rgba(196,32,32,0)}}
 @media (prefers-reduced-motion:reduce){.rb-live{animation:none}}
-.radio-row{display:flex;justify-content:center;margin:-8px 0 22px}
+.radio-row{display:flex;justify-content:center;margin-block:-8px 22px}
 @keyframes rbbar{0%,100%{height:4px}50%{height:12px}}
 
 /* Name This App winner: the featured-artist card, with the Tomatillo badge stuck on the corner */
@@ -704,3 +704,10 @@ html[data-season="christmas"] .winner-sec{margin-top:62px}
 .bite-ticket .example{color:#941818;border-color:#941818}
 a.takeover{text-decoration:none}
 a.takeover:not(.headliner) .offer{color:#2A1A10}
+
+/* little sell tags beside section headings */
+.sec-tagged{flex-wrap:wrap;row-gap:6px}
+.sec-pill{display:inline-block;font-family:var(--head);font-weight:900;font-size:10px;letter-spacing:.1em;text-transform:uppercase;line-height:1.3;
+  color:#2A1A10;background:#F6D86B;border-radius:999px;padding:4px 10px 3px;text-decoration:none;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.sec-pill:hover,.sec-pill:focus-visible{background:#FFE58A}
+.sec-pill.wide{display:table;margin:-4px 0 12px;letter-spacing:.06em;text-transform:none;font-size:13px;border-radius:12px}

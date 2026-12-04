@@ -782,17 +782,17 @@
 
   function businessBlock() {
     const list = TO.businesses, ex = TO.data && TO.data.exampleTakeover;
-    if (!list.length) return ex && ex.name ? `<div class="sec">This week's takeover ${takeoverTag}</div>
+    if (!list.length) return ex && ex.name ? `<div class="sec sec-tagged"><span>This week's takeover ${takeoverTag}</span><a class="sec-pill" href="/takeovers/">${esc(T('4 spots available a week. Get listed today.'))}</a></div>
       <a class="takeover enamel" href="/takeovers/">${rivets}<span class="name glow-lime">${wear(ex.name)}</span>
         <span class="kind">${esc(ex.headline || '')}</span>${ex.offer ? `<span class="offer">${esc(ex.offer)}</span>` : ''}
         <span class="foot"><span class="example">Example</span></span></a>` : '';
-    if (list.length > 1) return `<div class="sec">${esc(T("This week's takeovers"))} ${takeoverTag}</div><div class="to-grid">${list.map(b => {
+    if (list.length > 1) return `<div class="sec sec-tagged"><span>${esc(T("This week's takeovers"))} ${takeoverTag}</span><a class="sec-pill" href="/takeovers/">${esc(T('4 spots available a week. Get listed today.'))}</a></div><div class="to-grid">${list.map(b => {
       const p = P[b.place], o = openState(p);
       return `<button class="takeover enamel small" type="button" data-place="${esc(p.id)}"><span class="name glow-lime">${wear(p.name)}</span>
         <span class="kind">${esc(b.headline || p.sub)}</span>${b.offer ? `<span class="offer">${esc(b.offer)}</span>` : ''}
         <span class="foot">${o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : ''}${p.example ? '<span class="example">Example</span>' : ''}</span></button>`; }).join('')}</div>`;
     const b = list[0], p = P[b.place], o = openState(p);
-    return `<div class="sec">This week's takeover ${takeoverTag}</div>
+    return `<div class="sec sec-tagged"><span>This week's takeover ${takeoverTag}</span><a class="sec-pill" href="/takeovers/">${esc(T('4 spots available a week. Get listed today.'))}</a></div>
       <button class="takeover enamel" type="button" data-place="${esc(p.id)}">${rivets}
         <span class="name glow-lime">${wear(p.name)}</span>
         <span class="kind">${esc(b.headline || p.sub)}</span>
@@ -843,7 +843,7 @@
       </div>
       ${posts.length > 1 ? `<div class="bf-dots" aria-hidden="true">${posts.map((x, i) => `<button type="button" tabindex="-1" data-bfdot="${i}"${i ? '' : ' class="on"'}></button>`).join('')}</div>` : ''}` : '';
     const follow = handle ? `<a class="bf-follow" href="https://www.instagram.com/${esc(handle)}/" target="_blank" rel="noopener">${esc(T('Follow'))} @${esc(handle)} ${esc(T('on Instagram'))}</a>` : '';
-    return `<div class="sec">${esc(f.title || 'Featured business')}</div>
+    return `<div class="sec">${esc(f.title || 'Featured business')}</div><a class="sec-pill wide" href="/nominate/">${esc(T('Nominate your favorite spot and show them some love'))} →</a>
       <section class="bizfeature-wide enamel${posts.length ? ' has-posts' : ''}">${head}${strip}${follow}</section>`;
   }
   // the carousel's dots follow the swipe, and tapping a dot slides to that post
@@ -914,7 +914,7 @@
     </div>
     </div>
     <div class="tb-wide">
-    ${guides.length ? `<div class="tb"><div class="sec">Make a day of it <a href="#guides">See all</a></div><div class="hcards">${guides.map(guideCard).join('')}</div></div>` : ''}
+    ${guides.length ? `<div class="tb"><div class="sec">Make a day of it <a href="#guides">See all</a></div><a class="sec-pill wide" href="/takeovers/#dayplan">${esc(T('New day plans every month. $20 secures your business a spot (limited availability).'))}</a><div class="hcards">${guides.map(guideCard).join('')}</div></div>` : ''}
     </div>
     ${TO.featured ? `<div class="tb-wide">${featuredBusinessBlock()}</div>` : ''}
     <div class="today-cols">
@@ -998,7 +998,7 @@
       </div>
       <ol class="timeline">${g.stops.map((s, i) => { const p = P[s.place]; return `<li${i === last - 1 ? ' class="dead-tube"' : ''}>
         <span class="ring${i === last ? ' dead' : ''}">${i + 1}</span><span class="time glow-pink" style="padding-top:5px">${(() => { const v = toMin(s.at); return `${Math.floor(v / 60) % 12 || 12}:${String(v % 60).padStart(2, '0')}`; })()}</span>
-        <div style="min-width:0"><button class="stop" type="button" data-place="${esc(p.id)}">${esc(p.name)}</button><p>${esc(s.note)}</p></div></li>`; }).join('')}</ol>
+        <div style="min-width:0"><button class="stop" type="button" data-place="${esc(p.id)}">${esc(p.name)}</button>${s.paid ? ` <span class="to-tag">${esc(T('Paid spot'))}</span>` : ''}<p>${esc(s.note)}</p></div></li>`; }).join('')}</ol>
       <div class="btns"><button class="tube-btn" type="button" data-route="${esc(g.id)}">Show the route</button><button class="tube-btn off" type="button" data-postcard="${esc(g.id)}">Send as a postcard</button></div>`;
     }
     const day = guides.filter(g => g.when !== 'night'), night = guides.filter(g => g.when === 'night');
