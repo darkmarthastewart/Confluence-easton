@@ -740,6 +740,7 @@
       "sun": "09:00-18:00"
     },
     "url": "https://instagram.com/veracafeeaston",
+    "logo": "/img/biz/vera-cafe.png",
     "photo": "/img/listings/vera-cafe.jpg",
     "blurb": "This uniquely Turkish cafe offers traditional drinks, a cozy atmosphere and perfect post-date hours, with an expanded food menu coming soon!",
     "listed": "2026-12-02"
@@ -2323,6 +2324,7 @@
     "lng": -75.235679,
     "phone": "610-330-6787",
     "url": "https://www.jivafitness.com",
+    "logo": "/img/biz/jiva-fitness.png",
     "hours": {
       "default": "07:00-19:00",
       "sat": "08:00-16:00",
