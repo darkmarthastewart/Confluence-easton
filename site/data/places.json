@@ -717,6 +717,7 @@
     "lng": -75.21815,
     "phone": "610-250-6561",
     "url": "https://www.porterspubeaston.com",
+    "logo": "/img/biz/porters-pub.png",
     "hours": {
       "default": "12:00-00:00",
       "sat": "11:00-00:00",

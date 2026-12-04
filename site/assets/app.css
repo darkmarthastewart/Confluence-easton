@@ -698,6 +698,8 @@ html[data-season="christmas"] .winner-sec{margin-top:62px}
 .takeover.small .name{font-size:24px}
 .takeover.small .kind{font-size:10px;letter-spacing:.14em}
 .takeover.small .offer{font-size:15px}
+.takeover .to-logo{display:block;width:auto;height:150px;max-width:80%;object-fit:contain}
+.takeover.small .to-logo{height:96px;max-width:90%}
 .bc-example{background:#2A1A10;color:#F4E2CE;font-size:14px;line-height:1.35;padding:8px 10px;margin:0 -6px 10px;border-radius:8px}
 .bc-example a{color:#F6D86B}
 .bite-ticket .bt-name .example{vertical-align:2px;margin-left:4px}
