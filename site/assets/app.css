@@ -793,3 +793,4 @@ a.sec-pill.wide{display:block;margin:-4px 0 12px}
 .hs-mega{width:92px;left:-4px;top:calc(100% - 8px)}
 @media (min-width:600px){.hs-mega{width:150px;left:0;top:calc(100% - 64px)}}
 @media (min-width:1000px){.hs-mega{width:240px;left:3%;top:-1%}}
+@media (max-width:399px){.hs-mega{width:78px;left:-6px}}
