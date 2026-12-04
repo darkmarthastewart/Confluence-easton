@@ -641,7 +641,7 @@
     if (season) season.vendorsLive = (season.vendors || []).filter(keep).filter(v => P[v.place]);
     const artist = (data.artists || []).filter(keep).find(x => x.month === month && artists.some(a => a.id === x.artist)) || null;
     // up to four businesses take over each week (businessesPerWeek)
-    const businesses = (data.businesses || []).filter(keep).filter(x => x.weekOf === week && P[x.place]).slice(0, data.businessesPerWeek || 4);
+    const businesses = (data.businesses || []).filter(keep).filter(x => (x.weekOf === week || (x.until && x.weekOf <= NOW.ymd && NOW.ymd <= x.until)) && P[x.place]).slice(0, data.businessesPerWeek || 4);
     const business = businesses[0] || null;
     const featured = (data.featuredBusinesses || []).filter(keep).find(x => P[x.place] && (!x.from || NOW.ymd >= x.from) && (!x.until || NOW.ymd <= x.until)) || null;
     // "Own a slice of the apple": sponsors in three tiers. One Whole Apple gets "Presented by" to itself; Slices share the

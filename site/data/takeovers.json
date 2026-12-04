@@ -1,5 +1,5 @@
 {
-  "_how": "Prices: a number shows as $N on the booking page; null shows 'Ask about pricing'. vendorEarly gives a lower vendor price until its date. foundingNote shows under the prices while set. Weeks run Monday to Sunday (weekOf is a Monday); up to businessesPerWeek businesses take over the same week. Months are YYYY-MM. A season's headliner (name, when, hours, place, desc, url) shows as the big card under the season sign. An artist entry with a title shows that heading instead of the month's 'artist takeover · Trade'. featuredBusinesses: a business shown next to the featured artist on Today, from its 'from' date until its 'until' date (leave 'until' out to keep it up); 'note' is the line under its name. sponsors: 'Own a slice of the apple', a list of {name, tier, url, place, from, until}. tier 'apple' (one at a time) gets 'Presented by' under the sign to itself; 'slice' (up to prices.sponsorSlices) shares the line under it, or the spot itself while there's no Whole Apple; 'seed' is on the 'Kept free by' list at the foot of Today, with everyone else. An empty list leaves 'your name here?' open. prices.sponsorTiers: monthly price per tier (null shows 'Ask about pricing'). A featured business can carry 'instagram' (their handle) and up to three 'posts' ({img, url, caption}), shown as a carousel; images live in site/img/featured. exampleTakeover ({name, headline, offer}): a sample card shown with an Example tag while no business has the week; it links to the takeovers page. prices.dayPlanSpot: monthly price for a business stop in a day plan (guides); prices.dayPlanSpotsPerMonth: how many (null shows 'Limited spots each month'). In guides.json, a stop with \"paid\": true shows a Paid spot tag.",
+  "_how": "Prices: a number shows as $N on the booking page; null shows 'Ask about pricing'. vendorEarly gives a lower vendor price until its date. foundingNote shows under the prices while set. Weeks run Monday to Sunday (weekOf is a Monday); up to businessesPerWeek businesses take over the same week. Months are YYYY-MM. A season's headliner (name, when, hours, place, desc, url) shows as the big card under the season sign. An artist entry with a title shows that heading instead of the month's 'artist takeover · Trade'. featuredBusinesses: a business shown next to the featured artist on Today, from its 'from' date until its 'until' date (leave 'until' out to keep it up); 'note' is the line under its name. sponsors: 'Own a slice of the apple', a list of {name, tier, url, place, from, until}. tier 'apple' (one at a time) gets 'Presented by' under the sign to itself; 'slice' (up to prices.sponsorSlices) shares the line under it, or the spot itself while there's no Whole Apple; 'seed' is on the 'Kept free by' list at the foot of Today, with everyone else. An empty list leaves 'your name here?' open. prices.sponsorTiers: monthly price per tier (null shows 'Ask about pricing'). A featured business can carry 'instagram' (their handle) and up to three 'posts' ({img, url, caption}), shown as a carousel; images live in site/img/featured. exampleTakeover ({name, headline, offer}): a sample card shown with an Example tag while no business has the week; it links to the takeovers page. prices.dayPlanSpot: monthly price for a business stop in a day plan (guides); prices.dayPlanSpotsPerMonth: how many (null shows 'Limited spots each month'). In guides.json, a stop with \"paid\": true shows a Paid spot tag. A business takeover can carry 'until' (YYYY-MM-DD) to stay up past its week, through that day.",
   "prices": {
     "businessWeek": 75,
     "vendorSpot": 99,
@@ -66,19 +66,23 @@
   "businesses": [
     {
       "weekOf": "2026-11-30",
-      "place": "porters-pub"
+      "place": "porters-pub",
+      "until": "2026-12-07"
     },
     {
       "weekOf": "2026-11-30",
-      "place": "jiva-fitness"
+      "place": "jiva-fitness",
+      "until": "2026-12-07"
     },
     {
       "weekOf": "2026-11-30",
-      "place": "5th-layer-studios"
+      "place": "5th-layer-studios",
+      "until": "2026-12-07"
     },
     {
       "weekOf": "2026-11-30",
-      "place": "vera-cafe"
+      "place": "vera-cafe",
+      "until": "2026-12-07"
     }
   ],
   "featuredBusinesses": [
