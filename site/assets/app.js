@@ -613,7 +613,7 @@
     const sign = o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : '';
     return `<button class="row place" type="button" data-place="${esc(p.id)}">${plaque(p, lit)}
       <div style="min-width:0"><div class="row-title"${lit ? '' : ' style="color:var(--soft)"'}>${esc(p.name)}</div><div class="row-sub">${esc(sub)}${o && !o.open && typeof offer !== 'string' ? ' · ' + esc(o.txt) : ''}</div></div>
-      <div class="row-end">${sign}${TO.business && TO.business.place === p.id ? takeoverTag : ''}${p.example ? '<span class="example">Example</span>' : ''}</div></button>`;
+      <div class="row-end">${sign}${bitesFor(p.id).length ? `<span class="bite-tag">${esc(T('Bite'))}</span>` : ''}${TO.business && TO.business.place === p.id ? takeoverTag : ''}${p.example ? '<span class="example">Example</span>' : ''}</div></button>`;
   }
   function guideCard(g) {
     const k = `<span class="k">${esc(g.who)} · ${g.stops.length} stops</span>`;
@@ -669,6 +669,105 @@
         <div class="list">${z.vendorsLive.map(v => placeRow(P[v.place], v.offer)).join('')}</div>` : ''}
     </section>`;
   }
+  /* ---------- Small Bites: deals for showing the app at the counter ---------- */
+  let bites = [];
+  const hm = t => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+  // when a bite can be used today: null if not today, else { now, from, to }
+  function biteToday(b) {
+    if (b.start && NOW.ymd < b.start) return null;
+    if (b.end && NOW.ymd > b.end) return null;
+    if (b.days && b.days.length && !b.days.includes(DAYS[NOW.dow])) return null;
+    const from = hm(b.from) ?? 0, to = hm(b.to) ?? 1440;
+    if (NOW.min >= to) return null;
+    return { now: NOW.min >= from, from, to };
+  }
+  function biteDays(b) {
+    const d = b.days || [];
+    if (!d.length || d.length === 7) return T('Every day');
+    const k = [...d].sort((x, y) => DAYS.indexOf(x) - DAYS.indexOf(y)).join(',');
+    if (k === 'mon,tue,wed,thu,fri') return T('Weekdays');
+    if (k === 'sun,sat') return T('Weekends');
+    return d.map(x => T(x[0].toUpperCase() + x.slice(1))).join(', ');
+  }
+  function biteHours(b) {
+    const from = hm(b.from), to = hm(b.to);
+    if (from != null && to != null) return fmt(from) + '–' + fmt(to);
+    if (from != null) return T('from') + ' ' + fmt(from);
+    if (to != null) return T('until') + ' ' + fmt(to);
+    return '';
+  }
+  function biteWhen(b) {
+    const t = biteToday(b), to = hm(b.to), hours = biteHours(b) ? ' · ' + biteHours(b) : '';
+    if (t && t.now) return T('Good now') + (to != null ? ' · ' + T('until') + ' ' + fmt(to) : '');
+    if (t) return T('Later today') + ' · ' + T('from') + ' ' + fmt(t.from);
+    if (b.start && NOW.ymd < b.start) return T('Starts') + ' ' + esc(dayLabel(b.start).replace(/ · .*/, '')) + hours;
+    return biteDays(b) + hours;
+  }
+  const bitesFor = id => bites.filter(b => b.place === id);
+  const biteRank = b => { const t = biteToday(b); return t ? (t.now ? 0 : 1) : 2; };
+  function biteTicket(b, withName = true) {
+    const p = P[b.place], t = biteToday(b);
+    return `<button class="bite-ticket${t && t.now ? '' : ' later'}" type="button" data-bite="${esc(b.id)}">
+      ${withName ? `<span class="bt-name">${esc(p.name)}</span>` : ''}
+      <span class="bt-offer">${esc(b.offer)}</span>
+      <span class="bt-when">${biteWhen(b)}</span>
+      <span class="bt-use">${esc(T(t && t.now ? 'Tap at the counter' : 'See the details'))} →</span></button>`;
+  }
+  function bitesBlock() {
+    const list = bites.slice().sort((a, b) => biteRank(a) - biteRank(b)).slice(0, 4);
+    const head = `<div class="sec">${esc(T('Small Bites'))}</div><p class="bites-sub">${esc(T('Show the app at the counter, get a little something.'))}</p>`;
+    if (!list.length) return head + `<a class="bite-ticket empty" href="/join/#business"><span class="bt-offer">${esc(T('Coming soon'))}</span><span class="bt-when">${esc(T('Little deals from downtown, just for showing the app.'))}</span>
+      <span class="bt-use">${esc(T('Own a business? Offer a Small Bite'))} →</span></a>`;
+    return head + `<div class="bites">${list.map(b => biteTicket(b)).join('')}</div>
+      <p class="bites-more"><a href="/join/#business">${esc(T('Own a business? Offer a Small Bite'))} →</a></p>`;
+  }
+  // the coupon: full screen, with a ticking watch and the time to the second, so staff can tell it's live, not a screenshot
+  let biteTimer = null;
+  const usedKey = 'littleapple-bites';
+  const usedMap = () => { try { return JSON.parse(localStorage.getItem(usedKey) || '{}'); } catch (e) { return {}; } };
+  function biteCoupon(id) {
+    const b = bites.find(x => x.id === id); if (!b) return;
+    const p = P[b.place], t = biteToday(b), used = usedMap()[b.id], limit = b.limit || 'day';
+    const usedAgo = used ? Date.now() - used.at : Infinity;
+    // re-opening within 30 minutes still shows it (people get asked twice); after that the limit applies
+    const spent = used && usedAgo > 30 * 60e3 && (limit === 'once' || (limit === 'day' && used.day === NOW.ymd));
+    const live = t && t.now && !spent;
+    if (live && !(used && usedAgo <= 30 * 60e3)) {
+      const m = usedMap(); m[b.id] = { day: NOW.ymd, at: Date.now() };
+      try { localStorage.setItem(usedKey, JSON.stringify(m)); } catch (e) {}
+      track({ k: 'bite', id: b.id });
+    }
+    const note = spent ? T(limit === 'once' ? 'You used this one already. Thanks for coming by!' : 'Used today. Come back tomorrow for another.')
+      : !t ? biteWhen(b) : !t.now ? T('Good from') + ' ' + fmt(t.from) + ' ' + T('today') : '';
+    closeSheet();
+    const root = document.createElement('div'); root.id = 'biteroot'; root.className = 'bite-coupon' + (live ? ' live' : ' idle');
+    root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T('Small Bite') + ': ' + p.name);
+    root.innerHTML = `<button class="sheet-close" type="button" id="biteclose" aria-label="Close">×</button>
+      <div class="bc-card">
+        <img class="bc-logo" src="/img/logo-bite.png" alt="Little Apple Easton" width="1200" height="422">
+        <div class="bc-kicker">${esc(T('Small Bite'))}</div>
+        <div class="bc-name">${esc(p.name)}</div>
+        <div class="bc-offer">${esc(b.offer)}</div>
+        ${b.details ? `<p class="bc-details">${esc(b.details)}</p>` : ''}
+        ${live ? `<div class="bc-live"><span class="bc-watch" aria-hidden="true"><img src="/img/hero-watch.png" alt=""><svg viewBox="-100 -100 200 200"><g class="bh"><path d="M0 12 L-5 0 L0 -50 L5 0 Z"/></g><g class="bm"><path d="M0 14 L-3.4 0 L0 -78 L3.4 0 Z"/></g><g class="bs"><path d="M0 18 L-1.4 0 L0 -84 L1.4 0 Z"/></g><circle r="7"/></svg></span>
+          <div><div class="bc-time" id="bctime"></div><div class="bc-show">${esc(T('Show this screen at the counter'))}</div></div></div>`
+          : `<p class="bc-note">${esc(note)}</p>`}
+        ${b.fine ? `<p class="bc-fine">${esc(b.fine)}</p>` : ''}
+        <div class="bc-foot">${esc(biteDays(b))}${biteHours(b) ? ' · ' + esc(biteHours(b)) : ''}${b.end ? ' · ' + T('through') + ' ' + esc(dayLabel(b.end).replace(/ · .*/, '')) : ''}</div>
+      </div>`;
+    document.querySelector('.app').appendChild(root);
+    $('#biteclose').focus({ preventScroll: true });
+    const tick = () => {
+      const el = $('#bctime'); if (!el) return;
+      const d = new Date(), [hr, min, sec] = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(d).filter(x => x.type !== 'literal').map(x => +x.value % (x.type === 'hour' ? 12 : 60));
+      el.textContent = d.toLocaleString(window.I18N && I18N.lang === 'es' ? 'es-US' : 'en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' });
+      const set = (c, deg) => { const g = root.querySelector(c); if (g) g.setAttribute('transform', `rotate(${deg})`); };
+      set('.bh', (hr + min / 60) * 30); set('.bm', (min + sec / 60) * 6); set('.bs', sec * 6);
+    };
+    clearInterval(biteTimer); tick(); biteTimer = setInterval(tick, 250);
+  }
+  function closeBite() { clearInterval(biteTimer); const r = $('#biteroot'); if (r) r.remove(); }
+
   function businessBlock() {
     const b = TO.business; if (!b) return '';
     const p = P[b.place], o = openState(p);
@@ -777,6 +876,7 @@
     <p style="text-align:right;margin:8px 0 0"><a href="#events" class="tag" style="text-decoration:none">See everything →</a></p></div>
     <div class="tb">${artistBlock()}</div>
     <div class="tb">${businessBlock()}</div>
+    <div class="tb">${bitesBlock()}</div>
     </div>
     </div>
     <div class="tb-wide">
@@ -982,6 +1082,7 @@
       ${p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:100%;border:3px solid var(--rust-dark);margin-bottom:12px">` : p.logo ? `<img src="${esc(p.logo)}" alt="${esc(p.name)} logo" style="display:block;width:120px;height:120px;margin:4px auto 12px">` : ''}
       ${o ? `<div class="statusline">${o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>'}<span class="tag">${esc(o.txt.toUpperCase())}${p.price ? ' · ' + p.price : ''}</span></div>` : ''}
       ${p.example ? '<p style="margin:12px 0 0"><span class="example">Example listing</span></p>' : ''}
+      ${bitesFor(id).length ? `<div class="sec bites-sec" style="margin-top:18px">${esc(T('Small Bites'))}</div><div class="bites">${bitesFor(id).map(b => biteTicket(b, false)).join('')}</div>` : ''}
       ${p.blurb ? `<p class="blurb">${esc(p.blurb)}</p>` : ''}
       <dl class="meta">${p.addr ? `<dt>Address</dt><dd>${esc(shortAddr(p.addr))}</dd>` : ''}
         ${p.hours ? `<dt>Hours</dt><dd>${hoursText(p)}</dd>` : ''}
@@ -1152,6 +1253,8 @@
     if (t.id === 'backguides') { S.guide = null; return render(); }
     if (t.id === 'planbtn') return planSheet();
     if (t.id === 'radiobtn') return toggleRadio();
+    if (d.bite) return biteCoupon(d.bite);
+    if (t.id === 'biteclose') return closeBite();
     if (d.ks === 'postcard') return keepsakePostcard();
     if (d.ks === 'polaroid') return keepsakePolaroid();
     if (d.bfdot) { const st = t.closest('.bizfeature-wide').querySelector('.bf-posts'), post = st.querySelectorAll('.bf-post')[+d.bfdot]; if (post) st.scrollTo({ left: post.offsetLeft - st.offsetLeft, behavior: 'smooth' }); return; }
@@ -1166,7 +1269,7 @@
     if (t.id === 'pc-again' && polaroidFor) return pickPhoto(polaroidFor);
     if (t.id === 'pc-frame' && polaroidFor && polaroidPhoto) { frameIndex++; return polaroidSheet(polaroidFor, polaroidPhoto, true); }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#welcome')) closeWelcome(); else closeSheet(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#biteroot')) closeBite(); else if ($('#welcome')) closeWelcome(); else closeSheet(); } });
   document.addEventListener('input', e => {
     if (e.target.id !== 'dirsearch') return;
     S.q = e.target.value; const pos = e.target.selectionStart; render(true);
@@ -1219,11 +1322,12 @@
     if (hit) out.place = hit.id; else delete out.place;
     return out;
   }
-  Promise.all(['settings.json', 'places.json', 'events.json', 'artists.json', 'guides.json'].map(getJSON).concat(getJSON('takeovers.json').catch(() => null), getFeed(), getPublished())).then(([settings, pl, ev, ar, gu, takeovers, feed, pub]) => {
+  Promise.all(['settings.json', 'places.json', 'events.json', 'artists.json', 'guides.json'].map(getJSON).concat(getJSON('takeovers.json').catch(() => null), getFeed(), getPublished(), getJSON('bites.json').catch(() => null))).then(([settings, pl, ev, ar, gu, takeovers, feed, pub, biteData]) => {
     if (pub) { pl = mergeById(pl, pub.places); ar = mergeById(ar, pub.artists); ev = mergeById(ev, pub.events); ar = [...ar.filter(a => a.source !== 'ace'), ...ar.filter(a => a.source === 'ace')]; }
     heroPhoto = settings.heroPhoto && settings.heroPhoto.src ? settings.heroPhoto : null;
     const keep = x => settings.showExamples || !x.example;
     places = pl.filter(keep); P = Object.fromEntries(places.map(p => [p.id, p]));
+    bites = mergeById((biteData && biteData.bites) || [], pub && pub.bites).filter(keep).filter(b => b.id && b.offer && P[b.place] && !(b.end && b.end < NOW.ymd));
     events = ev.filter(keep).filter(e => !e.place || P[e.place]);
     if (feed && Array.isArray(feed.events)) {
       const have = new Set(events.map(e => (e.title + '|' + (e.date || '')).toLowerCase()));

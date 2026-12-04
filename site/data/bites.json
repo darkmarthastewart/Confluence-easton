@@ -1,0 +1,4 @@
+{
+  "_how": "Small Bites: little deals for people who show the app at the counter. Each bite: id (short, lowercase, unique), place (the id of a place in places.json), offer (the big line, e.g. '10% off your order'), details (optional, one short sentence), fine (optional fine print), days (optional, e.g. [\"mon\",\"tue\",\"wed\",\"thu\",\"fri\"]; leave out for every day), from / to (optional times like \"14:00\" and \"17:00\"; leave out for all day), start / end (optional dates YYYY-MM-DD; leave out to run until removed), limit ('day' = once a day per phone, the default; 'once' = one time per phone; 'none' = no limit).",
+  "bites": []
+}
