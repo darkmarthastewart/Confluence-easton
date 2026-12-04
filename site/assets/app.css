@@ -598,8 +598,7 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
 /* wide screens: out to the sides of the sign, like a collage */
 @media (min-width:1000px){.hs-mega{width:170px;left:7%;top:-4%}.hs-watch{width:190px;right:5%;top:24%}}
 
-/* WJRH radio button. Phones: centered under "Presented by", between the megaphone and the watch.
-   iPad and computer: beside the megaphone. */
+/* WJRH radio button: centered under "Presented by" on every screen, between the megaphone and the watch */
   .radio-btn{display:inline-flex;align-items:center;gap:8px;position:absolute;z-index:2;left:50%;top:calc(100% + 66px);transform:translateX(-50%);white-space:nowrap;padding:6px 12px 6px 6px;border-radius:999px;border:2px solid rgba(244,226,206,.7);background:rgba(20,10,8,.6);color:#F4E2CE;cursor:pointer;text-align:left;font:inherit}
   .radio-btn:hover,.radio-btn:focus-visible{border-color:#F4E2CE}
   .rb-icon{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#F6D86B;color:#2A1A10;font-size:11px;padding-left:2px;flex:none}
@@ -609,8 +608,18 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
   .rb-txt b{display:block;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.1em;line-height:1.1}
   .rb-txt small{display:block;font-family:var(--hand);font-size:13px;line-height:1.1;opacity:.85}
 .hero:has(.radio-btn) + .presented{margin-bottom:64px}
-@media (min-width:760px){.radio-btn{left:calc(1% + 104px);top:calc(100% - 4px);transform:none}.hero:has(.radio-btn) + .presented{margin-bottom:18px}}
-@media (min-width:1000px){.radio-btn{left:calc(7% + 104px);top:calc(100% - 58px)}}
+/* make it loud: bigger pill, gold neon edge, a pulsing LIVE tag, a drawn play triangle (iOS turns ▶ into an emoji) */
+.radio-btn{gap:12px;padding:8px 20px 8px 8px;border:2.5px solid #F6D86B;background:rgba(20,10,8,.78);box-shadow:0 0 10px rgba(246,216,107,.45),0 0 26px rgba(246,216,107,.2),0 6px 14px rgba(0,0,0,.5)}
+.radio-btn .rb-icon{width:42px;height:42px;font-size:0;padding-left:3px}
+.radio-btn .rb-icon svg{width:15px;height:18px;fill:#2A1A10}
+.radio-btn.on .rb-icon{padding:11px 0}
+.radio-btn.on .rb-icon i{width:4px}
+.radio-btn .rb-txt b{font-size:16px;letter-spacing:.08em;display:flex;align-items:center;gap:7px}
+.radio-btn .rb-txt small{font-size:15px;margin-top:2px}
+.rb-live{font-size:10px;letter-spacing:.14em;background:#C42020;color:#F4E2CE;border-radius:4px;padding:2px 5px 1px;animation:rblive 1.6s ease-in-out infinite}
+@keyframes rblive{0%,100%{box-shadow:0 0 0 0 rgba(196,32,32,.7)}50%{box-shadow:0 0 0 5px rgba(196,32,32,0)}}
+@media (prefers-reduced-motion:reduce){.rb-live{animation:none}}
+.hero:has(.radio-btn) + .presented{margin-bottom:84px}
 @keyframes rbbar{0%,100%{height:4px}50%{height:12px}}
 
 /* Name This App winner: the featured-artist card, with the Tomatillo badge stuck on the corner */
