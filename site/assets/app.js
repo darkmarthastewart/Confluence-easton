@@ -256,7 +256,7 @@
     g.save(); g.textAlign = 'center'; g.fillStyle = '#F4E2CE'; g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 12;
     g.font = font(HAND, 74); g.fillText(T('Greetings from'), 394, 290);
     g.font = font(HEAD, 30); g.fillText(T('D O W N T O W N   E A S T O N ,   P A'), 394, 680);
-    g.globalAlpha = .85; g.font = font(HEAD, 24); g.fillText('confluence-easton.netlify.app', 394, 935);
+    g.globalAlpha = .85; g.font = font(HEAD, 24); g.fillText('littleappleeaston.com', 394, 935);
     g.restore();
     // the postmark: town, date and year, inked into the empty circle
     const mx = 1214, my = 206;
@@ -433,7 +433,7 @@
       const canvas = await drawPolaroid(spec, file);
       const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
       const url = URL.createObjectURL(blob);
-      postcard = { blob, file: new File([blob], 'easton-polaroid.jpg', { type: 'image/jpeg' }), text: (window.I18N && I18N.lang === 'es') ? `${spec.title}, ${T(spec.line)}. Lo encontré en Little Apple Easton: https://confluence-easton.netlify.app` : `${spec.title}, ${spec.line}. Found it on Little Apple Easton: https://confluence-easton.netlify.app` };
+      postcard = { blob, file: new File([blob], 'easton-polaroid.jpg', { type: 'image/jpeg' }), text: (window.I18N && I18N.lang === 'es') ? `${spec.title}, ${T(spec.line)}. Lo encontré en Little Apple Easton: https://littleappleeaston.com` : `${spec.title}, ${spec.line}. Found it on Little Apple Easton: https://littleappleeaston.com` };
       const img = $('#pc-img'); if (!img) return;
       img.src = url; img.hidden = false; $('#pc-loading').remove();
       const save = $('#pc-save'); save.href = url; save.hidden = false;
@@ -452,7 +452,7 @@
   }
   function sendPostcard() {
     if (!postcard || !navigator.share) return;
-    navigator.share({ files: [postcard.file], text: postcard.text || ((window.I18N && I18N.lang === 'es') ? 'Nos vemos en el centro. Trae la cámara, vamos a hacer una Polaroid. https://confluence-easton.netlify.app' : 'See you downtown. Bring your camera, we\'re making a Polaroid. https://confluence-easton.netlify.app') }).catch(() => {});
+    navigator.share({ files: [postcard.file], text: postcard.text || ((window.I18N && I18N.lang === 'es') ? 'Nos vemos en el centro. Trae la cámara, vamos a hacer una Polaroid. https://littleappleeaston.com' : 'See you downtown. Bring your camera, we\'re making a Polaroid. https://littleappleeaston.com') }).catch(() => {});
   }
 
   /* ---------- put it on your home screen ----------

@@ -7,7 +7,7 @@ const GAUGES = [
   { id: 'lehigh', name: 'Lehigh', where: 'at Glendon', lid: 'GLDP1' },
 ];
 const API = 'https://api.water.noaa.gov/nwps/v1/gauges/';
-const UA = 'ConfluenceEaston/1.0 (+https://confluence-easton.netlify.app)';
+const UA = 'LittleAppleEaston/1.0 (+https://littleappleeaston.com)';
 const ok = v => typeof v === 'number' && v > -900;
 
 async function get(url) {

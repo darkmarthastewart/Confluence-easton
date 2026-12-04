@@ -8,7 +8,7 @@
 // once an hour, not once per visitor. If one calendar is down, the others still come through.
 
 const TZ = 'America/New_York';
-const UA = 'ConfluenceEaston/1.0 (+https://confluence-easton.netlify.app)';
+const UA = 'LittleAppleEaston/1.0 (+https://littleappleeaston.com)';
 
 const SOURCES = [
   { id: 'shopdowntowneaston', name: 'Shop Downtown Easton', page: 'https://www.shopdowntowneaston.com/calendar/',
