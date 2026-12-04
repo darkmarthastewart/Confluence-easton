@@ -721,3 +721,11 @@ a.takeover:not(.headliner) .offer{color:#2A1A10}
 .pin-feat b{font-family:var(--head);font-weight:900;font-size:16px;color:#2A1A10}
 .pin-feat span{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);white-space:nowrap;font-family:var(--head);font-weight:900;font-size:9px;letter-spacing:.12em;text-transform:uppercase;background:#F6D86B;color:#2A1A10;border-radius:999px;padding:2px 7px 1px;box-shadow:0 2px 4px rgba(0,0,0,.4)}
 .feat-tag{display:inline-block;font-family:var(--head);font-weight:900;font-size:9px;letter-spacing:.12em;text-transform:uppercase;background:#F6D86B;color:#2A1A10;border-radius:999px;padding:2px 7px 1px;vertical-align:1px}
+
+/* the motto under the sign, and the sponsor button near the top of Today */
+.home-motto{font-family:var(--hand);font-size:clamp(24px,6.4vw,32px);line-height:1.15;text-align:center;color:#F4E2CE;margin-block:6px 4px;text-shadow:0 2px 6px rgba(0,0,0,.85)}
+.slice-row{display:flex;justify-content:center;margin-block:-8px 24px}
+.slice-btn{display:inline-flex;align-items:center;gap:10px;max-width:min(100%,460px);padding:11px 22px;border-radius:999px;background:#F4E2CE;color:#2A1A10;text-decoration:none;font-family:var(--head);font-weight:900;font-size:14px;line-height:1.25;text-align:center;box-shadow:0 0 0 2px #941818 inset,0 6px 14px rgba(0,0,0,.5)}
+.slice-btn:hover,.slice-btn:focus-visible{background:#941818;color:#F4E2CE}
+.slice-ico{flex:none;font-size:24px;line-height:1}
+@media (max-width:759px){.home-motto{max-width:186px;font-size:25px;margin-inline:auto;position:relative;z-index:3}}
