@@ -1054,7 +1054,7 @@
       el.style.setProperty('--cy', (l.top + l.height / 2 - r.top + el.scrollTop) + 'px');
     };
     place(); el.querySelector('.wel-logo').addEventListener('load', place, { once: true });
-    new Image().src = '/img/logo-bite1.png';
+    new Image().src = '/img/logo-bite.png';
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
     window.addEventListener('resize', place);
     if (mode === 'quick') {
@@ -1071,12 +1071,12 @@
     // "in one bite": a bite comes out of the sign (Aerin's bitten-sign art), then the welcome fades away
     const logo = el.querySelector('.wel-logo');
     el.dataset.bitten = '1';
-    if (logo) logo.src = '/img/logo-bite1.png';
+    if (logo) logo.src = '/img/logo-bite.png';
     setTimeout(() => {
       el.classList.add('closing');
       el.addEventListener('animationend', e => { if (e.target === el) el.remove(); });
-      setTimeout(() => el.remove(), 500);
-    }, logo ? 600 : 0);
+      setTimeout(() => el.remove(), 1200);
+    }, logo ? 1400 : 0);
   }
   function closeWelcome() {
     try { localStorage.setItem('confluence-welcomed', '1'); } catch (e) {}

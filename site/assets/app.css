@@ -391,7 +391,7 @@ html[data-phase="day"] .welcome.full #comein{animation:wfade .5s 3.1s both}
 .welcome.quick #comein,.welcome.quick .foot{visibility:hidden}
 .welcome.quick .wel-logo{animation:wflick .7s .1s ease-out both}
 html[data-phase="day"] .welcome.quick .wel-logo{animation:wfade .4s both}
-.welcome.closing{animation:wout .35s ease-in forwards}
+.welcome.closing{animation:wout 1s ease-in-out forwards}
 
 /* season headliner: the big card under the season sign, linking out to the event's own site */
 .headliner{text-decoration:none;margin-top:4px}
