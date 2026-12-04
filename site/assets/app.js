@@ -555,6 +555,28 @@
     track({ k: 'out', id: 'wjrh-radio' });
   }
 
+  // Two-column blocks on wide screens: deal each card into whichever column is shorter so neither side ends early.
+  // Runs after Today renders, when images load (heights change) and on resize. Phones keep the written order.
+  function balanceCols() {
+    const box = $('#screen .today-cols[data-balance]'); if (!box) return;
+    const cols = box.querySelectorAll(':scope > .tcol'); if (cols.length !== 2) return;
+    if (!box.__order) box.__order = [...box.querySelectorAll(':scope > .tcol > .tb')];
+    const items = box.__order;
+    if (innerWidth < 760) { items.forEach(el => cols[0].appendChild(el)); return; }
+    // both columns are the same width, so measure every card once in the left column, then try every split
+    // (the first card stays top-left, each column keeps the written order) and keep the most even one
+    items.forEach(el => cols[0].appendChild(el));
+    const hs = items.map(el => el.getBoundingClientRect().height + 16), n = items.length;
+    let best = 1, diff = Infinity;
+    if (n <= 14) for (let m = 0; m < 1 << n; m++) {
+      if (m & 1) continue;
+      let a = 0, b = 0; for (let i = 0; i < n; i++) (m >> i & 1) ? (b += hs[i]) : (a += hs[i]);
+      if (Math.abs(a - b) < diff) { diff = Math.abs(a - b); best = m; }
+    }
+    items.forEach((el, i) => cols[best >> i & 1].appendChild(el));
+  }
+  addEventListener('resize', () => { clearTimeout(balanceCols._t); balanceCols._t = setTimeout(balanceCols, 150); });
+
   // the pocket watch beside the sign keeps Easton time
   function setWatch() {
     const m = eastonNow().min, h = $('#screen .hs-h'), mm = $('#screen .hs-m');
@@ -590,7 +612,7 @@
     const lit = !o || o.open;
     const sign = o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : '';
     return `<button class="row place" type="button" data-place="${esc(p.id)}">${plaque(p, lit)}
-      <div style="min-width:0"><div class="row-title"${lit ? '' : ' style="color:var(--soft)"'}>${esc(p.name)}</div><div class="row-sub">${esc(sub)}${o && !o.open ? ' · ' + esc(o.txt) : ''}</div></div>
+      <div style="min-width:0"><div class="row-title"${lit ? '' : ' style="color:var(--soft)"'}>${esc(p.name)}</div><div class="row-sub">${esc(sub)}${o && !o.open && typeof offer !== 'string' ? ' · ' + esc(o.txt) : ''}</div></div>
       <div class="row-end">${sign}${TO.business && TO.business.place === p.id ? takeoverTag : ''}${p.example ? '<span class="example">Example</span>' : ''}</div></button>`;
   }
   function guideCard(g) {
@@ -729,10 +751,15 @@
     const boardDays = [...new Set(upcoming.map(o => o.ymd))];
     const mine = occurrences.filter(o => saved.has(o.key));
     const openNow = places.filter(p => (p.type === 'food' || p.type === 'shop') && openState(p)?.open).slice(0, 4);
+    // after closing time: the first places to open tomorrow, so the section is never empty
+    const tmw = (NOW.dow + 1) % 7;
+    const firstTomorrow = openNow.length ? [] : places.filter(p => p.type === 'food' || p.type === 'shop')
+      .map(p => { const r = rangesFor(p, tmw); return r && r.length ? { p, at: r[0][0] } : null; }).filter(Boolean)
+      .sort((a, b) => a.at - b.at).slice(0, 4);
     // wrapped in blocks so a wide screen (iPad) can set them in two columns without splitting one in half
     return `${heroSign()}
     ${sponsorLine()}
-    <div class="today-cols">
+    <div class="today-cols" data-balance>
     <div class="tcol">
     <div class="tb">${skyBox()}</div>
     <div class="tb">${riversBox()}</div>
@@ -758,7 +785,9 @@
     ${TO.featured ? `<div class="tb-wide">${featuredBusinessBlock()}</div>` : ''}
     <div class="today-cols">
     <div class="tcol">
-    <div class="tb"><div class="sec">Open right now <a href="#directory">Around town</a></div>${openNow.length ? `<div class="list">${openNow.map(placeRow).join('')}</div>` : ''}
+    <div class="tb">${openNow.length ? `<div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div>`
+      : firstTomorrow.length ? `<div class="sec">${esc(T('Open first tomorrow'))} <a href="#directory">Around town</a></div><div class="list">${firstTomorrow.map(x => placeRow(x.p, T('Opens') + ' ' + fmt(x.at))).join('')}</div>`
+      : `<div class="sec">Open right now <a href="#directory">Around town</a></div>`}
 </div>
     </div>
     <div class="tcol">
@@ -1067,6 +1096,7 @@
     }
     renderTabs();
     setWatch();
+    if (S.tab === 'today') { balanceCols(); $('#screen').querySelectorAll('.today-cols[data-balance] img').forEach(i => { if (!i.complete) i.addEventListener('load', balanceCols, { once: true }); }); if (document.fonts) document.fonts.ready.then(balanceCols); }
   }
   function go(tab, opts = {}, fitMap) {
     Object.assign(S, opts); S.tab = tab; closeSheet(); render(false, fitMap);

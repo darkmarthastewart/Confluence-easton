@@ -286,6 +286,7 @@
     'Martha, the study app': 'Martha, la app para estudiar', 'Made in Easton by Dark Martha Stewart': 'Hecho en Easton por Dark Martha Stewart', 'More from Dark Martha Stewart ': 'Más de Dark Martha Stewart',
     'Name this app: winner!': '¡El ganador de ponle nombre a la app!', 'Visit Tomatillo Social →': 'Visita Tomatillo Social →',
     "What does he win? Jack! Kidding. Thomas gets bragging rights and a little free advertising. He's Easton's go-to social media guru. Get in touch and see how Tomatillo Social can help your business thrive in a digital world.": '¿Y qué se gana? ¡Nada! Es broma. Thomas se lleva el derecho a presumir y un poco de publicidad gratis. Es el gurú de las redes sociales de Easton. Escríbele y descubre cómo Tomatillo Social puede ayudar a tu negocio a crecer en el mundo digital.',
+    'Open first tomorrow': 'Lo primero que abre mañana', 'Opens': 'Abre',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)
     'Turkish café': 'Café turco', 'Tattoo & piercing': 'Tatuajes y perforaciones', 'Stationery designer': 'Diseñadora de papelería',
