@@ -361,6 +361,7 @@
     "Tap ES to read the app in Spanish.": "Toca ES para leer la app en español.",
     "That's the tour": "Ese fue el recorrido",
     "Go find the good stuff.": "Ve a buscar lo bueno.",
+    'Take the tour': 'Haz el recorrido',
     'Open first tomorrow': 'Lo primero que abre mañana', 'Opens': 'Abre',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)

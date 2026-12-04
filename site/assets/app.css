@@ -794,3 +794,11 @@ a.sec-pill.wide{display:block;margin:-4px 0 12px}
 @media (min-width:600px){.hs-mega{width:150px;left:0;top:calc(100% - 64px)}}
 @media (min-width:1000px){.hs-mega{width:240px;left:3%;top:-1%}}
 @media (max-width:399px){.hs-mega{width:78px;left:-6px}}
+
+/* the tour sticker: the slice sticker's twin, on the left under the megaphone side of the sign */
+.slice-anchor .tour-btn{right:auto;left:0;transform:rotate(5deg);font-size:11px}
+.tour-btn .tb-big{display:block;font-size:17px;line-height:1;color:#941818;margin-bottom:4px}
+.tour-btn:hover .tb-big,.tour-btn:focus-visible .tb-big{color:#F4E2CE}
+@media (max-width:599px){.today .presented,.screen .presented{transform:none}.slice-anchor .tour-btn{left:0;top:58px}}
+@media (min-width:600px){.slice-anchor .tour-btn{left:auto;right:calc(50% + 150px);top:68px}}
+@media (min-width:1000px){.slice-anchor .tour-btn{right:auto;left:19%;top:-44px}}
