@@ -1054,7 +1054,7 @@
       el.style.setProperty('--cy', (l.top + l.height / 2 - r.top + el.scrollTop) + 'px');
     };
     place(); el.querySelector('.wel-logo').addEventListener('load', place, { once: true });
-    ['logo-bite1.png', 'logo-bite2.png'].forEach(f => { const i = new Image(); i.src = '/img/' + f; });
+    new Image().src = '/img/logo-bite1.png';
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
     window.addEventListener('resize', place);
     if (mode === 'quick') {
@@ -1066,71 +1066,17 @@
     }
   }
   function leaveWelcome() {
-    const el = $('#welcome'); if (!el || el.classList.contains('closing') || el.classList.contains('biting')) return;
+    const el = $('#welcome'); if (!el || el.classList.contains('closing') || el.dataset.bitten) return;
     if (calm()) return el.remove();
-    biteAway(el, el.classList.contains('full'));
-  }
-
-  // "All the good stuff… in one bite": the sign takes one bite, then one slow scalloped bite sweeps the welcome away.
-  // Kept gentle on purpose: no shaking, no rapid flashes, under a second of motion. The bite is a mask redrawn each frame.
-  function biteAway(el, full) {
-    el.classList.add('biting');
-    const w = el.clientWidth, h = el.clientHeight, m = Math.min(w, h);
-    // gentle on purpose: one slow bite that sweeps in from the right edge. No shaking, no rapid flashes.
-    const plan = [{ x: w + m * .1, y: h * .42, r: Math.hypot(w, h) * 1.15, last: true }];
-    // first the sign takes the bites (Aerin's bitten-sign art): left, then right on the full welcome
-    const logo = el.querySelector('.wel-logo'), lr = logo && logo.getBoundingClientRect(), er = el.getBoundingClientRect();
-    const signBites = logo ? [[.11, .27, 'logo-bite1.png']] : [];
-    signBites.forEach(([fx, fy, img], i) => setTimeout(() => {
-      if (!el.isConnected) return;
-      logo.src = '/img/' + img;
-      chomp({ x: lr.left - er.left + lr.width * fx, y: lr.top - er.top + lr.height * fy, r: lr.width * .07, sign: true });
-    }, i * 300));
-    const lead = signBites.length ? 550 : 0;
-    const start = performance.now();
-    plan.forEach(b => { b.t = lead; });
-    const smooth = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
-    const bite = (x, y, R) => {
-      const s = R * .14, n = Math.max(9, Math.round(2 * Math.PI * R / (s * 1.75)));
-      let out = `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R.toFixed(1)}"/>`;
-      for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + R * .01; out += `<circle cx="${(x + Math.cos(a) * R * .97).toFixed(1)}" cy="${(y + Math.sin(a) * R * .97).toFixed(1)}" r="${s.toFixed(1)}"/>`; }
-      return out;
-    };
-    const chomped = new Set();
-    const chomp = b => {
-      if (b.last) return;
-      const host = el.parentNode, hr = el.getBoundingClientRect(), pr = host.getBoundingClientRect();
-      for (let k = 0; k < 6; k++) {
-        const c = document.createElement('i'); c.className = 'crumb';
-        const a = b.sign ? -Math.PI / 2 + (Math.random() - .5) * 2.4 : Math.atan2(h / 2 - b.y, w / 2 - b.x) + (Math.random() - .5) * 2.2;
-        const x0 = b.x + Math.cos(a) * b.r * (b.sign ? .5 : 1) + (hr.left - pr.left), y0 = b.y + Math.sin(a) * b.r * (b.sign ? .5 : 1) + (hr.top - pr.top);
-        const sz = 3 + Math.random() * 7; c.style.cssText = `left:${x0}px;top:${y0}px;width:${sz}px;height:${sz * (.6 + Math.random() * .6)}px`;
-        if (Math.random() < .35) c.style.background = '#C42020';
-        host.appendChild(c);
-        const dx = Math.cos(a) * (30 + Math.random() * 70), dy = Math.sin(a) * (30 + Math.random() * 50);
-        c.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${dx}px,${dy + 140 + Math.random() * 120}px) rotate(${Math.random() * 540 - 270}deg)`, opacity: 0 }],
-          { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(.2,.6,.5,1)' }).onfinish = () => c.remove();
-      }
-    };
-    const frame = now => {
-      if (!el.isConnected) return;
-      const t = now - start; let holes = '';
-      for (const b of plan) {
-        if (t < b.t) continue;
-        if (!chomped.has(b)) { chomped.add(b); chomp(b); }
-        holes += bite(b.x, b.y, b.r * smooth((t - b.t) / 900));
-      }
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><mask id="m"><rect width="${w}" height="${h}" fill="#fff"/><g fill="#000">${holes}</g></mask><rect width="${w}" height="${h}" mask="url(#m)"/></svg>`;
-      const url = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-      el.style.webkitMaskImage = url; el.style.maskImage = url;
-      const lastB = plan[plan.length - 1];
-      if (t > lastB.t + 920) return el.remove();
-      requestAnimationFrame(frame);
-    };
-    el.style.webkitMaskSize = el.style.maskSize = '100% 100%';
-    el.style.webkitMaskRepeat = el.style.maskRepeat = 'no-repeat';
-    requestAnimationFrame(frame);
-    setTimeout(() => el.remove(), 4000);
+    // "in one bite": a bite comes out of the sign (Aerin's bitten-sign art), then the welcome fades away
+    const logo = el.querySelector('.wel-logo');
+    el.dataset.bitten = '1';
+    if (logo) logo.src = '/img/logo-bite1.png';
+    setTimeout(() => {
+      el.classList.add('closing');
+      el.addEventListener('animationend', e => { if (e.target === el) el.remove(); });
+      setTimeout(() => el.remove(), 500);
+    }, logo ? 600 : 0);
   }
   function closeWelcome() {
     try { localStorage.setItem('confluence-welcomed', '1'); } catch (e) {}
