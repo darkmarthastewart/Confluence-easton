@@ -1035,7 +1035,7 @@
     const card = $('#mapcard'), sel = S.sel && P[S.sel];
     if (sel) {
       const o = openState(sel);
-      card.innerHTML = `<h4 class="glow-pink">${wear(sel.name)}</h4><p>${esc(sel.sub)}${sel.addr ? ' · ' + esc(shortAddr(sel.addr)) : ''}${o ? ' · ' + esc(o.txt) : ''}${exTag(sel)}</p>
+      card.innerHTML = `<h4 class="glow-pink">${wear(sel.name)}</h4><p>${esc(sel.sub)}${sel.addr ? ' · ' + esc(shortAddr(sel.addr)) : ''}${o ? ' · ' + esc(o.txt) : ''}${exTag(sel)}${TO.featured && TO.featured.place === sel.id ? ` <span class="feat-tag">${esc(T('Featured business'))}</span>` : ''}</p>
         <div class="btns" style="margin-top:0"><button class="tube-btn" type="button" data-place="${esc(sel.id)}">Details</button>
         <a class="tube-btn off" href="${dirLink(sel.addr)}" target="_blank" rel="noopener">Directions</a>
         <button class="tube-btn off" type="button" id="closecard">Close</button></div>`;
@@ -1054,7 +1054,16 @@
       if (fit && pts.length) map.fitBounds(ll, { padding: [50, 50], maxZoom: 17 });
     } else {
       places.filter(p => p.lat != null && (S.mapCat === 'all' || p.type === S.mapCat)).forEach(p => {
-        const on = S.sel === p.id, size = on ? 28 : 20;
+        const on = S.sel === p.id;
+        // the featured business gets a bigger pin with its logo, a gold ring and a "Featured" ribbon, drawn on top
+        if (TO.featured && TO.featured.place === p.id) {
+          const fs = on ? 60 : 50;
+          return L.marker([p.lat, p.lng], {
+            icon: L.divIcon({ className: '', html: `<div class="pin-feat${on ? ' sel' : ''}">${p.logo ? `<img src="${esc(p.logo)}" alt="">` : `<b>${esc(initials(p.name))}</b>`}<span>${esc(T('Featured'))}</span></div>`, iconSize: [fs, fs], iconAnchor: [fs / 2, fs / 2] }),
+            title: p.name + ' · ' + T('Featured business'), keyboard: true, zIndexOffset: 1000
+          }).bindTooltip(p.name + ' · ' + T('Featured business')).on('click', () => { S.sel = p.id; renderMap(); }).addTo(layer);
+        }
+        const size = on ? 28 : 20;
         L.marker([p.lat, p.lng], {
           icon: L.divIcon({ className: '', html: `<div class="pin${on ? ' sel' : ''}" style="color:${pinColor(p)}"></div>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2] }),
           title: p.name, keyboard: true

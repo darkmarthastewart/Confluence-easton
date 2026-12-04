@@ -332,6 +332,7 @@
     'About you (optional)': 'Sobre ti (opcional)', "Only if you'd like to hear when your pick gets featured. We never share it.": 'Solo si quieres saber cuando destaquemos tu lugar. Nunca lo compartimos.',
     'Send my nomination': 'Enviar mi nominación', 'Thanks for the love.': 'Gracias por el cariño.', "We read every nomination. If your pick gets featured, you'll see it on the front of the app.": 'Leemos cada nominación. Si destacamos tu lugar, lo verás en la portada de la app.',
     'Nominate another': 'Nominar otro',
+    'Featured': 'Destacado',
     'Open first tomorrow': 'Lo primero que abre mañana', 'Opens': 'Abre',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)
