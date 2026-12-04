@@ -623,3 +623,6 @@ html[data-season="christmas"] .winner-sec{margin-top:62px}
 /* bigger Little Apple sign on iPad and computer */
 @media (min-width:760px){.hero-logo{width:min(78%,580px)}}
 @media (min-width:1000px){.hero-logo{width:min(62%,640px)}}
+
+/* crumbs from the welcome-screen bites */
+.crumb{position:absolute;z-index:2001;pointer-events:none;background:#F4E2CE;border-radius:2px 4px 3px 5px;box-shadow:0 1px 2px rgba(0,0,0,.4)}

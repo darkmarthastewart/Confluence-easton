@@ -1065,11 +1065,68 @@
     }
   }
   function leaveWelcome() {
-    const el = $('#welcome'); if (!el || el.classList.contains('closing')) return;
+    const el = $('#welcome'); if (!el || el.classList.contains('closing') || el.classList.contains('biting')) return;
     if (calm()) return el.remove();
-    el.classList.add('closing');
-    el.addEventListener('animationend', e => { if (e.target === el) el.remove(); });
-    setTimeout(() => el.remove(), 500);
+    biteAway(el, el.classList.contains('full'));
+  }
+
+  // "All the good stuff… in one bite": the welcome screen gets eaten. Each bite is a round hole with a scalloped,
+  // tooth-marked edge, cut with a mask that is redrawn every frame; crumbs fly and the screen jolts on each chomp.
+  // The full welcome takes three chomps and a last big one; the quick one is a single bite.
+  function biteAway(el, full) {
+    el.classList.add('biting');
+    const w = el.clientWidth, h = el.clientHeight, m = Math.min(w, h);
+    const plan = (full ? [
+      { x: w + m * .06, y: h * .36, r: m * .34 },
+      { x: -m * .06, y: h * .16, r: m * .3 },
+      { x: w * .38, y: h + m * .05, r: m * .36 },
+    ] : []).concat([{ x: w * .55, y: h * .45, r: Math.hypot(w, h) * .62, last: true }]);
+    const gap = full ? 300 : 0, grow = 150, start = performance.now();
+    plan.forEach((b, i) => { b.t = i * gap + (b.last && full ? 120 : 0); });
+    const ease = t => { t = Math.min(1, Math.max(0, t)); const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+    const bite = (x, y, R) => {
+      const s = R * .14, n = Math.max(9, Math.round(2 * Math.PI * R / (s * 1.75)));
+      let out = `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R.toFixed(1)}"/>`;
+      for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + R * .01; out += `<circle cx="${(x + Math.cos(a) * R * .97).toFixed(1)}" cy="${(y + Math.sin(a) * R * .97).toFixed(1)}" r="${s.toFixed(1)}"/>`; }
+      return out;
+    };
+    const chomped = new Set();
+    const chomp = b => {
+      if (navigator.vibrate) try { navigator.vibrate(18); } catch (e) {}
+      el.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${(w / 2 - b.x) / w * 10}px,${(h / 2 - b.y) / h * 10}px)` }, { transform: 'translate(0,0)' }], { duration: 160, easing: 'ease-out' });
+      if (b.last) return;
+      const host = el.parentNode, hr = el.getBoundingClientRect(), pr = host.getBoundingClientRect();
+      for (let k = 0; k < 14; k++) {
+        const c = document.createElement('i'); c.className = 'crumb';
+        const a = Math.atan2(h / 2 - b.y, w / 2 - b.x) + (Math.random() - .5) * 2.2;
+        const x0 = b.x + Math.cos(a) * b.r + (hr.left - pr.left), y0 = b.y + Math.sin(a) * b.r + (hr.top - pr.top);
+        const sz = 3 + Math.random() * 7; c.style.cssText = `left:${x0}px;top:${y0}px;width:${sz}px;height:${sz * (.6 + Math.random() * .6)}px`;
+        if (Math.random() < .35) c.style.background = '#C42020';
+        host.appendChild(c);
+        const dx = Math.cos(a) * (30 + Math.random() * 70), dy = Math.sin(a) * (30 + Math.random() * 50);
+        c.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${dx}px,${dy + 140 + Math.random() * 120}px) rotate(${Math.random() * 540 - 270}deg)`, opacity: 0 }],
+          { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(.2,.6,.5,1)' }).onfinish = () => c.remove();
+      }
+    };
+    const frame = now => {
+      if (!el.isConnected) return;
+      const t = now - start; let holes = '';
+      for (const b of plan) {
+        if (t < b.t) continue;
+        if (!chomped.has(b)) { chomped.add(b); chomp(b); }
+        holes += bite(b.x, b.y, b.r * ease((t - b.t) / (b.last ? 380 : grow)));
+      }
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><mask id="m"><rect width="${w}" height="${h}" fill="#fff"/><g fill="#000">${holes}</g></mask><rect width="${w}" height="${h}" mask="url(#m)"/></svg>`;
+      const url = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+      el.style.webkitMaskImage = url; el.style.maskImage = url;
+      const lastB = plan[plan.length - 1];
+      if (t > lastB.t + 400) return el.remove();
+      requestAnimationFrame(frame);
+    };
+    el.style.webkitMaskSize = el.style.maskSize = '100% 100%';
+    el.style.webkitMaskRepeat = el.style.maskRepeat = 'no-repeat';
+    requestAnimationFrame(frame);
+    setTimeout(() => el.remove(), 3000);
   }
   function closeWelcome() {
     try { localStorage.setItem('confluence-welcomed', '1'); } catch (e) {}
