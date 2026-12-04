@@ -532,7 +532,7 @@
     return `<div class="hero">${radioButton()}<span class="hero-stk" aria-hidden="true"><img class="hs-mega" src="/img/hero-megaphone.png" alt=""><span class="hs-watch"><img src="/img/hero-watch.png" alt=""><svg class="hs-hands" viewBox="-100 -100 200 200"><g class="hs-h"><path d="M0 12 L-5 0 L0 -50 L5 0 Z"/></g><g class="hs-m"><path d="M0 14 L-3.4 0 L0 -78 L3.4 0 Z"/></g><circle r="7"/></svg></span></span>${script}</div>`;
   }
 
-  // WJRH 104.9, Lafayette College radio, live. iPad and computer only, next to the megaphone. The player lives outside
+  // WJRH 104.9, Lafayette College radio, live. Under "Presented by" on phones, next to the megaphone on iPad and computer. The player lives outside
   // the screens, so the music keeps going while people move around the app.
   const RADIO_URL = 'https://internetstreamer.lafayette.edu/';
   let radio = null, radioOn = false;
