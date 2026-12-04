@@ -749,3 +749,19 @@ a.sec-pill.wide{display:block;margin:-4px 0 12px}
 @media (max-width:599px){.today .presented,.screen .presented{transform:translateX(-30px)}.radio-row{margin-top:36px}}
 @media (min-width:600px){.slice-anchor .slice-btn{top:68px;width:118px;height:118px;padding:14px;font-size:10px}}
 @media (min-width:1000px){.slice-anchor .slice-btn{top:-36px;right:calc(5% + 40px)}}
+/* Small Bites side by side, so the tickets don't leave a wide empty strip */
+.today .bites,#screen .tb .bites{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#screen .tb .bite-ticket{padding:12px 14px 12px 24px}
+#screen .tb .bite-ticket .bt-offer{font-size:clamp(19px,5.2vw,23px)}
+#screen .tb .bite-ticket .bt-name{font-size:11px;letter-spacing:.1em}
+#screen .tb .bite-ticket .bt-name .example{display:table;margin:4px 0 0}
+#screen .tb .bite-ticket .bt-when{font-size:16px}
+#screen .tb .bite-ticket .bt-use{font-size:11px}
+#screen .tb .bites-more{margin-top:8px}
+/* tighter top */
+.hero{margin-block:8px 0}
+.home-motto{margin-block:2px 0}
+.presented{margin:6px auto 10px}
+.radio-row{margin-block:-4px 16px}
+@media (max-width:599px){.slice-anchor .slice-btn{top:58px}.radio-row{margin-top:40px}}
+#screen .tb .bite-ticket .bt-use{letter-spacing:.06em}
