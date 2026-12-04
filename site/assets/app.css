@@ -364,12 +364,11 @@ html[data-phase="day"] .wel-rivers .water{filter:none}
 @keyframes wfade{from{opacity:0}}
 @keyframes wsettle{from{opacity:1}to{opacity:.55}}
 @keyframes wout{to{opacity:0}}
+/* the sign warms up smoothly (no strobing on/off) */
 @keyframes wflick{
-  0%,22%,52%{filter:brightness(.28) saturate(.4)}
-  18%,40%,47%{filter:brightness(1) drop-shadow(0 0 12px #C42020)}
-  43%{filter:brightness(.4) saturate(.5)}
-  70%,100%{filter:drop-shadow(0 0 10px rgba(196,32,32,.75)) drop-shadow(0 0 28px rgba(196,32,32,.45))}}
-@keyframes wbtn{0%{opacity:0}20%{opacity:1}30%{opacity:.2}45%,100%{opacity:1}}
+  0%{filter:brightness(.28) saturate(.4)}
+  100%{filter:drop-shadow(0 0 10px rgba(196,32,32,.75)) drop-shadow(0 0 28px rgba(196,32,32,.45))}}
+@keyframes wbtn{from{opacity:0}to{opacity:1}}
 
 /* first visit: the whole thing, about four seconds */
 .welcome.full .wel-rivers{animation:wsettle .8s 2.9s both}
@@ -378,10 +377,10 @@ html[data-phase="day"] .wel-rivers .water{filter:none}
 .welcome.full .shine{animation:wflow 1.4s linear infinite,wfade .3s 2.4s both}
 .welcome.full .t-del{animation:wfade .5s .3s both}
 .welcome.full .t-leh{animation:wfade .5s .8s both}
-.welcome.full .wel-logo{animation:wflick 1.5s 1.4s steps(1,end) both}
+.welcome.full .wel-logo{animation:wflick 1.2s 1.4s ease-out both}
 html[data-phase="day"] .welcome.full .wel-logo{animation:wfade .6s 1.4s both}
 .welcome.full :is(.motto,.wel-where){animation:wfade .6s 2.8s both}
-.welcome.full #comein{animation:wbtn 1s 3.1s steps(1,end) both}
+.welcome.full #comein{animation:wbtn .6s 3.1s ease-out both}
 html[data-phase="day"] .welcome.full #comein{animation:wfade .5s 3.1s both}
 .welcome.full .foot{animation:wfade .6s 3.3s both}
 /* a tap skips to the finished screen */
@@ -390,7 +389,7 @@ html[data-phase="day"] .welcome.full #comein{animation:wfade .5s 3.1s both}
 
 /* later visits: rivers already running, the sign catches, then the app */
 .welcome.quick #comein,.welcome.quick .foot{visibility:hidden}
-.welcome.quick .wel-logo{animation:wflick .8s .1s steps(1,end) both}
+.welcome.quick .wel-logo{animation:wflick .7s .1s ease-out both}
 html[data-phase="day"] .welcome.quick .wel-logo{animation:wfade .4s both}
 .welcome.closing{animation:wout .35s ease-in forwards}
 

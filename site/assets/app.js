@@ -1071,29 +1071,25 @@
     biteAway(el, el.classList.contains('full'));
   }
 
-  // "All the good stuff… in one bite": the welcome screen gets eaten. Each bite is a round hole with a scalloped,
-  // tooth-marked edge, cut with a mask that is redrawn every frame; crumbs fly and the screen jolts on each chomp.
-  // The full welcome takes three chomps and a last big one; the quick one is a single bite.
+  // "All the good stuff… in one bite": the sign takes one bite, then one slow scalloped bite sweeps the welcome away.
+  // Kept gentle on purpose: no shaking, no rapid flashes, under a second of motion. The bite is a mask redrawn each frame.
   function biteAway(el, full) {
     el.classList.add('biting');
     const w = el.clientWidth, h = el.clientHeight, m = Math.min(w, h);
-    const plan = (full ? [
-      { x: w + m * .06, y: h * .36, r: m * .34 },
-      { x: -m * .06, y: h * .16, r: m * .3 },
-      { x: w * .38, y: h + m * .05, r: m * .36 },
-    ] : []).concat([{ x: w * .55, y: h * .45, r: Math.hypot(w, h) * .62, last: true }]);
+    // gentle on purpose: one slow bite that sweeps in from the right edge. No shaking, no rapid flashes.
+    const plan = [{ x: w + m * .1, y: h * .42, r: Math.hypot(w, h) * 1.15, last: true }];
     // first the sign takes the bites (Aerin's bitten-sign art): left, then right on the full welcome
     const logo = el.querySelector('.wel-logo'), lr = logo && logo.getBoundingClientRect(), er = el.getBoundingClientRect();
-    const signBites = logo ? (full ? [[.11, .27, 'logo-bite1.png'], [.89, .27, 'logo-bite2.png']] : [[.11, .27, 'logo-bite1.png']]) : [];
+    const signBites = logo ? [[.11, .27, 'logo-bite1.png']] : [];
     signBites.forEach(([fx, fy, img], i) => setTimeout(() => {
       if (!el.isConnected) return;
       logo.src = '/img/' + img;
       chomp({ x: lr.left - er.left + lr.width * fx, y: lr.top - er.top + lr.height * fy, r: lr.width * .07, sign: true });
     }, i * 300));
-    const lead = signBites.length ? signBites.length * 300 + (full ? 150 : 120) : 0;
-    const gap = full ? 300 : 0, grow = 150, start = performance.now();
-    plan.forEach((b, i) => { b.t = lead + i * gap + (b.last && full ? 120 : 0); });
-    const ease = t => { t = Math.min(1, Math.max(0, t)); const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+    const lead = signBites.length ? 550 : 0;
+    const start = performance.now();
+    plan.forEach(b => { b.t = lead; });
+    const smooth = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
     const bite = (x, y, R) => {
       const s = R * .14, n = Math.max(9, Math.round(2 * Math.PI * R / (s * 1.75)));
       let out = `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R.toFixed(1)}"/>`;
@@ -1102,13 +1098,9 @@
     };
     const chomped = new Set();
     const chomp = b => {
-      if (navigator.vibrate) try { navigator.vibrate(18); } catch (e) {}
-      (b.sign ? el.querySelector('.wel-logo') : el).animate(b.sign
-        ? [{ transform: 'rotate(-2deg)' }, { transform: 'rotate(-4deg) scale(.97)' }, { transform: 'rotate(-2deg)' }]
-        : [{ transform: 'translate(0,0)' }, { transform: `translate(${(w / 2 - b.x) / w * 10}px,${(h / 2 - b.y) / h * 10}px)` }, { transform: 'translate(0,0)' }], { duration: 160, easing: 'ease-out' });
       if (b.last) return;
       const host = el.parentNode, hr = el.getBoundingClientRect(), pr = host.getBoundingClientRect();
-      for (let k = 0; k < 14; k++) {
+      for (let k = 0; k < 6; k++) {
         const c = document.createElement('i'); c.className = 'crumb';
         const a = b.sign ? -Math.PI / 2 + (Math.random() - .5) * 2.4 : Math.atan2(h / 2 - b.y, w / 2 - b.x) + (Math.random() - .5) * 2.2;
         const x0 = b.x + Math.cos(a) * b.r * (b.sign ? .5 : 1) + (hr.left - pr.left), y0 = b.y + Math.sin(a) * b.r * (b.sign ? .5 : 1) + (hr.top - pr.top);
@@ -1126,13 +1118,13 @@
       for (const b of plan) {
         if (t < b.t) continue;
         if (!chomped.has(b)) { chomped.add(b); chomp(b); }
-        holes += bite(b.x, b.y, b.r * ease((t - b.t) / (b.last ? 380 : grow)));
+        holes += bite(b.x, b.y, b.r * smooth((t - b.t) / 900));
       }
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><mask id="m"><rect width="${w}" height="${h}" fill="#fff"/><g fill="#000">${holes}</g></mask><rect width="${w}" height="${h}" mask="url(#m)"/></svg>`;
       const url = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
       el.style.webkitMaskImage = url; el.style.maskImage = url;
       const lastB = plan[plan.length - 1];
-      if (t > lastB.t + 400) return el.remove();
+      if (t > lastB.t + 920) return el.remove();
       requestAnimationFrame(frame);
     };
     el.style.webkitMaskSize = el.style.maskSize = '100% 100%';
