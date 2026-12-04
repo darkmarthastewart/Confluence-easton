@@ -707,6 +707,24 @@
     "source": "shopdowntowneaston"
   },
   {
+    "id": "porters-pub",
+    "name": "Porters' Pub",
+    "type": "food",
+    "sub": "Pub & restaurant",
+    "price": "$$",
+    "addr": "700 Northampton St., Easton, PA 18042",
+    "lat": 40.69078,
+    "lng": -75.21815,
+    "phone": "610-250-6561",
+    "url": "https://www.porterspubeaston.com",
+    "hours": {
+      "default": "12:00-00:00",
+      "sat": "11:00-00:00",
+      "sun": "11:00-00:00"
+    },
+    "listed": "2026-12-04"
+  },
+  {
     "id": "vera-cafe",
     "name": "Vera Cafe",
     "type": "food",

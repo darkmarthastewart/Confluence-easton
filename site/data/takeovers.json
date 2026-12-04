@@ -63,7 +63,24 @@
       "title": "Featured artist"
     }
   ],
-  "businesses": [],
+  "businesses": [
+    {
+      "weekOf": "2026-11-30",
+      "place": "porters-pub"
+    },
+    {
+      "weekOf": "2026-11-30",
+      "place": "jiva-fitness"
+    },
+    {
+      "weekOf": "2026-11-30",
+      "place": "5th-layer-studios"
+    },
+    {
+      "weekOf": "2026-11-30",
+      "place": "vera-cafe"
+    }
+  ],
   "featuredBusinesses": [
     {
       "place": "terra-cafe",

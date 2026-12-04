@@ -333,6 +333,7 @@
     'Send my nomination': 'Enviar mi nominación', 'Thanks for the love.': 'Gracias por el cariño.', "We read every nomination. If your pick gets featured, you'll see it on the front of the app.": 'Leemos cada nominación. Si destacamos tu lugar, lo verás en la portada de la app.',
     'Nominate another': 'Nominar otro',
     'Featured': 'Destacado',
+    'All 4 spots taken this week. Book yours for an upcoming week.': 'Los 4 espacios de esta semana están tomados. Reserva el tuyo para otra semana.',
     'Open first tomorrow': 'Lo primero que abre mañana', 'Opens': 'Abre',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)

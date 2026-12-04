@@ -786,7 +786,8 @@
       <a class="takeover enamel" href="/takeovers/">${rivets}<span class="name glow-lime">${wear(ex.name)}</span>
         <span class="kind">${esc(ex.headline || '')}</span>${ex.offer ? `<span class="offer">${esc(ex.offer)}</span>` : ''}
         <span class="foot"><span class="example">Example</span></span></a>` : '';
-    if (list.length > 1) return `<div class="sec sec-tagged"><span>${esc(T("This week's takeovers"))} ${takeoverTag}</span><a class="sec-pill" href="/takeovers/">${esc(T('4 spots available a week. Get listed today.'))}</a></div><div class="to-grid">${list.map(b => {
+    const full = list.length >= ((TO.data && TO.data.businessesPerWeek) || 4);
+    if (list.length > 1) return `<div class="sec sec-tagged"><span>${esc(T("This week's takeovers"))} ${takeoverTag}</span><a class="sec-pill" href="/takeovers/">${esc(T(full ? 'All 4 spots taken this week. Book yours for an upcoming week.' : '4 spots available a week. Get listed today.'))}</a></div><div class="to-grid">${list.map(b => {
       const p = P[b.place], o = openState(p);
       return `<button class="takeover enamel small" type="button" data-place="${esc(p.id)}"><span class="name glow-lime">${wear(p.name)}</span>
         <span class="kind">${esc(b.headline || p.sub)}</span>${b.offer ? `<span class="offer">${esc(b.offer)}</span>` : ''}
