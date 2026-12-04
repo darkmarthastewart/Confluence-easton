@@ -818,10 +818,21 @@
     return `<div class="presented"><span class="by">Presented by</span>${spName(sp, 'who')}${sl.length ? `<span class="with">${esc(T('with'))} ${sl.map(x => spName(x, 'sp')).join('<i> · </i>')}</span>` : ''}</div>`;
   }
   // the thank-you list at the foot of Today: every sponsor, Seeds included. Until there are any, an invitation.
+  // "Special thanks to our sponsors" at the foot of Today: the Whole Apple biggest, slices next, seeds smallest.
+  // Until someone sponsors, a sample card (takeovers.json exampleSponsors) shows how it will look, tagged Example.
   function keptFree() {
-    const all = TO.supporters;
-    if (!all.length) return `<p class="kept"><a href="/takeovers/#sponsor">${esc(T('Little Apple is free for Easton and visitors. Own a slice of the apple and help keep it that way'))} →</a></p>`;
-    return `<p class="kept"><span class="kept-by">${esc(T('Kept free by'))}</span> ${all.map(x => spName(x, 'kept-name ' + x.tier)).join('<i> · </i>')}<br><a href="/takeovers/#sponsor">${esc(T('Own a slice'))} →</a></p>`;
+    const all = TO.supporters, ex = TO.data && TO.data.exampleSponsors;
+    let tiers, example = false;
+    if (all.length) tiers = ['apple', 'slice', 'seed'].map(k => [k, all.filter(x => x.tier === k).map(x => spName(x, 'ty-name'))]);
+    else if (ex) { example = true; tiers = ['apple', 'slice', 'seed'].map(k => [k, (ex[k] || []).map(n => `<span class="ty-name">${esc(n)}</span>`)]); }
+    else return `<p class="kept"><a href="/takeovers/#sponsor">${esc(T('Little Apple is free for Easton and visitors. Own a slice of the apple and help keep it that way'))} →</a></p>`;
+    const label = { apple: 'The Whole Apple', slice: 'Slices', seed: 'Seeds' };
+    const you = `<a class="ty-name ty-you" href="/takeovers/#sponsor">${esc(T('YOU!'))}</a>`;
+    return `<section class="thanks enamel">${example ? '<span class="example">Example</span>' : ''}
+      <h2 class="ty-head">${esc(T('Special thanks to our sponsors'))}</h2>
+      ${tiers.map(([k, names]) => (names.length || k === 'seed') ? `<div class="ty-tier ty-${k}"><span class="ty-label">${esc(T(label[k]))}</span>
+        <div class="ty-names">${k === 'seed' ? [...names, you].join('<i>, </i>') : names.join('<br>')}</div></div>` : '').join('')}
+      <a class="ty-join" href="/takeovers/#sponsor">${esc(T('Own a slice'))} →</a></section>`;
   }
   // the featured business, next to the featured artist on Today
   // The featured business: a wide paper card across Today, with up to three of their recent posts in a carousel.

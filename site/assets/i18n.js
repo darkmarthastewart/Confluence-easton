@@ -335,6 +335,7 @@
     'Featured': 'Destacado',
     'All 4 spots taken this week. Book yours for an upcoming week.': 'Los 4 espacios de esta semana están tomados. Reserva el tuyo para otra semana.',
     'Own a little slice of the apple and help keep this app free for Easton + friends': 'Ten tu pedacito de la manzana y ayuda a que esta app siga gratis para Easton y sus amigos',
+    'Special thanks to our sponsors': 'Gracias especiales a nuestros patrocinadores', 'The Whole Apple': 'La Manzana Entera', 'Slices': 'Pedazos', 'Seeds': 'Semillas', 'YOU!': '¡TÚ!',
     'Open first tomorrow': 'Lo primero que abre mañana', 'Opens': 'Abre',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)
