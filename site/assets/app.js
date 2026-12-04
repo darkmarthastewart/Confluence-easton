@@ -335,6 +335,100 @@
         </div>
       </section>`;
   }
+  /* ---------- the comment box: fill out a comment card, drop it in, and it's "headed to management" (nowhere: nothing is
+     sent or kept, the words never leave the phone). You get a brass token for your trouble, and a little love from Easton.
+     Only a count of tokens is kept, on this device. ---------- */
+  const CB_KEY = 'littleapple-tokens';
+  const tokenCount = () => { try { return +localStorage.getItem(CB_KEY) || 0; } catch (e) { return 0; } };
+  const LOVES = ['Easton loves you.', 'Centre Square saved you a spot.', 'You make downtown better just by showing up.',
+    'Both rivers agree: you’re the best part of the confluence.', 'You belong here.', 'The Little Apple is better with you in it.',
+    'Even the pigeons in Centre Square think you’re doing great.', 'You’re a whole apple.', 'Somebody on Northampton Street is glad you’re here.',
+    'Your parking karma is excellent today.', 'You’re as sweet as a farmers’ market peach.', 'Easton’s proud of you. It just doesn’t say it enough.',
+    'You’d look great on a mural.', 'Your table’s ready.', 'The good stuff is headed your way.', 'You’re somebody’s favorite regular.'];
+  const APPLE = 'M0-26C-14-40-46-36-46-4C-46 26-24 46-11 46C-4 46-3 42 0 42C3 42 4 46 11 46C24 46 46 26 46-4C46-36 14-40 0-26Z';
+  const appleIcon = `<svg viewBox="-50 -62 100 112" aria-hidden="true"><path d="${APPLE}"/><path class="st" d="M0-26C0-38 3-48 9-56"/><path class="lf" d="M4-40C10-56 26-58 32-52C26-42 14-38 4-40Z"/></svg>`;
+  function tokenSvg() {
+    const bottom = T('GOOD FOR ONE');
+    return `<svg class="cb-coin" viewBox="-110 -110 220 220" role="img" aria-label="${esc(T('A Little Apple Easton token'))}">
+      <defs><radialGradient id="cbg" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#FCE7A6"/><stop offset=".45" stop-color="#D9A93E"/><stop offset="1" stop-color="#8C6118"/></radialGradient>
+        <path id="cbtop" d="M-74 0A74 74 0 0 1 74 0"/><path id="cbbot" d="M-82 0A82 82 0 0 0 82 0"/></defs>
+      <circle r="104" fill="#6E4A10"/><circle r="100" fill="url(#cbg)"/><circle r="88" fill="none" stroke="#7A5414" stroke-width="2.5"/>
+      <circle r="60" fill="none" stroke="#7A5414" stroke-width="1.5" stroke-dasharray="2 5"/>
+      <text class="cb-ring"><textPath href="#cbtop" startOffset="50%" text-anchor="middle">LITTLE APPLE EASTON</textPath></text>
+      <text class="cb-ring"><textPath href="#cbbot" startOffset="50%" text-anchor="middle">${esc(bottom)}</textPath></text>
+      <text class="cb-ring" x="-90" y="5" text-anchor="middle">★</text><text class="cb-ring" x="90" y="5" text-anchor="middle">★</text>
+      <g transform="translate(0 4) scale(.82)"><path d="${APPLE}" fill="#9C6C1A" stroke="#5E3F0C" stroke-width="3"/><path d="M-30-14C-30-26-20-32-12-30" fill="none" stroke="#F7DE95" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+        <path d="M0-26C0-38 3-48 9-56" fill="none" stroke="#5E3F0C" stroke-width="5" stroke-linecap="round"/><path d="M4-40C10-56 26-58 32-52C26-42 14-38 4-40Z" fill="#9C6C1A" stroke="#5E3F0C" stroke-width="3"/></g>
+    </svg>`;
+  }
+  function commentBlock() {
+    const n = tokenCount();
+    return `<div class="sec">${esc(T('Comment box'))}</div>
+      <button class="cb-teaser" type="button" data-cbox="1">
+        <span class="cb-mini" aria-hidden="true"><span class="cb-mini-card"></span><span class="cb-mini-box"><i></i><b>COMMENTS</b></span></span>
+        <span class="cb-say"><b>${esc(T('Got a comment for management?'))}</b><span>${esc(T('Fill out a card, drop it in the box and get a token for your trouble.'))}</span>
+          <span class="cb-go">${esc(T('Fill out a card'))} →</span>${n ? `<span class="cb-have">${esc(T('Tokens'))}: ${n}</span>` : ''}</span>
+      </button>`;
+  }
+  function closeCommentBox() { const r = $('#cbroot'); if (r) r.remove(); }
+  function commentBox() {
+    closeSheet(); closeCommentBox();
+    let rate = 0;
+    const root = document.createElement('div'); root.id = 'cbroot'; root.className = 'cbox';
+    root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T('Comment box'));
+    const fresh = () => `<form class="cb-card" id="cbcard" novalidate>
+          <div class="cb-head"><b>${esc(T('Comment card'))}</b><span>No. ${String(tokenCount() + 1).padStart(4, '0')}</span></div>
+          <div class="cb-q">${esc(T('How was your time downtown?'))}</div>
+          <div class="cb-apples" role="group" aria-label="${esc(T('How was your time downtown?'))}">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-cbrate="${i}" aria-pressed="false" aria-label="${i} / 5">${appleIcon}</button>`).join('')}</div>
+          <label class="cb-q" for="cbtxt">${esc(T('Comments, compliments, concerns:'))}</label>
+          <textarea id="cbtxt" rows="4" maxlength="600" placeholder="${esc(T('more benches. the tacos. that one great dog on Northampton St.'))}"></textarea>
+          <div class="cb-q">${esc(T('Would you like a manager to contact you?'))}</div>
+          <div class="cb-yn"><label><input type="radio" name="cbyn" value="y"> ${esc(T('Yes'))}</label><label><input type="radio" name="cbyn" value="n"> ${esc(T('No'))}</label><label><input type="radio" name="cbyn" value="w" checked> ${esc(T('I’ll wait by the phone'))}</label></div>
+          <button type="submit" class="cb-drop">${esc(T('Drop it in the box'))} ↓</button>
+          <p class="cb-fine">${esc(T('Management is a very busy pigeon. Nothing you write leaves your phone.'))}</p>
+        </form>`;
+    root.innerHTML = `<button class="sheet-close" type="button" id="cbclose" aria-label="Close">×</button>
+      <div class="cb-stage">${fresh()}
+        <div class="cb-box" aria-hidden="true"><div class="cb-slot"></div><div class="cb-plate">COMMENTS · SUGGESTIONS</div><div class="cb-lock"></div></div>
+        <div class="cb-done" id="cbdone" aria-live="polite"></div>
+      </div>`;
+    document.querySelector('.app').appendChild(root);
+    const wire = () => {
+      rate = 0;
+      root.querySelectorAll('[data-cbrate]').forEach(b => b.onclick = () => { rate = +b.dataset.cbrate; root.querySelectorAll('[data-cbrate]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.cbrate <= rate))); });
+      $('#cbcard').onsubmit = ev => {
+        ev.preventDefault();
+        const txt = $('#cbtxt');
+        if (!txt.value.trim() && !rate) { txt.placeholder = T('Write something first. Even just “nice.”'); txt.focus(); return; }
+        txt.blur(); $('#cbcard').classList.add('drop'); root.querySelector('.cb-box').classList.add('fed');
+        setTimeout(() => {
+          txt.value = '';   // gone, really
+          $('#cbcard').hidden = true;
+          const n = tokenCount() + 1; try { localStorage.setItem(CB_KEY, String(n)); } catch (e) {}
+          let last = ''; try { last = localStorage.getItem(CB_KEY + '-last') || ''; } catch (e) {}
+          const pool = LOVES.filter(x => x !== last), love = n === 1 ? LOVES[0] : pool[Math.floor(Math.random() * pool.length)];
+          try { localStorage.setItem(CB_KEY + '-last', love); } catch (e) {}
+          const done = $('#cbdone');
+          done.innerHTML = `<p class="cb-thanks">${esc(T('Thanks for the suggestion.'))}</p>
+            <h3>${esc(T('Your suggestion is headed to management.'))}</h3>
+            <p class="cb-eta">${esc(T('Estimated response time: any day now.'))}</p>
+            <p class="cb-mean">${esc(T('In the meantime, here’s a token.'))}</p>
+            <div class="cb-token">${tokenSvg()}</div>
+            <p class="cb-love">${esc(T(love))}</p>
+            <p class="cb-tally">${n === 1 ? esc(T('Your first token. Start a collection.')) : `${n} ${esc(T('tokens. Look at you, collecting.'))}`}</p>
+            <div class="cb-btns"><button class="tube-btn" type="button" id="cbagain">${esc(T('Another card'))}</button><button class="tube-btn" type="button" id="cbok">${esc(T('Keep it'))}</button></div>`;
+          done.classList.add('on');
+          $('#cbagain').onclick = () => { done.classList.remove('on'); done.innerHTML = ''; root.querySelector('.cb-box').classList.remove('fed'); $('#cbcard').outerHTML = fresh(); wire(); root.scrollTo(0, 0); $('#cbtxt').focus({ preventScroll: true }); };
+          $('#cbok').onclick = () => { closeCommentBox(); if (S.tab === 'today') render(true); };
+          root.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
+          $('#cbok').focus({ preventScroll: true });
+        }, calm() ? 150 : 950);
+      };
+    };
+    wire();
+    $('#cbclose').onclick = () => { closeCommentBox(); if (S.tab === 'today') render(true); };
+    $('#cbclose').focus({ preventScroll: true });
+  }
   function keepsakePostcard() {
     if (planItems().length) return postcardSheet(planPostcardSpec());
     sheet(`<h2 class="title glow-pink">${wear('Make a postcard')}</h2>
@@ -966,6 +1060,7 @@
     </div>
     </div>
     <div class="tb-wide">${keepsakesBlock()}</div>
+    <div class="tb-wide">${commentBlock()}</div>
     <div class="today-foot">${keptFree()}<p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#tour">${esc(T('New here? Take the tour'))}</a></p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a></p></div>
     ${MAKERS}`;
   }
@@ -1444,6 +1539,7 @@
   function fromHash() {
     const h = location.hash.slice(1);
     if (h === 'welcome') { if (!$('#welcome')) welcome('full'); return; }
+    if (h === 'comments') { history.replaceState(null, '', '#today'); go('today'); return setTimeout(commentBox, 300); }
     if (h === 'tour') { history.replaceState(null, '', '#today'); go('today'); return setTimeout(startTour, 450); }
     if (h === 'pick') return go('map', { pick: true, route: null, sel: null });
     if (h === 'directory-creatives') return go('directory', { seg: 'creatives', q: '' });
@@ -1490,6 +1586,7 @@
     if (t.id === 'radiobtn') return toggleRadio();
     if (d.bite) return biteCoupon(d.bite);
     if (t.id === 'biteclose') return closeBite();
+    if (d.cbox) return commentBox();
     if (d.ks === 'postcard') return keepsakePostcard();
     if (d.ks === 'polaroid') return keepsakePolaroid();
     if (d.bfdot) { const st = t.closest('.bizfeature-wide').querySelector('.bf-posts'), post = st.querySelectorAll('.bf-post')[+d.bfdot]; if (post) st.scrollTo({ left: post.offsetLeft - st.offsetLeft, behavior: 'smooth' }); return; }
@@ -1504,7 +1601,7 @@
     if (t.id === 'pc-again' && polaroidFor) return pickPhoto(polaroidFor);
     if (t.id === 'pc-frame' && polaroidFor && polaroidPhoto) { frameIndex++; return polaroidSheet(polaroidFor, polaroidPhoto, true); }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#tour')) endTour(); else if ($('#biteroot')) closeBite(); else if ($('#welcome')) closeWelcome(); else closeSheet(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#tour')) endTour(); else if ($('#biteroot')) closeBite(); else if ($('#cbroot')) closeCommentBox(); else if ($('#welcome')) closeWelcome(); else closeSheet(); } });
   document.addEventListener('input', e => {
     if (e.target.id !== 'dirsearch') return;
     S.q = e.target.value; const pos = e.target.selectionStart; render(true);
