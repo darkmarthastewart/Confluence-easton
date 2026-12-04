@@ -802,3 +802,9 @@ a.sec-pill.wide{display:block;margin:-4px 0 12px}
 @media (max-width:599px){.today .presented,.screen .presented{transform:none}.slice-anchor .tour-btn{left:0;top:58px}}
 @media (min-width:600px){.slice-anchor .tour-btn{left:auto;right:calc(50% + 150px);top:68px}}
 @media (min-width:1000px){.slice-anchor .tour-btn{right:auto;left:19%;top:-44px}}
+
+/* the sheet's paper stays put while what's on it scrolls (the paper is drawn behind the sheet, so the sheet itself doesn't scroll) */
+.sheet{display:flex;flex-direction:column;overflow:hidden;padding:0}
+.sheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 18px calc(24px + env(safe-area-inset-bottom, 0px))}
+/* the tour sticker's words, centered */
+.slice-anchor .tour-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}

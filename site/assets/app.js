@@ -1110,7 +1110,7 @@
   let trackedTab = null;
   function sheet(html) {
     if (++sheetsOpened === 3) setTimeout(homeScreenTip, 1500);
-    $('#sheetroot').innerHTML = `<div class="scrim" id="scrim"><div class="sheet enamel" role="dialog" aria-modal="true"><div class="grab"></div><button class="sheet-close" type="button" id="sheetclose" aria-label="Close">×</button>${html}</div></div>`;
+    $('#sheetroot').innerHTML = `<div class="scrim" id="scrim"><div class="sheet enamel" role="dialog" aria-modal="true"><button class="sheet-close" type="button" id="sheetclose" aria-label="Close">×</button><div class="sheet-body"><div class="grab"></div>${html}</div></div></div>`;
     const f = $('#sheetroot .sheet button, #sheetroot .sheet a'); f && f.focus({ preventScroll: true });
   }
   const closeSheet = () => { $('#sheetroot').innerHTML = ''; };
