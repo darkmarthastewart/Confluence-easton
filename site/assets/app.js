@@ -896,10 +896,9 @@
     <p class="home-motto">${esc(T('All the good stuff… in one bite.'))}</p>
     ${sponsorLine()}
     <div class="radio-row">${radioButton()}</div>
-    <div class="slice-row"><a class="slice-btn" href="/takeovers/#sponsor">${esc(T('Own a little slice of the apple and help keep this app free for Easton + friends'))}</a></div>
     <div class="today-cols" data-balance>
     <div class="tcol">
-    <div class="tb">${skyBox()}</div>
+    <div class="tb">${skyBox()}<div class="slice-row"><a class="slice-btn" href="/takeovers/#sponsor">${esc(T('Own a little slice of the apple and help keep this app free for Easton + friends'))}</a></div></div>
     <div class="tb">${riversBox()}</div>
     <div class="tb">${seasonBlock()}</div>
     <div class="tb">${winnerBlock()}</div>
