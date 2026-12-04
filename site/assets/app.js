@@ -23,6 +23,10 @@
   let saved = new Set();
   try { saved = new Set(JSON.parse(localStorage.getItem('confluence-plan') || '[]')); } catch (e) {}
   const persist = () => { try { localStorage.setItem('confluence-plan', JSON.stringify([...saved])); } catch (e) {} };
+  // your own stops: a business on My Plan at a day and time you pick ({ id, place, ymd, hm })
+  let stops = [];
+  try { stops = JSON.parse(localStorage.getItem('littleapple-stops') || '[]').filter(x => x && x.place && x.ymd && x.hm); } catch (e) {}
+  const persistStops = () => { try { localStorage.setItem('littleapple-stops', JSON.stringify(stops)); } catch (e) {} };
 
   /* ---------- time in Easton ---------- */
   function eastonNow() {
@@ -70,6 +74,21 @@
     let h = Math.floor(v / 60) % 24; const m = v % 60, ap = h >= 12 ? 'PM' : 'AM';
     h = h % 12 || 12;
     return m ? `${h}:${String(m).padStart(2, '0')} ${ap}` : `${h} ${ap}`;
+  }
+
+  // everything on My Plan, events and your own stops together, in time order (past days drop off)
+  function planItems() {
+    const ev = occurrences.filter(o => saved.has(o.key)).map(o => ({ o, ymd: o.ymd, t: o.start ? toMin(o.start) : -1 }));
+    const st = stops.filter(x => P[x.place] && x.ymd >= NOW.ymd).map(x => ({ s: x, ymd: x.ymd, t: toMin(x.hm) }));
+    return ev.concat(st).sort((a, b) => a.ymd < b.ymd ? -1 : a.ymd > b.ymd ? 1 : a.t - b.t);
+  }
+  const planRow = it => it.o ? evRow(it.o) : stopRow(it.s);
+  function stopRow(x) {
+    const p = P[x.place];
+    return `<button class="row" type="button" data-place="${esc(p.id)}">
+      <div class="time glow-red">${fmt(x.hm).replace(' ', '&nbsp;')}</div>
+      <div style="min-width:0"><div class="row-title">${esc(p.name)}</div><div class="row-sub">${esc(p.sub || '')} · ${esc(T('Your stop'))}</div></div>
+      <div class="row-end"><span class="tag glow-lime">${esc(T('Saved'))}</span></div></button>`;
   }
 
   /* ---------- hours ---------- */
@@ -283,13 +302,15 @@
   }
   const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   function planPostcardSpec() {
-    const mine = occurrences.filter(o => saved.has(o.key));
+    const mine = planItems();
     if (!mine.length) return null;
     const days = [...new Set(mine.map(o => o.ymd))], first = ymdDate(days[0]), multi = days.length > 1;
     const title = multi ? `${MONTHS[first.getUTCMonth()]} ${first.getUTCDate()} to ${(d => `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`)(ymdDate(days[days.length - 1]))}`
       : `${DAY_NAMES[first.getUTCDay()]}, ${MONTHS[first.getUTCMonth()]} ${first.getUTCDate()}`;
     return { id: 'plan', title, stampDate: `${MONTHS[first.getUTCMonth()].toUpperCase()} ${first.getUTCDate()}`, stampYear: String(first.getUTCFullYear()),
-      stops: mine.map(o => ({ when: (multi ? SHORT_DAYS[ymdDate(o.ymd).getUTCDay()] + ' ' : '') + fmt(o.start), what: o.title, where: P[o.place] ? P[o.place].name : (o.where || '') })) };
+      stops: mine.map(it => { const when = (multi ? SHORT_DAYS[ymdDate(it.ymd).getUTCDay()] + ' ' : '');
+        if (it.s) return { when: when + fmt(it.s.hm), what: P[it.s.place].name, where: P[it.s.place].sub || '' };
+        const o = it.o; return { when: when + fmt(o.start), what: o.title, where: P[o.place] ? P[o.place].name : (o.where || '') }; }) };
   }
   function guidePostcardSpec(id) {
     const gd = G[id]; if (!gd) return null;
@@ -299,7 +320,7 @@
   }
   // "Send Easton home" on Today: the postcard and a Polaroid pinned side by side, each one tap from making your own
   function keepsakesBlock() {
-    const hasPlan = occurrences.some(o => saved.has(o.key));
+    const hasPlan = planItems().length > 0;
     return `<div class="sec">Send Easton home</div>
       <section class="keepsakes">
         <div class="ks">
@@ -315,7 +336,7 @@
       </section>`;
   }
   function keepsakePostcard() {
-    if (occurrences.some(o => saved.has(o.key))) return postcardSheet(planPostcardSpec());
+    if (planItems().length) return postcardSheet(planPostcardSpec());
     sheet(`<h2 class="title glow-pink">${wear('Make a postcard')}</h2>
       <p class="lede" style="color:var(--ink)">Pick a plan to send. Or save a few events to My plan and make a postcard of your own night.</p>
       <div class="list">${guides.map(g => `<button class="row" type="button" data-postcard="${esc(g.id)}"><div style="min-width:0"><div class="row-title">${esc(g.title)}</div><div class="row-sub">${esc(g.who)} · ${esc(g.time)}</div></div></button>`).join('')}</div>`);
@@ -895,7 +916,7 @@
     // the board: what's on today, then the next few days, each day under its own date
     const upcoming = occurrences.slice(0, Math.max(5, todays.length));
     const boardDays = [...new Set(upcoming.map(o => o.ymd))];
-    const mine = occurrences.filter(o => saved.has(o.key));
+    const mine = planItems();
     const openNow = places.filter(p => (p.type === 'food' || p.type === 'shop') && openState(p)?.open).slice(0, 4);
     // after closing time: the first places to open tomorrow, so the section is never empty
     const tmw = (NOW.dow + 1) % 7;
@@ -918,7 +939,7 @@
     <div class="tcol">
     <div class="tb"><div class="notice">We're just getting started, so you'll see a few <span class="example">Example</span> listings while the real ones come in. Run a business, make things or put on events? <a href="/join/">Get on the map, free</a>.</div></div>
     <div class="tb"><h2 class="title glow-pink">${wear(hello)}</h2><p class="subtitle">${esc(dayLabel(NOW.ymd).replace('Today · ', ''))} · Here's what's on downtown</p>
-    ${mine.length ? `<div class="sec">Your plan</div><div class="list">${mine.map(evRow).join('')}</div>` : ''}
+    ${mine.length ? `<div class="sec">Your plan</div><div class="list">${mine.map(planRow).join('')}</div>` : ''}
     <div class="enamel board" style="margin-top:20px">
       <div class="board-head glow-yellow">${wear(todays.length ? 'ON TODAY' : 'COMING UP', 3)}</div>
       ${upcoming.length ? boardDays.map(d => `<div class="board-day">${esc(dayLabel(d))}</div>${upcoming.filter(o => o.ymd === d).map(evRow).join('')}`).join('') : '<p class="empty">Quiet week on the calendar so far. Wander anyway; downtown has a way of surprising you.</p>'}
@@ -1132,9 +1153,9 @@
       ${p && p.lat != null ? `<button class="tube-btn off" type="button" data-showmap="${esc(p.id)}">On the map</button>` : ''}
       <button class="tube-btn off" type="button" data-polaroid-ev="${esc(key)}">Make a Polaroid</button></div>`);
   }
-  function placeSheet(id) {
+  function placeSheet(id, adding = false) {
     const p = P[id]; if (!p) return;
-    track({ k: 'place', id });
+    if (!adding) track({ k: 'place', id });
     const o = openState(p), evs = occurrences.filter(x => x.place === id).slice(0, 4);
     sheet(`<div class="signboard">${rivets}<div class="name glow-pink">${wear(p.name)}</div>
         <div class="kind glow-yellow">${wear(p.sub.toUpperCase(), 5)}</div></div>
@@ -1150,6 +1171,7 @@
         ${p.phone ? `<dt>Phone</dt><dd>${esc(p.phone)}</dd>` : ''}
         ${p.url ? `<dt>Web</dt><dd><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></dd>` : ''}</dl>
       ${evs.length ? `<div class="sec" style="margin-top:20px">Coming up here</div><div class="list">${evs.map(evRow).join('')}</div>` : ''}
+      ${stopBlock(p, adding)}
       <div class="btns">${p.addr ? `<a class="tube-btn" href="${dirLink(p.addr)}" target="_blank" rel="noopener">Directions</a>` : ''}
         ${p.lat != null ? `<button class="tube-btn off" type="button" data-showmap="${esc(p.id)}">On the map</button>` : ''}
         ${p.addr ? `<a class="tube-btn off" href="${dirLink(p.addr, 'apple')}" target="_blank" rel="noopener">Apple Maps</a>` : ''}
@@ -1171,11 +1193,61 @@
       ${a.source === 'ace' ? `<p class="blurb" style="text-align:center">Listed from the <a href="https://www.eastonart.org/ace-artists" target="_blank" rel="noopener">ACE artist directory</a>. ${esc(a.name)}, is this you? <a href="/join/#creative">Send your photos, links and a few words</a> and we'll fill in your page.</p>` : ''}`);
   }
   function planSheet() {
-    const mine = occurrences.filter(o => saved.has(o.key));
-    sheet(`<h2 class="title glow-pink">${wear('My plan')}</h2>${mine.length ? mine.map(o => `<div class="day"><span class="rusttag">${esc(dayLabel(o.ymd).toUpperCase())}</span></div><div class="list">${evRow(o)}</div>`).join('')
-      : '<p class="empty">Nothing saved yet. Tap any event, then “Add to my plan,” and it’ll wait for you here. Your plan stays on this phone.</p>'}
-      ${mine.length ? '<div class="btns" style="margin-top:18px"><button class="tube-btn" type="button" id="makepostcard" style="width:100%">Make it a postcard</button></div>' : ''}`);
+    const mine = planItems(), days = [...new Set(mine.map(it => it.ymd))];
+    sheet(`<h2 class="title glow-pink">${wear('My plan')}</h2>${mine.length ? days.map(d => `<div class="day"><span class="rusttag">${esc(dayLabel(d).toUpperCase())}</span></div><div class="list">${mine.filter(it => it.ymd === d).map(planRow).join('')}</div>`).join('')
+      : `<p class="empty">${esc(T('Nothing saved yet. Tap any event and “Add to my plan.” Or open any business, pick a day and a time, and add it as a stop. Your plan stays on this phone.'))}</p>`}
+      ${mine.length ? `<p class="plan-hint">${esc(T('Add a business: open it, then “Add to my plan.”'))}</p><div class="btns" style="margin-top:12px"><button class="tube-btn" type="button" id="makepostcard" style="width:100%">Make it a postcard</button></div>` : ''}`);
   }
+  // your own stop at a business: pick a day (the next four weeks) and a time; we say if they're open then
+  const DAY_CHOICES = 28;
+  function dayHours(p, ymd) {
+    const r = rangesFor(p, dowOf(ymd));
+    if (r === null) return '';
+    if (!r.length) return T('Closed that day');
+    return T('Open') + ' ' + r.map(([a, b]) => `${fmt(a)}–${fmt(b % 1440)}`).join(', ');
+  }
+  function defaultStopTime(p, ymd) {
+    const r = rangesFor(p, dowOf(ymd)) || [];
+    let m = r.length ? r[0][0] : 12 * 60;
+    if (ymd === NOW.ymd) { const next = Math.ceil((NOW.min + 15) / 15) * 15; const now = r.find(([a, b]) => next < b); m = now ? Math.max(now[0], next) : Math.max(m, next); }
+    m = Math.min(m, 23 * 60 + 45);
+    return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  }
+  function stopBlock(p, adding) {
+    const mineHere = stops.filter(x => x.place === p.id && x.ymd >= NOW.ymd).sort((a, b) => (a.ymd + a.hm).localeCompare(b.ymd + b.hm));
+    const have = mineHere.map(x => `<div class="stop-have"><span>${esc(T('On your plan'))}: <b>${esc(dayLabel(x.ymd).replace(/^(Today|Tomorrow) · .*/, (m, w) => T(w)))} · ${fmt(x.hm)}</b></span>
+      <button class="stop-x" type="button" data-unstop="${esc(x.id)}">${esc(T('Remove'))}</button></div>`).join('');
+    if (!adding) return `<div class="stop-box">${have}<button class="tube-btn stop-add" type="button" data-addstop="${esc(p.id)}">${esc(T(mineHere.length ? 'Add another time' : 'Add to my plan'))}</button></div>`;
+    const days = Array.from({ length: DAY_CHOICES }, (_, i) => addDays(NOW.ymd, i));
+    return `<div class="stop-box">${have}<form class="stop-form" id="stopform" data-stop-place="${esc(p.id)}">
+      <div class="stop-title">${esc(T('Add a stop to your plan'))}</div>
+      <label class="stop-field"><span>${esc(T('Day'))}</span><select id="stop-day">${days.map(d => `<option value="${d}">${esc(dayLabel(d))}</option>`).join('')}</select></label>
+      <label class="stop-field"><span>${esc(T('Time'))}</span><input id="stop-time" type="time" step="900" value="${defaultStopTime(p, NOW.ymd)}" required></label>
+      <p class="stop-hours" id="stop-hours">${esc(dayHours(p, NOW.ymd))}</p>
+      <div class="stop-btns"><button class="tube-btn" type="submit">${esc(T('Save the stop'))}</button><button class="stop-x" type="button" data-addstop-cancel="${esc(p.id)}">${esc(T('Cancel'))}</button></div></form></div>`;
+  }
+  // a little warning if they're closed at the time you picked
+  function stopHint() {
+    const f = $('#stopform'); if (!f) return;
+    const p = P[f.dataset.stopPlace], ymd = $('#stop-day').value, hm = $('#stop-time').value, el = $('#stop-hours');
+    let txt = dayHours(p, ymd);
+    const r = rangesFor(p, dowOf(ymd));
+    if (r && hm) { const m = toMin(hm); if (!r.some(([a, b]) => m >= a && m < b)) txt += (txt ? ' · ' : '') + T('they may be closed then'); }
+    el.textContent = txt;
+  }
+  document.addEventListener('change', e => {
+    if (e.target.id === 'stop-day') { const f = $('#stopform'); $('#stop-time').value = defaultStopTime(P[f.dataset.stopPlace], e.target.value); stopHint(); }
+    if (e.target.id === 'stop-time') stopHint();
+  });
+  document.addEventListener('submit', e => {
+    if (e.target.id !== 'stopform') return;
+    e.preventDefault();
+    const id = e.target.dataset.stopPlace, ymd = $('#stop-day').value, hm = $('#stop-time').value;
+    if (!P[id] || !ymd || !hm) return;
+    stops.push({ id: 's' + Date.now().toString(36), place: id, ymd, hm }); persistStops();
+    track({ k: 'stop', id });
+    placeSheet(id); if (S.tab !== 'map') render(true); else renderTabs();
+  });
 
   /* ---------- welcome ----------
      The opening: the Delaware runs south, the Lehigh flows into it, and the sign at the confluence flickers on.
@@ -1346,7 +1418,7 @@
   /* ---------- render & routing ---------- */
   function renderTabs() {
     $('#tabs').innerHTML = Object.keys(TABS).map(k => `<button class="tab" type="button" data-tab="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${TABS[k].toUpperCase()}</button>`).join('');
-    const n = occurrences.filter(o => saved.has(o.key)).length;
+    const n = planItems().length;
     $('#plancount').textContent = n;
     $('#planbtn').classList.toggle('lit', n > 0);
   }
@@ -1397,6 +1469,10 @@
     const d = t.dataset;
     if (d.tab) { if (d.tab === 'guides') S.guide = null; if (d.tab === 'map') S.sel = null; go(d.tab); return; }
     if (d.ev) return evSheet(d.ev);
+    if (d.addstop) { placeSheet(d.addstop, true); const f = $('#stop-day'); f && f.focus(); return; }
+    if (d.addstopCancel) return placeSheet(d.addstopCancel);
+    if (d.unstop) { const x = stops.find(y => y.id === d.unstop); stops = stops.filter(y => y.id !== d.unstop); persistStops();
+      if (x && t.closest('.sheet') && $('#stopform, .stop-box')) placeSheet(x.place); if (S.tab !== 'map') render(true); else renderTabs(); return; }
     if (d.place) return placeSheet(d.place);
     if (d.artist) return artistSheet(d.artist);
     if (d.guide) { track({ k: 'guide', id: d.guide }); return go('guides', { guide: d.guide }); }

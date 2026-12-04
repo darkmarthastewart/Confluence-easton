@@ -11,7 +11,7 @@ import { getStore } from '@netlify/blobs';
 
 const TZ = 'America/New_York';
 const SCREENS = new Set(['today', 'events', 'map', 'directory', 'guides', 'welcome', 'join', 'takeovers', 'thanks', 'stats']);
-const KINDS = new Set(['place', 'event', 'artist', 'guide', 'sponsor', 'out', 'postcard', 'polaroid', 'bite']);
+const KINDS = new Set(['place', 'event', 'artist', 'guide', 'sponsor', 'out', 'postcard', 'polaroid', 'bite', 'stop']);
 const SLUG = /^[a-z0-9][a-z0-9@._-]{0,80}$/i;
 
 const eastonDay = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
@@ -55,7 +55,7 @@ export async function stats(store, days = 90) {
     },
     daily: daily.slice(-30),
     screens,
-    top: { place: top('place'), event: top('event'), artist: top('artist'), guide: top('guide'), sponsor: top('sponsor'), out: top('out'), postcard: top('postcard'), polaroid: top('polaroid'), bite: top('bite') },
+    top: { place: top('place'), event: top('event'), artist: top('artist'), guide: top('guide'), sponsor: top('sponsor'), out: top('out'), postcard: top('postcard'), polaroid: top('polaroid'), bite: top('bite'), stop: top('stop') },
   };
 }
 

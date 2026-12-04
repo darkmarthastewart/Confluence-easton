@@ -808,3 +808,19 @@ a.sec-pill.wide{display:block;margin:-4px 0 12px}
 .sheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 18px calc(24px + env(safe-area-inset-bottom, 0px))}
 /* the tour sticker's words, centered */
 .slice-anchor .tour-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+/* your own stops: a business on My Plan at a day and time you pick */
+.stop-box{margin-top:18px;padding-top:14px;border-top:1px dashed rgba(42,26,16,.25)}
+.stop-add{width:100%}
+.stop-have{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:17px;margin-bottom:10px}
+.stop-have b{font-family:var(--head);font-weight:900;font-size:15px;color:#941818}
+.stop-x{background:none;border:0;padding:6px 2px;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7A5A44;cursor:pointer;flex:none}
+.stop-form{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px 12px;background:#FFF8EC;padding:14px;box-shadow:inset 0 0 0 2px rgba(148,24,24,.35)}
+.stop-title{grid-column:1/-1;font-family:var(--head);font-weight:900;font-size:18px;color:#941818}
+.stop-field{display:grid;gap:4px;min-width:0}
+.stop-field span{font-family:var(--head);font-weight:900;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#7A5A44}
+.stop-field select,.stop-field input{width:100%;min-height:44px;font:inherit;font-size:17px;padding:8px 10px;border:2px solid rgba(42,26,16,.35);border-radius:8px;background:#fff;color:#2A1A10}
+.stop-hours{grid-column:1/-1;margin:0;font-size:16px;color:#5A4434}
+.stop-btns{grid-column:1/-1;display:flex;align-items:center;gap:14px}
+.plan-hint{margin:14px 0 0;font-size:16px;opacity:.8}
+@media (max-width:380px){.stop-form{grid-template-columns:1fr}}
+@media (min-width:400px) and (max-width:599px){.slice-anchor .tour-btn{top:72px}.hs-mega{width:84px}}
