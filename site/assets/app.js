@@ -529,7 +529,7 @@
       <figcaption>Takeover by ${esc(who ? who.name : 'this month\'s artist')}</figcaption></div>${script}</figure>`; }
     if (heroPhoto) return `<figure class="hero has-photo" style="margin-bottom:0"><div class="photo"><img src="${esc(heroPhoto.src)}" alt="${esc(heroPhoto.alt || 'A sign in downtown Easton')}">
       ${heroPhoto.credit ? `<figcaption>${esc(heroPhoto.credit)}</figcaption>` : ''}</div>${script}</figure>`;
-    return `<div class="hero">${radioButton()}<span class="hero-stk" aria-hidden="true"><img class="hs-mega" src="/img/hero-megaphone.png" alt=""><span class="hs-watch"><img src="/img/hero-watch.png" alt=""><svg class="hs-hands" viewBox="-100 -100 200 200"><g class="hs-h"><path d="M0 12 L-5 0 L0 -50 L5 0 Z"/></g><g class="hs-m"><path d="M0 14 L-3.4 0 L0 -78 L3.4 0 Z"/></g><circle r="7"/></svg></span></span>${script}</div>`;
+    return `<div class="hero"><span class="hero-stk" aria-hidden="true"><img class="hs-mega" src="/img/hero-megaphone.png" alt=""><span class="hs-watch"><img src="/img/hero-watch.png" alt=""><svg class="hs-hands" viewBox="-100 -100 200 200"><g class="hs-h"><path d="M0 12 L-5 0 L0 -50 L5 0 Z"/></g><g class="hs-m"><path d="M0 14 L-3.4 0 L0 -78 L3.4 0 Z"/></g><circle r="7"/></svg></span></span>${script}</div>`;
   }
 
   // WJRH 104.9, Lafayette College radio, live. Centered under "Presented by". The player lives outside
@@ -613,7 +613,7 @@
     const sign = o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : '';
     return `<button class="row place" type="button" data-place="${esc(p.id)}">${plaque(p, lit)}
       <div style="min-width:0"><div class="row-title"${lit ? '' : ' style="color:var(--soft)"'}>${esc(p.name)}</div><div class="row-sub">${esc(sub)}${o && !o.open && typeof offer !== 'string' ? ' · ' + esc(o.txt) : ''}</div></div>
-      <div class="row-end">${sign}${bitesFor(p.id).length ? `<span class="bite-tag">${esc(T('Bite'))}</span>` : ''}${TO.business && TO.business.place === p.id ? takeoverTag : ''}${p.example ? '<span class="example">Example</span>' : ''}</div></button>`;
+      <div class="row-end">${sign}${bitesFor(p.id).length ? `<span class="bite-tag">${esc(T('Bite'))}</span>` : ''}${TO.businesses.some(b => b.place === p.id) ? takeoverTag : ''}${p.example ? '<span class="example">Example</span>' : ''}</div></button>`;
   }
   function guideCard(g) {
     const k = `<span class="k">${esc(g.who)} · ${g.stops.length} stops</span>`;
@@ -632,7 +632,7 @@
 
   /* ---------- takeovers ---------- */
   // Paid and traded spots, always labeled: a business each week, an artist each month, and seasons (Christmas) with vendor spots.
-  let TO = { season: null, artist: null, business: null, featured: null, sponsor: null, data: null };
+  let TO = { season: null, artist: null, business: null, businesses: [], featured: null, sponsor: null, slices: [], supporters: [], data: null };
   const mondayOf = ymd => addDays(ymd, -((dowOf(ymd) + 6) % 7));
   const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function pickTakeovers(data, keep) {
@@ -640,10 +640,19 @@
     const season = (data.seasons || []).find(x => NOW.ymd >= x.start && NOW.ymd <= x.end) || null;
     if (season) season.vendorsLive = (season.vendors || []).filter(keep).filter(v => P[v.place]);
     const artist = (data.artists || []).filter(keep).find(x => x.month === month && artists.some(a => a.id === x.artist)) || null;
-    const business = (data.businesses || []).filter(keep).find(x => x.weekOf === week && P[x.place]) || null;
+    // up to four businesses take over each week (businessesPerWeek)
+    const businesses = (data.businesses || []).filter(keep).filter(x => x.weekOf === week && P[x.place]).slice(0, data.businessesPerWeek || 4);
+    const business = businesses[0] || null;
     const featured = (data.featuredBusinesses || []).filter(keep).find(x => P[x.place] && (!x.from || NOW.ymd >= x.from) && (!x.until || NOW.ymd <= x.until)) || null;
-    const sp = data.sponsor, sponsor = sp && sp.name && (!sp.from || NOW.ymd >= sp.from) && (!sp.until || NOW.ymd <= sp.until) ? sp : null;
-    return { season, artist, business, featured, sponsor, data };
+    // "Own a slice of the apple": sponsors in three tiers. One Whole Apple gets "Presented by" to itself; Slices share the
+    // line under it (or the spot itself while there's no Whole Apple); everyone, Seeds included, is on the "Kept free by" list.
+    const live = x => x && x.name && (!x.from || NOW.ymd >= x.from) && (!x.until || NOW.ymd <= x.until);
+    const RANK = { apple: 0, slice: 1, seed: 2 };
+    const supporters = [...(data.sponsors || []), ...(data.sponsor ? [{ tier: 'apple', ...data.sponsor }] : [])].filter(keep).filter(live)
+      .map(x => ({ ...x, tier: RANK[x.tier] != null ? x.tier : 'seed' })).sort((a, b) => RANK[a.tier] - RANK[b.tier]);
+    const sponsor = supporters.find(x => x.tier === 'apple') || null;
+    const slices = supporters.filter(x => x.tier === 'slice').slice(0, (data.prices && data.prices.sponsorSlices) || 5);
+    return { season, artist, business, businesses, featured, sponsor, slices, supporters, data };
   }
   const takeoverTag = '<span class="to-tag">Takeover</span>';
   // winter pieces: Aerin's own vintage holiday collage stickers (img/winter). Sheet music and a snowflake on the season sign;
@@ -769,8 +778,13 @@
   function closeBite() { clearInterval(biteTimer); const r = $('#biteroot'); if (r) r.remove(); }
 
   function businessBlock() {
-    const b = TO.business; if (!b) return '';
-    const p = P[b.place], o = openState(p);
+    const list = TO.businesses; if (!list.length) return '';
+    if (list.length > 1) return `<div class="sec">${esc(T("This week's takeovers"))} ${takeoverTag}</div><div class="to-grid">${list.map(b => {
+      const p = P[b.place], o = openState(p);
+      return `<button class="takeover enamel small" type="button" data-place="${esc(p.id)}"><span class="name glow-lime">${wear(p.name)}</span>
+        <span class="kind">${esc(b.headline || p.sub)}</span>${b.offer ? `<span class="offer">${esc(b.offer)}</span>` : ''}
+        <span class="foot">${o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : ''}${p.example ? '<span class="example">Example</span>' : ''}</span></button>`; }).join('')}</div>`;
+    const b = list[0], p = P[b.place], o = openState(p);
     return `<div class="sec">This week's takeover ${takeoverTag}</div>
       <button class="takeover enamel" type="button" data-place="${esc(p.id)}">${rivets}
         <span class="name glow-lime">${wear(p.name)}</span>
@@ -780,12 +794,24 @@
       </button>`;
   }
   // the presenting sponsor, under the sign on Today. Until someone takes it, the open spot links to sponsoring.
+  const spId = sp => sp.place || String(sp.name).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  // one sponsor's name, linked to their listing or site
+  function spName(sp, cls) {
+    const a = `class="${cls}" data-sp="${esc(spId(sp))}"`;
+    if (sp.place && P[sp.place]) return `<button ${a} type="button" data-place="${esc(sp.place)}">${esc(sp.name)}</button>`;
+    return sp.url ? `<a ${a} href="${esc(sp.url)}" target="_blank" rel="noopener">${esc(sp.name)}</a>` : `<span ${a}>${esc(sp.name)}</span>`;
+  }
   function sponsorLine() {
-    const sp = TO.sponsor;
-    if (!sp) return '<a class="presented open" href="/takeovers/#sponsor"><span class="by">Presented by</span><span class="who">your name here?</span></a>';
-    const inner = `<span class="by">Presented by</span><span class="who">${esc(sp.name)}</span>`;
-    if (sp.place && P[sp.place]) return `<button class="presented" type="button" data-place="${esc(sp.place)}">${inner}</button>`;
-    return sp.url ? `<a class="presented" href="${esc(sp.url)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="presented">${inner}</div>`;
+    const sp = TO.sponsor, sl = TO.slices;
+    if (!sp && !sl.length) return '<a class="presented open" href="/takeovers/#sponsor" data-sp="open-spot"><span class="by">Presented by</span><span class="who">your name here?</span></a>';
+    if (!sp) return `<div class="presented"><span class="by">Presented by</span><span class="who slices">${sl.map(x => spName(x, 'sp')).join('<i> · </i>')}</span></div>`;
+    return `<div class="presented"><span class="by">Presented by</span>${spName(sp, 'who')}${sl.length ? `<span class="with">${esc(T('with'))} ${sl.map(x => spName(x, 'sp')).join('<i> · </i>')}</span>` : ''}</div>`;
+  }
+  // the thank-you list at the foot of Today: every sponsor, Seeds included. Until there are any, an invitation.
+  function keptFree() {
+    const all = TO.supporters;
+    if (!all.length) return `<p class="kept"><a href="/takeovers/#sponsor">${esc(T('Little Apple is free for Easton and visitors. Own a slice of the apple and help keep it that way'))} →</a></p>`;
+    return `<p class="kept"><span class="kept-by">${esc(T('Kept free by'))}</span> ${all.map(x => spName(x, 'kept-name ' + x.tier)).join('<i> · </i>')}<br><a href="/takeovers/#sponsor">${esc(T('Own a slice'))} →</a></p>`;
   }
   // the featured business, next to the featured artist on Today
   // The featured business: a wide paper card across Today, with up to three of their recent posts in a carousel.
@@ -858,6 +884,7 @@
     // wrapped in blocks so a wide screen (iPad) can set them in two columns without splitting one in half
     return `${heroSign()}
     ${sponsorLine()}
+    <div class="radio-row">${radioButton()}</div>
     <div class="today-cols" data-balance>
     <div class="tcol">
     <div class="tb">${skyBox()}</div>
@@ -895,7 +922,7 @@
     </div>
     </div>
     <div class="tb-wide">${keepsakesBlock()}</div>
-    <div class="today-foot"><p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a></p></div>
+    <div class="today-foot">${keptFree()}<p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a></p></div>
     ${MAKERS}`;
   }
 
@@ -1224,8 +1251,8 @@
 
   /* ---------- interactions ---------- */
   document.addEventListener('click', e => {
-    const pres = e.target.closest('.presented');
-    if (pres) track({ k: 'sponsor', id: TO.sponsor ? (TO.sponsor.place || TO.sponsor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')) : 'open-spot' });
+    const spEl = e.target.closest('[data-sp]');
+    if (spEl) track({ k: 'sponsor', id: spEl.dataset.sp });
     const out = e.target.closest('a[target="_blank"]');
     if (out) { try { track({ k: 'out', id: new URL(out.href).hostname.replace(/^www\./, '') }); } catch (err) {} }
     const t = e.target.closest('button, a, #scrim');

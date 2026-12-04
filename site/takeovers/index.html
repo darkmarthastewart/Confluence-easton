@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Takeovers · Little Apple Easton</title>
-<meta name="description" content="Take over Little Apple Easton: a business each week, an artist each month, and holiday vendor spots.">
+<meta name="description" content="Take over Little Apple Easton: four businesses each week, an artist each month, holiday vendor spots, and sponsors who own a slice of the apple.">
 <meta name="theme-color" content="#211714">
 <meta property="og:title" content="Take over Little Apple Easton">
-<meta property="og:description" content="A business each week, an artist each month, and holiday vendor spots on Easton's app.">
+<meta property="og:description" content="Four businesses each week, an artist each month, holiday vendor spots and sponsors on Easton's app.">
 <meta property="og:image" content="https://confluence-easton.netlify.app/og.png">
 <meta property="og:url" content="https://confluence-easton.netlify.app/takeovers/">
 <meta name="twitter:card" content="summary_large_image">
@@ -79,6 +79,14 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 .steps li::before{font-family:var(--head)}
 .slot .when{font-family:var(--head);font-weight:900;text-transform:none}
 .kind .price{font-family:var(--head);font-weight:900}
+.tiers{display:grid;gap:10px;margin-top:6px}
+.tier{border-top:1.5px dashed rgba(42,26,16,.3);padding-top:10px}
+.tier .t-name{font-family:var(--head);font-weight:900;font-size:20px}
+.tier .t-name span{font-family:var(--body);font-weight:400;font-size:14px;color:var(--soft);margin-left:6px}
+.tier .t-price{font-family:var(--head);font-weight:900;font-size:24px;margin-top:2px}
+.tier .t-price small{font-family:var(--body);font-weight:400;font-size:14px;color:var(--soft)}
+.tier p{margin:4px 0 0;font-size:15px;color:var(--ink)}
+.tier .t-spots{font-size:14px;margin-top:4px}
 </style>
 <script src="/assets/i18n.js"></script>
 <script src="/assets/tape.js" defer></script>
@@ -93,16 +101,16 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
   <section class="hero">
     <div class="caps glow-yellow" style="font-size:12px">For Easton businesses, vendors &amp; artists</div>
     <div class="lit glow-pink">Take over the <span class="flicker">a</span>pp.</div>
-    <p>Listings are free and always will be. Takeovers are the one spot on Little Apple Easton you can book: a business each week, an artist each month, and extra vendor spots when the holidays roll in. Every takeover is labeled, so people always know what they're looking at.</p>
+    <p>Listings are free and always will be. Takeovers are the one spot on Little Apple Easton you can book: four businesses each week, an artist each month, extra vendor spots when the holidays roll in, and sponsors who own a slice of the apple. Every takeover is labeled, so people always know what they're looking at.</p>
   </section>
 
   <h2>Four ways in</h2>
   <div class="kinds">
     <div class="kind enamel">
-      <div class="how">Business · 4 a month</div>
+      <div class="how">Business · 4 spots a week</div>
       <div class="name glow-lime">Week takeover</div>
-      <p>One business owns the week, Monday to Sunday.</p>
-      <ul><li>Your sign at the top of Today, lit in neon</li><li>An offer or news, in your words</li><li>A Takeover tag on your listing and pin</li></ul>
+      <p>Four businesses share the spotlight each week, Monday to Sunday.</p>
+      <ul><li>Your sign on Today, lit in neon</li><li>An offer or news, in your words</li><li>A Takeover tag on your listing and pin</li></ul>
       <div class="price" id="price-week">Ask about pricing</div>
     </div>
     <div class="kind enamel">
@@ -120,12 +128,17 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       <div class="price" id="price-vendor">Ask about pricing</div>
     </div>
     <div class="kind enamel" id="sponsor">
-      <div class="how">Presenting sponsor · 1 a year</div>
+      <div class="how">Presenting sponsors · 3 tiers</div>
       <div class="name glow-yellow">Presented by you</div>
-      <p>One business or group puts its name on the whole app for a year, and helps keep it free for everyone.</p>
-      <ul><li>"Presented by" your name, under the Little Apple Easton sign on Today, every day</li><li>A link to your listing or your site</li><li>Only one sponsor at a time</li></ul>
-      <div class="price" id="price-sponsor">Ask about pricing</div>
-      <div class="spots" id="sponsor-status" style="color:var(--soft)"></div>
+      <p style="font-weight:700">Own a slice of the apple and help keep the app free for Easton and visitors.</p>
+      <div class="tiers">
+        <div class="tier"><div class="t-name">Whole Apple <span>1 at a time</span></div><div class="t-price" id="price-apple">Ask about pricing</div>
+          <p>"Presented by" you, alone, under the Little Apple sign on Today, every visit. Top of the thank-you list. A link to your listing or site.</p><div class="t-spots" id="spots-apple"></div></div>
+        <div class="tier"><div class="t-name">Slice <span>up to <b id="slice-max">5</b></span></div><div class="t-price" id="price-slice">Ask about pricing</div>
+          <p>Your name right under the sign with the other Slices ("with you · and you"), linked. On the thank-you list.</p><div class="t-spots" id="spots-slice"></div></div>
+        <div class="tier"><div class="t-name">Seed <span>everyone welcome</span></div><div class="t-price" id="price-seed">Ask about pricing</div>
+          <p>Your name on the "Kept free by" thank-you list at the foot of Today. People, families and shops all welcome.</p></div>
+      </div>
     </div>
   </div>
 
@@ -148,7 +161,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
         <label><input type="radio" name="kind" value="business-week" checked><span>Business week</span></label>
         <label><input type="radio" name="kind" value="artist-month"><span>Artist month</span></label>
         <label><input type="radio" name="kind" value="vendor-spot"><span>Holiday vendor</span></label>
-        <label><input type="radio" name="kind" value="sponsor"><span>Presenting sponsor</span></label>
+        <label><input type="radio" name="kind" value="sponsor"><span>Own a slice (sponsor)</span></label>
       </div>
     </fieldset>
     <fieldset>
@@ -176,6 +189,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
   <div class="faq">
     <details><summary>How do I pay?</summary><p>You don't pay to ask. We read every request, and if it's a fit you get an invoice. The spot is yours once it's paid.</p></details>
     <details><summary>Does a takeover change my free listing?</summary><p>No. Your listing stays free and stays put. A takeover adds a spotlight on top of it for the week.</p></details>
+    <details><summary>Where does sponsor money go?</summary><p>Into keeping Little Apple free: hosting, the live feeds, and the time it takes to keep every listing right. Sponsors never pay for placement in the directory, the map or the guides.</p></details>
     <details><summary>Will people know it's a takeover?</summary><p>Yes. Every takeover carries a Takeover tag. Guides, the featured listings and the regular directory can't be bought.</p></details>
     <details><summary>What do artists send?</summary><p>A wide piece for the top of the app (about 2400 by 1200 pixels, or a drawing we can scan), plus anything you want to lend the app that month: lettering, icons, little drawings. You keep the rights; we credit you everywhere it shows.</p></details>
     <details><summary>Can we say anything we want?</summary><p>Almost. Keep it true and specific. No "best in town" claims, no hype words. We'll help it sound like Easton.</p></details>
@@ -224,16 +238,22 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       const early = pr.vendorEarly && today <= pr.vendorEarly.by ? pr.vendorEarly : null;
       $('#price-vendor').innerHTML = early ? `$${early.price}<small> · per season, if booked by ${label(early.by)} · then $${pr.vendorSpot}</small>` : `$${pr.vendorSpot}<small> · per season</small>`;
     }
-    $('#price-sponsor').innerHTML = pr.sponsorYear != null ? `$${pr.sponsorYear}<small> · per year</small>` : 'Ask about pricing';
-    const sp = t.sponsor;
-    $('#sponsor-status').innerHTML = sp && sp.name ? `Taken${sp.until ? ' until ' + label(sp.until) : ''}. Ask to be next.` : '<span class="glow-lime">Open.</span> Nobody has it yet.';
+    const tiers = pr.sponsorTiers || {}, maxSlices = pr.sponsorSlices || 5;
+    ['apple', 'slice', 'seed'].forEach(k => { if (tiers[k] != null) $('#price-' + k).innerHTML = `$${tiers[k]}<small> · per month</small>`; });
+    $('#slice-max').textContent = maxSlices;
+    const liveSp = (t.sponsors || []).filter(x => x && x.name && !x.example && (!x.from || today >= x.from) && (!x.until || today <= x.until));
+    const apple = liveSp.find(x => x.tier === 'apple'), slices = liveSp.filter(x => x.tier === 'slice').length;
+    $('#spots-apple').innerHTML = apple ? `Taken${apple.until ? ' until ' + label(apple.until) : ''}. Ask to be next.` : '<span class="glow-lime">Open.</span> Nobody has it yet.';
+    $('#spots-slice').innerHTML = slices >= maxSlices ? 'All Slices taken. Ask to be next.' : `<span class="glow-lime">${maxSlices - slices} of ${maxSlices}</span> Slices open.`;
+    open.sponsor = { apple: !apple, slice: slices < maxSlices, tiers };
     if (pr.foundingNote) { const n = $('#founding'); n.textContent = pr.foundingNote; n.hidden = false; }
-    // the next eight weeks
+    // the next eight weeks, four spots each
+    const perWeek = t.businessesPerWeek || 4;
     let w = monday(today), rows = '';
     for (let i = 0; i < 8; i++, w = add(w, 7)) {
-      const b = (t.businesses||[]).find(x => x.weekOf === w);
-      rows += `<div class="slot"><span class="when">Week of ${label(w)}</span>${b ? `<span class="who">Booked${P[b.place] ? ' · ' + esc(P[b.place].name) : ''}${b.example ? ' (example)' : ''}</span>` : '<span class="open glow-lime">OPEN</span>'}</div>`;
-      if (!b && i > 0) open.weeks.push(w);
+      const n = (t.businesses||[]).filter(x => x.weekOf === w).length, left = Math.max(0, perWeek - n);
+      rows += `<div class="slot"><span class="when">Week of ${label(w)}</span>${left ? `<span class="open glow-lime">${left} of ${perWeek} OPEN</span>` : '<span class="who">Booked up</span>'}</div>`;
+      if (left && i > 0) open.weeks.push(w);
     }
     $('#weeks').innerHTML = rows;
     // the next six months
@@ -264,9 +284,12 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     if (k === 'business-week') opts = open.weeks.map(w => [w, `Week of ${label(w)}`]);
     if (k === 'artist-month') opts = open.months.map(m => [m.key, m.text]);
     if (k === 'vendor-spot') opts = open.season ? [[open.season.id, open.season.name]] : [];
-    if (k === 'sponsor') opts = [['year', "A year, starting when it's approved"]];
+    if (k === 'sponsor') { const sp = open.sponsor || { apple: true, slice: true, tiers: {} }, pr = x => sp.tiers[x] != null ? ` · $${sp.tiers[x]}/month` : '';
+      opts = [...(sp.apple ? [['apple', 'Whole Apple' + pr('apple')]] : []), ...(sp.slice ? [['slice', 'Slice' + pr('slice')]] : []), ['seed', 'Seed' + pr('seed')]]; }
     sel.innerHTML = (opts.length ? opts : [['', 'Any time that works']]).map(([v,t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
     const artist = k === 'artist-month';
+    $('label[for="t-when"]').textContent = k === 'sponsor' ? 'Which slice' : 'When';
+    $('#t-when-s').textContent = k === 'sponsor' ? 'Billed monthly. We confirm the details when we reply.' : "Booked slots aren't shown.";
     $('#t-name-l').textContent = artist ? 'Artist name' : 'Business name';
     $('#t-pitch-l').textContent = artist ? 'What would you make for the app?' : k === 'vendor-spot' ? 'What will you offer this season?' : k === 'sponsor' ? "Tell us about you, and how you'd like your name to read" : 'What would you show or offer?';
     $('#t-pitch-s').textContent = artist ? 'A sketch of the idea is plenty. Link to your work below.' : 'An offer, news, a launch. Write it plainly; we\'ll fit it to the app.';

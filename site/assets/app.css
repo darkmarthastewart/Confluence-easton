@@ -598,7 +598,7 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
 @media (min-width:1000px){.hs-mega{width:170px;left:7%;top:-4%}.hs-watch{width:190px;right:5%;top:24%}}
 
 /* WJRH radio button: centered under "Presented by" on every screen, between the megaphone and the watch */
-  .radio-btn{display:inline-flex;align-items:center;gap:8px;position:absolute;z-index:2;left:50%;top:calc(100% + 66px);transform:translateX(-50%);white-space:nowrap;padding:6px 12px 6px 6px;border-radius:999px;border:2px solid rgba(244,226,206,.7);background:rgba(20,10,8,.6);color:#F4E2CE;cursor:pointer;text-align:left;font:inherit}
+  .radio-btn{display:inline-flex;align-items:center;gap:8px;position:relative;z-index:2;white-space:nowrap;padding:6px 12px 6px 6px;border-radius:999px;border:2px solid rgba(244,226,206,.7);background:rgba(20,10,8,.6);color:#F4E2CE;cursor:pointer;text-align:left;font:inherit}
   .radio-btn:hover,.radio-btn:focus-visible{border-color:#F4E2CE}
   .rb-icon{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#F6D86B;color:#2A1A10;font-size:11px;padding-left:2px;flex:none}
   .radio-btn.on .rb-icon{display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:7px 0 7px 0;background:#C42020}
@@ -606,7 +606,6 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
   .radio-btn.on .rb-icon i:nth-child(2){animation-delay:.25s}.radio-btn.on .rb-icon i:nth-child(3){animation-delay:.5s}
   .rb-txt b{display:block;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.1em;line-height:1.1}
   .rb-txt small{display:block;font-family:var(--hand);font-size:13px;line-height:1.1;opacity:.85}
-.hero:has(.radio-btn) + .presented{margin-bottom:64px}
 /* make it loud: bigger pill, gold neon edge, a pulsing LIVE tag, a drawn play triangle (iOS turns ▶ into an emoji) */
 .radio-btn{gap:12px;padding:8px 20px 8px 8px;border:2.5px solid #F6D86B;background:rgba(20,10,8,.78);box-shadow:0 0 10px rgba(246,216,107,.45),0 0 26px rgba(246,216,107,.2),0 6px 14px rgba(0,0,0,.5)}
 .radio-btn .rb-icon{width:42px;height:42px;font-size:0;padding-left:3px}
@@ -618,7 +617,7 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
 .rb-live{font-size:10px;letter-spacing:.14em;background:#C42020;color:#F4E2CE;border-radius:4px;padding:2px 5px 1px;animation:rblive 1.6s ease-in-out infinite}
 @keyframes rblive{0%,100%{box-shadow:0 0 0 0 rgba(196,32,32,.7)}50%{box-shadow:0 0 0 5px rgba(196,32,32,0)}}
 @media (prefers-reduced-motion:reduce){.rb-live{animation:none}}
-.hero:has(.radio-btn) + .presented{margin-bottom:84px}
+.radio-row{display:flex;justify-content:center;margin:-8px 0 22px}
 @keyframes rbbar{0%,100%{height:4px}50%{height:12px}}
 
 /* Name This App winner: the featured-artist card, with the Tomatillo badge stuck on the corner */
@@ -679,3 +678,23 @@ html[data-season="christmas"] .winner-sec{margin-top:62px}
 .bc-note{font-family:var(--hand);font-size:22px;margin:16px 0 0}
 .bc-fine{font-size:13px;margin:12px 0 0;opacity:.75}
 .bc-foot{margin-top:12px;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+
+/* sponsors: Whole Apple under the sign, Slices beside it, everyone on the "Kept free by" list */
+.presented .who{background:none;border:0;padding:0;color:inherit;cursor:pointer;text-decoration:none}
+.presented .with,.presented .slices{display:block;font-family:var(--hand);font-size:17px;line-height:1.25;opacity:.9;max-width:34ch}
+.presented .slices{font-family:var(--head);font-weight:900;font-size:16px}
+.presented .sp{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+.presented i,.kept i{font-style:normal;opacity:.6}
+.kept{margin:24px auto 0!important;max-width:42ch;font-size:16px;line-height:1.5;color:#F4E2CE}
+.kept a{color:#F4E2CE}
+.kept-by{display:block;font-family:var(--head);font-weight:900;font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.75}
+.kept-name{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+.kept-name.apple{font-family:var(--head);font-weight:900;font-size:18px}
+.kept-name.slice{font-family:var(--head);font-weight:900}
+
+/* up to four takeovers in a week */
+.to-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.takeover.small{padding:16px 10px 12px}
+.takeover.small .name{font-size:24px}
+.takeover.small .kind{font-size:10px;letter-spacing:.14em}
+.takeover.small .offer{font-size:15px}
