@@ -308,7 +308,7 @@
           <button class="tube-btn" type="button" data-ks="postcard">Make a postcard</button>
         </div>
         <div class="ks">
-          <img class="ks-polaroid" src="/img/polaroid/sample.png" alt="A Polaroid selfie made with Little Apple Easton" loading="lazy" width="515" height="640">
+          <img class="ks-polaroid" src="/img/polaroid/sample.png" alt="A Polaroid selfie made with Little Apple Easton" loading="lazy" width="560" height="697">
           <b>Polaroids</b><p>${esc(T("Instafamous! Document your day or night in the Little Apple and share your adventures with your people. After all… it's a great day."))}</p>
           <button class="tube-btn" type="button" data-ks="polaroid">Make a Polaroid</button>
         </div>
