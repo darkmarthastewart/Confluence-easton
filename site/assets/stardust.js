@@ -46,7 +46,16 @@
     ctx = cv.getContext("2d");
     size();
     window.addEventListener("resize", size);
-    window.addEventListener("pointermove", function (e) { if (e.pointerType !== "touch") move(e.clientX, e.clientY, e.target); }, { passive: true });
+    // pointerrawupdate (where there is one) arrives sooner than pointermove, so the glow keeps up with the mouse
+    // (both are listened for; the second report of the same spot is ignored)
+    function onPointer(e) {
+      if (e.pointerType === "touch") return;
+      // where the browser expects the pointer to be by the next frame, so the glow sits under it, not behind it
+      var pr = e.type === "pointermove" && e.getPredictedEvents && e.getPredictedEvents(), q = pr && pr.length ? pr[pr.length - 1] : null;
+      move(e.clientX, e.clientY, e.type === "pointermove" ? e.target : null, q ? q.clientX : null, q ? q.clientY : null);
+    }
+    if ("onpointerrawupdate" in window) window.addEventListener("pointerrawupdate", onPointer, { passive: true });
+    window.addEventListener("pointermove", onPointer, { passive: true });
     window.addEventListener("touchmove", function (e) { var p = e.touches && e.touches[0]; if (p) move(p.clientX, p.clientY, null); }, { passive: true });
     window.addEventListener("touchend", lift, { passive: true });
     document.addEventListener("mouseleave", lift);
@@ -76,11 +85,18 @@
   }
   function lift() { head = null; pts.length = 0; }
 
-  function move(x, y, el) {
-    var t = performance.now(), dk = el ? darkAt(el) : (head ? head.dk : darkAt(null));
+  var lastEl = null, elAt = 0;
+  function move(x, y, el, px, py) {
+    var t = performance.now();
+    // rawupdate events carry no target; look it up now and then (it's the costly part), not on every event
+    if (!el && t - elAt > 60) { el = document.elementFromPoint(x, y); elAt = t; lastEl = el; }
+    else if (!el) el = lastEl;
+    var dk = el ? darkAt(el) : (head ? head.dk : darkAt(null));
     hoverTarget = el && el.closest && el.closest("a,button,[data-act],input,select,label") ? 1 : 0;
-    if (head && Math.hypot(x - head.x, y - head.y) < 1.5) return;
-    head = { x: x, y: y, t: t, dk: dk };
+    if (head && Math.hypot(x - head.x, y - head.y) < 1.5) { if (el) { head.dk = dk; lastEl = el; } return; }
+    // no prediction from the browser: lead by the last movement, about one frame ahead
+    if (px == null && head) { var dt = Math.max(1, t - head.t), lead = Math.min(16, dt) / dt; px = x + (x - head.x) * lead; py = y + (y - head.y) * lead; }
+    head = { x: x, y: y, t: t, dk: dk, px: px == null ? x : px, py: py == null ? y : py };
     pts.push(head);
     kick();
   }
@@ -149,14 +165,18 @@
       // close the last half-segment up to the cursor
       var pa = pts[n - 2], pb = pts[n - 1], P2 = pal(pb.dk), kk = Math.max(0, 1 - (now - pb.t) / TAIL_MS);
       ctx.strokeStyle = rgba(P2.h, 0.8 * kk); ctx.lineWidth = 0.4 + 3.6 * kk;
-      ctx.beginPath(); ctx.moveTo((pa.x + pb.x) / 2, (pa.y + pb.y) / 2); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo((pa.x + pb.x) / 2, (pa.y + pb.y) / 2); ctx.lineTo(pb.x, pb.y);
+      if (now - pb.t < 60) ctx.lineTo(pb.px + (pb.x - pb.px) * ((now - pb.t) / 60), pb.py + (pb.y - pb.py) * ((now - pb.t) / 60));
+      ctx.stroke();
     }
 
     // the glow: tight and concentrated at the cursor, a little bigger over things you can click
     var rest = head ? Math.max(0, 1 - (now - head.t) / REST_MS) : 0;
     if (rest > 0) {
       rest = rest * rest * (3 - 2 * rest);
-      var T = pal(head.dk), x = head.x, y = head.y, grow = 1 + 0.3 * hover;
+      // the glow sits where the pointer is heading; once it stops, it settles on the pointer itself
+      var still = Math.min(1, (now - head.t) / 60), x = head.px + (head.x - head.px) * still, y = head.py + (head.y - head.py) * still;
+      var T = pal(head.dk), grow = 1 + 0.3 * hover;
       ctx.globalCompositeOperation = T.op;
       glowDot(x, y, 16 * grow, T, (head.dk ? 0.42 : 0.34) * T.m * rest, false);
       glowDot(x, y, 6 * grow, T, (head.dk ? 0.95 : 0.8) * rest, true);
