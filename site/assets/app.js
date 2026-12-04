@@ -1053,7 +1053,8 @@
       el.style.setProperty('--cx', (l.left + l.width / 2 - r.left) + 'px');
       el.style.setProperty('--cy', (l.top + l.height / 2 - r.top + el.scrollTop) + 'px');
     };
-    place(); el.querySelector('.wel-logo').addEventListener('load', place);
+    place(); el.querySelector('.wel-logo').addEventListener('load', place, { once: true });
+    ['logo-bite1.png', 'logo-bite2.png'].forEach(f => { const i = new Image(); i.src = '/img/' + f; });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
     window.addEventListener('resize', place);
     if (mode === 'quick') {
@@ -1081,8 +1082,17 @@
       { x: -m * .06, y: h * .16, r: m * .3 },
       { x: w * .38, y: h + m * .05, r: m * .36 },
     ] : []).concat([{ x: w * .55, y: h * .45, r: Math.hypot(w, h) * .62, last: true }]);
+    // first the sign takes the bites (Aerin's bitten-sign art): left, then right on the full welcome
+    const logo = el.querySelector('.wel-logo'), lr = logo && logo.getBoundingClientRect(), er = el.getBoundingClientRect();
+    const signBites = logo ? (full ? [[.11, .27, 'logo-bite1.png'], [.89, .27, 'logo-bite2.png']] : [[.11, .27, 'logo-bite1.png']]) : [];
+    signBites.forEach(([fx, fy, img], i) => setTimeout(() => {
+      if (!el.isConnected) return;
+      logo.src = '/img/' + img;
+      chomp({ x: lr.left - er.left + lr.width * fx, y: lr.top - er.top + lr.height * fy, r: lr.width * .07, sign: true });
+    }, i * 300));
+    const lead = signBites.length ? signBites.length * 300 + (full ? 150 : 120) : 0;
     const gap = full ? 300 : 0, grow = 150, start = performance.now();
-    plan.forEach((b, i) => { b.t = i * gap + (b.last && full ? 120 : 0); });
+    plan.forEach((b, i) => { b.t = lead + i * gap + (b.last && full ? 120 : 0); });
     const ease = t => { t = Math.min(1, Math.max(0, t)); const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
     const bite = (x, y, R) => {
       const s = R * .14, n = Math.max(9, Math.round(2 * Math.PI * R / (s * 1.75)));
@@ -1093,13 +1103,15 @@
     const chomped = new Set();
     const chomp = b => {
       if (navigator.vibrate) try { navigator.vibrate(18); } catch (e) {}
-      el.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${(w / 2 - b.x) / w * 10}px,${(h / 2 - b.y) / h * 10}px)` }, { transform: 'translate(0,0)' }], { duration: 160, easing: 'ease-out' });
+      (b.sign ? el.querySelector('.wel-logo') : el).animate(b.sign
+        ? [{ transform: 'rotate(-2deg)' }, { transform: 'rotate(-4deg) scale(.97)' }, { transform: 'rotate(-2deg)' }]
+        : [{ transform: 'translate(0,0)' }, { transform: `translate(${(w / 2 - b.x) / w * 10}px,${(h / 2 - b.y) / h * 10}px)` }, { transform: 'translate(0,0)' }], { duration: 160, easing: 'ease-out' });
       if (b.last) return;
       const host = el.parentNode, hr = el.getBoundingClientRect(), pr = host.getBoundingClientRect();
       for (let k = 0; k < 14; k++) {
         const c = document.createElement('i'); c.className = 'crumb';
-        const a = Math.atan2(h / 2 - b.y, w / 2 - b.x) + (Math.random() - .5) * 2.2;
-        const x0 = b.x + Math.cos(a) * b.r + (hr.left - pr.left), y0 = b.y + Math.sin(a) * b.r + (hr.top - pr.top);
+        const a = b.sign ? -Math.PI / 2 + (Math.random() - .5) * 2.4 : Math.atan2(h / 2 - b.y, w / 2 - b.x) + (Math.random() - .5) * 2.2;
+        const x0 = b.x + Math.cos(a) * b.r * (b.sign ? .5 : 1) + (hr.left - pr.left), y0 = b.y + Math.sin(a) * b.r * (b.sign ? .5 : 1) + (hr.top - pr.top);
         const sz = 3 + Math.random() * 7; c.style.cssText = `left:${x0}px;top:${y0}px;width:${sz}px;height:${sz * (.6 + Math.random() * .6)}px`;
         if (Math.random() < .35) c.style.background = '#C42020';
         host.appendChild(c);
@@ -1126,7 +1138,7 @@
     el.style.webkitMaskSize = el.style.maskSize = '100% 100%';
     el.style.webkitMaskRepeat = el.style.maskRepeat = 'no-repeat';
     requestAnimationFrame(frame);
-    setTimeout(() => el.remove(), 3000);
+    setTimeout(() => el.remove(), 4000);
   }
   function closeWelcome() {
     try { localStorage.setItem('confluence-welcomed', '1'); } catch (e) {}
