@@ -523,7 +523,7 @@
   // A real photo of an Easton sign goes here (settings.json "heroPhoto"); until then, just the neon script.
   let heroPhoto = null;
   function heroSign() {
-    const script = `<img class="hero-logo" src="/img/logo.png" alt="Little Apple Easton" width="1200" height="422">`;
+    const script = `<img class="hero-logo" src="/img/logo-bite.png" alt="Little Apple Easton" width="1200" height="422">`;
     const ta = TO.artist && TO.artist.art && TO.artist.art.banner ? TO.artist : null;
     if (ta) { const who = artists.find(x => x.id === ta.artist); return `<figure class="hero has-photo"><div class="photo"><img src="${esc(ta.art.banner)}" alt="${esc(ta.art.alt || 'Artwork by ' + (who ? who.name : 'this month\'s artist'))}">
       <figcaption>Takeover by ${esc(who ? who.name : 'this month\'s artist')}</figcaption></div>${script}</figure>`; }
