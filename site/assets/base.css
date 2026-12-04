@@ -171,6 +171,7 @@ html[data-phase="day"] .wordmark-logo{filter:drop-shadow(2px 3px 0 rgba(0,0,0,.3
 .dms-foot{margin:40px auto 8px;max-width:620px;text-align:center;color:#F4E2CE}
 .dms-card{position:relative;background:#F4E2CE;color:#2A1A10;padding:22px 20px 18px;transform:rotate(-1deg);box-shadow:0 10px 22px rgba(0,0,0,.45)}
 .dms-card .hex{width:46px;aspect-ratio:.866;display:grid;place-items:center;margin:0 auto 8px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#C8F07A;color:#1C1A19;font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.06em}
+.dms-art{display:block;width:min(190px,52%);height:auto;margin:-6px auto 10px}
 .dms-like{font-family:var(--head);font-weight:900;font-size:26px;line-height:1.1;margin:0}
 .dms-line{font-family:var(--hand);font-size:19px;line-height:1.3;margin:6px auto 0;max-width:440px}
 .dms-hire{display:inline-block;margin-top:14px;padding:11px 20px;border-radius:999px;background:#1C1A19;color:#C8F07A;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}

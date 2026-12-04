@@ -38,7 +38,7 @@
   const NOW = eastonNow();
   const MAKERS = `<footer class="dms-foot">
   <div class="dms-card">
-    <span class="hex" aria-hidden="true">DMS</span>
+    <img class="dms-art" src="/img/martha-mancha.png" alt="Martha painting, with Mancha holding a paintbrush in her mouth" width="472" height="560" loading="lazy">
     <p class="dms-like">Like this app?</p>
     <p class="dms-line">I make things like this: apps, websites, brands, murals and menus, by hand, in Easton.</p>
     <a class="dms-hire" href="https://www.darkmarthastewart.com/?from=littleapple" target="_blank" rel="noopener">Work with Dark Martha Stewart →</a>
