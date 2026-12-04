@@ -314,6 +314,9 @@
     'Booked up': 'Lleno', 'Slices open.': 'Pedazos libres.', 'All Slices taken. Ask to be next.': 'Todos los Pedazos están tomados. Pide ser el siguiente.',
     'Where does sponsor money go?': '¿A dónde va el dinero de los patrocinadores?',
     'Into keeping Little Apple free: hosting, the live feeds, and the time it takes to keep every listing right. Sponsors never pay for placement in the directory, the map or the guides.': 'A mantener Little Apple gratis: el hosting, los datos en vivo y el tiempo que toma mantener cada anuncio al día. Los patrocinadores nunca pagan por aparecer en el directorio, el mapa o las guías.',
+    'Example: this is how a Small Bite looks at the counter.': 'Ejemplo: así se ve un Small Bite en el mostrador.', 'Offer one': 'Ofrece uno',
+    'Your café here': 'Tu café aquí', 'Your shop here': 'Tu tienda aquí', '10% off your order': '10% de descuento en tu compra', 'Show the app at the counter.': 'Muestra la app en el mostrador.', 'Free gift wrap': 'Envoltura de regalo gratis',
+    'Your Business Here': 'Tu Negocio Aquí', 'Your offer or news, in your words, for a whole week.': 'Tu oferta o noticia, en tus palabras, por toda una semana.',
     'Open first tomorrow': 'Lo primero que abre mañana', 'Opens': 'Abre',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)

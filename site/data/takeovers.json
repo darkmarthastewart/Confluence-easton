@@ -1,5 +1,5 @@
 {
-  "_how": "Prices: a number shows as $N on the booking page; null shows 'Ask about pricing'. vendorEarly gives a lower vendor price until its date. foundingNote shows under the prices while set. Weeks run Monday to Sunday (weekOf is a Monday); up to businessesPerWeek businesses take over the same week. Months are YYYY-MM. A season's headliner (name, when, hours, place, desc, url) shows as the big card under the season sign. An artist entry with a title shows that heading instead of the month's 'artist takeover · Trade'. featuredBusinesses: a business shown next to the featured artist on Today, from its 'from' date until its 'until' date (leave 'until' out to keep it up); 'note' is the line under its name. sponsors: 'Own a slice of the apple', a list of {name, tier, url, place, from, until}. tier 'apple' (one at a time) gets 'Presented by' under the sign to itself; 'slice' (up to prices.sponsorSlices) shares the line under it, or the spot itself while there's no Whole Apple; 'seed' is on the 'Kept free by' list at the foot of Today, with everyone else. An empty list leaves 'your name here?' open. prices.sponsorTiers: monthly price per tier (null shows 'Ask about pricing'). A featured business can carry 'instagram' (their handle) and up to three 'posts' ({img, url, caption}), shown as a carousel; images live in site/img/featured.",
+  "_how": "Prices: a number shows as $N on the booking page; null shows 'Ask about pricing'. vendorEarly gives a lower vendor price until its date. foundingNote shows under the prices while set. Weeks run Monday to Sunday (weekOf is a Monday); up to businessesPerWeek businesses take over the same week. Months are YYYY-MM. A season's headliner (name, when, hours, place, desc, url) shows as the big card under the season sign. An artist entry with a title shows that heading instead of the month's 'artist takeover · Trade'. featuredBusinesses: a business shown next to the featured artist on Today, from its 'from' date until its 'until' date (leave 'until' out to keep it up); 'note' is the line under its name. sponsors: 'Own a slice of the apple', a list of {name, tier, url, place, from, until}. tier 'apple' (one at a time) gets 'Presented by' under the sign to itself; 'slice' (up to prices.sponsorSlices) shares the line under it, or the spot itself while there's no Whole Apple; 'seed' is on the 'Kept free by' list at the foot of Today, with everyone else. An empty list leaves 'your name here?' open. prices.sponsorTiers: monthly price per tier (null shows 'Ask about pricing'). A featured business can carry 'instagram' (their handle) and up to three 'posts' ({img, url, caption}), shown as a carousel; images live in site/img/featured. exampleTakeover ({name, headline, offer}): a sample card shown with an Example tag while no business has the week; it links to the takeovers page.",
   "prices": {
     "businessWeek": 75,
     "vendorSpot": 99,
@@ -92,5 +92,10 @@
     }
   ],
   "businessesPerWeek": 4,
-  "sponsors": []
+  "sponsors": [],
+  "exampleTakeover": {
+    "name": "Your Business Here",
+    "headline": "This week's takeover",
+    "offer": "Your offer or news, in your words, for a whole week."
+  }
 }

@@ -1,4 +1,27 @@
 {
-  "_how": "Small Bites: little deals for people who show the app at the counter. Each bite: id (short, lowercase, unique), place (the id of a place in places.json), offer (the big line, e.g. '10% off your order'), details (optional, one short sentence), fine (optional fine print), days (optional, e.g. [\"mon\",\"tue\",\"wed\",\"thu\",\"fri\"]; leave out for every day), from / to (optional times like \"14:00\" and \"17:00\"; leave out for all day), start / end (optional dates YYYY-MM-DD; leave out to run until removed), limit ('day' = once a day per phone, the default; 'once' = one time per phone; 'none' = no limit).",
-  "bites": []
+  "_how": "Small Bites: little deals for people who show the app at the counter. Each bite: id (short, lowercase, unique), place (the id of a place in places.json), offer (the big line, e.g. '10% off your order'), details (optional, one short sentence), fine (optional fine print), days (optional, e.g. [\"mon\",\"tue\",\"wed\",\"thu\",\"fri\"]; leave out for every day), from / to (optional times like \"14:00\" and \"17:00\"; leave out for all day), start / end (optional dates YYYY-MM-DD; leave out to run until removed), limit ('day' = once a day per phone, the default; 'once' = one time per phone; 'none' = no limit). Examples: an entry with \"example\": true and a made-up \"name\" (no place) shows with an Example tag while there are fewer than two real bites; its coupon is a sample and isn't counted.",
+  "bites": [
+    {
+      "id": "example-cafe",
+      "example": true,
+      "name": "Your café here",
+      "offer": "10% off your order",
+      "details": "Show the app at the counter."
+    },
+    {
+      "id": "example-shop",
+      "example": true,
+      "name": "Your shop here",
+      "offer": "Free gift wrap",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "from": "14:00",
+      "to": "18:00"
+    }
+  ]
 }

@@ -712,18 +712,20 @@
     if (b.start && NOW.ymd < b.start) return T('Starts') + ' ' + esc(dayLabel(b.start).replace(/ · .*/, '')) + hours;
     return biteDays(b) + hours;
   }
-  const bitesFor = id => bites.filter(b => b.place === id);
+  const bitesFor = id => bites.filter(b => b.place === id && !b.example);
+  const biteName = b => (P[b.place] && !b.example ? P[b.place].name : b.name) || '';
   const biteRank = b => { const t = biteToday(b); return t ? (t.now ? 0 : 1) : 2; };
   function biteTicket(b, withName = true) {
-    const p = P[b.place], t = biteToday(b);
+    const t = biteToday(b);
     return `<button class="bite-ticket${t && t.now ? '' : ' later'}" type="button" data-bite="${esc(b.id)}">
-      ${withName ? `<span class="bt-name">${esc(p.name)}</span>` : ''}
+      ${withName ? `<span class="bt-name">${esc(biteName(b))}${b.example ? ' <span class="example">Example</span>' : ''}</span>` : ''}
       <span class="bt-offer">${esc(b.offer)}</span>
       <span class="bt-when">${biteWhen(b)}</span>
       <span class="bt-use">${esc(T(t && t.now ? 'Tap at the counter' : 'See the details'))} →</span></button>`;
   }
   function bitesBlock() {
-    const list = bites.slice().sort((a, b) => biteRank(a) - biteRank(b)).slice(0, 4);
+    const real = bites.filter(b => !b.example).sort((a, b) => biteRank(a) - biteRank(b));
+    const list = real.concat(real.length < 2 ? bites.filter(b => b.example) : []).slice(0, 4);
     const head = `<div class="sec">${esc(T('Small Bites'))}</div><p class="bites-sub">${esc(T('Show the app at the counter, get a little something.'))}</p>`;
     if (!list.length) return head + `<a class="bite-ticket empty" href="/join/#business"><span class="bt-offer">${esc(T('Coming soon'))}</span><span class="bt-when">${esc(T('Little deals from downtown, just for showing the app.'))}</span>
       <span class="bt-use">${esc(T('Own a business? Offer a Small Bite'))} →</span></a>`;
@@ -736,12 +738,12 @@
   const usedMap = () => { try { return JSON.parse(localStorage.getItem(usedKey) || '{}'); } catch (e) { return {}; } };
   function biteCoupon(id) {
     const b = bites.find(x => x.id === id); if (!b) return;
-    const p = P[b.place], t = biteToday(b), used = usedMap()[b.id], limit = b.limit || 'day';
+    const t = biteToday(b), used = b.example ? null : usedMap()[b.id], limit = b.limit || 'day', name = biteName(b);
     const usedAgo = used ? Date.now() - used.at : Infinity;
     // re-opening within 30 minutes still shows it (people get asked twice); after that the limit applies
     const spent = used && usedAgo > 30 * 60e3 && (limit === 'once' || (limit === 'day' && used.day === NOW.ymd));
     const live = t && t.now && !spent;
-    if (live && !(used && usedAgo <= 30 * 60e3)) {
+    if (live && !b.example && !(used && usedAgo <= 30 * 60e3)) {
       const m = usedMap(); m[b.id] = { day: NOW.ymd, at: Date.now() };
       try { localStorage.setItem(usedKey, JSON.stringify(m)); } catch (e) {}
       track({ k: 'bite', id: b.id });
@@ -750,12 +752,13 @@
       : !t ? biteWhen(b) : !t.now ? T('Good from') + ' ' + fmt(t.from) + ' ' + T('today') : '';
     closeSheet();
     const root = document.createElement('div'); root.id = 'biteroot'; root.className = 'bite-coupon' + (live ? ' live' : ' idle');
-    root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T('Small Bite') + ': ' + p.name);
+    root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T('Small Bite') + ': ' + name);
     root.innerHTML = `<button class="sheet-close" type="button" id="biteclose" aria-label="Close">×</button>
       <div class="bc-card">
         <img class="bc-logo" src="/img/logo-bite.png" alt="Little Apple Easton" width="1200" height="422">
+        ${b.example ? `<div class="bc-example">${esc(T('Example: this is how a Small Bite looks at the counter.'))} <a href="/join/#business">${esc(T('Offer one'))} →</a></div>` : ''}
         <div class="bc-kicker">${esc(T('Small Bite'))}</div>
-        <div class="bc-name">${esc(p.name)}</div>
+        <div class="bc-name">${esc(name)}</div>
         <div class="bc-offer">${esc(b.offer)}</div>
         ${b.details ? `<p class="bc-details">${esc(b.details)}</p>` : ''}
         ${live ? `<div class="bc-live"><span class="bc-watch" aria-hidden="true"><img src="/img/hero-watch.png" alt=""><svg viewBox="-100 -100 200 200"><g class="bh"><path d="M0 12 L-5 0 L0 -50 L5 0 Z"/></g><g class="bm"><path d="M0 14 L-3.4 0 L0 -78 L3.4 0 Z"/></g><g class="bs"><path d="M0 18 L-1.4 0 L0 -84 L1.4 0 Z"/></g><circle r="7"/></svg></span>
@@ -778,7 +781,11 @@
   function closeBite() { clearInterval(biteTimer); const r = $('#biteroot'); if (r) r.remove(); }
 
   function businessBlock() {
-    const list = TO.businesses; if (!list.length) return '';
+    const list = TO.businesses, ex = TO.data && TO.data.exampleTakeover;
+    if (!list.length) return ex && ex.name ? `<div class="sec">This week's takeover ${takeoverTag}</div>
+      <a class="takeover enamel" href="/takeovers/">${rivets}<span class="name glow-lime">${wear(ex.name)}</span>
+        <span class="kind">${esc(ex.headline || '')}</span>${ex.offer ? `<span class="offer">${esc(ex.offer)}</span>` : ''}
+        <span class="foot"><span class="example">Example</span></span></a>` : '';
     if (list.length > 1) return `<div class="sec">${esc(T("This week's takeovers"))} ${takeoverTag}</div><div class="to-grid">${list.map(b => {
       const p = P[b.place], o = openState(p);
       return `<button class="takeover enamel small" type="button" data-place="${esc(p.id)}"><span class="name glow-lime">${wear(p.name)}</span>
@@ -1354,7 +1361,7 @@
     heroPhoto = settings.heroPhoto && settings.heroPhoto.src ? settings.heroPhoto : null;
     const keep = x => settings.showExamples || !x.example;
     places = pl.filter(keep); P = Object.fromEntries(places.map(p => [p.id, p]));
-    bites = mergeById((biteData && biteData.bites) || [], pub && pub.bites).filter(keep).filter(b => b.id && b.offer && P[b.place] && !(b.end && b.end < NOW.ymd));
+    bites = mergeById((biteData && biteData.bites) || [], pub && pub.bites).filter(keep).filter(b => b.id && b.offer && (b.example ? b.name : P[b.place]) && !(b.end && b.end < NOW.ymd));
     events = ev.filter(keep).filter(e => !e.place || P[e.place]);
     if (feed && Array.isArray(feed.events)) {
       const have = new Set(events.map(e => (e.title + '|' + (e.date || '')).toLowerCase()));
