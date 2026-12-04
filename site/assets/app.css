@@ -789,3 +789,7 @@ a.sec-pill.wide{display:block;margin:-4px 0 12px}
 .tour-offer p{margin:4px 0 10px}
 .tour-offer-btns{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .tour-offer-btns .tube-btn{min-height:40px;padding:0 18px;font-size:12px}
+/* a bigger megaphone */
+.hs-mega{width:92px;left:-4px;top:calc(100% - 8px)}
+@media (min-width:600px){.hs-mega{width:150px;left:0;top:calc(100% - 64px)}}
+@media (min-width:1000px){.hs-mega{width:240px;left:3%;top:-1%}}
