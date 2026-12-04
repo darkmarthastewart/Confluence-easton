@@ -765,3 +765,27 @@ a.sec-pill.wide{display:block;margin:-4px 0 12px}
 .radio-row{margin-block:-4px 16px}
 @media (max-width:599px){.slice-anchor .slice-btn{top:58px}.radio-row{margin-top:40px}}
 #screen .tb .bite-ticket .bt-use{letter-spacing:.06em}
+/* the tour: a dimmed screen, a steady gold spotlight, and a paper card */
+.tour{position:fixed;inset:0;z-index:3000}
+.tour-spot{position:fixed;border-radius:14px;box-shadow:0 0 0 2px #F6D86B,0 0 18px 2px rgba(246,216,107,.45),0 0 0 200vmax rgba(12,6,4,.74);pointer-events:none;transition:left .4s ease,top .4s ease,width .4s ease,height .4s ease}
+.tour.center .tour-spot{box-shadow:0 0 0 200vmax rgba(12,6,4,.8)}
+.tour.calm .tour-spot,.tour.calm .tour-card{transition:none}
+.tour-card{position:fixed;padding:18px 18px 14px;color:#2A1A10;box-shadow:0 14px 30px rgba(0,0,0,.6);transition:top .4s ease,left .4s ease;outline:none}
+.tour.center .tour-card{left:50%!important;top:50%!important;transform:translate(-50%,-50%) rotate(-1deg);width:min(calc(100vw - 32px),420px);text-align:center;padding:26px 22px 18px}
+.tour-count{font-family:var(--head);font-weight:900;font-size:10px;letter-spacing:.24em;color:#7A5A44}
+.tour-title{font-family:var(--head);font-weight:900;font-size:24px;line-height:1.1;margin:4px 0 6px;color:#941818}
+.tour.center .tour-title{font-size:30px}
+.tour-text{font-family:var(--hand);font-size:19px;line-height:1.35;margin:0 0 14px}
+.tour-btns{display:flex;align-items:center;gap:10px}
+.tour.center .tour-btns{justify-content:center}
+.tour-btns .tube-btn{min-height:42px;padding:0 20px;font-size:13px}
+.tour-skip,.tour-back{background:none;border:0;padding:6px 4px;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7A5A44;cursor:pointer}
+.tour-back{margin-left:auto;color:#941818}
+.tour.center .tour-back{margin-left:0}
+.tour-dots{display:flex;gap:4px;flex:1;justify-content:center}
+.tour-dots i{width:6px;height:6px;border-radius:50%;background:rgba(42,26,16,.22)}
+.tour-dots i.on{background:#941818}
+.tour.center .tour-dots{display:none}
+.tour-offer p{margin:4px 0 10px}
+.tour-offer-btns{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tour-offer-btns .tube-btn{min-height:40px;padding:0 18px;font-size:12px}

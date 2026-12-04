@@ -945,7 +945,7 @@
     </div>
     </div>
     <div class="tb-wide">${keepsakesBlock()}</div>
-    <div class="today-foot">${keptFree()}<p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a></p></div>
+    <div class="today-foot">${keptFree()}<p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#tour">${esc(T('New here? Take the tour'))}</a></p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a></p></div>
     ${MAKERS}`;
   }
 
@@ -1239,9 +1239,108 @@
     }, logo ? 1400 : 0);
   }
   function closeWelcome() {
-    try { localStorage.setItem('confluence-welcomed', '1'); } catch (e) {}
+    let first = false; try { first = localStorage.getItem('confluence-welcomed') !== '1'; localStorage.setItem('confluence-welcomed', '1'); } catch (e) {}
+    if (first) setTimeout(() => offerTour(), 2600);
     leaveWelcome();
     if (location.hash === '#welcome') history.replaceState(null, '', '#today');
+  }
+
+
+  /* ---------- the tour: a slow walk around the app for newcomers ----------
+     A dimmed screen with a spotlight on one thing at a time and a paper card that says what it is. No flashing:
+     the spotlight glides between stops (or jumps, with reduced motion). Offered once after the first welcome,
+     and anyone can take it again from the foot of Today or at #tour. */
+  const TOUR_KEY = 'littleapple-tour';
+  const TOUR = [
+    { title: 'Welcome to Little Apple', text: "Here's a quick look around. It takes about 30 seconds." },
+    { el: '#screen .board', title: "What's on", text: "Today's events at a glance. Tap one for the time, the place and directions." },
+    { el: '#screen .radio-btn', title: 'Turn on the radio', text: 'WJRH 104.9, live from Lafayette College. It keeps playing while you look around.' },
+    { el: '#screen .tb:has(.to-head)', title: "This week's takeovers", text: 'Local businesses in the spotlight this week. Tap a card to see who they are.' },
+    { el: '#screen .bites', title: 'Small Bites', text: 'Little deals for showing the app at the counter. Open one when you get there.' },
+    { el: '#screen .keepsakes', title: 'Send Easton home', text: 'Make a postcard of your plans or a Polaroid of your day, and share it.' },
+    { el: '#tabs', title: 'Find your way', text: 'Events has the whole calendar. Map shows what is near you. Town lists shops, food and services. Day/Night has ready-made plans.' },
+    { el: '#planbtn', title: 'My Plan', text: 'Save events with the + and they wait for you here.' },
+    { el: '.appbar [data-lang-slot]', title: 'En español', text: 'Tap ES to read the app in Spanish.' },
+    { title: "That's the tour", text: 'Go find the good stuff.', last: true },
+  ];
+  let tourAt = 0, tourSteps = [];
+  const tq = sel => { try { return document.querySelector(sel); } catch (e) { return null; } };   // :has() is new; older browsers just skip that stop
+  function tourSeen(v) { try { if (v) localStorage.setItem(TOUR_KEY, v); return localStorage.getItem(TOUR_KEY); } catch (e) { return 'x'; } }
+  // after the first welcome: a small card asking if they'd like the tour
+  function offerTour(tries = 0) {
+    if ($('#welcome') && tries < 8) return setTimeout(() => offerTour(tries + 1), 700);
+    if (tourSeen() || $('#welcome') || $('#scrim') || $('#tour') || $('#touroffer') || S.tab !== 'today') return;
+    const el = document.createElement('aside');
+    el.className = 'a2hs tour-offer enamel'; el.id = 'touroffer'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T('New here?'));
+    el.innerHTML = `<button class="a2hs-x" type="button" id="touroffer-x" aria-label="${esc(T('No thanks'))}">×</button>
+      <img src="/img/martha-mancha.png" alt="" width="52" height="62" style="border-radius:0;object-fit:contain">
+      <div><b>${esc(T('New here?'))}</b><p>${esc(T('Let us show you around. It takes about 30 seconds.'))}</p>
+        <div class="tour-offer-btns"><button class="tube-btn" type="button" id="touroffer-go">${esc(T('Show me around'))}</button><button class="tour-skip" type="button" id="touroffer-no">${esc(T('No thanks'))}</button></div></div>`;
+    document.querySelector('.app').appendChild(el);
+    const done = v => { tourSeen(v); el.remove(); };
+    el.querySelector('#touroffer-x').onclick = el.querySelector('#touroffer-no').onclick = () => done('no');
+    el.querySelector('#touroffer-go').onclick = () => { el.remove(); startTour(); };
+  }
+  function startTour() {
+    $('#touroffer') && $('#touroffer').remove();
+    if (S.tab !== 'today') { go('today'); return setTimeout(startTour, 450); }
+    tourSteps = TOUR.filter(st => !st.el || tq(st.el));
+    tourAt = 0;
+    let el = $('#tour');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'tour'; el.className = 'tour' + (calm() ? ' calm' : '');
+      el.innerHTML = `<div class="tour-spot" aria-hidden="true"></div><div class="tour-card enamel" role="dialog" aria-modal="true" aria-labelledby="tour-title" tabindex="-1">
+        <div class="tour-count" id="tour-count"></div><h2 class="tour-title" id="tour-title"></h2><p class="tour-text" id="tour-text" aria-live="polite"></p>
+        <div class="tour-btns"><button class="tour-skip" type="button" id="tour-skip">${esc(T('Skip'))}</button><span class="tour-dots" id="tour-dots" aria-hidden="true"></span>
+        <button class="tour-back" type="button" id="tour-back">${esc(T('Back'))}</button><button class="tube-btn" type="button" id="tour-next"></button></div></div>`;
+      document.body.appendChild(el);
+      el.querySelector('#tour-skip').onclick = () => endTour();
+      el.querySelector('#tour-back').onclick = () => tourGo(tourAt - 1);
+      el.querySelector('#tour-next').onclick = () => tourAt >= tourSteps.length - 1 ? endTour() : tourGo(tourAt + 1);
+      el.addEventListener('click', e => { if (e.target === el || e.target.classList.contains('tour-spot')) e.stopPropagation(); });
+      window.addEventListener('resize', tourPlace);
+      document.addEventListener('scroll', tourPlace, { capture: true, passive: true });
+    }
+    tourGo(0);
+  }
+  function tourGo(i) {
+    if (i < 0 || i >= tourSteps.length) return;
+    tourAt = i; const st = tourSteps[i], el = $('#tour');
+    el.querySelector('#tour-title').textContent = T(st.title);
+    el.querySelector('#tour-text').textContent = T(st.text);
+    el.querySelector('#tour-count').textContent = `${i + 1} / ${tourSteps.length}`;
+    el.querySelector('#tour-dots').innerHTML = tourSteps.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
+    el.querySelector('#tour-back').hidden = i === 0;
+    el.querySelector('#tour-skip').hidden = !!st.last;
+    el.querySelector('#tour-next').textContent = T(st.last ? "Let's go" : i === 0 ? 'Start' : 'Next');
+    const t = st.el && tq(st.el);
+    if (t && $('#screen').contains(t)) t.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
+    tourPlace(); setTimeout(tourPlace, 420); setTimeout(tourPlace, 900);
+    el.querySelector('#tour-next').focus({ preventScroll: true });
+  }
+  function tourPlace() {
+    const el = $('#tour'); if (!el) return;
+    const st = tourSteps[tourAt], spot = el.querySelector('.tour-spot'), card = el.querySelector('.tour-card');
+    const t = st && st.el && tq(st.el);
+    const W = innerWidth, H = innerHeight, pad = 8;
+    if (!t) { spot.style.cssText = `left:${W / 2}px;top:${H / 2}px;width:0;height:0`; el.classList.add('center'); card.style.cssText = ''; return; }
+    el.classList.remove('center');
+    const r = t.getBoundingClientRect();
+    const x = Math.max(4, r.left - pad), y = Math.max(4, r.top - pad), w = Math.min(W - 8, r.right + pad) - x, h = Math.min(H - 8, r.bottom + pad) - y;
+    spot.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+    // the card goes below the spotlight if there's room, otherwise above, otherwise over the bottom of the screen
+    const ch = card.offsetHeight, cw = Math.min(W - 32, 420), gap = 14;
+    let top = y + h + gap;
+    if (top + ch > H - 12) top = y - gap - ch;
+    if (top < 12) top = H - ch - 16;
+    const left = Math.min(Math.max(16, x + w / 2 - cw / 2), W - cw - 16);
+    card.style.cssText = `left:${left}px;top:${top}px;width:${cw}px`;
+  }
+  function endTour() {
+    tourSeen('done');
+    const el = $('#tour'); if (!el) return;
+    window.removeEventListener('resize', tourPlace); document.removeEventListener('scroll', tourPlace, { capture: true });
+    el.remove(); $('#screen').scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
   }
 
   /* ---------- render & routing ---------- */
@@ -1273,6 +1372,7 @@
   function fromHash() {
     const h = location.hash.slice(1);
     if (h === 'welcome') { if (!$('#welcome')) welcome('full'); return; }
+    if (h === 'tour') { history.replaceState(null, '', '#today'); go('today'); return setTimeout(startTour, 450); }
     if (h === 'pick') return go('map', { pick: true, route: null, sel: null });
     if (h === 'directory-creatives') return go('directory', { seg: 'creatives', q: '' });
     if (h === 'directory-artists') return go('directory', { seg: 'creatives', q: '' });
@@ -1328,7 +1428,7 @@
     if (t.id === 'pc-again' && polaroidFor) return pickPhoto(polaroidFor);
     if (t.id === 'pc-frame' && polaroidFor && polaroidPhoto) { frameIndex++; return polaroidSheet(polaroidFor, polaroidPhoto, true); }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#biteroot')) closeBite(); else if ($('#welcome')) closeWelcome(); else closeSheet(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#tour')) endTour(); else if ($('#biteroot')) closeBite(); else if ($('#welcome')) closeWelcome(); else closeSheet(); } });
   document.addEventListener('input', e => {
     if (e.target.id !== 'dirsearch') return;
     S.q = e.target.value; const pos = e.target.selectionStart; render(true);
