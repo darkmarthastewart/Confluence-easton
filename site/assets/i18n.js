@@ -419,6 +419,8 @@
     "The good stuff is headed your way.": "Lo bueno viene en camino.",
     "You’re somebody’s favorite regular.": "Eres el cliente favorito de alguien.",
     'COMMENTS · SUGGESTIONS': 'COMENTARIOS · SUGERENCIAS', 'COMMENTS': 'COMENTARIOS',
+    'Your email or phone': 'Tu correo o teléfono', 'so management can reach you': 'para que la gerencia te contacte',
+    'Every card goes to management: Martha, who made this app. She reads them all.': 'Cada tarjeta va a la gerencia: Martha, quien hizo esta app. Las lee todas.',
     'Open first tomorrow': 'Lo primero que abre mañana', 'Opens': 'Abre',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)

@@ -76,6 +76,7 @@ details summary{cursor:pointer;font-family:var(--head);font-weight:900;font-size
         <table id="t-polaroid" style="margin-top:14px"><thead><tr><th>Polaroids made at</th><th>Made</th></tr></thead><tbody></tbody></table>
         <table id="t-bite" style="margin-top:14px"><thead><tr><th>Small Bites used</th><th>Used</th></tr></thead><tbody></tbody></table>
         <table id="t-stop" style="margin-top:14px"><thead><tr><th>Businesses added to plans</th><th>Added</th></tr></thead><tbody></tbody></table>
+        <table id="t-card" style="margin-top:14px"><thead><tr><th>Comment cards, by apples</th><th>Cards</th></tr></thead><tbody></tbody></table>
         <table id="t-sponsor" style="margin-top:14px"><thead><tr><th>Sponsor spot</th><th>Taps</th></tr></thead><tbody></tbody></table></div>
     </div>
   </div>
@@ -134,6 +135,7 @@ details summary{cursor:pointer;font-family:var(--head);font-weight:900;font-size
     fill('#t-postcard', s.top.postcard || [], id => id === 'plan' ? 'From My plan' : 'Guide: ' + id.replace(/-/g, ' '));
     fill('#t-bite', s.top.bite || [], id => id);
     fill('#t-stop', s.top.stop || [], id => names.place[id] || id);
+    fill('#t-card', s.top.card || [], id => id === 'none' ? 'No rating' : '🍎'.repeat(+id) + ' ' + id + ' / 5');
     fill('#t-sponsor', s.top.sponsor, id => id === 'open-spot' ? '"Your name here?" (open spot)' : (names.place[id] || id));
     const scr = Object.entries(s.screens).sort((a, b) => b[1] - a[1]).map(([id, v]) => ({ id, n: v }));
     fill('#t-screens', scr, id => SCREEN_NAMES[id] || id);

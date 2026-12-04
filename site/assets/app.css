@@ -896,3 +896,9 @@ a.sec-pill.wide{display:block;margin:-4px 0 12px}
 @media (min-width:760px){.cb-teaser{padding:16px 22px}.cb-say b{font-size:22px}}
 @media (prefers-reduced-motion:reduce){.cb-card{transition:opacity .15s}.cb-card.drop{transform:none}.cb-box.fed,.cb-coin,.cb-done.on{animation:none}}
 @keyframes cb-rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.cb-contact input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:0 2px;height:32px;border:0;border-bottom:2px solid #8FA0C8;background:transparent;outline:none;
+  font-family:var(--hand);font-size:22px;color:#1B3FB0}
+.cb-contact input:focus{border-bottom-color:#1B3FB0}
+.cb-yn input{-webkit-appearance:none;appearance:none;flex:none;width:20px;height:20px;border:2px solid #2A1A10;border-radius:50%;background:#FFFDF6;cursor:pointer}
+.cb-yn input:checked{background:radial-gradient(circle,#C42020 0 5px,#FFFDF6 6px)}
+.cb-yn input:focus-visible{outline:2px solid #1B3FB0;outline-offset:2px}

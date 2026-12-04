@@ -335,10 +335,21 @@
         </div>
       </section>`;
   }
-  /* ---------- the comment box: fill out a comment card, drop it in, and it's "headed to management" (nowhere: nothing is
-     sent or kept, the words never leave the phone). You get a brass token for your trouble, and a little love from Easton.
-     Only a count of tokens is kept, on this device. ---------- */
+  /* ---------- the comment box: fill out a comment card, drop it in, and it really is headed to management: it's sent as
+     a Netlify form ("comment"), saved for /admin/ and emailed along with the other forms. You get a brass token for your
+     trouble, and a little love from Easton. A card that can't be sent (no signal) waits on the phone and goes next time.
+     ---------- */
   const CB_KEY = 'littleapple-tokens';
+  const CB_OUT = 'littleapple-outbox';
+  const outbox = () => { try { return JSON.parse(localStorage.getItem(CB_OUT) || '[]'); } catch (e) { return []; } };
+  const sendCard = card => fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ 'form-name': 'comment', 'bot-field': '', ...card }).toString() }).then(r => { if (!r.ok) throw new Error(r.status); });
+  function flushOutbox() {
+    const q = outbox(); if (!q.length || !navigator.onLine) return;
+    try { localStorage.setItem(CB_OUT, '[]'); } catch (e) {}
+    q.forEach(c => sendCard(c).catch(() => { const r = outbox(); r.push(c); try { localStorage.setItem(CB_OUT, JSON.stringify(r.slice(-20))); } catch (e) {} }));
+  }
+  setTimeout(flushOutbox, 4000);
   const tokenCount = () => { try { return +localStorage.getItem(CB_KEY) || 0; } catch (e) { return 0; } };
   const LOVES = ['Easton loves you.', 'Centre Square saved you a spot.', 'You make downtown better just by showing up.',
     'Both rivers agree: you’re the best part of the confluence.', 'You belong here.', 'The Little Apple is better with you in it.',
@@ -372,7 +383,7 @@
   }
   function closeCommentBox() { const r = $('#cbroot'); if (r) r.remove(); }
   function commentBox() {
-    closeSheet(); closeCommentBox();
+    closeSheet(); closeCommentBox(); flushOutbox();
     let rate = 0;
     const root = document.createElement('div'); root.id = 'cbroot'; root.className = 'cbox';
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T('Comment box'));
@@ -384,8 +395,9 @@
           <textarea id="cbtxt" rows="4" maxlength="600" placeholder="${esc(T('more benches. the tacos. that one great dog on Northampton St.'))}"></textarea>
           <div class="cb-q">${esc(T('Would you like a manager to contact you?'))}</div>
           <div class="cb-yn"><label><input type="radio" name="cbyn" value="y"> ${esc(T('Yes'))}</label><label><input type="radio" name="cbyn" value="n"> ${esc(T('No'))}</label><label><input type="radio" name="cbyn" value="w" checked> ${esc(T('I’ll wait by the phone'))}</label></div>
+          <div class="cb-contact" id="cbcontact" hidden><label class="cb-q" for="cbreach">${esc(T('Your email or phone'))}</label><input id="cbreach" type="text" maxlength="120" autocomplete="email" placeholder="${esc(T('so management can reach you'))}"></div>
           <button type="submit" class="cb-drop">${esc(T('Drop it in the box'))} ↓</button>
-          <p class="cb-fine">${esc(T('Management is a very busy pigeon. Nothing you write leaves your phone.'))}</p>
+          <p class="cb-fine">${esc(T('Every card goes to management: Martha, who made this app. She reads them all.'))}</p>
         </form>`;
     root.innerHTML = `<button class="sheet-close" type="button" id="cbclose" aria-label="Close">×</button>
       <div class="cb-stage">${fresh()}
@@ -395,11 +407,17 @@
     document.querySelector('.app').appendChild(root);
     const wire = () => {
       rate = 0;
+      root.querySelectorAll('[name="cbyn"]').forEach(r => r.onchange = () => { const y = root.querySelector('[name="cbyn"]:checked').value === 'y'; $('#cbcontact').hidden = !y; if (y) $('#cbreach').focus(); });
       root.querySelectorAll('[data-cbrate]').forEach(b => b.onclick = () => { rate = +b.dataset.cbrate; root.querySelectorAll('[data-cbrate]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.cbrate <= rate))); });
       $('#cbcard').onsubmit = ev => {
         ev.preventDefault();
         const txt = $('#cbtxt');
         if (!txt.value.trim() && !rate) { txt.placeholder = T('Write something first. Even just “nice.”'); txt.focus(); return; }
+        const yn = (root.querySelector('[name="cbyn"]:checked') || {}).value || 'w';
+        const card = { rating: rate ? rate + ' / 5' : '', comment: txt.value.trim().slice(0, 600), contact_me: { y: 'Yes', n: 'No', w: 'I’ll wait by the phone' }[yn],
+          contact: yn === 'y' ? $('#cbreach').value.trim().slice(0, 120) : '', lang: window.I18N && I18N.lang === 'es' ? 'es' : 'en', card_no: String(tokenCount() + 1) };
+        sendCard(card).catch(() => { const q = outbox(); q.push(card); try { localStorage.setItem(CB_OUT, JSON.stringify(q.slice(-20))); } catch (e) {} });
+        track({ k: 'card', id: rate ? String(rate) : 'none' });
         txt.blur(); $('#cbcard').classList.add('drop'); root.querySelector('.cb-box').classList.add('fed');
         setTimeout(() => {
           txt.value = '';   // gone, really
