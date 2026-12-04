@@ -610,7 +610,7 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
   .rb-txt b{display:block;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.1em;line-height:1.1}
   .rb-txt small{display:block;font-family:var(--hand);font-size:13px;line-height:1.1;opacity:.85}
 }
-@media (min-width:1000px){.radio-btn{left:calc(7% + 150px);top:118px}}
+@media (min-width:1000px){.radio-btn{left:calc(7% + 6px);top:calc(100% - 52px)}}
 @keyframes rbbar{0%,100%{height:4px}50%{height:12px}}
 
 /* Name This App winner: the featured-artist card, with the Tomatillo badge stuck on the corner */
@@ -620,3 +620,6 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
 .artist.enamel.feature.winner{padding-bottom:40px}
 .winner-badge{bottom:-22px;right:-10px}
 html[data-season="christmas"] .winner-sec{margin-top:62px}
+/* bigger Little Apple sign on iPad and computer */
+@media (min-width:760px){.hero-logo{width:min(78%,580px)}}
+@media (min-width:1000px){.hero-logo{width:min(62%,640px)}}
