@@ -1243,6 +1243,14 @@
     } catch (e) {}
     try { navigator.sendBeacon('/api/hit', new Blob([JSON.stringify(data)], { type: 'text/plain' })); } catch (e) {}
   }
+  // printed QR codes (window signs, cards) open the app with ?from=where; count the scan once, then tidy the address
+  try {
+    const from = new URLSearchParams(location.search).get('from');
+    if (from && /^[a-z0-9-]{1,40}$/i.test(from) && from !== 'littleapple') {
+      track({ k: 'scan', id: from.toLowerCase() });
+      const u = new URL(location.href); u.searchParams.delete('from'); history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    }
+  } catch (e) {}
   let trackedTab = null;
   function sheet(html) {
     if (++sheetsOpened === 3) setTimeout(homeScreenTip, 1500);

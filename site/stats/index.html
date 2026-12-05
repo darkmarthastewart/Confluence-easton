@@ -72,6 +72,7 @@ details summary{cursor:pointer;font-family:var(--head);font-weight:900;font-size
       <div><table id="t-artist"><thead><tr><th>Creatives</th><th>Opens</th></tr></thead><tbody></tbody></table></div>
       <div><table id="t-screens"><thead><tr><th>Screens</th><th>Views</th></tr></thead><tbody></tbody></table>
         <table id="t-out" style="margin-top:14px"><thead><tr><th>Links tapped out to</th><th>Taps</th></tr></thead><tbody></tbody></table>
+        <table id="t-scan" style="margin-top:14px"><thead><tr><th>QR code scans from</th><th>Scans</th></tr></thead><tbody></tbody></table>
         <table id="t-postcard" style="margin-top:14px"><thead><tr><th>Postcards made</th><th>Made</th></tr></thead><tbody></tbody></table>
         <table id="t-polaroid" style="margin-top:14px"><thead><tr><th>Polaroids made at</th><th>Made</th></tr></thead><tbody></tbody></table>
         <table id="t-bite" style="margin-top:14px"><thead><tr><th>Small Bites used</th><th>Used</th></tr></thead><tbody></tbody></table>
@@ -132,6 +133,7 @@ details summary{cursor:pointer;font-family:var(--head);font-weight:900;font-size
     fill('#t-artist', s.top.artist, id => names.artist[id] || id);
     fill('#t-out', s.top.out, id => id);
     fill('#t-polaroid', s.top.polaroid || [], id => names.event[id] || names.place[id] || id);
+    fill('#t-scan', s.top.scan || [], id => ({ window: 'Window signs' })[id] || id.replace(/-/g, ' '));
     fill('#t-postcard', s.top.postcard || [], id => id === 'plan' ? 'From My plan' : 'Guide: ' + id.replace(/-/g, ' '));
     fill('#t-bite', s.top.bite || [], id => id);
     fill('#t-stop', s.top.stop || [], id => names.place[id] || id);
