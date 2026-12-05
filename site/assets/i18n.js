@@ -421,6 +421,7 @@
     'COMMENTS · SUGGESTIONS': 'COMENTARIOS · SUGERENCIAS', 'COMMENTS': 'COMENTARIOS',
     'Your email or phone': 'Tu correo o teléfono', 'so management can reach you': 'para que la gerencia te contacte',
     'Every card goes to management: Martha, who made this app. She reads them all.': 'Cada tarjeta va a la gerencia: Martha, quien hizo esta app. Las lee todas.',
+    '· one time': '· una sola vez', 'one time': 'una sola vez', 'Consider a one-time $25 donation to keep this app free and available to Easton + friends.': 'Considera una donación única de $25 para que esta app siga gratis y disponible para Easton y amigos.',
     'Open first tomorrow': 'Lo primero que abre mañana', 'Opens': 'Abre',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)

@@ -145,6 +145,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
         <div class="tier"><div class="t-name">Slice <span>up to <b id="slice-max">5</b></span></div><div class="t-price" id="price-slice">Ask about pricing</div>
           <p>Your name right under the sign with the other Slices ("with you · and you"), linked. On the thank-you list.</p><div class="t-spots" id="spots-slice"></div></div>
         <div class="tier"><div class="t-name">Seed <span>everyone welcome</span></div><div class="t-price" id="price-seed">Ask about pricing</div>
+          <p>Consider a one-time $25 donation to keep this app free and available to Easton + friends.</p>
           <p>Your name on the "Kept free by" thank-you list at the foot of Today. People, families and shops all welcome.</p></div>
       </div>
     </div>
@@ -250,7 +251,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     if (pr.dayPlanSpot != null) $('#price-dayplan').innerHTML = `$${pr.dayPlanSpot}<small> · per month</small>`;
     if (pr.dayPlanSpotsPerMonth) $('#dayplan-spots').textContent = `${pr.dayPlanSpotsPerMonth} spots a month.`;
     const tiers = pr.sponsorTiers || {}, maxSlices = pr.sponsorSlices || 5;
-    ['apple', 'slice', 'seed'].forEach(k => { if (tiers[k] != null) $('#price-' + k).innerHTML = `$${tiers[k]}<small> · per month</small>`; });
+    ['apple', 'slice', 'seed'].forEach(k => { if (tiers[k] != null) $('#price-' + k).innerHTML = `$${tiers[k]}<small> · ${k === 'seed' ? 'one time' : 'per month'}</small>`; });
     $('#slice-max').textContent = maxSlices;
     const liveSp = (t.sponsors || []).filter(x => x && x.name && !x.example && (!x.from || today >= x.from) && (!x.until || today <= x.until));
     const apple = liveSp.find(x => x.tier === 'apple'), slices = liveSp.filter(x => x.tier === 'slice').length;
@@ -295,7 +296,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     if (k === 'business-week') opts = open.weeks.map(w => [w, `Week of ${label(w)}`]);
     if (k === 'artist-month' || k === 'day-plan') opts = open.months.map(m => [m.key, m.text]);
     if (k === 'vendor-spot') opts = open.season ? [[open.season.id, open.season.name]] : [];
-    if (k === 'sponsor') { const sp = open.sponsor || { apple: true, slice: true, tiers: {} }, pr = x => sp.tiers[x] != null ? ` · $${sp.tiers[x]}/month` : '';
+    if (k === 'sponsor') { const sp = open.sponsor || { apple: true, slice: true, tiers: {} }, pr = x => sp.tiers[x] != null ? ` · $${sp.tiers[x]}${x === 'seed' ? ' one time' : '/month'}` : '';
       opts = [...(sp.apple ? [['apple', 'Whole Apple' + pr('apple')]] : []), ...(sp.slice ? [['slice', 'Slice' + pr('slice')]] : []), ['seed', 'Seed' + pr('seed')]]; }
     sel.innerHTML = (opts.length ? opts : [['', 'Any time that works']]).map(([v,t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
     const artist = k === 'artist-month';
