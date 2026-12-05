@@ -2,15 +2,22 @@
 // non-spam submission). It saves the submission for review at /admin/: the answers, the photo (saved now, because
 // Netlify's photo links expire), the address placed on the map, and the hours turned into the app's format.
 
-import { getStore, connectLambda } from '@netlify/blobs';
+import { getStore } from '@netlify/blobs';
 import { parseHours, geocode, slug } from '../lib/listing-tools.mjs';
 
-// Netlify calls event functions in its classic format: handler(event), with the submission in event.body
-export const handler = async (event) => {
-  connectLambda(event);
+// Netlify calls this with the submission as the request body ({ payload: { form_name, data, ... } }).
+// Written in the current functions format so the store connects by itself (the older handler(event) format
+// lost the connection to storage, and nothing was ever saved).
+export default async (req) => {
   let body;
-  try { body = JSON.parse(event.body || '{}'); } catch { return { statusCode: 400, body: 'bad request' }; }
-  return save(body, getStore({ name: 'listings', consistency: 'strong' }));
+  try { body = await req.json(); } catch { return new Response('bad request', { status: 400 }); }
+  try {
+    const r = await save(body, getStore({ name: 'listings', consistency: 'strong' }));
+    return new Response(r.body, { status: r.statusCode });
+  } catch (e) {
+    console.error('submission-created failed:', e && e.stack || e);
+    return new Response('error', { status: 500 });
+  }
 };
 
 export async function save(body, store) {
