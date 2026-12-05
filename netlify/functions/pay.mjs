@@ -31,7 +31,7 @@ export default async (req) => {
   }
   const t = await fetch(new URL('/data/takeovers.json', req.url)).then(r => r.json()).catch(() => ({}));
   const links = t.payLinks || {}, fallback = what === 'week' ? (links.weeks || {})[week] : links[what];
-  const key = process.env.STRIPE_SECRET_KEY;
+  const key = process.env.STRIPE_SECRET_KEY || process.env.Stripe_Secret_Key;
   const stripe = (path, body, method = 'POST') => fetch('https://api.stripe.com/v1/' + path, {
     method, headers: { authorization: 'Bearer ' + key, 'content-type': 'application/x-www-form-urlencoded' }, body: body && new URLSearchParams(body),
   }).then(async r => { const d = await r.json(); if (!r.ok) throw new Error(d.error && d.error.message); return d; });
