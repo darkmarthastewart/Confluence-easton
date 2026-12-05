@@ -1,9 +1,11 @@
-// Little Apple checkout. /api/pay?for=seed|dayplan|week[&week=YYYY-MM-DD]
+// Little Apple checkout. /api/pay?for=seed|slice|dayplan|week[&week=YYYY-MM-DD]
+// Spots are counted as: entries in takeovers.json not marked "stripe": true, plus what's paid in Stripe.
+// So when you add someone who paid through Stripe to takeovers.json, give their entry "stripe": true.
 // With STRIPE_SECRET_KEY set in Netlify (a restricted key: Checkout Sessions write, PaymentIntents read),
-// this opens a Stripe Checkout dressed in Little Apple's colors, logo and name.
+// (add Subscriptions read too, for counting Slices) this opens a Stripe Checkout dressed in Little Apple's colors, logo and name.
 // Without the key it sends people to the plain Stripe payment links in /data/takeovers.json (payLinks).
 const SITE = 'https://littleappleeaston.com';
-const PRICES = { seed: 'price_1UjMs49Dj7vukAU21Qpdfs4w', dayplan: 'price_1UjMs59Dj7vukAU2b3wKiKA4', week: 'price_1UjMs69Dj7vukAU2LbkmTBNT' };
+const PRICES = { seed: 'price_1UjMs49Dj7vukAU21Qpdfs4w', slice: 'price_1UjN1g9Dj7vukAU24Ssv4m2E', dayplan: 'price_1UjMs59Dj7vukAU2b3wKiKA4', week: 'price_1UjMs69Dj7vukAU2LbkmTBNT' };
 const PLANS = [['date', 'Date night'], ['kids', "Kids' day"], ['family', 'Family in from out of town'], ['rainy', 'Rainy afternoon'], ['art', 'Art walk'], ['night', 'Night out with friends']];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const BRAND = {
@@ -42,6 +44,18 @@ export default async (req) => {
     'custom_text[submit][message]': 'Your name goes on the "Kept free by" list at the bottom of Today. A person, a family or a shop are all welcome.',
     'payment_intent_data[description]': 'Seed: keeps Little Apple free',
   });
+  if (what === 'slice') {
+    const max = (t.prices || {}).sponsorSlices || 5, today = nyToday();
+    const listed = (t.sponsors || []).filter(x => x && x.tier === 'slice' && !x.example && !x.stripe && (!x.until || today <= x.until)).length;
+    let paid = 0;
+    try { paid = (await stripe(`subscriptions/search?limit=10&query=${encodeURIComponent(`status:'active' AND metadata['for']:'slice'`)}`, null, 'GET')).data.length; } catch (e) { return plain(); }
+    if (listed + paid >= max) return go(SITE + '/takeovers/?full=slice#sponsor');
+    Object.assign(s, field(0, 'name', 'Your name, as it should read', { 'text[maximum_length]': '60' }), field(1, 'link', 'Link to your listing or site', { optional: 'true' }), {
+      mode: 'subscription', success_url: SITE + '/thanks/?paid=slice', cancel_url: SITE + '/takeovers/#sponsor',
+      'custom_text[submit][message]': 'Your name goes right under the Little Apple sign with the other Slices, and on the thank-you list. Billed monthly. Cancel any time.',
+      'subscription_data[description]': 'Slice sponsor', 'subscription_data[metadata][for]': 'slice',
+    });
+  }
   if (what === 'dayplan') {
     Object.assign(s, field(0, 'business', 'Business name'), {
       mode: 'subscription', success_url: SITE + '/thanks/?paid=dayplan', cancel_url: SITE + '/takeovers/#dayplan',
@@ -53,10 +67,10 @@ export default async (req) => {
   }
   if (what === 'week') {
     // four spots a week: count what's booked in takeovers.json and what's already paid, whichever is more
-    const per = t.businessesPerWeek || 4, listed = (t.businesses || []).filter(b => b.weekOf === week && !b.example).length;
+    const per = t.businessesPerWeek || 4, listed = (t.businesses || []).filter(b => b.weekOf === week && !b.example && !b.stripe).length;
     let paid = 0;
     try { paid = (await stripe(`payment_intents/search?limit=10&query=${encodeURIComponent(`status:'succeeded' AND metadata['week']:'${week}'`)}`, null, 'GET')).data.length; } catch (e) { return plain(); }
-    if (Math.max(listed, paid) >= per) return go(SITE + '/takeovers/?full=' + week + '#weeks-h');
+    if (listed + paid >= per) return go(SITE + '/takeovers/?full=' + week + '#weeks-h');
     const w = new Date(week + 'T12:00:00Z'), end = new Date(w); end.setUTCDate(end.getUTCDate() + 6);
     const when = `${MONTHS[w.getUTCMonth()]} ${w.getUTCDate()} to ${end.getUTCMonth() === w.getUTCMonth() ? '' : MONTHS[end.getUTCMonth()] + ' '}${end.getUTCDate()}, ${end.getUTCFullYear()}`;
     Object.assign(s, field(0, 'business', 'Business name'), field(1, 'offer', 'Your offer or news, in your words', { 'text[maximum_length]': '255' }), {

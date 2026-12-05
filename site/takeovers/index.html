@@ -155,9 +155,11 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       <p style="font-weight:700">Own a slice of the apple and help keep the app free for Easton and visitors.</p>
       <div class="tiers">
         <div class="tier"><div class="t-name">Whole Apple <span>1 at a time</span></div><div class="t-price" id="price-apple">Ask about pricing</div>
-          <p>"Presented by" you, alone, under the Little Apple sign on Today, every visit. Top of the thank-you list. A link to your listing or site.</p><div class="t-spots" id="spots-apple"></div></div>
+          <p>"Presented by" you, alone, under the Little Apple sign on Today, every visit. Top of the thank-you list. A link to your listing or site.</p><div class="t-spots" id="spots-apple"></div>
+          <a class="tube-btn pay off" href="#form-title" id="ask-apple">Get in touch</a></div>
         <div class="tier"><div class="t-name">Slice <span>up to <b id="slice-max">5</b></span></div><div class="t-price" id="price-slice">Ask about pricing</div>
-          <p>Your name right under the sign with the other Slices ("with you · and you"), linked. On the thank-you list.</p><div class="t-spots" id="spots-slice"></div></div>
+          <p>Your name right under the sign with the other Slices ("with you · and you"), linked. On the thank-you list.</p><div class="t-spots" id="spots-slice"></div>
+          <a class="tube-btn pay" id="pay-slice" hidden>Get a Slice</a></div>
         <div class="tier"><div class="t-name">Seed <span>everyone welcome</span></div><div class="t-price" id="price-seed">Ask about pricing</div>
           <p>Consider a one-time $25 donation to keep this app free and available to Easton + friends.</p>
           <p>Your name on the "Kept free by" thank-you list at the foot of Today. People, families and shops all welcome.</p>
@@ -176,7 +178,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
   </div>
 
   <h2 id="form-title">Request a takeover</h2>
-  <p class="form-note">Week takeovers, day plan spots and Seeds don't need a request. Book and pay for those right up above. This form is for artist months, holiday vendors and presenting sponsors.</p>
+  <p class="form-note">Week takeovers, day plan spots, Slices and Seeds don't need a request. Book and pay for those right up above. This form is for artist months, holiday vendors and the Whole Apple.</p>
   <form class="enamel" name="takeover" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="bot-field" aria-labelledby="form-title">
     <input type="hidden" name="form-name" value="takeover">
     <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
@@ -185,7 +187,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       <div class="types">
         <label><input type="radio" name="kind" value="artist-month" checked><span>Artist month</span></label>
         <label><input type="radio" name="kind" value="vendor-spot"><span>Holiday vendor</span></label>
-        <label><input type="radio" name="kind" value="sponsor"><span>Whole Apple or Slice</span></label>
+        <label><input type="radio" name="kind" value="sponsor"><span>Whole Apple</span></label>
       </div>
     </fieldset>
     <fieldset>
@@ -211,7 +213,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 
   <h2>Good questions</h2>
   <div class="faq">
-    <details><summary>How do I pay?</summary><p>Week takeovers, day plan spots and Seeds: right on this page, by card, through Stripe. You get a receipt by email. For artist months, holiday vendors and presenting sponsors, you don't pay to ask. We read every request, and if it's a fit you get an invoice. The spot is yours once it's paid.</p></details>
+    <details><summary>How do I pay?</summary><p>Week takeovers, day plan spots, Slices and Seeds: right on this page, by card, through Stripe. You get a receipt by email. For artist months, holiday vendors and the Whole Apple, you don't pay to ask. We read every request, and if it's a fit you get an invoice. The spot is yours once it's paid.</p></details>
     <details><summary>Does a takeover change my free listing?</summary><p>No. Your listing stays free and stays put. A takeover adds a spotlight on top of it for the week.</p></details>
     <details><summary>Where does sponsor money go?</summary><p>Into keeping Little Apple free: hosting, the live feeds, and the time it takes to keep every listing right. Sponsors never pay for placement in the directory, the map or the guides.</p></details>
     <details><summary>Will people know it's a takeover?</summary><p>Yes. Every takeover carries a Takeover tag. The featured business and the regular directory can't be bought. Paid stops in a day plan carry a Paid spot tag.</p></details>
@@ -276,8 +278,10 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     // the next eight weeks, four spots each
     const perWeek = t.businessesPerWeek || 4, pay = t.payLinks || {};
     const full = new URLSearchParams(location.search).get('full');
-    if (full) { const n = document.createElement('p'); n.className = 'form-note'; n.textContent = 'That week just filled up. Pick another one.'; $('#weeks').before(n); }
+    if (full && full !== 'slice') { const n = document.createElement('p'); n.className = 'form-note'; n.textContent = 'That week just filled up. Pick another one.'; $('#weeks').before(n); }
     if (pay.dayplan) { const b = $('#pay-dayplan'); b.href = '/api/pay?for=dayplan'; b.hidden = false; $('#pay-dayplan-n').hidden = false; }
+    if (full === 'slice') $('#spots-slice').textContent = 'All the Slices just filled up. Ask to be next below.';
+    if (pay.slice && slices < maxSlices && full !== 'slice') { const b = $('#pay-slice'); b.href = '/api/pay?for=slice'; b.hidden = false; }
     if (pay.seed) { const b = $('#pay-seed'); b.href = '/api/pay?for=seed'; b.hidden = false; }
     let w = monday(today), rows = '';
     for (let i = 0; i < 8; i++, w = add(w, 7)) {
@@ -316,16 +320,17 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     if (k === 'artist-month' || k === 'day-plan') opts = open.months.map(m => [m.key, m.text]);
     if (k === 'vendor-spot') opts = open.season ? [[open.season.id, open.season.name]] : [];
     if (k === 'sponsor') { const sp = open.sponsor || { apple: true, slice: true, tiers: {} }, pr = x => sp.tiers[x] != null ? ` · $${sp.tiers[x]}${x === 'seed' ? ' one time' : '/month'}` : '';
-      opts = [...(sp.apple ? [['apple', 'Whole Apple' + pr('apple')]] : []), ...(sp.slice ? [['slice', 'Slice' + pr('slice')]] : [])]; }
+      opts = [...(sp.apple ? [['apple', 'Whole Apple' + pr('apple')]] : []), ]; }
     sel.innerHTML = (opts.length ? opts : [['', 'Any time that works']]).map(([v,t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
     const artist = k === 'artist-month';
-    $('label[for="t-when"]').textContent = k === 'sponsor' ? 'Which slice' : 'When';
+    $('label[for="t-when"]').textContent = k === 'sponsor' ? 'Which tier' : 'When';
     $('#t-when-s').textContent = k === 'sponsor' ? 'Billed monthly. We confirm the details when we reply.' : "Booked slots aren't shown.";
     $('#t-name-l').textContent = artist ? 'Artist name' : 'Business name';
     $('#t-pitch-l').textContent = artist ? 'What would you make for the app?' : k === 'vendor-spot' ? 'What will you offer this season?' : k === 'day-plan' ? 'Which kind of day would you fit? (date night, kids, rainy day…)' : k === 'sponsor' ? "Tell us about you, and how you'd like your name to read" : 'What would you show or offer?';
     $('#t-pitch-s').textContent = artist ? 'A sketch of the idea is plenty. Link to your work below.' : 'An offer, news, a launch. Write it plainly; we\'ll fit it to the app.';
     $('#t-agree').textContent = artist ? 'I understand this is a trade: my graphics for a month on the app, with credit. No fee either way. I keep the rights.' : 'I understand this is a request. If it\'s approved I\'ll get an invoice, and the spot is mine once it\'s paid. Takeovers are labeled in the app.';
   }
+  $('#ask-apple').addEventListener('click', () => { form.kind.value = 'sponsor'; fillWhen(); $('#t-when').value = 'apple'; });
   form.addEventListener('change', e => { if (e.target.name === 'kind') fillWhen(); });
   const pre = location.hash.slice(1);
   if (pre === 'vendor') { form.kind.value = 'vendor-spot'; }

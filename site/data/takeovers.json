@@ -162,6 +162,7 @@
   },
   "payLinks": {
     "seed": "https://donate.stripe.com/00waER5Ox7pH2szgyQcV200",
+    "slice": "https://buy.stripe.com/fZu4gtdgZ8tL1ov1DWcV20s",
     "dayplan": "https://buy.stripe.com/dRm8wJ2Cl7pH6IPdmEcV201",
     "weeks": {
       "2026-12-07": "https://buy.stripe.com/aFacMZfp7h0hebheqIcV202",
