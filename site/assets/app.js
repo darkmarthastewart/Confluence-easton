@@ -944,12 +944,13 @@
     if (sp.place && P[sp.place]) return `<button ${a} type="button" data-place="${esc(sp.place)}">${esc(sp.name)}</button>`;
     return sp.url ? `<a ${a} href="${esc(sp.url)}" target="_blank" rel="noopener">${esc(sp.name)}</a>` : `<span ${a}>${esc(sp.name)}</span>`;
   }
+  // the top of Today shows only the Whole Apple; Slices and Seeds are thanked in the card at the bottom
   function sponsorLine() {
-    const sp = TO.sponsor, sl = TO.slices;
-    if (!sp && !sl.length) return '<a class="presented open" href="/takeovers/#sponsor" data-sp="open-spot"><span class="by">Presented by</span><span class="who">' + esc(T('your company name?')) + '</span></a>';
-    if (!sp) return `<div class="presented"><span class="by">Presented by</span><a class="who open-name" href="/takeovers/#sponsor" data-sp="open-spot">${esc(T('your company name?'))}</a><span class="with">${esc(T('with'))} ${sl.map(x => spName(x, 'sp')).join('<i> · </i>')}</span></div>`;
-    return `<div class="presented"><span class="by">Presented by</span>${spName(sp, 'who')}${sl.length ? `<span class="with">${esc(T('with'))} ${sl.map(x => spName(x, 'sp')).join('<i> · </i>')}</span>` : ''}</div>`;
+    const sp = TO.sponsor;
+    if (!sp) return '<a class="presented open" href="/takeovers/#sponsor" data-sp="open-spot"><span class="by">Presented by</span><span class="who">' + esc(T('your company name?')) + '</span></a>';
+    return `<div class="presented"><span class="by">Presented by</span>${spName(sp, 'who')}</div>`;
   }
+
   // the thank-you list at the foot of Today: every sponsor, Seeds included. Until there are any, an invitation.
   // "Special thanks to our sponsors" at the foot of Today: the Whole Apple biggest, slices next, seeds smallest.
   // Until someone sponsors, a sample card (takeovers.json exampleSponsors) shows how it will look, tagged Example.

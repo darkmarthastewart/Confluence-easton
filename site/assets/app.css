@@ -736,7 +736,7 @@ a.sec-pill.wide{display:block;margin:-4px 0 12px}
 .ty-tier{padding:12px 0;border-top:1px dashed rgba(42,26,16,.28)}
 .ty-label{display:block;font-family:var(--head);font-weight:900;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#7A5A44;margin-bottom:4px}
 .ty-name{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:none}
-.ty-apple .ty-names{font-family:var(--head);font-weight:900;font-size:clamp(32px,8.5vw,46px);line-height:1.05;color:#941818}
+.ty-apple .ty-names{font-family:var(--head);font-weight:900;font-size:clamp(36px,10vw,52px);line-height:1.05;color:#941818}
 .ty-slice .ty-names{font-family:var(--head);font-weight:900;font-size:22px;line-height:1.25}
 .ty-seed .ty-names{font-family:var(--hand);font-size:15px;line-height:1.45;max-width:46ch;margin:0 auto}
 .ty-names i{font-style:normal;opacity:.55}
@@ -904,12 +904,9 @@ a.sec-pill.wide{display:block;margin:-4px 0 12px}
 .cb-yn input:focus-visible{outline:2px solid #1B3FB0;outline-offset:2px}
 
 /* the open Whole Apple spot in "Presented by", and a listing's extra photos */
-.presented a.open-name{font-family:var(--hand);font-weight:400;font-size:22px;opacity:.8;text-shadow:none;border-bottom:1.5px dashed rgba(244,226,206,.6)}
-.presented a.open-name:hover,.presented a.open-name:focus-visible{opacity:1}
 .sheet-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:-4px 0 12px}
 .sheet-photos img{width:100%;aspect-ratio:1;object-fit:cover;border:3px solid var(--rust-dark);display:block}
-.thanks .ty-open{font-family:var(--hand);font-weight:400;font-size:26px;line-height:1.2;color:var(--rust-dark,#6E2E14);text-decoration:none;border-bottom:1.5px dashed currentColor;opacity:.85}
+.thanks .ty-open{font:inherit;color:inherit;text-decoration:underline dashed 2px;text-underline-offset:6px;opacity:.9}
 .thanks .ty-open:hover,.thanks .ty-open:focus-visible{opacity:1}
-@media (max-width:599px){.presented a.open-name{display:block;max-width:calc(100vw - 254px);font-size:20px;line-height:1.05;margin:0 auto;border-bottom:0;text-decoration:underline dashed 1.5px;text-underline-offset:4px}.presented .with{max-width:calc(100vw - 254px);margin:0 auto}}
-@media (max-width:380px){.presented a.open-name{font-size:18px}.presented .with{font-size:15px}}
-.presented .with .sp{white-space:nowrap}
+@media (max-width:599px){.presented.open .who{max-width:calc(100vw - 254px);font-size:21px;line-height:1.1;text-align:center;border-bottom:0;text-decoration:underline dashed 1.5px;text-underline-offset:4px}}
+@media (max-width:380px){.presented.open .who{font-size:19px}}
