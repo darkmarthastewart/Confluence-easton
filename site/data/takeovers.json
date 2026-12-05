@@ -159,5 +159,37 @@
       "Alex",
       "Manuel"
     ]
+  },
+  "payLinks": {
+    "seed": "https://donate.stripe.com/00waER5Ox7pH2szgyQcV200",
+    "dayplan": "https://buy.stripe.com/dRm8wJ2Cl7pH6IPdmEcV201",
+    "weeks": {
+      "2026-12-07": "https://buy.stripe.com/aFacMZfp7h0hebheqIcV202",
+      "2026-12-14": "https://buy.stripe.com/28EeV71yh11j7MTbewcV203",
+      "2026-12-21": "https://buy.stripe.com/6oUdR35Ox9xPaZ56YgcV204",
+      "2026-12-28": "https://buy.stripe.com/28E9AN1yh6lDffl2I0cV205",
+      "2027-01-04": "https://buy.stripe.com/28EdR34Kth0h2sz5UccV206",
+      "2027-01-11": "https://buy.stripe.com/14A7sFdgZ25n3wDaascV207",
+      "2027-01-18": "https://buy.stripe.com/4gM8wJ3GpdO5gjp5UccV208",
+      "2027-01-25": "https://buy.stripe.com/00waER3Gph0h2szbewcV209",
+      "2027-02-01": "https://buy.stripe.com/bJe4gt0ud39r5ELgyQcV20a",
+      "2027-02-08": "https://buy.stripe.com/cNi4gt5OxbFX8QXfuMcV20b",
+      "2027-02-15": "https://buy.stripe.com/cNi6oB3Gp9xPffl2I0cV20c",
+      "2027-02-22": "https://buy.stripe.com/8x29AN1yhaBTaZ53M4cV20d",
+      "2027-03-01": "https://buy.stripe.com/eVqdR31yhbFX4AH4Q8cV20e",
+      "2027-03-08": "https://buy.stripe.com/eVq9ANdgZ4dvgjpfuMcV20f",
+      "2027-03-15": "https://buy.stripe.com/dRm5kxgtb11j1ov2I0cV20g",
+      "2027-03-22": "https://buy.stripe.com/28EdR3ccVeS96IP2I0cV20h",
+      "2027-03-29": "https://buy.stripe.com/fZu6oBgtbh0hgjpdmEcV20i",
+      "2027-04-05": "https://buy.stripe.com/8x200del36lD7MTdmEcV20j",
+      "2027-04-12": "https://buy.stripe.com/3cI8wJ7WF5hz5EL0zScV20k",
+      "2027-04-19": "https://buy.stripe.com/14A3cp90J39r7MT5UccV20l",
+      "2027-04-26": "https://buy.stripe.com/7sYdR32CleS9ffleqIcV20m",
+      "2027-05-03": "https://buy.stripe.com/6oUbIVb8RcK12szciAcV20n",
+      "2027-05-10": "https://buy.stripe.com/00w6oB7WFeS95EL82kcV20o",
+      "2027-05-17": "https://buy.stripe.com/eVq14h6SB4dv8QXgyQcV20p",
+      "2027-05-24": "https://buy.stripe.com/aFacMZ2CleS95ELaascV20q",
+      "2027-05-31": "https://buy.stripe.com/bJefZbb8R25nebh6YgcV20r"
+    }
   }
 }

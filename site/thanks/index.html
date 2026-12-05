@@ -21,8 +21,8 @@ p{font-size:20px}
 <body class="night">
 <div class="page">
   <a class="wordmark" href="/"><img class="wordmark-logo" src="/img/logo-small.png" alt="Little Apple Easton" width="480" height="169"></a>
-  <h1 class="glow-pink">Thanks. You're in the cur<span class="flicker2">r</span>ent now.</h1>
-  <p>A real person will read your listing, usually within a few days, and we'll reach out if anything needs a second look. Once it's approved, you're on the map.</p>
+  <h1 class="glow-pink" id="ty-h">Thanks. You're in the cur<span class="flicker2">r</span>ent now.</h1>
+  <p id="ty-p">A real person will read your listing, usually within a few days, and we'll reach out if anything needs a second look. Once it's approved, you're on the map.</p>
   <p style="color:var(--soft)">Know another business, maker or artist who belongs here? Send them this page. The more of Easton that flows in, the better it gets.</p>
   <div class="btns"><a class="tube-btn" href="/">Open the app</a><a class="tube-btn off" href="/join/">Send another listing</a></div>
   <footer class="dms-foot">
@@ -44,6 +44,23 @@ p{font-size:20px}
   <p class="dms-made">Made in Easton by Dark Martha Stewart</p>
 </footer>
 </div>
+<script>
+// paid through Stripe: the payment links send people back here with ?paid=seed|dayplan|week
+(function(){
+  var q = new URLSearchParams(location.search), k = q.get('paid'), w = q.get('week');
+  var M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var day = w && /^\d{4}-\d{2}-\d{2}$/.test(w) ? M[+w.slice(5,7) - 1] + ' ' + (+w.slice(8)) : '';
+  var say = {
+    week: ["Paid. Your week is booked.", day ? "Your sign goes up on Today the week of " + day + ". Stripe emailed your receipt. We'll reach out if we need anything, like your logo or a photo." : "Stripe emailed your receipt. We'll reach out if we need anything, like your logo or a photo."],
+    dayplan: ["Paid. You're in a day plan.", "We'll add your business as a stop in the day plan you picked, and keep it there every month you stay. Stripe emailed your receipt."],
+    seed: ["Thank you. You're a Seed.", "Your name goes on the \u201cKept free by\u201d list at the bottom of Today within a day or so. You're helping keep Little Apple free for Easton."]
+  }[k];
+  if (!say) return;
+  document.getElementById('ty-h').textContent = say[0];
+  document.getElementById('ty-p').textContent = say[1];
+  document.title = say[0] + ' · Little Apple Easton';
+})();
+</script>
 <script src="/assets/stardust.js" defer></script>
 <script>
 // visitor counter: this page's view, nothing personal (see netlify/functions/visits.mjs)

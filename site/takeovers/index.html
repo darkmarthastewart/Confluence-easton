@@ -87,6 +87,17 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 .tier .t-price small{font-family:var(--body);font-weight:400;font-size:14px;color:var(--soft)}
 .tier p{margin:4px 0 0;font-size:15px;color:var(--ink)}
 .tier .t-spots{font-size:14px;margin-top:4px}
+/* pay buttons: Stripe checkout for week takeovers, day plan spots and Seeds */
+.kind .pay{align-self:flex-start;min-height:50px;padding:0 26px;font-size:15px;margin-top:6px;text-decoration:none;display:inline-flex;align-items:center}
+.tier .pay{margin-top:10px}
+.pay-note{font-size:14px;color:var(--soft)}
+.slot{align-items:center}
+.slot .right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.slot .book{font-family:var(--head);font-weight:900;font-size:14px;color:#F4E2CE;background:var(--wine);border:2px solid #F4E2CE;border-radius:10px;padding:7px 14px;text-decoration:none;white-space:nowrap}
+.slot .book:hover,.slot .book:focus-visible{background:#C42020}
+.slot .when{white-space:nowrap}
+@media (max-width:599px){.slot .right{flex-direction:column;align-items:flex-end;gap:6px}.slot .book{font-size:13px;padding:6px 12px}}
+.form-note{margin:0 0 4px;font-size:17px;color:var(--soft);max-width:62ch}
 </style>
 <script src="/assets/i18n.js"></script>
 <script src="/assets/tape.js" defer></script>
@@ -112,6 +123,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       <p>Four businesses share the spotlight each week, Monday to Sunday.</p>
       <ul><li>Your sign on Today, lit in neon</li><li>An offer or news, in your words</li><li>A Takeover tag on your listing and pin</li></ul>
       <div class="price" id="price-week">Ask about pricing</div>
+      <a class="tube-btn pay" href="#weeks-h">Pick your week</a>
     </div>
     <div class="kind enamel">
       <div class="how">Artist · 1 a month</div>
@@ -134,6 +146,8 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       <ul><li>Your business as a stop in a day plan, all month</li><li>On the plan's map and in its postcard</li><li>A Paid spot tag, so people know</li></ul>
       <div class="price" id="price-dayplan">Ask about pricing</div>
       <div class="spots" id="dayplan-spots" style="color:var(--soft)">Limited spots each month.</div>
+      <a class="tube-btn pay" id="pay-dayplan" hidden>Get a spot</a>
+      <small class="pay-note" id="pay-dayplan-n" hidden>You pick the day plan at checkout. Cancel any time.</small>
     </div>
     <div class="kind enamel" id="sponsor">
       <div class="how">Presenting sponsors · 3 tiers</div>
@@ -146,7 +160,8 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
           <p>Your name right under the sign with the other Slices ("with you · and you"), linked. On the thank-you list.</p><div class="t-spots" id="spots-slice"></div></div>
         <div class="tier"><div class="t-name">Seed <span>everyone welcome</span></div><div class="t-price" id="price-seed">Ask about pricing</div>
           <p>Consider a one-time $25 donation to keep this app free and available to Easton + friends.</p>
-          <p>Your name on the "Kept free by" thank-you list at the foot of Today. People, families and shops all welcome.</p></div>
+          <p>Your name on the "Kept free by" thank-you list at the foot of Today. People, families and shops all welcome.</p>
+          <a class="tube-btn pay" id="pay-seed" hidden>Become a Seed</a></div>
       </div>
     </div>
   </div>
@@ -155,23 +170,22 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 
   <h2>What's open</h2>
   <div class="cal">
-    <div><h3>Business weeks</h3><div id="weeks"><p class="spots" style="color:var(--soft)">Loading the calendar…</p></div></div>
+    <div><h3 id="weeks-h">Business weeks</h3><div id="weeks"><p class="spots" style="color:var(--soft)">Loading the calendar…</p></div></div>
     <div><h3>Artist months</h3><div id="months"></div>
       <h3 style="margin-top:22px">Holiday vendor spots</h3><div id="vendors" class="spots"></div></div>
   </div>
 
   <h2 id="form-title">Request a takeover</h2>
+  <p class="form-note">Week takeovers, day plan spots and Seeds don't need a request. Book and pay for those right up above. This form is for artist months, holiday vendors and presenting sponsors.</p>
   <form class="enamel" name="takeover" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="bot-field" aria-labelledby="form-title">
     <input type="hidden" name="form-name" value="takeover">
     <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
     <fieldset>
       <legend>What kind?</legend>
       <div class="types">
-        <label><input type="radio" name="kind" value="business-week" checked><span>Business week</span></label>
-        <label><input type="radio" name="kind" value="artist-month"><span>Artist month</span></label>
+        <label><input type="radio" name="kind" value="artist-month" checked><span>Artist month</span></label>
         <label><input type="radio" name="kind" value="vendor-spot"><span>Holiday vendor</span></label>
-        <label><input type="radio" name="kind" value="day-plan"><span>Day plan spot</span></label>
-        <label><input type="radio" name="kind" value="sponsor"><span>Own a slice (sponsor)</span></label>
+        <label><input type="radio" name="kind" value="sponsor"><span>Whole Apple or Slice</span></label>
       </div>
     </fieldset>
     <fieldset>
@@ -197,7 +211,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 
   <h2>Good questions</h2>
   <div class="faq">
-    <details><summary>How do I pay?</summary><p>You don't pay to ask. We read every request, and if it's a fit you get an invoice. The spot is yours once it's paid.</p></details>
+    <details><summary>How do I pay?</summary><p>Week takeovers, day plan spots and Seeds: right on this page, by card, through Stripe. You get a receipt by email. For artist months, holiday vendors and presenting sponsors, you don't pay to ask. We read every request, and if it's a fit you get an invoice. The spot is yours once it's paid.</p></details>
     <details><summary>Does a takeover change my free listing?</summary><p>No. Your listing stays free and stays put. A takeover adds a spotlight on top of it for the week.</p></details>
     <details><summary>Where does sponsor money go?</summary><p>Into keeping Little Apple free: hosting, the live feeds, and the time it takes to keep every listing right. Sponsors never pay for placement in the directory, the map or the guides.</p></details>
     <details><summary>Will people know it's a takeover?</summary><p>Yes. Every takeover carries a Takeover tag. The featured business and the regular directory can't be bought. Paid stops in a day plan carry a Paid spot tag.</p></details>
@@ -260,11 +274,14 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     open.sponsor = { apple: !apple, slice: slices < maxSlices, tiers };
     if (pr.foundingNote) { const n = $('#founding'); n.textContent = pr.foundingNote; n.hidden = false; }
     // the next eight weeks, four spots each
-    const perWeek = t.businessesPerWeek || 4;
+    const perWeek = t.businessesPerWeek || 4, pay = t.payLinks || {}, weekLinks = pay.weeks || {};
+    if (pay.dayplan) { const b = $('#pay-dayplan'); b.href = pay.dayplan; b.hidden = false; $('#pay-dayplan-n').hidden = false; }
+    if (pay.seed) { const b = $('#pay-seed'); b.href = pay.seed; b.hidden = false; }
     let w = monday(today), rows = '';
     for (let i = 0; i < 8; i++, w = add(w, 7)) {
       const n = (t.businesses||[]).filter(x => x.weekOf === w).length, left = Math.max(0, perWeek - n);
-      rows += `<div class="slot"><span class="when">Week of ${label(w)}</span>${left ? `<span class="open glow-lime">${left} of ${perWeek} OPEN</span>` : '<span class="who">Booked up</span>'}</div>`;
+      const buy = left && i > 0 && weekLinks[w];
+      rows += `<div class="slot"><span class="when">Week of ${label(w)}</span>${left ? `<span class="right"><span class="open glow-lime">${left} of ${perWeek} OPEN</span>${buy ? `<a class="book" href="${esc(buy)}" aria-label="Book the week of ${label(w)}">Book this week</a>` : ''}</span>` : '<span class="who">Booked up</span>'}</div>`;
       if (left && i > 0) open.weeks.push(w);
     }
     $('#weeks').innerHTML = rows;
@@ -297,7 +314,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     if (k === 'artist-month' || k === 'day-plan') opts = open.months.map(m => [m.key, m.text]);
     if (k === 'vendor-spot') opts = open.season ? [[open.season.id, open.season.name]] : [];
     if (k === 'sponsor') { const sp = open.sponsor || { apple: true, slice: true, tiers: {} }, pr = x => sp.tiers[x] != null ? ` · $${sp.tiers[x]}${x === 'seed' ? ' one time' : '/month'}` : '';
-      opts = [...(sp.apple ? [['apple', 'Whole Apple' + pr('apple')]] : []), ...(sp.slice ? [['slice', 'Slice' + pr('slice')]] : []), ['seed', 'Seed' + pr('seed')]]; }
+      opts = [...(sp.apple ? [['apple', 'Whole Apple' + pr('apple')]] : []), ...(sp.slice ? [['slice', 'Slice' + pr('slice')]] : [])]; }
     sel.innerHTML = (opts.length ? opts : [['', 'Any time that works']]).map(([v,t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
     const artist = k === 'artist-month';
     $('label[for="t-when"]').textContent = k === 'sponsor' ? 'Which slice' : 'When';
@@ -311,7 +328,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
   const pre = location.hash.slice(1);
   if (pre === 'vendor') { form.kind.value = 'vendor-spot'; }
   if (pre === 'artist') { form.kind.value = 'artist-month'; }
-  if (pre === 'dayplan') { form.kind.value = 'day-plan'; setTimeout(() => $('#dayplan').scrollIntoView({ block: 'start' }), 0); }
+  if (pre === 'dayplan') { setTimeout(() => $('#dayplan').scrollIntoView({ block: 'start' }), 0); }
   if (pre === 'sponsor') { form.kind.value = 'sponsor'; setTimeout(() => $('#sponsor').scrollIntoView({ block: 'start' }), 0); }
 })();
 </script>
