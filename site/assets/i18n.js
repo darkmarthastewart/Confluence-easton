@@ -438,6 +438,7 @@
     "We'll add your business as a stop in the day plan you picked, and keep it there every month you stay. Stripe emailed your receipt.": "Agregaremos tu negocio como parada en el plan del día que elegiste, y ahí se queda cada mes que sigas. Stripe te envió el recibo por correo.",
     "Stripe emailed your receipt. We'll reach out if we need anything, like your logo or a photo.": "Stripe te envió el recibo por correo. Te escribiremos si necesitamos algo, como tu logo o una foto.",
     "Your name goes on the “Kept free by” list at the bottom of Today within a day or so. You're helping keep Little Apple free for Easton.": "Tu nombre aparecerá en la lista “Gratis gracias a” al pie de Hoy en un día o así. Ayudas a que Little Apple siga gratis para Easton.",
+    'That week just filled up. Pick another one.': 'Esa semana se acaba de llenar. Elige otra.',
     'Open first tomorrow': 'Lo primero que abre mañana', 'Opens': 'Abre',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)

@@ -274,13 +274,15 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     open.sponsor = { apple: !apple, slice: slices < maxSlices, tiers };
     if (pr.foundingNote) { const n = $('#founding'); n.textContent = pr.foundingNote; n.hidden = false; }
     // the next eight weeks, four spots each
-    const perWeek = t.businessesPerWeek || 4, pay = t.payLinks || {}, weekLinks = pay.weeks || {};
-    if (pay.dayplan) { const b = $('#pay-dayplan'); b.href = pay.dayplan; b.hidden = false; $('#pay-dayplan-n').hidden = false; }
-    if (pay.seed) { const b = $('#pay-seed'); b.href = pay.seed; b.hidden = false; }
+    const perWeek = t.businessesPerWeek || 4, pay = t.payLinks || {};
+    const full = new URLSearchParams(location.search).get('full');
+    if (full) { const n = document.createElement('p'); n.className = 'form-note'; n.textContent = 'That week just filled up. Pick another one.'; $('#weeks').before(n); }
+    if (pay.dayplan) { const b = $('#pay-dayplan'); b.href = '/api/pay?for=dayplan'; b.hidden = false; $('#pay-dayplan-n').hidden = false; }
+    if (pay.seed) { const b = $('#pay-seed'); b.href = '/api/pay?for=seed'; b.hidden = false; }
     let w = monday(today), rows = '';
     for (let i = 0; i < 8; i++, w = add(w, 7)) {
       const n = (t.businesses||[]).filter(x => x.weekOf === w).length, left = Math.max(0, perWeek - n);
-      const buy = left && i > 0 && weekLinks[w];
+      const buy = left && i > 0 && `/api/pay?for=week&week=${w}`;
       rows += `<div class="slot"><span class="when">Week of ${label(w)}</span>${left ? `<span class="right"><span class="open glow-lime">${left} of ${perWeek} OPEN</span>${buy ? `<a class="book" href="${esc(buy)}" aria-label="Book the week of ${label(w)}">Book this week</a>` : ''}</span>` : '<span class="who">Booked up</span>'}</div>`;
       if (left && i > 0) open.weeks.push(w);
     }
