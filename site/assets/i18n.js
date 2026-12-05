@@ -444,6 +444,7 @@
     "Week takeovers, day plan spots, Slices and Seeds: right on this page, by card, through Stripe. You get a receipt by email. For artist months, holiday vendors and the Whole Apple, you don't pay to ask. We read every request, and if it's a fit you get an invoice. The spot is yours once it's paid.": "Semanas destacadas, espacios en planes del día, Pedazos y Semillas: aquí mismo, con tarjeta, a través de Stripe. Recibes el recibo por correo. Para meses de artista, vendedores de temporada y La Manzana Entera, no pagas por preguntar. Leemos cada solicitud y, si encaja, te enviamos una factura. El espacio es tuyo una vez pagado.",
     "Paid. You own a Slice.": "Pagado. Tienes un Pedazo.",
     "Your name goes right under the Little Apple sign with the other Slices within a day or so. Stripe emailed your receipt. Thank you for keeping the app free.": "Tu nombre aparecerá justo debajo del letrero de Little Apple con los otros Pedazos en un día o así. Stripe te envió el recibo por correo. Gracias por mantener la app gratis.",
+    'Want more attention?': '¿Quieres más atención?',
     'Open first tomorrow': 'Lo primero que abre mañana', 'Opens': 'Abre',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)
