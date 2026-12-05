@@ -26,21 +26,24 @@ export async function save(body, store) {
   const d = s.data;
   const id = `${new Date(s.created_at || Date.now()).toISOString().slice(0, 10)}-${slug(d.name || 'listing')}-${String(s.id || Math.random()).slice(-6)}`;
 
-  // the photo: saved now, while the link still works
-  let photo = null;
-  const ph = d.photo && (typeof d.photo === 'string' ? d.photo : d.photo.url);
-  if (ph && /^https:\/\//.test(ph)) {
+  // the pictures (logo, photo, photo2, photo3): saved now, while Netlify's links still work
+  const keep = async (field, key) => {
+    const u = d[field] && (typeof d[field] === 'string' ? d[field] : d[field].url);
+    if (!u || !/^https:\/\//.test(u)) return null;
     try {
-      const r = await fetch(ph, { signal: AbortSignal.timeout(15000) });
-      if (r.ok) {
-        const type = r.headers.get('content-type') || 'image/jpeg';
-        if (type.startsWith('image/')) { await store.set(`photos/pending/${id}`, await r.arrayBuffer(), { metadata: { type } }); photo = `/api/photo/pending/${id}`; }
-      }
-    } catch (e) { /* keep going without the photo */ }
-  }
+      const r = await fetch(u, { signal: AbortSignal.timeout(15000) });
+      if (!r.ok) return null;
+      const type = r.headers.get('content-type') || 'image/jpeg';
+      if (!type.startsWith('image/')) return null;
+      await store.set(`photos/pending/${key}`, await r.arrayBuffer(), { metadata: { type } });
+      return `/api/photo/pending/${key}`;
+    } catch (e) { return null; /* keep going without it */ }
+  };
+  const [photo, photo2, photo3, logo] = await Promise.all([keep('photo', id), keep('photo2', `${id}-2`), keep('photo3', `${id}-3`), keep('logo', `${id}-logo`)]);
+  const photos = [photo2, photo3].filter(Boolean);
 
   const form = s.form_name || 'listing';
-  const entry = { id, form, received: s.created_at || new Date().toISOString(), data: d, photo };
+  const entry = { id, form, received: s.created_at || new Date().toISOString(), data: d, photo: photo || photos.shift() || null, photos, logo };
   if (form === 'listing') {
     entry.hours = d.hours ? parseHours(d.hours) : null;
     const where = d.address || '';

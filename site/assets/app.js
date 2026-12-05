@@ -946,8 +946,8 @@
   }
   function sponsorLine() {
     const sp = TO.sponsor, sl = TO.slices;
-    if (!sp && !sl.length) return '<a class="presented open" href="/takeovers/#sponsor" data-sp="open-spot"><span class="by">Presented by</span><span class="who">your name here?</span></a>';
-    if (!sp) return `<div class="presented"><span class="by">Presented by</span><span class="who slices">${sl.map(x => spName(x, 'sp')).join('<i> · </i>')}</span></div>`;
+    if (!sp && !sl.length) return '<a class="presented open" href="/takeovers/#sponsor" data-sp="open-spot"><span class="by">Presented by</span><span class="who">' + esc(T('your company name?')) + '</span></a>';
+    if (!sp) return `<div class="presented"><span class="by">Presented by</span><a class="who open-name" href="/takeovers/#sponsor" data-sp="open-spot">${esc(T('your company name?'))}</a><span class="with">${esc(T('with'))} ${sl.map(x => spName(x, 'sp')).join('<i> · </i>')}</span></div>`;
     return `<div class="presented"><span class="by">Presented by</span>${spName(sp, 'who')}${sl.length ? `<span class="with">${esc(T('with'))} ${sl.map(x => spName(x, 'sp')).join('<i> · </i>')}</span>` : ''}</div>`;
   }
   // the thank-you list at the foot of Today: every sponsor, Seeds included. Until there are any, an invitation.
@@ -961,10 +961,11 @@
     else return `<p class="kept"><a href="/takeovers/#sponsor">${esc(T('Little Apple is free for Easton and visitors. Own a slice of the apple and help keep it that way'))} →</a></p>`;
     const label = { apple: 'The Whole Apple', slice: 'Slices', seed: 'Seeds' };
     const you = `<a class="ty-name ty-you" href="/takeovers/#sponsor">${esc(T('YOU!'))}</a>`;
+    const yours = `<a class="ty-name ty-open" href="/takeovers/#sponsor">${esc(T('your company name'))}</a>`;
     return `<section class="thanks enamel">${example ? '<span class="example">Example</span>' : ''}
       <h2 class="ty-head">${esc(T('Special thanks to our sponsors'))}</h2>
-      ${tiers.map(([k, names]) => (names.length || k === 'seed') ? `<div class="ty-tier ty-${k}"><span class="ty-label">${esc(T(label[k]))}</span>
-        <div class="ty-names">${k === 'seed' ? [...names, you].join('<i>, </i>') : names.join('<br>')}</div></div>` : '').join('')}
+      ${tiers.map(([k, names]) => (names.length || k === 'seed' || (k === 'apple' && !example)) ? `<div class="ty-tier ty-${k}"><span class="ty-label">${esc(T(label[k]))}</span>
+        <div class="ty-names">${k === 'seed' ? [...names, you].join('<i>, </i>') : names.length ? names.join('<br>') : yours}</div></div>` : '').join('')}
       <a class="ty-join" href="/takeovers/#sponsor">${esc(T('Own a slice'))} →</a></section>`;
   }
   // the featured business, next to the featured artist on Today
@@ -1273,6 +1274,7 @@
     sheet(`<div class="signboard">${rivets}<div class="name glow-pink">${wear(p.name)}</div>
         <div class="kind glow-yellow">${wear(p.sub.toUpperCase(), 5)}</div></div>
       ${p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:100%;border:3px solid var(--rust-dark);margin-bottom:12px">` : p.logo ? `<img src="${esc(p.logo)}" alt="${esc(p.name)} logo" style="display:block;width:120px;height:120px;margin:4px auto 12px">` : ''}
+      ${(p.photos || []).length ? `<div class="sheet-photos">${p.photos.map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>` : ''}
       ${o ? `<div class="statusline">${o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>'}<span class="tag">${esc(o.txt.toUpperCase())}${p.price ? ' · ' + p.price : ''}</span></div>` : ''}
       ${p.example ? '<p style="margin:12px 0 0"><span class="example">Example listing</span></p>' : ''}
       ${bitesFor(id).length ? `<div class="sec bites-sec" style="margin-top:18px">${esc(T('Small Bites'))}</div><div class="bites">${bitesFor(id).map(b => biteTicket(b, false)).join('')}</div>` : ''}

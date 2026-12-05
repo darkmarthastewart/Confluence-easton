@@ -902,3 +902,14 @@ a.sec-pill.wide{display:block;margin:-4px 0 12px}
 .cb-yn input{-webkit-appearance:none;appearance:none;flex:none;width:20px;height:20px;border:2px solid #2A1A10;border-radius:50%;background:#FFFDF6;cursor:pointer}
 .cb-yn input:checked{background:radial-gradient(circle,#C42020 0 5px,#FFFDF6 6px)}
 .cb-yn input:focus-visible{outline:2px solid #1B3FB0;outline-offset:2px}
+
+/* the open Whole Apple spot in "Presented by", and a listing's extra photos */
+.presented a.open-name{font-family:var(--hand);font-weight:400;font-size:22px;opacity:.8;text-shadow:none;border-bottom:1.5px dashed rgba(244,226,206,.6)}
+.presented a.open-name:hover,.presented a.open-name:focus-visible{opacity:1}
+.sheet-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:-4px 0 12px}
+.sheet-photos img{width:100%;aspect-ratio:1;object-fit:cover;border:3px solid var(--rust-dark);display:block}
+.thanks .ty-open{font-family:var(--hand);font-weight:400;font-size:26px;line-height:1.2;color:var(--rust-dark,#6E2E14);text-decoration:none;border-bottom:1.5px dashed currentColor;opacity:.85}
+.thanks .ty-open:hover,.thanks .ty-open:focus-visible{opacity:1}
+@media (max-width:599px){.presented a.open-name{display:block;max-width:calc(100vw - 254px);font-size:20px;line-height:1.05;margin:0 auto;border-bottom:0;text-decoration:underline dashed 1.5px;text-underline-offset:4px}.presented .with{max-width:calc(100vw - 254px);margin:0 auto}}
+@media (max-width:380px){.presented a.open-name{font-size:18px}.presented .with{font-size:15px}}
+.presented .with .sp{white-space:nowrap}

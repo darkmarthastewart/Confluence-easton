@@ -422,6 +422,8 @@
     'Your email or phone': 'Tu correo o teléfono', 'so management can reach you': 'para que la gerencia te contacte',
     'Every card goes to management: Martha, who made this app. She reads them all.': 'Cada tarjeta va a la gerencia: Martha, quien hizo esta app. Las lee todas.',
     '· one time': '· una sola vez', 'one time': 'una sola vez', 'Consider a one-time $25 donation to keep this app free and available to Easton + friends.': 'Considera una donación única de $25 para que esta app siga gratis y disponible para Easton y amigos.',
+    'your company name?': '¿el nombre de tu empresa?', 'your company name': 'el nombre de tu empresa',
+    'Logo': 'Logo', 'Optional. A square one looks best.': 'Opcional. Uno cuadrado se ve mejor.', 'Photos, up to 3': 'Fotos, hasta 3', 'Optional. Your storefront, your work, your space or your face. The first one leads your listing.': 'Opcional. Tu fachada, tu trabajo, tu espacio o tu cara. La primera encabeza tu ficha.', 'Fill out the form below. Add your logo and up to 3 photos if you have good ones.': 'Llena el formulario de abajo. Agrega tu logo y hasta 3 fotos si tienes buenas.',
     'Open first tomorrow': 'Lo primero que abre mañana', 'Opens': 'Abre',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)

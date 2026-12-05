@@ -52,7 +52,10 @@ legend{font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.2e
 .field small{color:var(--muted);font-size:15px}
 .field input[type=text],.field input[type=email],.field input[type=tel],.field input[type=url],.field input[type=date],.field input[type=time],.field select,.field textarea{width:100%;background:#141516;border:2px solid var(--rust-dark);padding:11px 12px;font-size:17px;color:var(--ink)}
 .field input::placeholder,.field textarea::placeholder{color:#857C76}
-.field input[type=file]{font-size:15px;color:var(--soft)}
+.field input[type=file]{font-size:15px;color:var(--soft);max-width:100%}
+.pics{display:grid;gap:8px}
+.field input[type=file]::file-selector-button{font-family:var(--caps);font-weight:800;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#F4E2CE;background:var(--rust-dark,#6E2E14);border:0;border-radius:20px;padding:9px 16px;margin-right:12px;cursor:pointer}
+.field input[type=file]::file-selector-button:hover{filter:brightness(1.15)}
 .field textarea{min-height:100px;resize:vertical}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -127,7 +130,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 
       <h2>How it works</h2>
       <ol class="steps">
-        <li><div><b>Tell us about you</b>Fill out the form below. Add a photo if you have a good one.</div></li>
+        <li><div><b>Tell us about you</b>Fill out the form below. Add your logo and up to 3 photos if you have good ones.</div></li>
         <li><div><b>A person reads it</b>Not a bot. We check every listing before it goes live, usually within a few days.</div></li>
         <li><div><b>You're on the map</b>Your listing shows up in the app. Something changes? Send the form again with the same name.</div></li>
       </ol>
@@ -218,9 +221,18 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
             <div class="field" data-for="business creative"><label for="f-pphone">Public phone</label><input type="tel" id="f-pphone" name="public_phone" maxlength="30" autocomplete="tel"></div>
           </div>
           <div class="field">
-            <label for="f-photo">Photo</label>
-            <input type="file" id="f-photo" name="photo" accept="image/*">
-            <small>Optional. Your storefront, your work or your face. Under 8 MB.</small>
+            <label for="f-logo">Logo</label>
+            <input type="file" id="f-logo" name="logo" accept="image/*" data-pic>
+            <small>Optional. A square one looks best.</small>
+          </div>
+          <div class="field">
+            <label for="f-photo">Photos, up to 3</label>
+            <div class="pics">
+              <input type="file" id="f-photo" name="photo" accept="image/*" data-pic aria-label="First photo">
+              <input type="file" id="f-photo2" name="photo2" accept="image/*" data-pic aria-label="Second photo">
+              <input type="file" id="f-photo3" name="photo3" accept="image/*" data-pic aria-label="Third photo">
+            </div>
+            <small>Optional. Your storefront, your work, your space or your face. The first one leads your listing.</small>
           </div>
           <label class="check" data-for="creative"><input type="checkbox" name="featured_interest" value="yes" id="f-feature"><span>I'd like to be considered as a featured artist on the home screen.</span></label>
         </fieldset>
@@ -339,13 +351,40 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
   }
   form.addEventListener('input', preview);
   form.addEventListener('change', e => { if (e.target.name === 'listing_type') applyType(); else preview(); });
-  $('#f-photo').addEventListener('change', e => {
-    const f = e.target.files[0], th = $('#pv-thumb');
-    if (!f) { th.innerHTML = ''; preview(); return; }
-    if (f.size > 8*1024*1024) { e.target.value=''; e.target.setCustomValidity('That photo is over 8 MB. Choose a smaller one.'); e.target.reportValidity(); return; }
-    e.target.setCustomValidity('');
-    const img = new Image(); img.alt = ''; img.src = URL.createObjectURL(f); th.innerHTML = ''; th.appendChild(img);
-  });
+  // Pictures: each one is shrunk in the phone to 1600px before sending, so a logo and 3 photos fit
+  // together under Netlify's 8 MB limit for one sign-up. The preview shows the first photo, or else the logo.
+  async function shrinkFile(f) {
+    if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(f.type) || !window.DataTransfer) return f;
+    try {
+      const img = new Image(); img.src = URL.createObjectURL(f); await img.decode();
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      if (k === 1 && f.size < 1.5*1024*1024) return f;
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const png = f.type === 'image/png', x = c.getContext('2d');
+      if (!png) { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
+      x.drawImage(img, 0, 0, c.width, c.height);
+      const b = await new Promise(r => c.toBlob(r, png ? 'image/png' : 'image/jpeg', 0.85));
+      return b && b.size < f.size ? new File([b], f.name.replace(/\.\w+$/, '') + (png ? '.png' : '.jpg'), { type: b.type }) : f;
+    } catch { return f; }
+  }
+  const picInputs = [...form.querySelectorAll('[data-pic]')];
+  function showThumb() {
+    const th = $('#pv-thumb'), first = ['photo', 'photo2', 'photo3', 'logo'].map(n => form[n].files[0]).find(Boolean);
+    th.innerHTML = '';
+    if (first) { const img = new Image(); img.alt = ''; img.src = URL.createObjectURL(first); th.appendChild(img); }
+    preview();
+  }
+  picInputs.forEach(inp => inp.addEventListener('change', async e => {
+    const el = e.target; el.setCustomValidity('');
+    let f = el.files[0];
+    if (f && f.size > 1.5*1024*1024) {
+      const small = await shrinkFile(f);
+      if (small !== f) { const dt = new DataTransfer(); dt.items.add(small); el.files = dt.files; f = small; }
+    }
+    const total = picInputs.reduce((n, i) => n + (i.files[0] ? i.files[0].size : 0), 0);
+    if (f && total > 7.5*1024*1024) { el.value = ''; el.setCustomValidity('Your pictures add up to more than 8 MB. Choose a smaller one.'); el.reportValidity(); }
+    showThumb();
+  }));
   const pre = location.hash.slice(1) === 'artist' ? 'creative' : location.hash.slice(1);
   if (labels[pre]) form.listing_type.value = pre;
   if (pre) $('#form-title').scrollIntoView();

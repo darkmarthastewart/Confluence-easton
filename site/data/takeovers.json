@@ -115,7 +115,13 @@
     }
   ],
   "businessesPerWeek": 4,
-  "sponsors": [],
+  "sponsors": [
+    {
+      "name": "Patricia Porter",
+      "tier": "slice",
+      "from": "2026-12-05"
+    }
+  ],
   "exampleTakeover": {
     "name": "Your Business Here",
     "headline": "This week's takeover",

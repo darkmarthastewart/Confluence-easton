@@ -26,6 +26,7 @@ textarea{min-height:76px}
 .days input{font-size:15px;padding:7px 6px;text-align:center}
 .days span{display:block;text-align:center;font-family:var(--head);font-weight:900;font-size:10px;color:#7A5A3A}
 .photo{display:block;max-width:220px;max-height:220px;border:3px solid #6E2E14;margin-top:10px}
+.pics{display:flex;flex-wrap:wrap;gap:10px}.pics figure{margin:0}.pics .photo{max-width:150px;max-height:150px}.pics figcaption{font-size:13px;opacity:.7;margin-top:2px}
 .sent{font-size:15px;color:#5A3E28;background:rgba(122,90,58,.08);border-radius:6px;padding:8px 10px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .btn{font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:12px 18px;border-radius:999px;border:2px solid #2A1A10;background:#941818;color:#F4E2CE;cursor:pointer}
@@ -167,10 +168,10 @@ textarea{min-height:76px}
     const kindLabel = { place: d.listing_type === 'business' ? 'Business' : 'Place', artist: 'Creative', event: 'Event' }[dr.kind];
     return `<section class="card enamel" data-i="${i}">
       <div class="kind">${kindLabel}</div><h2>${esc(d.name || '(no name)')}</h2><div class="when">Sent ${esc(received)} by ${esc(d.contact_name || '')} · ${esc(d.contact_email || '')}${d.contact_phone ? ' · ' + esc(d.contact_phone) : ''}</div>
-      ${s.photo ? `<img class="photo" src="${esc(s.photo)}" alt="">` : ''}
+      ${s.photo || s.logo || (s.photos || []).length ? `<div class="pics">${s.logo ? `<figure><img class="photo" src="${esc(s.logo)}" alt=""><figcaption>Logo</figcaption></figure>` : ''}${[s.photo, ...(s.photos || [])].filter(Boolean).map((u, j) => `<figure><img class="photo" src="${esc(u)}" alt=""><figcaption>Photo ${j + 1}</figcaption></figure>`).join('')}</div>` : ''}
       ${notes.map(x => `<p class="note">${esc(x)}</p>`).join('')}
       <div class="grid">${f}</div>
-      <details><summary class="note" style="cursor:pointer">What they sent</summary><div class="sent">${esc(Object.entries(d).filter(([k]) => !['ip','user_agent','referrer','bot-field','photo'].includes(k) && d[k]).map(([k, v]) => k + ': ' + v).join('\n'))}</div></details>
+      <details><summary class="note" style="cursor:pointer">What they sent</summary><div class="sent">${esc(Object.entries(d).filter(([k]) => !['ip','user_agent','referrer','bot-field','photo','photo2','photo3','logo'].includes(k) && d[k]).map(([k, v]) => k + ': ' + v).join('\n'))}</div></details>
       <div class="row"><button class="btn" type="button" data-publish="${i}">Publish</button><button class="btn off" type="button" data-reject="${i}">Reject</button></div>
       <p class="err" hidden></p>
     </section>`;
@@ -226,8 +227,9 @@ textarea{min-height:76px}
       if (dr.kind === 'event') { e.cats = e.cats ? [e.cats] : []; if (/^free$/i.test(e.price)) { e.free = true; e.price = ''; } else e.free = false; if (!e.date || !e.start) throw new Error('An event needs a date and a start time.'); delete e.repeats; }
       if (dr.kind !== 'event') { const base = e.id; let k = 2; const taken = dr.kind === 'artist' ? artists : []; while (taken.some(a => a.id === e.id)) e.id = base + '-' + k++; }
       Object.keys(e).forEach(k => { if (e[k] === '' || e[k] == null) delete e[k]; });
-      const photo = s.photo ? await shrink(s.photo).catch(() => null) : null;
-      await api('/api/admin/publish', { id: s.id, kind: dr.kind, entry: e, photo });
+      const sh = u => u ? shrink(u).catch(() => null) : null;
+      const [photo, logo, ...more] = await Promise.all([sh(s.photo), sh(s.logo), ...(s.photos || []).map(sh)]);
+      await api('/api/admin/publish', { id: s.id, kind: dr.kind, entry: e, photo, logo, photos: more.filter(Boolean) });
       if (dr.kind === 'artist') artists.push(e);
       done(box);
     } catch (e) { err.textContent = e.message; err.hidden = false; btn.disabled = false; }

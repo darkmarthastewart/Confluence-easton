@@ -59,23 +59,30 @@ export default async (req, context, store = getStore({ name: 'listings', consist
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
   let body; try { body = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
 
+  const dropPics = (where, id) => Promise.all(['', '-2', '-3', '-logo'].map(x => store.delete(`photos/${where}/${id}${x}`)));
   if (path === '/api/admin/publish') {
-    const { id, kind, entry, photo } = body || {};
+    const { id, kind, entry, photo, logo, photos } = body || {};
     if (!SAFE_ID.test(id || '') || !KINDS[kind] || !entry || !SAFE_ID.test(entry.id || '')) return json({ error: 'missing id, kind or entry' }, 400);
-    if (photo) {
-      const m = String(photo).match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
-      if (!m) return json({ error: 'bad photo' }, 400);
-      await store.set(`photos/live/${entry.id}`, Buffer.from(m[2], 'base64'), { metadata: { type: m[1] } });
-      entry.photo = `/api/photo/live/${entry.id}`;
-    }
+    const put = async (src, key) => {
+      const m = String(src).match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+      if (!m) throw new Error('bad photo');
+      await store.set(`photos/live/${key}`, Buffer.from(m[2], 'base64'), { metadata: { type: m[1] } });
+      return `/api/photo/live/${key}`;
+    };
+    try {
+      if (photo) entry.photo = await put(photo, entry.id);
+      if (logo) entry.logo = await put(logo, `${entry.id}-logo`);
+      const more = (Array.isArray(photos) ? photos : []).slice(0, 2);
+      if (more.length) entry.photos = await Promise.all(more.map((x, i) => put(x, `${entry.id}-${i + 2}`)));
+    } catch (e) { return json({ error: e.message }, 400); }
     entry.listed = new Date().toISOString().slice(0, 10);
     await store.setJSON(`live/${kind}-${entry.id}`, { kind, entry, from: id });
-    await store.delete(`pending/${id}`); await store.delete(`photos/pending/${id}`);
+    await store.delete(`pending/${id}`); await dropPics('pending', id);
     return json({ ok: true, key: `live/${kind}-${entry.id}` });
   }
   if (path === '/api/admin/reject') {
     if (!SAFE_ID.test(body.id || '')) return json({ error: 'missing id' }, 400);
-    await store.delete(`pending/${body.id}`); await store.delete(`photos/pending/${body.id}`);
+    await store.delete(`pending/${body.id}`); await dropPics('pending', body.id);
     return json({ ok: true });
   }
   if (path === '/api/admin/unpublish') {
@@ -83,7 +90,7 @@ export default async (req, context, store = getStore({ name: 'listings', consist
     if (!/^live\/(place|artist|event)-[a-z0-9-]+$/.test(key)) return json({ error: 'bad key' }, 400);
     const l = await store.get(key, { type: 'json' });
     await store.delete(key);
-    if (l && l.entry && l.entry.photo && l.entry.photo.startsWith('/api/photo/live/')) await store.delete('photos/live/' + l.entry.id);
+    if (l && l.entry) await dropPics('live', l.entry.id);
     return json({ ok: true });
   }
   return json({ error: 'not found' }, 404);
