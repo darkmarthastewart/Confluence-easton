@@ -5,6 +5,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { notify } from '../lib/notify.mjs';
 
 const WHAT = { 2500: 'Seed', 2000: 'Day plan spot', 7500: 'Week takeover', 10000: 'Slice' };
+const PLANS = { date: 'Date night', kids: "Kids' day", family: 'Family in from out of town', rainy: 'Rainy afternoon', art: 'Art walk', night: 'Night out with friends' };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export function verify(raw, header, secret, now = Date.now() / 1000) {
@@ -22,7 +23,7 @@ export function describe(ev) {
     const fields = Object.fromEntries((o.custom_fields || []).map(f => [f.key, (f.text && f.text.value) || (f.dropdown && f.dropdown.value) || '']));
     const what = WHAT[o.amount_total] || 'Payment', who = fields.business || fields.name || fields.listname || '';
     const week = o.metadata && o.metadata.week, wk = week ? ` (week of ${MONTHS[+week.slice(5, 7) - 1]} ${+week.slice(8)})` : '';
-    const plan = fields.dayplan ? ` (${fields.dayplan} plan)` : '';
+    const plan = fields.dayplan ? ` (${PLANS[fields.dayplan] || fields.dayplan})` : '';
     return { title: `Paid: $${(o.amount_total || 0) / 100} ${what}`, message: `${what}${wk}${plan}${who ? ' · ' + who : ''}. Add them to the app.`, tags: ['moneybag'], priority: 4 };
   }
   if (ev.type === 'customer.subscription.deleted') {
