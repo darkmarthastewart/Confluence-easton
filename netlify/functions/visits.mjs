@@ -8,10 +8,12 @@
 // so treat the numbers as close, not exact.
 
 import { getStore } from '@netlify/blobs';
+import { notify } from '../lib/notify.mjs';
 
 const TZ = 'America/New_York';
 const SCREENS = new Set(['today', 'events', 'map', 'directory', 'guides', 'welcome', 'join', 'takeovers', 'thanks', 'stats']);
 const KINDS = new Set(['place', 'event', 'artist', 'guide', 'sponsor', 'out', 'postcard', 'polaroid', 'bite', 'stop', 'card', 'scan']);
+const VISITOR_MARKS = [300, 500, 1000, 2500, 5000, 10000], HOUR_MARKS = [150, 400, 1000, 3000];
 const SLUG = /^[a-z0-9][a-z0-9@._-]{0,80}$/i;
 
 const eastonDay = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
@@ -27,7 +29,20 @@ export async function hit(store, body, day = eastonDay()) {
   if (p) { doc.views++; doc.screens[p] = (doc.screens[p] || 0) + 1; }
   if (body.n === 1) doc.visitors++;
   if (k && id) { const t = k + ':' + id; doc.things[t] = (doc.things[t] || 0) + 1; }
+  // heavy traffic: a push when the day's visitors or one hour's views pass a mark (each mark once a day).
+  // Usual days run about 100 to 200 visitors, so these only fire when something's going on.
+  let say = null;
+  doc.alerted = doc.alerted || [];
+  const v = VISITOR_MARKS.find(m => doc.visitors >= m && !doc.alerted.includes('v' + m));
+  if (v) { doc.alerted.push(...VISITOR_MARKS.filter(m => m <= doc.visitors).map(m => 'v' + m)); say = [`${doc.visitors} visitors today`, `Little Apple is busy: over ${v} people have opened it today.`]; }
+  if (p) {
+    const hr = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', hourCycle: 'h23' }).format(new Date());
+    doc.hours = doc.hours || {}; doc.hours[hr] = (doc.hours[hr] || 0) + 1;
+    const h = HOUR_MARKS.find(m => doc.hours[hr] >= m && !doc.alerted.includes(`h${hr}-${m}`));
+    if (h && !say) { doc.alerted.push(...HOUR_MARKS.filter(m => m <= doc.hours[hr]).map(m => `h${hr}-${m}`)); say = ['Traffic spike', `${doc.hours[hr]} screen views in the last hour. Something's drawing people in.`]; }
+  }
   await store.setJSON(key, doc);
+  if (say) await notify({ title: say[0], message: say[1] + ' Tap for stats.', tags: ['fire'], click: 'https://littleappleeaston.com/stats/', priority: 4 });
   return true;
 }
 

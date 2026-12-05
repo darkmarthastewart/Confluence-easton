@@ -4,6 +4,7 @@
 
 import { getStore } from '@netlify/blobs';
 import { parseHours, geocode, slug } from '../lib/listing-tools.mjs';
+import { notify } from '../lib/notify.mjs';
 
 // Netlify calls this with the submission as the request body ({ payload: { form_name, data, ... } }).
 // Written in the current functions format so the store connects by itself (the older handler(event) format
@@ -13,12 +14,27 @@ export default async (req) => {
   try { body = await req.json(); } catch { return new Response('bad request', { status: 400 }); }
   try {
     const r = await save(body, getStore({ name: 'listings', consistency: 'strong' }));
+    await alert(body && body.payload);
     return new Response(r.body, { status: r.statusCode });
   } catch (e) {
     console.error('submission-created failed:', e && e.stack || e);
     return new Response('error', { status: 500 });
   }
 };
+
+// a push to the owner's phone: what came in, and a tap opens the admin page
+const KINDS = { 'business-week': 'Week takeover', 'artist-month': 'Artist month', 'vendor-spot': 'Holiday vendor', 'day-plan': 'Day plan spot', sponsor: 'Sponsor' };
+export async function alert(s) {
+  if (!s) return;
+  const d = s.data || {}, f = s.form_name || 'listing', name = String(d.name || '').slice(0, 60);
+  const say = {
+    listing: ['New listing to approve', `${name || 'Someone'} wants to be on Little Apple.`, ['apple']],
+    takeover: ['Takeover request', `${KINDS[d.kind] || 'A takeover'}${name ? ': ' + name : ''}.`, ['star']],
+    nominate: ['New nomination', 'Someone sent a nomination.', ['raised_hands']],
+    comment: ['New comment', 'Someone left a comment for you.', ['speech_balloon']],
+  }[f] || ['New form', `The ${f} form was sent.`, ['envelope']];
+  await notify({ title: say[0], message: say[1] + ' Tap to open admin.', tags: say[2], click: 'https://littleappleeaston.com/admin/' });
+}
 
 export async function save(body, store) {
   const s = body && body.payload;
