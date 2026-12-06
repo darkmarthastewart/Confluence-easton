@@ -932,10 +932,10 @@ a.sec-pill.wide{display:block;margin:-4px 0 12px}
 .tab-gifts img{width:20px;height:20px;object-fit:contain;margin-top:-6px}
 .gifts{position:relative;z-index:0;padding-bottom:8px}
 .gifts > .winter img{position:absolute;pointer-events:none;height:auto}
-.gifts > .winter .w-bow{right:-4px;top:10px;width:54px;transform:rotate(12deg)}
-.gifts > .winter .w-flake2{right:44px;top:-6px;width:24px;transform:rotate(-12deg);opacity:.9}
+.gifts > .winter .w-orn{right:-6px;top:-30px;width:96px;transform:rotate(-4deg)}
+.gifts > .winter .w-flake2{right:96px;top:2px;width:26px;transform:rotate(-12deg)}
 .gifts .title{padding-right:84px}
-.gift-list{display:grid;gap:34px;margin-top:30px}
+.gift-list{display:grid;gap:0;margin-top:0}
 @media (min-width:760px){.gift-list{grid-template-columns:1fr 1fr;align-items:start}}
 .gift-spot{position:relative;background:#F4E2CE;color:#2A1A10;transform:rotate(var(--tilt,0deg));filter:drop-shadow(0 8px 14px rgba(0,0,0,.5));border-radius:3px}
 .gs-tape{position:absolute;top:-16px;left:50%;width:120px;height:auto;transform:translateX(-50%) rotate(-3deg);z-index:2;pointer-events:none}
@@ -972,3 +972,23 @@ a.sec-pill.wide{display:block;margin:-4px 0 12px}
 /* the event types all in view on a phone: smaller chips that wrap to a second row instead of running off the edge */
 .chips.chips-wrap{flex-wrap:wrap;overflow:visible;gap:7px 6px;padding:4px 0 8px}
 .chips-wrap .chip{padding:5px 11px;font-size:11px;letter-spacing:.1em;border-width:2px}
+
+/* Gifts: buffalo plaid on the wall instead of brick (img/gifts/plaid.jpg, cut to whole repeats so it tiles) */
+html[data-tab="gifts"] body::before{background:linear-gradient(rgba(14,4,2,.22),rgba(14,4,2,.22)),url(/img/gifts/plaid.jpg) center top/320px auto repeat,#3A0C06}
+.gifts{overflow-x:clip}
+.gifts .title,.gifts .subtitle{text-shadow:0 2px 6px rgba(10,2,0,.85),0 0 2px rgba(10,2,0,.9)}
+/* a gap between tags, with a sticker at each edge; each hangs over the tags by less than their padding */
+.gift-deco{position:relative;height:74px;z-index:3;pointer-events:none}
+.gift-deco:first-child{height:78px}
+.gd{position:absolute;top:50%;height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.gd-l{left:-8px}.gd-r{right:-8px}
+.gd-tree{width:62px;transform:translateY(-50%) rotate(-8deg)}
+.gd-flake{width:42px;transform:translateY(-50%) rotate(14deg);right:18px}
+.gd-cane{width:38px;transform:translateY(-50%) rotate(28deg);left:10px}
+.gd-disco{width:92px;transform:translateY(-50%) rotate(6deg)}
+.gd-music{width:44px;transform:translateY(-50%) rotate(-10deg);left:-4px}
+.gd-hand{width:46px;transform:translateY(-54%) rotate(14deg);right:4px}
+.gd-gift{width:94px;transform:translateY(-50%) rotate(-9deg)}
+.gd-star{width:70px;transform:translateY(-58%) rotate(3deg)}
+.gift-deco + .gifts-join,.gift-list + .gifts-join{margin-top:20px}
+@media (min-width:760px){.gift-list{grid-template-columns:1fr}.gift-list{max-width:560px;margin-inline:auto}}

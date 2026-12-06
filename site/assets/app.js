@@ -868,16 +868,25 @@
       </div>
     </article>`;
   }
+  // Aerin's collage stickers, tucked into the gaps between the gift tags (two to a gap, at the edges), so they
+  // never sit on a shop's words however many vendors there are
+  const sticker = (src, cls) => `<img class="gd ${cls}" src="${src}" alt="" loading="lazy">`;
+  const GIFT_DECO = [
+    sticker('/img/gifts/tree.webp', 'gd-l gd-tree') + sticker('/img/winter/snowflake-a.png', 'gd-r gd-flake'),
+    sticker('/img/winter/candycane.png', 'gd-l gd-cane') + sticker('/img/gifts/disco.webp', 'gd-r gd-disco'),
+    sticker('/img/winter/music.png', 'gd-l gd-music') + sticker('/img/gifts/hand-ball.webp', 'gd-r gd-hand'),
+    sticker('/img/gifts/gift.webp', 'gd-l gd-gift') + sticker('/img/winter/hand-star.png', 'gd-r gd-star'),
+  ].map(x => `<div class="gift-deco" aria-hidden="true">${x}</div>`);
   function giftsScreen() {
     const z = TO.season; if (!giftsOn()) return today();
     const g = z.gifts, list = z.vendorsLive.length ? z.vendorsLive : z.vendorExamples;
     const left = Math.max(0, (z.vendorSpots || 0) - z.vendorsLive.length);
     const xmas = z.theme === 'christmas';
     return `<section class="gifts">
-      ${xmas ? '<span class="winter" aria-hidden="true"><img class="w-bow" src="/img/winter/bow.png" alt=""><img class="w-flake2" src="/img/winter/snowflake-b.png" alt=""></span>' : ''}
+      ${xmas ? '<span class="winter" aria-hidden="true"><img class="w-orn" src="/img/winter/hand-ornament.png" alt=""><img class="w-flake2" src="/img/winter/snowflake-b.png" alt=""></span>' : ''}
       <h2 class="title glow-pink">${wear(g.title || giftsTab())}</h2>
       <p class="subtitle">${esc(g.intro || T('Holiday gift ideas from downtown Easton, and a little something for shopping local'))}</p>
-      ${list.length ? `<div class="gift-list">${list.map(giftSpot).join('')}</div>`
+      ${list.length ? `<div class="gift-list">${xmas ? GIFT_DECO[3] : ''}${list.map((v, i) => giftSpot(v, i) + (xmas ? GIFT_DECO[i % GIFT_DECO.length] : '')).join('')}</div>`
         : `<p class="empty">${esc(T('The first gift ideas are on their way.'))}</p>`}
       ${left ? `<a class="gifts-join" href="/takeovers/#vendor"><span class="gj-k">${esc(T('Own a shop or make things?'))}</span><span class="gj-t">${esc(T('Get your gift ideas in here'))} →</span><span class="gj-n">${esc(T('{n} spots left this season').replace('{n}', left))}</span></a>` : ''}
     </section>`;
@@ -1712,6 +1721,7 @@
   function render(keepScroll, fitMap) {
     const scr = $('#screen'), isMap = S.tab === 'map';
     if (S.tab !== trackedTab) { trackedTab = S.tab; track({ p: S.tab }); }
+    document.documentElement.dataset.tab = S.tab; // the Gifts screen hangs plaid on the wall
     scr.hidden = isMap; $('#mapview').hidden = !isMap;
     if (isMap) { renderMap(fitMap); if (map) setTimeout(() => map.invalidateSize(), 0); }
     else {
