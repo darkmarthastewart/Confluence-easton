@@ -745,7 +745,7 @@
     const lit = !o || o.open;
     const sign = o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : '';
     return `<button class="row place" type="button" data-place="${esc(p.id)}">${plaque(p, lit)}
-      <div style="min-width:0"><div class="row-title"${lit ? '' : ' style="color:var(--soft)"'}>${esc(p.name)}</div><div class="row-sub">${esc(sub)}${o && !o.open && typeof offer !== 'string' ? ' · ' + esc(o.txt) : ''}</div></div>
+      <div style="min-width:0"><div class="row-title"${lit ? '' : ' style="color:var(--soft)"'}>${esc(p.name)}</div><div class="row-sub">${walkTxt(p) ? `<span class="walk">${esc(walkTxt(p))}</span> · ` : ''}${esc(sub)}${o && !o.open && typeof offer !== 'string' ? ' · ' + esc(o.txt) : ''}</div></div>
       <div class="row-end">${sign}${bitesFor(p.id).length ? `<span class="bite-tag">${esc(T('Bite'))}</span>` : ''}${TO.businesses.some(b => b.place === p.id) ? takeoverTag : ''}${p.example ? '<span class="example">Example</span>' : ''}</div></button>`;
   }
   function guideCard(g) {
@@ -1107,11 +1107,14 @@
     const none = '<p class="empty">Nobody by that name yet. Try another word.</p>';
     let body = '';
     if (S.seg === 'businesses') {
-      const cats = [['all', 'All'], ['food', 'Food & drink'], ['shop', 'Shops'], ['service', 'Services'], ['landmark', 'Landmarks'], ['open', 'Open now']];
+      const cats = [['near', 'Near me'], ['all', 'All'], ['food', 'Food & drink'], ['shop', 'Shops'], ['service', 'Services'], ['landmark', 'Landmarks'], ['open', 'Open now']];
+      const near = S.dirCat === 'near' && ME.at;
       const list = places.filter(p => ['food', 'shop', 'service', 'landmark', 'outdoors'].includes(p.type) &&
-        (S.dirCat === 'all' || (S.dirCat === 'open' ? openState(p)?.open : S.dirCat === 'landmark' ? (p.type === 'landmark' || p.type === 'outdoors') : p.type === S.dirCat)) &&
-        match(p.name, p.sub, p.blurb)).sort((a, b) => a.name.localeCompare(b.name));
-      body = `<div class="chips">${cats.map(([k, l]) => `<button class="chip" type="button" data-dircat="${k}" aria-pressed="${S.dirCat === k}">${l}</button>`).join('')}</div>
+        (S.dirCat === 'all' || S.dirCat === 'near' || (S.dirCat === 'open' ? openState(p)?.open : S.dirCat === 'landmark' ? (p.type === 'landmark' || p.type === 'outdoors') : p.type === S.dirCat)) &&
+        match(p.name, p.sub, p.blurb)).sort(near ? (a, b) => (a.lat == null) - (b.lat == null) || metres(ME.at, a) - metres(ME.at, b) || 0 : (a, b) => a.name.localeCompare(b.name));
+      body = `<div class="chips">${cats.map(([k, l]) => `<button class="chip${k === 'near' ? ' chip-near' : ''}" type="button" data-dircat="${k}" aria-pressed="${S.dirCat === k}">${k === 'near' ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.5 1.5 1.8 6.9l5.3 1.9 1.9 5.3z" fill="currentColor"/></svg>' : ''}${l}</button>`).join('')}</div>
+        ${S.dirCat === 'near' ? nearNote() : ''}
+        ${near && list[0] && walkMin(list[0]) == null ? `<p class="empty">${esc(T("You're a ways from downtown, so these are sorted by distance without walking times."))}</p>` : ''}
         <div class="list cols2">${list.length ? list.map(placeRow).join('') : none}</div>`;
     } else {
       // Creatives: artists and creative services in one place, filtered by what they do or whether they take paid work
@@ -1161,7 +1164,26 @@
   }
 
   /* ---------- map ---------- */
-  let map = null, layer = null;
+  let map = null, layer = null, meLayer = null;
+  function renderMe() {
+    if (!map || !meLayer) return;
+    meLayer.clearLayers();
+    if (!ME.at) return;
+    if (ME.at.acc && ME.at.acc < 400) L.circle([ME.at.lat, ME.at.lng], { radius: ME.at.acc, color: '#3E8EDE', weight: 1, opacity: .5, fillOpacity: .1, interactive: false }).addTo(meLayer);
+    L.marker([ME.at.lat, ME.at.lng], { icon: L.divIcon({ className: '', html: '<div class="me-dot"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }), title: T('You are here'), zIndexOffset: 2000, keyboard: false }).bindTooltip(T('You are here')).addTo(meLayer);
+    const lb = document.querySelector('.locate-btn'); lb && lb.classList.add('on');
+  }
+  function centreMe() {
+    renderMe();
+    const far = !L.latLngBounds([[40.66, -75.26], [40.72, -75.17]]).contains([ME.at.lat, ME.at.lng]);
+    if (far) return meMsg(T("You're outside downtown Easton, so the map stays here."));
+    map.setView([ME.at.lat, ME.at.lng], Math.max(map.getZoom(), 17));
+  }
+  function meMsg(txt) {
+    const card = $('#mapcard');
+    card.innerHTML = `<p style="margin:0">${esc(txt || (ME.state === 'denied' ? T("Location is off for Little Apple. Turn it on in your phone's settings for this browser, then tap the button again.") : T("This phone couldn't find where you are just now. Try again in a moment.")))}</p><div class="btns" style="margin-top:10px"><button class="tube-btn off" type="button" id="closecard">OK</button></div>`;
+    card.hidden = false;
+  }
   function ensureMap() {
     if (map || !window.L) return;
     map = L.map('map', { zoomControl: false, maxBounds: [[40.66, -75.26], [40.72, -75.17]], minZoom: 13 }).setView(CENTRE, 16);
@@ -1170,6 +1192,14 @@
       maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
     layer = L.layerGroup().addTo(map);
+    meLayer = L.layerGroup().addTo(map);
+    const Loc = L.Control.extend({ options: { position: 'topright' }, onAdd() {
+      const b = L.DomUtil.create('button', 'locate-btn'); b.type = 'button'; b.title = T('Show where I am'); b.setAttribute('aria-label', T('Show where I am'));
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+      L.DomEvent.disableClickPropagation(b);
+      L.DomEvent.on(b, 'click', () => { if (ME.at) return centreMe(); b.classList.add('busy'); locate(() => { b.classList.remove('busy'); if (ME.at) centreMe(); else meMsg(); }); });
+      return b; } });
+    new Loc().addTo(map);
     map.on('click', e => {
       if (!S.pick) return;
       const card = $('#mapcard');
@@ -1194,6 +1224,7 @@
       card.hidden = false;
     } else if (!S.pick) card.hidden = true;
     if (!map) return;
+    renderMe();
     layer.clearLayers();
     if (route) {
       const pts = route.stops.map(s => P[s.place]).filter(p => p && p.lat != null);
@@ -1251,6 +1282,59 @@
       const u = new URL(location.href); u.searchParams.delete('from'); history.replaceState(history.state, '', u.pathname + u.search + u.hash);
     }
   } catch (e) {}
+  /* ---------- near me ----------
+     The phone's location, asked for only when someone taps "Near me" or the map's locate button. It stays on the phone:
+     it's used to sort by distance and show walking minutes, and never sent anywhere. Once allowed, it's used on the
+     next visit too (the phone remembers the permission; we only remember that it was given). */
+  const ME = { at: null, state: 'off', watch: null };
+  const metres = (a, b) => { const r = Math.PI / 180, x = (b.lng - a.lng) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r; return Math.sqrt(x * x + y * y) * 6371e3; };
+  // walking minutes at an easy downtown pace (about 80 m a minute, plus a little for corners); none past 3 km
+  function walkMin(p) {
+    if (!ME.at || !p || p.lat == null) return null;
+    const m = metres(ME.at, p);
+    return m > 3000 ? null : Math.max(1, Math.round(m * 1.2 / 80));
+  }
+  const walkTxt = p => { const w = walkMin(p); return w == null ? '' : `${w} ${T('min walk')}`; };
+  function locate(then) {
+    if (!navigator.geolocation) { ME.state = 'none'; then && then(); return; }
+    if (ME.watch != null) { then && then(); return; }
+    ME.state = 'asking';
+    let first = true;
+    ME.watch = navigator.geolocation.watchPosition(pos => {
+      const at = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy };
+      const moved = !ME.at || metres(ME.at, at) > 25;
+      ME.at = at; ME.state = 'on';
+      try { localStorage.setItem('confluence-near', '1'); } catch (e) {}
+      if (first) { first = false; then && then(); }
+      else if (moved) { if (S.tab === 'map') renderMe(); else if (S.tab === 'directory' && S.dirCat === 'near') render(true); }
+    }, err => {
+      ME.state = err.code === 1 ? 'denied' : 'none'; ME.watch && navigator.geolocation.clearWatch(ME.watch); ME.watch = null;
+      if (err.code === 1) try { localStorage.removeItem('confluence-near'); } catch (e) {}
+      if (first) { first = false; then && then(); }
+    }, { enableHighAccuracy: true, maximumAge: 30000, timeout: 15000 });
+  }
+  // allowed before? start quietly, so walking minutes show without asking again
+  try { if (localStorage.getItem('confluence-near') === '1' && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted') locate(() => { if (S.tab === 'directory') render(true); else if (S.tab === 'map') renderMe(); }); }).catch(() => {}); } catch (e) {}
+  const nearNote = () => ME.state === 'denied' ? `<p class="empty">${esc(T("Location is off for Little Apple. To sort by distance, turn it on in your phone's settings for this browser, then tap Near me again."))}</p>`
+    : ME.state === 'none' ? `<p class="empty">${esc(T("This phone couldn't find where you are just now. Try again in a moment."))}</p>`
+    : ME.state === 'asking' ? `<p class="empty">${esc(T('Finding where you are…'))}</p>` : '';
+
+  /* ---------- tap to call ---------- */
+  const telHref = ph => { const d = String(ph || '').replace(/[^\d+]/g, ''); return d.length >= 10 ? 'tel:' + (d.length === 10 ? '+1' + d : d) : null; };
+
+  /* ---------- add to calendar ----------
+     Android opens Google Calendar with the event filled in; everything else gets a calendar file (iPhone offers
+     "Add to Calendar" right away). Times are Easton time. */
+  function calLink(o) {
+    const p = P[o.place], where = p ? (p.addr && p.addr.startsWith(p.name) ? p.addr : [p.name, p.addr].filter(Boolean).join(', ')) : (o.where || 'Easton, PA');
+    const start = o.start || '09:00', end = o.end && toMin(o.end) > toMin(start) ? o.end : fmtHm(Math.min(toMin(start) + 120, 23 * 60 + 59));
+    const stamp = hm => o.ymd.replace(/-/g, '') + 'T' + hm.replace(':', '') + '00';
+    const desc = [o.desc, o.url, 'From Little Apple Easton · littleappleeaston.com'].filter(Boolean).join('\n\n');
+    if (/android/i.test(navigator.userAgent)) return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: o.title, dates: stamp(start) + '/' + stamp(end), ctz: 'America/New_York', location: where, details: desc });
+    return '/api/ics?' + new URLSearchParams({ t: o.title, s: stamp(start), e: stamp(end), l: where, d: desc.slice(0, 900), id: o.key });
+  }
+  const fmtHm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
   let trackedTab = null;
   function sheet(html) {
     if (++sheetsOpened === 3) setTimeout(homeScreenTip, 1500);
@@ -1272,7 +1356,8 @@
       <dt>Cost</dt><dd>${o.free ? 'Free' : esc(o.price || 'See details')}</dd>
       ${o.url ? `<dt>More</dt><dd><a href="${esc(o.url)}" target="_blank" rel="noopener">${o.sourceName ? 'See it on ' + esc(o.sourceName) : esc(o.url.replace(/^https?:\/\//, ''))}</a></dd>` : ''}</dl>
       <p class="blurb">${esc(o.desc)}</p>
-      <div class="btns"><button class="tube-btn" type="button" data-save="${esc(key)}">${on ? 'Take off my plan' : 'Add to my plan'}</button>
+      <div class="btns"><button class="tube-btn wide" type="button" data-save="${esc(key)}">${on ? 'Take off my plan' : 'Add to my plan'}</button>
+      <a class="tube-btn off" href="${esc(calLink(o))}" data-cal="${esc(o.id)}"${/^https/.test(calLink(o)) ? ' target="_blank" rel="noopener"' : ''}>${esc(T('Add to calendar'))}</a>
       ${p && p.lat != null ? `<button class="tube-btn off" type="button" data-showmap="${esc(p.id)}">On the map</button>` : ''}
       <button class="tube-btn off" type="button" data-polaroid-ev="${esc(key)}">Make a Polaroid</button></div>`);
   }
@@ -1285,6 +1370,7 @@
       ${p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:100%;border:3px solid var(--rust-dark);margin-bottom:12px">` : p.logo ? `<img src="${esc(p.logo)}" alt="${esc(p.name)} logo" style="display:block;width:120px;height:120px;margin:4px auto 12px">` : ''}
       ${(p.photos || []).length ? `<div class="sheet-photos">${p.photos.map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>` : ''}
       ${o ? `<div class="statusline">${o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>'}<span class="tag">${esc(o.txt.toUpperCase())}${p.price ? ' · ' + p.price : ''}</span></div>` : ''}
+      ${walkTxt(p) ? `<p class="walk-line"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.5 1.5 1.8 6.9l5.3 1.9 1.9 5.3z" fill="currentColor"/></svg>${esc(walkTxt(p))} ${esc(T('from you'))}</p>` : ''}
       ${p.example ? '<p style="margin:12px 0 0"><span class="example">Example listing</span></p>' : ''}
       ${bitesFor(id).length ? `<div class="sec bites-sec" style="margin-top:18px">${esc(T('Small Bites'))}</div><div class="bites">${bitesFor(id).map(b => biteTicket(b, false)).join('')}</div>` : ''}
       ${p.blurb ? `<p class="blurb">${esc(p.blurb)}</p>` : ''}
@@ -1292,11 +1378,12 @@
         ${p.hours ? `<dt>Hours</dt><dd>${hoursText(p)}</dd>` : ''}
         ${p.tags ? `<dt>Offers</dt><dd>${esc(p.tags.join(', '))}</dd>` : ''}
         ${p.rate ? `<dt>Rates</dt><dd>${esc(p.rate)}</dd>` : ''}
-        ${p.phone ? `<dt>Phone</dt><dd>${esc(p.phone)}</dd>` : ''}
+        ${p.phone ? `<dt>Phone</dt><dd>${telHref(p.phone) ? `<a href="${telHref(p.phone)}" data-call="${esc(p.id)}">${esc(p.phone)}</a>` : esc(p.phone)}</dd>` : ''}
         ${p.url ? `<dt>Web</dt><dd><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></dd>` : ''}</dl>
       ${evs.length ? `<div class="sec" style="margin-top:20px">Coming up here</div><div class="list">${evs.map(evRow).join('')}</div>` : ''}
       ${stopBlock(p, adding)}
       <div class="btns">${p.addr ? `<a class="tube-btn" href="${dirLink(p.addr)}" target="_blank" rel="noopener">Directions</a>` : ''}
+        ${telHref(p.phone) ? `<a class="tube-btn off" href="${telHref(p.phone)}" data-call="${esc(p.id)}">${esc(T('Call'))}</a>` : ''}
         ${p.lat != null ? `<button class="tube-btn off" type="button" data-showmap="${esc(p.id)}">On the map</button>` : ''}
         ${p.addr ? `<a class="tube-btn off" href="${dirLink(p.addr, 'apple')}" target="_blank" rel="noopener">Apple Maps</a>` : ''}
         <button class="tube-btn off" type="button" data-polaroid-place="${esc(p.id)}">Make a Polaroid</button></div>`);
@@ -1312,7 +1399,7 @@
       ${(a.about || [a.bio]).map(t => `<p class="blurb" style="text-align:center">${esc(t)}</p>`).join('')}
       <dl class="meta">${a.hire ? `<dt>Hire</dt><dd>Available for hire${a.rate ? '. ' + esc(a.rate) : ''}</dd>` : ''}
       ${a.see ? `<dt>See the work</dt><dd>${esc(a.see)}</dd>` : ''}
-      ${a.phone ? `<dt>Phone</dt><dd>${esc(a.phone)}</dd>` : ''}
+      ${a.phone ? `<dt>Phone</dt><dd>${telHref(a.phone) ? `<a href="${telHref(a.phone)}">${esc(a.phone)}</a>` : esc(a.phone)}</dd>` : ''}
       ${a.url ? `<dt>Web</dt><dd><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.url.replace(/^https?:\/\/(www\.)?/, ''))}</a></dd>` : ''}</dl>
       ${a.source === 'ace' ? `<p class="blurb" style="text-align:center">Listed from the <a href="https://www.eastonart.org/ace-artists" target="_blank" rel="noopener">ACE artist directory</a>. ${esc(a.name)}, is this you? <a href="/join/#creative">Send your photos, links and a few words</a> and we'll fill in your page.</p>` : ''}`);
   }
@@ -1582,7 +1669,9 @@
   document.addEventListener('click', e => {
     const spEl = e.target.closest('[data-sp]');
     if (spEl) track({ k: 'sponsor', id: spEl.dataset.sp });
-    const out = e.target.closest('a[target="_blank"]');
+    const cl = e.target.closest('[data-call]'); if (cl) track({ k: 'call', id: cl.dataset.call });
+    const ca = e.target.closest('[data-cal]'); if (ca) track({ k: 'cal', id: ca.dataset.cal });
+    const out = e.target.closest('a[target="_blank"]:not([data-cal])');
     if (out) { try { track({ k: 'out', id: new URL(out.href).hostname.replace(/^www\./, '') }); } catch (err) {} }
     const t = e.target.closest('button, a, #scrim');
     if (!t) return;
@@ -1606,7 +1695,7 @@
     if (d.save) { saved.has(d.save) ? saved.delete(d.save) : saved.add(d.save); persist(); evSheet(d.save); if (S.tab !== 'map') render(true); else renderTabs(); return; }
     if (d.evcat) { S.evCat = d.evcat; return render(true); }
     if (d.seg) { S.seg = d.seg; S.q = ''; S.dirCat = 'all'; return go('directory'); }
-    if (d.dircat) { S.dirCat = d.dircat; return render(true); }
+    if (d.dircat) { S.dirCat = d.dircat; if (d.dircat === 'near' && !ME.at) locate(() => { if (S.tab === 'directory') render(true); }); return render(true); }
     if (d.mapcat) { S.mapCat = d.mapcat; S.sel = null; return renderMap(); }
     if (t.id === 'clearroute') { S.route = null; return renderMap(); }
     if (t.id === 'closecard') { S.sel = null; return renderMap(); }

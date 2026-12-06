@@ -910,3 +910,17 @@ a.sec-pill.wide{display:block;margin:-4px 0 12px}
 .thanks .ty-open:hover,.thanks .ty-open:focus-visible{opacity:1}
 @media (max-width:599px){.presented.open .who{max-width:calc(100vw - 254px);font-size:21px;line-height:1.1;text-align:center;border-bottom:0;text-decoration:underline dashed 1.5px;text-underline-offset:4px}}
 @media (max-width:380px){.presented.open .who{font-size:19px}}
+
+/* near me: the chip's arrow, walking minutes, the map's locate button and the you-are-here dot (no animation) */
+.chip-near{display:inline-flex;align-items:center;gap:6px}
+.chip-near svg{width:12px;height:12px}
+.row-sub .walk{color:var(--ink);font-weight:700}
+.walk-line{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:16px;font-weight:700}
+.walk-line svg{width:14px;height:14px;color:#3E8EDE}
+.locate-btn{width:34px;height:34px;display:grid;place-items:center;background:var(--enamel);border:2px solid rgba(0,0,0,.2);border-radius:4px;color:var(--yellow);cursor:pointer;padding:0;background-clip:padding-box}
+.locate-btn svg{width:20px;height:20px}
+.locate-btn.on{color:#6FB3F2}
+.btns .tube-btn.wide{flex-basis:100%}
+.locate-btn.busy{opacity:.55}
+.me-dot{width:16px;height:16px;margin:3px;border-radius:50%;background:#3E8EDE;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 1px 4px rgba(0,0,0,.4);box-sizing:border-box}
+.btns a.tube-btn{text-align:center;justify-content:center}
