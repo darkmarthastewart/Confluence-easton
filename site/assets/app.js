@@ -796,7 +796,12 @@
   function pickTakeovers(data, keep) {
     const month = NOW.ymd.slice(0, 7), week = mondayOf(NOW.ymd);
     const season = (data.seasons || []).find(x => NOW.ymd >= x.start && NOW.ymd <= x.end) || null;
-    if (season) season.vendorsLive = (season.vendors || []).filter(keep).filter(v => P[v.place]);
+    if (season) {
+      // a vendor is a listed business (place) or a name of its own (a Winter Village hut, a maker without a shop)
+      const ok = v => v && (P[v.place] || (!v.place && v.name)) && (!v.from || NOW.ymd >= v.from) && (!v.until || NOW.ymd <= v.until);
+      season.vendorsLive = (season.vendors || []).filter(keep).filter(ok);
+      season.vendorExamples = season.vendorsLive.length ? [] : (season.exampleVendors || []).map(v => ({ ...v, example: true }));
+    }
     const artist = (data.artists || []).filter(keep).find(x => x.month === month && artists.some(a => a.id === x.artist)) || null;
     // up to four businesses take over each week (businessesPerWeek)
     const businesses = (data.businesses || []).filter(keep).filter(x => (x.weekOf === week || (x.until && x.weekOf <= NOW.ymd && NOW.ymd <= x.until)) && P[x.place]).slice(0, data.businessesPerWeek || 4);
@@ -832,8 +837,49 @@
       </a>` : '';
     return `<section class="season" aria-label="${esc(z.name)}">${xmas ? WINTER_SIGN : ''}${banner}
       ${head}
-      ${z.vendorsLive.length ? `<div class="sec">Holiday vendors <span class="to-tag">Paid spots</span></div>
-        <div class="list">${z.vendorsLive.map(v => placeRow(P[v.place], v.offer)).join('')}</div>` : ''}
+    </section>`;
+  }
+  /* ---------- Gifts: the season's vendor spots, a screen of their own ---------- */
+  // Each vendor (a paid season spot, see takeovers.json) gets a gift tag: a photo, a few gift ideas with prices, and
+  // their holiday offer. The tab shows only while a season with "gifts" is on; its name comes from gifts.tab.
+  const giftsOn = () => !!(TO.season && TO.season.gifts);
+  // gifts.hidden keeps the tab out of the bar while it's being set up; littleappleeaston.com/#gifts still opens it
+  const giftsTabShown = () => giftsOn() && !TO.season.gifts.hidden;
+  const giftsTab = () => (TO.season && TO.season.gifts && TO.season.gifts.tab) || 'Gifts';
+  const money = v => v == null || v === '' ? '' : /^\d+(\.\d+)?$/.test(String(v)) ? '$' + v : String(v);
+  function giftSpot(v, i) {
+    const p = v.place && !v.example ? P[v.place] : null, name = (p ? p.name : v.name) || '';
+    const tel = p && telHref(p.phone), url = v.url || (p && p.url);
+    const where = v.where || (p && p.addr) || '';
+    return `<article class="gift-spot" style="--tilt:${i % 2 ? .6 : -.6}deg">
+      <img class="gs-tape" src="/img/tape/tape${[3, 5, 2, 4][i % 4]}.png" alt="" aria-hidden="true">
+      ${v.img ? `<div class="gs-photo"><img src="${esc(v.img)}" alt="${esc(v.imgAlt || name)}" loading="lazy"></div>` : ''}
+      <div class="gs-body">
+        <div class="gs-top"><h3 class="gs-name">${esc(name)}</h3>${v.example ? '<span class="example">Example</span>' : '<span class="to-tag">Paid spot</span>'}</div>
+        ${v.blurb || where ? `<p class="gs-blurb">${esc(v.blurb || '')}${v.blurb && where ? ' · ' : ''}${where ? `<span class="gs-where">${esc(where)}</span>` : ''}</p>` : ''}
+        ${(v.ideas || []).length ? `<div class="gs-sec">${esc(T('Gift ideas'))}</div>
+        <ul class="gs-ideas">${v.ideas.slice(0, 5).map(x => `<li><span class="gi-name">${esc(x.name)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</span><span class="gi-dots" aria-hidden="true"></span><span class="gi-price">${esc(money(x.price))}</span></li>`).join('')}</ul>` : ''}
+        ${v.offer ? `<div class="gs-offer"><span class="gso-k">${esc(T('Holiday offer'))}</span><span class="gso-t">${esc(v.offer)}</span>${v.offerFine ? `<span class="gso-fine">${esc(v.offerFine)}</span>` : ''}</div>` : ''}
+        ${p || url ? `<div class="btns gs-btns">
+          ${p ? `<button class="tube-btn" type="button" data-place="${esc(p.id)}">${esc(T('See the shop'))}</button>` : ''}
+          ${url ? `<a class="tube-btn${p ? ' off' : ''}" href="${esc(url)}" target="_blank" rel="noopener">${esc(T('Shop online'))}</a>` : ''}
+          ${tel ? `<a class="tube-btn off" href="${tel}" data-call="${esc(p.id)}">${esc(T('Call'))}</a>` : ''}
+        </div>` : ''}
+      </div>
+    </article>`;
+  }
+  function giftsScreen() {
+    const z = TO.season; if (!giftsOn()) return today();
+    const g = z.gifts, list = z.vendorsLive.length ? z.vendorsLive : z.vendorExamples;
+    const left = Math.max(0, (z.vendorSpots || 0) - z.vendorsLive.length);
+    const xmas = z.theme === 'christmas';
+    return `<section class="gifts">
+      ${xmas ? '<span class="winter" aria-hidden="true"><img class="w-bow" src="/img/winter/bow.png" alt=""><img class="w-flake2" src="/img/winter/snowflake-b.png" alt=""></span>' : ''}
+      <h2 class="title glow-pink">${wear(g.title || giftsTab())}</h2>
+      <p class="subtitle">${esc(g.intro || T('Holiday gift ideas from downtown Easton, and a little something for shopping local'))}</p>
+      ${list.length ? `<div class="gift-list">${list.map(giftSpot).join('')}</div>`
+        : `<p class="empty">${esc(T('The first gift ideas are on their way.'))}</p>`}
+      ${left ? `<a class="gifts-join" href="/takeovers/#vendor"><span class="gj-k">${esc(T('Own a shop or make things?'))}</span><span class="gj-t">${esc(T('Get your gift ideas in here'))} →</span><span class="gj-n">${esc(T('{n} spots left this season').replace('{n}', left))}</span></a>` : ''}
     </section>`;
   }
   /* ---------- Small Bites: deals for showing the app at the counter ---------- */
@@ -1115,7 +1161,7 @@
     const list = occurrences.filter(o => S.evCat === 'city' ? o.civic : !o.civic && (S.evCat === 'all' || (S.evCat === 'free' ? o.free : (o.cats || []).includes(S.evCat))));
     const days = [...new Set(list.map(o => o.ymd))];
     return `<h2 class="title glow-pink">${wear("What's on")}</h2><p class="subtitle">The next two weeks, from the Circle down to the river</p>
-    <div class="chips" role="group" aria-label="Filter events" style="margin-top:14px">${cats.map(([k, l]) => `<button class="chip" type="button" data-evcat="${k}" aria-pressed="${S.evCat === k}">${l}</button>`).join('')}</div>
+    <div class="chips chips-wrap" role="group" aria-label="Filter events" style="margin-top:14px">${cats.map(([k, l]) => `<button class="chip" type="button" data-evcat="${k}" aria-pressed="${S.evCat === k}">${l}</button>`).join('')}</div>
     ${S.evCat === 'city' ? `<p class="empty" style="margin-top:4px">${esc(T('Public meetings: City Council, boards and commissions. Open to everyone, mostly at City Hall, 123 S. 3rd St.'))}</p>` : ''}
     ${days.length ? `<div class="edays">${days.map(d => `<div class="tb eday"><div class="day"><span class="rusttag">${esc(dayLabel(d).toUpperCase())}</span></div>
       <div class="list">${list.filter(o => o.ymd === d).map(o => o.repeat ? marketCard(o) : evRow(o)).join('')}</div></div>`).join('')}</div>`
@@ -1654,7 +1700,11 @@
 
   /* ---------- render & routing ---------- */
   function renderTabs() {
-    $('#tabs').innerHTML = Object.keys(TABS).map(k => `<button class="tab" type="button" data-tab="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${TABS[k].toUpperCase()}</button>`).join('');
+    // during a season with a gift guide, its tab sits after Events, with a little bow
+    const keys = Object.keys(TABS), gifts = giftsTabShown() || (S.tab === 'gifts' && giftsOn());
+    if (gifts) keys.splice(2, 0, 'gifts');
+    $('#tabs').classList.toggle('six', gifts);
+    $('#tabs').innerHTML = keys.map(k => `<button class="tab${k === 'gifts' ? ' tab-gifts' : ''}" type="button" data-tab="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${k === 'gifts' ? `<img src="/img/winter/bow.png" alt="" aria-hidden="true">${esc(T(giftsTab()).toUpperCase())}` : TABS[k].toUpperCase()}</button>`).join('');
     const n = planItems().length;
     $('#plancount').textContent = n;
     $('#planbtn').classList.toggle('lit', n > 0);
@@ -1666,7 +1716,7 @@
     if (isMap) { renderMap(fitMap); if (map) setTimeout(() => map.invalidateSize(), 0); }
     else {
       const top = scr.scrollTop;
-      scr.innerHTML = { today, events: eventsScreen, directory, guides: guidesScreen }[S.tab]();
+      scr.innerHTML = { today, events: eventsScreen, gifts: giftsScreen, directory, guides: guidesScreen }[S.tab]();
       scr.scrollTop = keepScroll ? top : 0;
     }
     renderTabs();
@@ -1688,6 +1738,7 @@
     if (h === 'directory-artists') return go('directory', { seg: 'creatives', q: '' });
     if (h === 'directory') return go('directory', { seg: 'businesses' });
     if (h === 'guides') return go('guides', { guide: null });
+    if (h === 'gifts') return go(giftsOn() ? 'gifts' : 'today');
     if (TABS[h]) return go(h);
   }
 

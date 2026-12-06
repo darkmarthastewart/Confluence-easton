@@ -199,7 +199,8 @@
     '· per week': '· por semana', 'Artist · 1 a month': 'Artista · 1 al mes', 'Artist takeover': 'Promoción de artista', 'A trade: your graphics for a month on the front of the app.': 'Un intercambio: tus gráficos por un mes en la portada de la app.',
     'Your artwork across the top of Today': 'Tu arte de lado a lado arriba en Hoy', 'Your profile featured all month, with a credit and a link': 'Tu perfil destacado todo el mes, con crédito y enlace', "Your work becomes part of the app's look": 'Tu obra pasa a ser parte del look de la app',
     '· no fee either way': '· nadie le paga a nadie', 'Vendor spot': 'Espacio de vendedor', 'Holiday season': 'Temporada navideña',
-    'During the holidays, Today gets a vendors section. We push Christmas in these parts.': 'En las fiestas, Hoy tiene una sección de vendedores. Por aquí la Navidad se celebra en grande.',
+    'During the holidays, the app gets its own Gifts tab, and every vendor gets a spot on it. We push Christmas in these parts.': 'En las fiestas, la app tiene su propia pestaña de Regalos, y cada vendedor tiene su espacio ahí. Por aquí la Navidad se celebra en grande.',
+    'Your own gift tag on the Gifts tab, with a photo': 'Tu propia etiqueta de regalo en la pestaña Regalos, con foto', 'Up to five gift ideas, with prices': 'Hasta cinco ideas para regalar, con precios',
     'Your listing in the holiday vendors list': 'Tu anuncio en la lista de vendedores navideños', 'Your holiday offer, all season': 'Tu oferta navideña, toda la temporada', "Lit in the season's colors": 'Encendido con los colores de la temporada',
     '· per season': '· por temporada', 'Presenting sponsor · 1 a year': 'Patrocinador principal · 1 al año', 'Presented by you': 'Presentado por ti',
     'One business or group puts its name on the whole app for a year, and helps keep it free for everyone.': 'Un negocio o grupo pone su nombre en toda la app por un año, y ayuda a que siga siendo gratis para todos.',
@@ -461,6 +462,12 @@
     "City Hall": "Ayuntamiento",
     "Public meetings: City Council, boards and commissions. Open to everyone, mostly at City Hall, 123 S. 3rd St.": "Reuniones públicas: el Concejo Municipal, juntas y comisiones. Abiertas a todos, casi siempre en el Ayuntamiento, 123 S. 3rd St.",
     "A public meeting from the City of Easton's calendar, open to everyone. The agenda, and the live stream for City Council, are on the city's page.": "Una reunión pública del calendario de la Ciudad de Easton, abierta a todos. La agenda, y la transmisión en vivo del Concejo Municipal, están en la página de la ciudad.",
+    'Gifts': 'Regalos', 'Holiday Gifts': 'Regalos de temporada', 'Gift ideas': 'Ideas para regalar', 'Holiday offer': 'Oferta de temporada',
+    'See the shop': 'Ver la tienda', 'Shop online': 'Comprar en línea',
+    'Holiday gift ideas from downtown Easton, and a little something for shopping local': 'Ideas para regalar del centro de Easton, y un detalle por comprar local',
+    'The first gift ideas are on their way.': 'Las primeras ideas para regalar ya vienen en camino.',
+    'Own a shop or make things?': '¿Tienes una tienda o haces cosas?', 'Get your gift ideas in here': 'Pon aquí tus ideas para regalar',
+    '{n} spots left this season': 'Quedan {n} espacios esta temporada',
     'Open first tomorrow': 'Lo primero que abre mañana', 'Opens': 'Abre',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)
@@ -532,8 +539,8 @@
     [/^From the (.+) calendar\. Details(, tickets)? and anything else you need are on their page\.$/, (_, n, tk) => `Del calendario de ${n}. Los detalles${tk ? ', los boletos' : ''} y todo lo demás están en su página.`],
     [/^Takeover by (.+)$/, (_, n) => `Promoción de ${n}`],
     [/^…and (\d+) more$/, (_, n) => `…y ${n} más`],
-    [new RegExp(`^${M} (\\d{1,2}) to ${M} (\\d{1,2}), Today gets a holiday vendors section\\. We push Christmas in these parts\\.$`, 'i'),
-      (_, m1, n1, m2, n2) => `Del ${n1} ${mon(m1)} al ${n2} ${mon(m2)}, Hoy tiene una sección de vendedores navideños. Por aquí la Navidad se celebra en grande.`],
+    [new RegExp(`^${M} (\\d{1,2}) to ${M} (\\d{1,2}), the app gets its own Gifts tab, and every vendor gets a spot on it: a photo, gift ideas with prices, and your holiday offer\\. We push Christmas in these parts\\.$`, 'i'),
+      (_, m1, n1, m2, n2) => `Del ${n1} ${mon(m1)} al ${n2} ${mon(m2)}, la app tiene su propia pestaña de Regalos, y cada vendedor tiene su espacio: una foto, ideas para regalar con precios y tu oferta de temporada. Por aquí la Navidad se celebra en grande.`],
   ];
 
   const LOWER = {};

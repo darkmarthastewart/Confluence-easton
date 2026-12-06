@@ -135,8 +135,8 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     <div class="kind enamel" id="vendor">
       <div class="how" id="season-how">Holiday season</div>
       <div class="name" style="color:var(--sc-red)">Vendor spot</div>
-      <p id="season-text">During the holidays, Today gets a vendors section. We push Christmas in these parts.</p>
-      <ul><li>Your listing in the holiday vendors list</li><li>Your holiday offer, all season</li><li>Lit in the season's colors</li></ul>
+      <p id="season-text">During the holidays, the app gets its own Gifts tab, and every vendor gets a spot on it. We push Christmas in these parts.</p>
+      <ul><li>Your own gift tag on the Gifts tab, with a photo</li><li>Up to five gift ideas, with prices</li><li>Your holiday offer, all season</li></ul>
       <div class="price" id="price-vendor">Ask about pricing</div>
     </div>
     <div class="kind enamel" id="dayplan">
@@ -306,7 +306,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       const left = Math.max(0, (z.vendorSpots||0) - (z.vendors||[]).length);
       $('#vendors').innerHTML = `<b>${esc(z.name)}</b>, ${label(z.start)} to ${label(z.end)}: <span class="glow-lime">${left} of ${z.vendorSpots}</span> spots left.`;
       $('#season-how').textContent = `${z.name} · ${z.vendorSpots} spots`;
-      $('#season-text').textContent = `${label(z.start)} to ${label(z.end)}, Today gets a holiday vendors section. We push Christmas in these parts.`;
+      $('#season-text').textContent = `${label(z.start)} to ${label(z.end)}, the app gets its own Gifts tab, and every vendor gets a spot on it: a photo, gift ideas with prices, and your holiday offer. We push Christmas in these parts.`;
       if (left) open.season = z;
     } else $('#vendors').textContent = 'No holiday season on the calendar right now.';
     fillWhen();
