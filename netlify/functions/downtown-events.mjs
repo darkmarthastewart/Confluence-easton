@@ -3,10 +3,14 @@
 //   - the City of Easton (public meetings: City Council, boards and commissions): an iCal feed, filed as 'city'
 //   - the Easton Public Market: The Events Calendar's public REST feed
 //   - the Easton Farmers' Market: the same kind of feed
+//   - Discover Lehigh Valley's Easton events, gathered by netlify/lib/dlv.mjs (listed last, so when the same
+//     event is on a downtown calendar too, that one is kept)
 // For each event it keeps the title, date, time, venue, cost, categories and a link back to
 // the event's own page (not descriptions or photos), and serves them to the app as JSON at
 // /api/downtown-events. Netlify's CDN keeps a copy for an hour, so each site is asked about
 // once an hour, not once per visitor. If one calendar is down, the others still come through.
+
+import { dlvStore, refreshDlv } from '../lib/dlv.mjs';
 
 const TZ = 'America/New_York';
 const UA = 'LittleAppleEaston/1.0 (+https://littleappleeaston.com)';
@@ -33,10 +37,13 @@ const SOURCES = [
     skip: /^(market closed|special market hours|limited market hours)\b/i },
   { id: 'eastonfarmersmarket', name: 'Easton Farmers’ Market', page: 'https://eastonfarmersmarket.com/events/',
     kind: 'tribe', url: 'https://eastonfarmersmarket.com/wp-json/tribe/events/v1/events', place: 'farmers-market', cats: ['food', 'family'] },
+  { id: 'discoverlehighvalley', name: 'Discover Lehigh Valley', page: 'https://www.discoverlehighvalley.com/cities-towns/easton/events/',
+    kind: 'dlv', days: 90 },
 ];
 
 // their categories -> the app's event filters
-const CATS = { 'arts & culture': 'art', 'live music': 'music', 'music': 'music', 'kids and family': 'family', 'family': 'family', 'dining': 'food', 'food': 'food' };
+const CATS = { 'arts & culture': 'art', 'theatre & dance': 'art', 'cinema & film': 'art', 'classes, workshops & lectures': 'art',
+  'family-friendly': 'family', 'food & drink': 'food', 'farmers markets': 'food', 'live music': 'music', 'music': 'music', 'kids and family': 'family', 'family': 'family', 'dining': 'food', 'food': 'food' };
 // and a few words in the title that say the same
 const WORDS = [[/\b(trio|band|acoustic|jazz|concert|live music|dj)\b/i, 'music'], [/\b(story|kids|santa|family|bingo)\b/i, 'family'], [/\b(art|paint|gallery|craft|macrame)\b/i, 'art']];
 
@@ -132,9 +139,24 @@ async function get(url, as) {
   } finally { clearTimeout(t); }
 }
 
-async function load(src, today) {
+/* ---------- Discover Lehigh Valley (kept in Netlify Blobs by netlify/lib/dlv.mjs) ---------- */
+async function loadDlv(src, store = dlvStore()) {
+  const state = await store.get('state', { type: 'json' }).catch(() => null);
+  // nothing yet, or the hourly job has stalled: catch up a little now
+  const items = state && Date.now() - Date.parse(state.updated) < 3 * 36e5 ? state.events : (await refreshDlv({ budgetMs: 7000, store })).events;
+  const list = [];
+  for (const it of items) for (const date of it.dates) list.push({
+    id: src.id + '-' + it.entry + '-' + date,
+    title: it.title, date, start: it.start, end: it.end, where: it.where, addr: it.addr || undefined,
+    cats: catsFor([it.cat || ''], it.title), url: it.url,
+  });
+  return list;
+}
+
+async function load(src, today, opts = {}) {
   let list;
-  if (src.kind === 'ics') list = parseIcs(await get(src.url, 'text'), src).map(e => src.fix ? src.fix(e) : e).map(({ uid, ...e }) => e);
+  if (src.kind === 'dlv') list = await loadDlv(src, opts.dlvStore);
+  else if (src.kind === 'ics') list = parseIcs(await get(src.url, 'text'), src).map(e => src.fix ? src.fix(e) : e).map(({ uid, ...e }) => e);
   else {
     list = [];
     let next = `${src.url}?per_page=50&start_date=${today}`;
@@ -149,9 +171,9 @@ async function load(src, today) {
     .map(e => ({ ...e, source: src.id, sourceName: src.name, place: src.place && (!e.where || /market/i.test(e.where)) ? src.place : undefined }));
 }
 
-export default async () => {
+export default async (req, context, opts = {}) => {
   const today = eastonYmd();
-  const results = await Promise.allSettled(SOURCES.map(s => load(s, today)));
+  const results = await Promise.allSettled(SOURCES.map(s => load(s, today, opts)));
   const seen = new Set(), events = [];
   results.forEach(r => {
     if (r.status !== 'fulfilled') return;

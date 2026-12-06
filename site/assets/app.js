@@ -125,9 +125,30 @@
   }
 
   /* ---------- events ---------- */
+  // The same event can be on several calendars under slightly different names ("Easton Farmers' Market" and
+  // "Saturday Farmers Market", "Acoustic Kitchen" and "Acoustic Kitchen at the Public Market"). Two listings on the
+  // same day are one event when their times are within an hour (or one has no time) and either their names match,
+  // or they're at the same place and share a word. The first one wins: our own list, then the
+  // downtown calendars, then Discover Lehigh Valley (the order they arrive in).
+  const STOP = new Set(['the', 'a', 'an', 'at', 'and', 'with', 'in', 'of', 'for', 'on', 'to', 'by', 'easton', 'pa', 'downtown', 's']);
+  const evWords = t => String(t || '').toLowerCase().replace(/[’']/g, '').replace(/\(.*?\)/g, ' ').split(/[^a-z0-9]+/).filter(w => w.length > 1 && !STOP.has(w));
+  function sameEvent(a, b) {
+    if (a.start && b.start && Math.abs(toMin(a.start) - toMin(b.start)) > 60) return false;
+    if (a.place && b.place && a.place !== b.place) return false;
+    const x = evWords(a.title), y = evWords(b.title), cx = x.join(''), cy = y.join('');
+    if (!cx || !cy) return false;
+    if (cx === cy) return true;
+    if (a.civic || b.civic || (a.source && a.source === b.source)) return false; // one calendar doesn't list a thing twice // "City Council Meeting" and "City Council Committee Meeting" are two meetings
+    const [short, long] = cx.length <= cy.length ? [cx, cy] : [cy, cx];
+    if (short.length >= 10 && long.includes(short)) return true;
+    const ys = new Set(y), both = x.filter(w => ys.has(w)).length, union = new Set([...x, ...y]).size;
+    if (both / union >= 0.6) return true;
+    return !!(a.place && a.place === b.place && both >= 1); // "Final Market" and "Easton Farmers' Market", both at the market that morning
+  }
   function expandEvents(days) {
     const out = [];
     for (let i = 0; i < days; i++) {
+      const day = [];
       const ymd = addDays(NOW.ymd, i), dow = dowOf(ymd), month = Number(ymd.slice(5, 7));
       for (const ev of events) {
         let hit = false;
@@ -140,8 +161,12 @@
         if (!hit) continue;
         const start = ev.repeat ? ev.repeat.start : ev.start, end = ev.repeat ? ev.repeat.end : ev.end;
         if (i === 0 && end && toMin(end) <= NOW.min) continue; // already over today
-        out.push({ ...ev, key: `${ev.id}@${ymd}`, ymd, start, end });
+        const o = { ...ev, key: `${ev.id}@${ymd}`, ymd, start, end };
+        const twin = day.find(d => sameEvent(d, o));
+        if (twin) { if (window.LAE_DEBUG) console.debug('same event', ymd, twin.title, '<=', o.title, o.source || ''); continue; } // already listed from another calendar
+        day.push(o);
       }
+      out.push(...day);
     }
     return out.sort((a, b) => (a.ymd + (a.start || '00:00')).localeCompare(b.ymd + (b.start || '00:00')));
   }
@@ -1744,7 +1769,7 @@
 
   const getJSON = f => fetch('/data/' + f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
   // downtown events from the Shop Downtown Easton calendar, read by netlify/functions/downtown-events.mjs
-  const SOURCE_PAGES = { cityofeaston: 'https://www.easton-pa.com/calendar.aspx?view=month&CID=0', shopdowntowneaston: 'https://www.shopdowntowneaston.com/calendar/', eastonpublicmarket: 'https://eastonpublicmarket.com/calendar/', eastonfarmersmarket: 'https://eastonfarmersmarket.com/events/' };
+  const SOURCE_PAGES = { discoverlehighvalley: 'https://www.discoverlehighvalley.com/cities-towns/easton/events/', cityofeaston: 'https://www.easton-pa.com/calendar.aspx?view=month&CID=0', shopdowntowneaston: 'https://www.shopdowntowneaston.com/calendar/', eastonpublicmarket: 'https://eastonpublicmarket.com/calendar/', eastonfarmersmarket: 'https://eastonfarmersmarket.com/events/' };
   // listings published through /admin/ (netlify/functions/listings.mjs); they update or add to the ones in site/data
   const getPublished = () => fetch('/api/listings').then(r => r.ok ? r.json() : null).catch(() => null);
   const mergeById = (base, extra) => { const out = base.slice(), at = Object.fromEntries(out.map((x, i) => [x.id, i])); (extra || []).forEach(x => { if (x && x.id in at) out[at[x.id]] = { ...out[at[x.id]], ...x }; else if (x && x.id) out.push(x); }); return out; };
@@ -1759,7 +1784,7 @@
     const byAddr = text => { const m = norm(text).match(/^(\d+) (\w+)/); return m && places.find(p => norm(p.addr).startsWith(m[1] + ' ' + m[2])); };
     const name = e.sourceName || 'Shop Downtown Easton';
     const out = { ...e, sourceName: name, desc: e.civic ? "A public meeting from the City of Easton's calendar, open to everyone. The agenda, and the live stream for City Council, are on the city's page." : `From the ${name} calendar. Details${e.price ? ', tickets' : ''} and anything else you need are on their page.` };
-    let hit = (e.place && P[e.place]) || (e.where && (byName(e.where) || byAddr(e.where))) || null;
+    let hit = (e.place && P[e.place]) || (e.where && (byName(e.where) || byAddr(e.where))) || (e.addr && byAddr(e.addr)) || null;
     const parts = e.title.split(/\s+at\s+/i);
     for (let i = parts.length - 1; i > 0; i--) {
       const venue = norm(parts.slice(i).join(' at ')).split(' ');
@@ -1782,7 +1807,9 @@
     events = ev.filter(keep).filter(e => !e.place || P[e.place]);
     if (feed && Array.isArray(feed.events)) {
       const have = new Set(events.map(e => (e.title + '|' + (e.date || '')).toLowerCase()));
-      events = events.concat(feed.events.filter(e => e.date && e.title).map(feedEvent).filter(e => !have.has((e.title + '|' + e.date).toLowerCase())));
+      // the calendars in the feed's order (the downtown ones before Discover Lehigh Valley), so a place's own listing wins a tie
+      const rank = e => { const i = (feed.sources || []).findIndex(s => s.id === e.source); return i < 0 ? 99 : i; };
+      events = events.concat(feed.events.filter(e => e.date && e.title).sort((a, b) => rank(a) - rank(b)).map(feedEvent).filter(e => !have.has((e.title + '|' + e.date).toLowerCase())));
     }
     artists = ar.filter(keep);
     guides = gu.filter(keep).filter(g => g.stops.every(s => P[s.place])); G = Object.fromEntries(guides.map(g => [g.id, g]));
