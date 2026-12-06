@@ -1,5 +1,6 @@
 // Downtown events, read from the public calendars of:
 //   - the Shop Downtown Easton calendar (Easton Main Street Initiative): an iCal feed
+//   - the City of Easton (public meetings: City Council, boards and commissions): an iCal feed, filed as 'city'
 //   - the Easton Public Market: The Events Calendar's public REST feed
 //   - the Easton Farmers' Market: the same kind of feed
 // For each event it keeps the title, date, time, venue, cost, categories and a link back to
@@ -13,6 +14,19 @@ const UA = 'LittleAppleEaston/1.0 (+https://littleappleeaston.com)';
 const SOURCES = [
   { id: 'shopdowntowneaston', name: 'Shop Downtown Easton', page: 'https://www.shopdowntowneaston.com/calendar/',
     kind: 'ics', url: 'https://www.shopdowntowneaston.com/events.ics' },
+  { id: 'cityofeaston', name: 'City of Easton', page: 'https://www.easton-pa.com/calendar.aspx?view=month&CID=0',
+    kind: 'ics', url: 'https://www.easton-pa.com/common/modules/iCalendar/iCalendar.aspx?catID=14&feed=calendar', days: 60,
+    fix: e => {
+      // the city's feed ends every meeting at 11:59 PM and often leaves the room out; most meet at City Hall
+      if (e.end === '23:59') e.end = null;
+      const w = String(e.where || '').replace(/^[\s-]+/, '').replace(/\s+-\s+/g, ', ').replace(/\s{2,}/g, ' ').trim();
+      e.where = /\d/.test(w.replace(/\b(Easton )?PA \d{5}\b/i, '')) ? w.replace(/,? Easton PA 18042$/i, '').replace(/EASTON/g, 'Easton') : 'City Hall, 123 S. 3rd St.';
+      if (/^123 S\.? 3rd/i.test(e.where)) e.where = 'City Hall, ' + e.where;
+      e.title = e.title.replace(/\s+$/, '');
+      e.cats = ['city']; e.free = true; e.civic = true;
+      e.url = 'https://www.easton-pa.com/Calendar.aspx?EID=' + e.uid;
+      return e;
+    } },
   { id: 'eastonpublicmarket', name: 'Easton Public Market', page: 'https://eastonpublicmarket.com/calendar/',
     kind: 'tribe', url: 'https://eastonpublicmarket.com/wp-json/tribe/events/v1/events', place: 'market', cats: ['food'],
     // the market's opening-hours notices aren't events
@@ -40,6 +54,7 @@ function eastonParts(d) {
   return { ymd: `${p.year}-${p.month}-${p.day}`, hm: `${p.hour}:${p.minute}` };
 }
 const eastonYmd = () => eastonParts(new Date()).ymd;
+const addDaysYmd = (ymd, n) => { const d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 function catsFor(names, title, base = []) {
   const out = new Set(base);
@@ -74,6 +89,7 @@ export function parseIcs(ics, src) {
     const end = field.DTEND ? icsWhen(field.DTEND.params, field.DTEND.value) : null;
     const title = decode(field.SUMMARY.value);
     out.push({
+      uid: field.UID ? field.UID.value : null,
       id: src.id + '-' + slug(field.UID ? field.UID.value : title + start.ymd),
       title, date: start.ymd, start: start.hm,
       end: end && end.ymd === start.ymd && end.hm && end.hm !== start.hm ? end.hm : null,
@@ -118,7 +134,7 @@ async function get(url, as) {
 
 async function load(src, today) {
   let list;
-  if (src.kind === 'ics') list = parseIcs(await get(src.url, 'text'), src);
+  if (src.kind === 'ics') list = parseIcs(await get(src.url, 'text'), src).map(e => src.fix ? src.fix(e) : e).map(({ uid, ...e }) => e);
   else {
     list = [];
     let next = `${src.url}?per_page=50&start_date=${today}`;
@@ -129,7 +145,7 @@ async function load(src, today) {
     }
   }
   return list
-    .filter(e => e.date >= today && !(src.skip && src.skip.test(e.title)))
+    .filter(e => e.date >= today && !(src.skip && src.skip.test(e.title)) && !(src.days && e.date > addDaysYmd(today, src.days)))
     .map(e => ({ ...e, source: src.id, sourceName: src.name, place: src.place && (!e.where || /market/i.test(e.where)) ? src.place : undefined }));
 }
 

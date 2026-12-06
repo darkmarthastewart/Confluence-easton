@@ -1026,9 +1026,9 @@
   function today() {
     const h = Math.floor(NOW.min / 60);
     const hello = h < 5 ? 'Still up, Easton?' : h < 12 ? 'Morning, Easton.' : h < 17 ? 'Afternoon, Easton.' : h < 22 ? 'Evening, Easton.' : 'Still up, Easton?';
-    const todays = occurrences.filter(o => o.ymd === NOW.ymd);
+    const fun = occurrences.filter(o => !o.civic), todays = fun.filter(o => o.ymd === NOW.ymd);
     // the board: what's on today, then the next few days, each day under its own date
-    const upcoming = occurrences.slice(0, Math.max(5, todays.length));
+    const upcoming = fun.slice(0, Math.max(5, todays.length));
     const boardDays = [...new Set(upcoming.map(o => o.ymd))];
     const mine = planItems();
     const openNow = places.filter(p => (p.type === 'food' || p.type === 'shop') && openState(p)?.open).slice(0, 4);
@@ -1086,11 +1086,12 @@
   }
 
   function eventsScreen() {
-    const cats = [['all', 'All'], ['music', 'Music'], ['art', 'Art'], ['family', 'Family'], ['food', 'Food'], ['free', 'Free']];
-    const list = occurrences.filter(o => S.evCat === 'all' || (S.evCat === 'free' ? o.free : (o.cats || []).includes(S.evCat)));
+    const cats = [['all', 'All'], ['music', 'Music'], ['art', 'Art'], ['family', 'Family'], ['food', 'Food'], ['free', 'Free'], ...(occurrences.some(o => o.civic) ? [['city', 'City Hall']] : [])];
+    const list = occurrences.filter(o => S.evCat === 'city' ? o.civic : !o.civic && (S.evCat === 'all' || (S.evCat === 'free' ? o.free : (o.cats || []).includes(S.evCat))));
     const days = [...new Set(list.map(o => o.ymd))];
     return `<h2 class="title glow-pink">${wear("What's on")}</h2><p class="subtitle">The next two weeks, from the Circle down to the river</p>
     <div class="chips" role="group" aria-label="Filter events" style="margin-top:14px">${cats.map(([k, l]) => `<button class="chip" type="button" data-evcat="${k}" aria-pressed="${S.evCat === k}">${l}</button>`).join('')}</div>
+    ${S.evCat === 'city' ? `<p class="empty" style="margin-top:4px">${esc(T('Public meetings: City Council, boards and commissions. Open to everyone, mostly at City Hall, 123 S. 3rd St.'))}</p>` : ''}
     ${days.length ? `<div class="edays">${days.map(d => `<div class="tb eday"><div class="day"><span class="rusttag">${esc(dayLabel(d).toUpperCase())}</span></div>
       <div class="list">${list.filter(o => o.ymd === d).map(o => o.repeat ? marketCard(o) : evRow(o)).join('')}</div></div>`).join('')}</div>`
       : '<p class="empty">Nothing like that on the calendar yet. Try another, or check back soon.</p>'}
@@ -1743,7 +1744,7 @@
 
   const getJSON = f => fetch('/data/' + f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
   // downtown events from the Shop Downtown Easton calendar, read by netlify/functions/downtown-events.mjs
-  const SOURCE_PAGES = { shopdowntowneaston: 'https://www.shopdowntowneaston.com/calendar/', eastonpublicmarket: 'https://eastonpublicmarket.com/calendar/', eastonfarmersmarket: 'https://eastonfarmersmarket.com/events/' };
+  const SOURCE_PAGES = { cityofeaston: 'https://www.easton-pa.com/calendar.aspx?view=month&CID=0', shopdowntowneaston: 'https://www.shopdowntowneaston.com/calendar/', eastonpublicmarket: 'https://eastonpublicmarket.com/calendar/', eastonfarmersmarket: 'https://eastonfarmersmarket.com/events/' };
   // listings published through /admin/ (netlify/functions/listings.mjs); they update or add to the ones in site/data
   const getPublished = () => fetch('/api/listings').then(r => r.ok ? r.json() : null).catch(() => null);
   const mergeById = (base, extra) => { const out = base.slice(), at = Object.fromEntries(out.map((x, i) => [x.id, i])); (extra || []).forEach(x => { if (x && x.id in at) out[at[x.id]] = { ...out[at[x.id]], ...x }; else if (x && x.id) out.push(x); }); return out; };
@@ -1757,7 +1758,7 @@
       return w.length >= 2 && v.length >= Math.min(2, n) && w.slice(0, n).every((x, j) => v[j] === x); }); };
     const byAddr = text => { const m = norm(text).match(/^(\d+) (\w+)/); return m && places.find(p => norm(p.addr).startsWith(m[1] + ' ' + m[2])); };
     const name = e.sourceName || 'Shop Downtown Easton';
-    const out = { ...e, sourceName: name, desc: `From the ${name} calendar. Details${e.price ? ', tickets' : ''} and anything else you need are on their page.` };
+    const out = { ...e, sourceName: name, desc: e.civic ? "A public meeting from the City of Easton's calendar, open to everyone. The agenda, and the live stream for City Council, are on the city's page." : `From the ${name} calendar. Details${e.price ? ', tickets' : ''} and anything else you need are on their page.` };
     let hit = (e.place && P[e.place]) || (e.where && (byName(e.where) || byAddr(e.where))) || null;
     const parts = e.title.split(/\s+at\s+/i);
     for (let i = parts.length - 1; i > 0; i--) {

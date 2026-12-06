@@ -458,6 +458,9 @@
     "You're a ways from downtown, so these are sorted by distance without walking times.": "Estás lejos del centro, así que están ordenados por distancia sin tiempos a pie.",
     "Location is off for Little Apple. Turn it on in your phone's settings for this browser, then tap the button again.": "La ubicación está apagada para Little Apple. Actívala en los ajustes de tu teléfono para este navegador y toca el botón otra vez.",
     "You're outside downtown Easton, so the map stays here.": "Estás fuera del centro de Easton, así que el mapa se queda aquí.",
+    "City Hall": "Ayuntamiento",
+    "Public meetings: City Council, boards and commissions. Open to everyone, mostly at City Hall, 123 S. 3rd St.": "Reuniones públicas: el Concejo Municipal, juntas y comisiones. Abiertas a todos, casi siempre en el Ayuntamiento, 123 S. 3rd St.",
+    "A public meeting from the City of Easton's calendar, open to everyone. The agenda, and the live stream for City Council, are on the city's page.": "Una reunión pública del calendario de la Ciudad de Easton, abierta a todos. La agenda, y la transmisión en vivo del Concejo Municipal, están en la página de la ciudad.",
     'Open first tomorrow': 'Lo primero que abre mañana', 'Opens': 'Abre',
     'Latest from': 'Lo último de', 'Follow': 'Sigue a', 'on Instagram': 'en Instagram', 'See the listing →': 'Ver el anuncio →',
     // listings sent in through Get Listed (December 2026)
