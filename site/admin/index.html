@@ -77,7 +77,7 @@ textarea{min-height:76px}
   const url = u => { u = String(u || '').trim(); if (!u) return ''; if (/^https?:\/\//i.test(u)) return u; u = u.replace(/^instagram\//i, 'instagram.com/'); return 'https://' + u; };
   const ig = u => { const m = String(u || '').match(/instagram\.com\/([A-Za-z0-9_.]+)/i); return m ? '@' + m[1] + ' on Instagram' : ''; };
   let pw = ''; try { pw = sessionStorage.getItem('ce-admin') || ''; } catch (e) {}
-  let places = [], artists = [], data = { pending: [], live: [] };
+  let places = [], artists = [], data = { pending: [], live: [] }, repoFrames = [];
 
   const api = (path, body) => fetch(path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + pw, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined })
     .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || r.status), { status: r.status }); return j; });
@@ -87,7 +87,7 @@ textarea{min-height:76px}
 
   function load() {
     Promise.all([api('/api/admin/pending'), fetch('/data/places.json').then(r => r.json()), fetch('/data/artists.json').then(r => r.json())])
-      .then(([d, pl, ar]) => { data = d; places = pl; artists = ar; $('#login').hidden = true; $('#loginerr').hidden = true; render(); })
+      .then(([d, pl, ar]) => { data = d; places = pl; artists = ar; fetch('/data/polaroids.json').then(r => r.json()).then(j => { repoFrames = j.frames || []; if (!studio) renderPol(); }).catch(() => {}); $('#login').hidden = true; $('#loginerr').hidden = true; render(); })
       .catch(e => showLogin(e.status === 401 ? 'That password didn\'t work.' : e.status === 503 ? 'Set ADMIN_PASSWORD in Netlify first (see the README).' : 'Couldn\'t load: ' + e.message));
   }
 
@@ -248,8 +248,10 @@ textarea{min-height:76px}
       ${asks.length ? `<label style="margin-top:14px">Asked for one</label>${asks.map(a => `<div class="pol-row"><span><b>${esc(a.name)}</b> · asked ${esc(day(a.asked))}${a.logo ? '' : ' · no logo yet'}</span>
         <span class="row"><button class="btn sm" type="button" data-pol-make="${esc(a.id)}" data-kind="${esc(a.kind)}" data-name="${esc(a.name)}">Make frame</button><button class="btn off sm" type="button" data-pol-skip="${esc(a.id)}">Skip</button></span></div>`).join('')}` : ''}
       <label for="pol-pick" style="margin-top:14px">Make one for any business or artist</label>
-      <div class="row" style="margin-top:4px"><select id="pol-pick" style="flex:1;min-width:0">${everyone().map(x => `<option value="${esc(x.id)}" data-kind="${x.kind}">${esc(x.name)}${made.some(m => m.id === x.id) ? ' (has one)' : ''}</option>`).join('')}</select>
+      <div class="row" style="margin-top:4px"><select id="pol-pick" style="flex:1;min-width:0">${everyone().map(x => `<option value="${esc(x.id)}" data-kind="${x.kind}">${esc(x.name)}${made.some(m => m.id === x.id) || repoFrames.some(m => m.id === x.id) ? ' (has one)' : ''}</option>`).join('')}</select>
         <button class="btn sm" type="button" id="pol-start">Start</button></div>
+      ${repoFrames.length ? `<label style="margin-top:18px">Built into the site</label>${repoFrames.filter(f => !made.some(m => m.id === f.id)).map(f => `<div class="pol-row"><span><b>${esc(f.name)}</b> · ${f.full ? 'custom frame: ask Claude to change it' : 'ask Claude to change it, or Redo to replace it here'}</span>
+        <span class="row"><a class="btn off sm" href="${esc(f.src)}" download="${esc(f.id)}-polaroid-frame.png" style="text-decoration:none">Download</a>${f.full ? '' : `<button class="btn off sm" type="button" data-pol-make="${esc(f.id)}" data-kind="${esc(f.kind)}" data-name="${esc(f.name)}">Redo</button>`}</span></div>`).join('')}` : ''}
       ${made.length ? `<label style="margin-top:18px">Approved frames</label>${made.map(m => `<div class="pol-row"><span><b>${esc(m.name)}</b> · ${esc(day(m.made))}</span>
         <span class="row"><a class="btn off sm" href="${esc(m.src)}" download="${esc(m.id)}-polaroid-frame.png" style="text-decoration:none">Download</a><button class="btn off sm" type="button" data-pol-make="${esc(m.id)}" data-kind="${esc(m.kind)}" data-name="${esc(m.name)}">Redo</button><button class="btn off sm" type="button" data-pol-remove="${esc(m.id)}">Remove</button></span></div>`).join('')}` : ''}
       <div id="studio"></div>`;
