@@ -1833,6 +1833,9 @@
   const SOURCE_PAGES = { discoverlehighvalley: 'https://www.discoverlehighvalley.com/cities-towns/easton/events/', cityofeaston: 'https://www.easton-pa.com/calendar.aspx?view=month&CID=0', shopdowntowneaston: 'https://www.shopdowntowneaston.com/calendar/', eastonpublicmarket: 'https://eastonpublicmarket.com/calendar/', eastonfarmersmarket: 'https://eastonfarmersmarket.com/events/' };
   // listings published through /admin/ (netlify/functions/listings.mjs); they update or add to the ones in site/data
   const getPublished = () => fetch('/api/listings').then(r => r.ok ? r.json() : null).catch(() => null);
+  // an artist who signs up again (or an ACE artist filling in their page) replaces the page with the same name, keeping its id and ACE tag
+  const nameKey = n => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const mergeArtists = (base, extra) => { const out = base.slice(); (extra || []).forEach(x => { if (!x || !x.id) return; const i = out.findIndex(a => a.id === x.id || (nameKey(a.name) && nameKey(a.name) === nameKey(x.name))); if (i < 0) out.push(x); else out[i] = { ...out[i], ...x, id: out[i].id }; }); return out; };
   const mergeById = (base, extra) => { const out = base.slice(), at = Object.fromEntries(out.map((x, i) => [x.id, i])); (extra || []).forEach(x => { if (x && x.id in at) out[at[x.id]] = { ...out[at[x.id]], ...x }; else if (x && x.id) out.push(x); }); return out; };
   const getFeed = () => fetch('/api/downtown-events').then(r => r.ok ? r.json() : null).catch(() => null);
   // Find the listing for a feed event: the calendar's own venue, its venue name or street address, or the venue in the
@@ -1860,7 +1863,7 @@
     return out;
   }
   Promise.all(['settings.json', 'places.json', 'events.json', 'artists.json', 'guides.json'].map(getJSON).concat(getJSON('takeovers.json').catch(() => null), getFeed(), getPublished(), getJSON('bites.json').catch(() => null))).then(([settings, pl, ev, ar, gu, takeovers, feed, pub, biteData]) => {
-    if (pub) { pl = mergeById(pl, pub.places); ar = mergeById(ar, pub.artists); ev = mergeById(ev, pub.events); ar = [...ar.filter(a => a.source !== 'ace'), ...ar.filter(a => a.source === 'ace')]; }
+    if (pub) { pl = mergeById(pl, pub.places); ar = mergeArtists(ar, pub.artists); ev = mergeById(ev, pub.events); ar = [...ar.filter(a => a.source !== 'ace'), ...ar.filter(a => a.source === 'ace')]; }
     heroPhoto = settings.heroPhoto && settings.heroPhoto.src ? settings.heroPhoto : null;
     const keep = x => settings.showExamples || !x.example;
     places = pl.filter(keep); P = Object.fromEntries(places.map(p => [p.id, p]));

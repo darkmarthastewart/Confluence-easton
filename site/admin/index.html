@@ -225,7 +225,7 @@ textarea{min-height:76px}
       }
       if (dr.kind === 'artist') { e.hire = e.hire === 'yes'; delete e.featured_interest; }
       if (dr.kind === 'event') { e.cats = e.cats ? [e.cats] : []; if (/^free$/i.test(e.price)) { e.free = true; e.price = ''; } else e.free = false; if (!e.date || !e.start) throw new Error('An event needs a date and a start time.'); delete e.repeats; }
-      if (dr.kind !== 'event') { const base = e.id; let k = 2; const taken = dr.kind === 'artist' ? artists : []; while (taken.some(a => a.id === e.id)) e.id = base + '-' + k++; }
+      if (dr.kind !== 'event') { const base = e.id; let k = 2; const taken = dr.kind === 'artist' ? artists : []; const nk = n => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''); while (taken.some(a => a.id === e.id && nk(a.name) !== nk(e.name))) e.id = base + '-' + k++; }
       Object.keys(e).forEach(k => { if (e[k] === '' || e[k] == null) delete e[k]; });
       const sh = u => u ? shrink(u).catch(() => null) : null;
       const [photo, logo, ...more] = await Promise.all([sh(s.photo), sh(s.logo), ...(s.photos || []).map(sh)]);
