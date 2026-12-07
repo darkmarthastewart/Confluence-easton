@@ -2340,5 +2340,24 @@
     ],
     "blurb": "Flexible memberships, corporate and group discounts, no joining fee, no contracts, no nonsense. Just fitness, fun and community. Sundays are for special events and workshops.",
     "listed": "2026-12-02"
+  },
+  {
+    "id": "dark-martha-stewart",
+    "name": "Dark Martha Stewart",
+    "type": "creative",
+    "sub": "Creative studio",
+    "url": "https://darkmarthastewart.com",
+    "photo": "/img/dark-martha-stewart.png",
+    "tags": [
+      "Brand identity",
+      "Websites",
+      "Menus",
+      "Murals & paintings",
+      "Beverage programs",
+      "Guest experiences",
+      "Workshops"
+    ],
+    "blurb": "The studio of artist, designer and creative director Aerin Soroka. Brand identities, websites, menus, murals, beverage programs, guest experiences and workshops, plus anything bold that doesn't fit neatly into a category.",
+    "listed": "2026-12-07"
   }
 ]
