@@ -91,7 +91,7 @@
     'Events come in automatically from the calendars of': 'Los eventos llegan solos de los calendarios de', ', and': ', y', 'and': 'y',
     'Putting something on?': '¿Vas a organizar algo?', 'Add your event, free': 'Agrega tu evento, gratis',
     'When': 'Cuándo', 'Where': 'Dónde', 'Cost': 'Costo', 'More': 'Más', 'See details': 'Ver detalles', 'Add to my plan': 'Agregar a mi plan', 'Take off my plan': 'Quitar de mi plan', 'Saved': 'Guardado',
-    'On the map': 'En el mapa', 'Make a Polaroid': 'Hacer una Polaroid', 'Coming up here': 'Próximamente aquí',
+    'On the map': 'En el mapa', 'Make a Polaroid': 'Hacer una Polaroid', 'Make a Polaroid in their frame': 'Haz una Polaroid con su marco', 'Coming up here': 'Próximamente aquí',
     // places
     'Address': 'Dirección', 'Hours': 'Horario', 'Phone': 'Teléfono', 'Web': 'Web', 'Directions': 'Cómo llegar', 'Apple Maps': 'Apple Maps', 'Offers': 'Ofrece', 'Rates': 'Tarifas', 'Details': 'Detalles',
     'Restaurant': 'Restaurante', 'Shop': 'Tienda', 'Service': 'Servicio', 'Health & well-being': 'Salud y bienestar', 'Apparel & footwear': 'Ropa y calzado', 'Coffee': 'Café', 'Sweet treats': 'Dulces',
@@ -424,7 +424,7 @@
     'Every card goes to management: Martha, who made this app. She reads them all.': 'Cada tarjeta va a la gerencia: Martha, quien hizo esta app. Las lee todas.',
     '· one time': '· una sola vez', 'one time': 'una sola vez', 'Consider a one-time $25 donation to keep this app free and available to Easton + friends.': 'Considera una donación única de $25 para que esta app siga gratis y disponible para Easton y amigos.',
     'your company name?': '¿el nombre de tu empresa?', 'your company name': 'el nombre de tu empresa',
-    'Logo': 'Logo', 'Optional. A square one looks best.': 'Opcional. Uno cuadrado se ve mejor.', 'Photos, up to 3': 'Fotos, hasta 3', 'Optional. Your storefront, your work, your space or your face. The first one leads your listing.': 'Opcional. Tu fachada, tu trabajo, tu espacio o tu cara. La primera encabeza tu ficha.', 'Fill out the form below. Add your logo and up to 3 photos if you have good ones.': 'Llena el formulario de abajo. Agrega tu logo y hasta 3 fotos si tienes buenas.',
+    'Logo': 'Logo', 'Optional. A square one looks best.': 'Opcional. Uno cuadrado se ve mejor.', 'Make me a free branded Polaroid frame with my logo. Visitors use it when they make a Polaroid at my spot.': 'Háganme un marco Polaroid gratis con mi logo. Los visitantes lo usan cuando hacen una Polaroid en mi local.', 'Photos, up to 3': 'Fotos, hasta 3', 'Optional. Your storefront, your work, your space or your face. The first one leads your listing.': 'Opcional. Tu fachada, tu trabajo, tu espacio o tu cara. La primera encabeza tu ficha.', 'Fill out the form below. Add your logo and up to 3 photos if you have good ones.': 'Llena el formulario de abajo. Agrega tu logo y hasta 3 fotos si tienes buenas.',
     "Pick your week": "Elige tu semana",
     "Get a spot": "Consigue un espacio",
     "Become a Seed": "Hazte Semilla",

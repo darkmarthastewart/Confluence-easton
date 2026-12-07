@@ -1,0 +1,7 @@
+{
+  "_about": "Branded Polaroid frames that live in the repo. Frames approved in /admin/ come from /api/listings instead. win is the photo window [left, top, right, bottom]; cap is where the caption is written; full means the frame is the whole picture (no brick around it).",
+  "frames": [
+    { "id": "dark-martha-stewart", "kind": "artist", "name": "Dark Martha Stewart", "src": "/img/polaroid/dms.png", "win": [202, 219, 1098, 1115], "full": true,
+      "cap": { "x": 270, "y": 1340, "w": 600, "align": "left", "only": "line" } }
+  ]
+}

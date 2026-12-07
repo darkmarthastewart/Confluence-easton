@@ -58,6 +58,15 @@ A business looks like this:
 
 Open the app with `#pick` at the end of the address (for example `https://your-site/#pick`), go to the spot on the map, and tap it. The app shows the latitude and longitude to copy into the listing.
 
+## Branded Polaroid frames
+
+Any business or artist can have its own Polaroid frame: one of Aerin's Little Apple frames with their logo printed on the bottom strip. When a visitor taps “Make a Polaroid” at that business, their frame comes up first (“Another frame” then goes through the regular ones).
+
+- People ask for one on the Get Listed form (the checkbox under Logo). After you publish their listing, the request waits under **Polaroid frames** in `/admin/`.
+- You can also make one for any listed business or artist from the picker there, uploading their logo file if they haven't sent one.
+- In the studio: pick the frame, where the logo goes, its size, tilt and position, and check the preview. **Approve frame** puts it live; **Download** gives you the PNG to send them; **Remove** takes it down.
+- Frames kept in the repo (like Dark Martha Stewart's) live in `site/data/polaroids.json`.
+
 ## Takeovers
 
 Listings are free. Takeovers are the one spot you can book, and the app always labels them. Everything lives in `site/data/takeovers.json`:

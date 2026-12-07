@@ -37,6 +37,19 @@ textarea{min-height:76px}
 .live{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed rgba(42,26,16,.25);font-size:18px}
 .login{padding:20px 16px;margin-top:24px;color:#2A1A10}
 .empty{font-size:19px;color:#F4E2CE;opacity:.85}
+.pol-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px dashed rgba(42,26,16,.25);font-size:18px}
+.pol-row:first-child{border-top:0}
+.pol-row .row{margin:0}
+.btn.sm{padding:9px 14px;font-size:12px}
+.studio{margin-top:16px;padding-top:14px;border-top:3px solid #2A1A10}
+.studio h3{font-family:var(--head);font-weight:900;font-size:20px;margin:0 0 4px}
+.bases{display:flex;gap:8px;flex-wrap:wrap}
+.bases button{padding:0;border:3px solid transparent;border-radius:6px;background:#3A2418;cursor:pointer;line-height:0}
+.bases button[aria-pressed="true"]{border-color:#941818}
+.bases img{width:64px;height:80px;object-fit:contain}
+.studio canvas{display:block;width:100%;max-width:520px;margin:12px auto 0;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.studio input[type=range]{padding:0;border:0;background:none;accent-color:#941818}
+.logo-pv{max-width:140px;max-height:100px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px;border:2px solid #B89A7A;border-radius:4px}
 </style>
 <script src="/assets/tape.js" defer></script>
 </head>
@@ -163,6 +176,7 @@ textarea{min-height:76px}
     if (dr.updates) notes.push(`Already in the app as “${dr.updates}”: publishing updates that listing.`);
     if (dr.kind === 'place' && e.lat == null) notes.push('The address couldn\'t be placed on the map. Fix the address, or fill in latitude and longitude.');
     if (dr.kind === 'artist' && e.featured_interest) notes.push('Asked to be considered for featured artist.');
+    if (d.polaroid === 'yes' && dr.kind !== 'event') notes.push(s.logo ? 'Asked for a branded Polaroid frame. Once you publish, it waits for you under Polaroid frames.' : 'Asked for a branded Polaroid frame but sent no logo. Once you publish, it waits under Polaroid frames, where you can add a logo file.');
     if (dr.kind === 'event' && e.repeats) notes.push('Repeats: ' + e.repeats + '. Publishing adds the first date; send me the rest.');
     if (dr.kind === 'event' && e.start && e.start < '10:00') notes.push('Starts before 10 AM. Double-check it isn\'t meant to be PM.');
     const kindLabel = { place: d.listing_type === 'business' ? 'Business' : 'Place', artist: 'Creative', event: 'Event' }[dr.kind];
@@ -180,8 +194,10 @@ textarea{min-height:76px}
   function render() {
     const { pending, live } = data;
     const lv = live.map(l => ({ key: l.key, name: l.entry.name || l.entry.title, kind: { place: 'Business', artist: 'Creative', event: 'Event' }[l.kind], on: l.entry.listed }));
-    $('#main').innerHTML = `<div id="pending">${pending.length ? pending.map(card).join('') : EMPTY}</div><div class="sec">Published from here</div><div class="card enamel" id="live"></div>`;
-    renderLive(lv);
+    $('#main').innerHTML = `<div id="pending">${pending.length ? pending.map(card).join('') : EMPTY}</div>
+      <div class="sec">Polaroid frames</div><div class="card enamel" id="pol"></div>
+      <div class="sec">Published from here</div><div class="card enamel" id="live"></div>`;
+    renderLive(lv); renderPol();
   }
   const EMPTY = '<p class="empty">Nothing waiting. New listings show up here the moment they\'re sent.</p>';
   function renderLive(lv) {
@@ -191,17 +207,149 @@ textarea{min-height:76px}
   function done(box) {
     box.remove();
     if (!document.querySelector('#pending .card')) $('#pending').innerHTML = EMPTY;
-    api('/api/admin/pending').then(d => renderLive(d.live.map(l => ({ key: l.key, name: l.entry.name || l.entry.title, kind: { place: 'Business', artist: 'Creative', event: 'Event' }[l.kind], on: l.entry.listed })))).catch(() => {});
+    api('/api/admin/pending').then(d => { data.polaroids = d.polaroids; data.asks = d.asks; data.live = d.live; if (!studio) renderPol(); return d; }).then(d => renderLive(d.live.map(l => ({ key: l.key, name: l.entry.name || l.entry.title, kind: { place: 'Business', artist: 'Creative', event: 'Event' }[l.kind], on: l.entry.listed })))).catch(() => {});
   }
 
   // shrink a photo to 1200px on the longest side before publishing it
-  async function shrink(src) {
+  async function shrink(src, png) {
     const img = new Image(); img.src = src; await img.decode();
     const k = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
     c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', 0.82);
+    return png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.82);
   }
+
+  /* ---------- Polaroid frames ----------
+     A business's own frame: one of Aerin's Little Apple frames with their logo printed on the bottom strip. You pick
+     the frame, place the logo, check the preview, then approve. Visitors get it first when they make a Polaroid at
+     that business in the app (site/assets/app.js drawPolaroid). */
+  const BASES = { 1: { win: [142, 161, 979, 1071], cap: { x: 155, y: 1170 } }, 2: { win: [169, 181, 950, 1099], cap: { x: 180, y: 1195 } },
+    5: { win: [160, 176, 961, 1102], cap: { x: 175, y: 1200 } }, 6: { win: [132, 171, 982, 1074], cap: { x: 150, y: 1175 } }, 8: { win: [100, 152, 1013, 1082], cap: { x: 115, y: 1185 } } };
+  const BOTTOM = { 1: 1380, 2: 1368, 5: 1381, 6: 1364, 8: 1372 };
+  const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Couldn\'t load ' + src)); i.src = src; });
+  let studio = null;
+  const day = iso => iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+  function logoFor(id) {
+    const a = (data.asks || []).find(x => x.id === id), l = (data.live || []).find(x => x.entry && x.entry.id === id), p = places.find(x => x.id === id), r = artists.find(x => x.id === id);
+    return (a && a.logo) || (l && l.entry.logo) || (p && p.logo) || (r && r.logo) || null;
+  }
+  function everyone() {
+    const seen = new Set(), out = [];
+    const add = (id, kind, name) => { if (id && name && !seen.has(id)) { seen.add(id); out.push({ id, kind, name }); } };
+    (data.live || []).forEach(l => l.kind !== 'event' && add(l.entry.id, l.kind, l.entry.name));
+    places.filter(p => !p.example).forEach(p => add(p.id, 'place', p.name));
+    artists.filter(a => !a.example).forEach(a => add(a.id, 'artist', a.name));
+    return out.sort((a, b) => a.name.localeCompare(b.name));
+  }
+  function renderPol() {
+    const box = $('#pol'); if (!box) return;
+    const asks = data.asks || [], made = (data.polaroids || []).slice().sort((a, b) => a.name.localeCompare(b.name));
+    box.innerHTML = `<p class="note" style="margin-top:0">Every business can have its own Polaroid frame with their logo on it. When a visitor taps “Make a Polaroid” at that business, their frame comes up first.</p>
+      ${asks.length ? `<label style="margin-top:14px">Asked for one</label>${asks.map(a => `<div class="pol-row"><span><b>${esc(a.name)}</b> · asked ${esc(day(a.asked))}${a.logo ? '' : ' · no logo yet'}</span>
+        <span class="row"><button class="btn sm" type="button" data-pol-make="${esc(a.id)}" data-kind="${esc(a.kind)}" data-name="${esc(a.name)}">Make frame</button><button class="btn off sm" type="button" data-pol-skip="${esc(a.id)}">Skip</button></span></div>`).join('')}` : ''}
+      <label for="pol-pick" style="margin-top:14px">Make one for any business or artist</label>
+      <div class="row" style="margin-top:4px"><select id="pol-pick" style="flex:1;min-width:0">${everyone().map(x => `<option value="${esc(x.id)}" data-kind="${x.kind}">${esc(x.name)}${made.some(m => m.id === x.id) ? ' (has one)' : ''}</option>`).join('')}</select>
+        <button class="btn sm" type="button" id="pol-start">Start</button></div>
+      ${made.length ? `<label style="margin-top:18px">Approved frames</label>${made.map(m => `<div class="pol-row"><span><b>${esc(m.name)}</b> · ${esc(day(m.made))}</span>
+        <span class="row"><a class="btn off sm" href="${esc(m.src)}" download="${esc(m.id)}-polaroid-frame.png" style="text-decoration:none">Download</a><button class="btn off sm" type="button" data-pol-make="${esc(m.id)}" data-kind="${esc(m.kind)}" data-name="${esc(m.name)}">Redo</button><button class="btn off sm" type="button" data-pol-remove="${esc(m.id)}">Remove</button></span></div>`).join('')}` : ''}
+      <div id="studio"></div>`;
+    if (studio) drawStudio();
+  }
+  function openStudio(id, kind, name) {
+    studio = { id, kind, name, base: 1, corner: 'right', size: 80, dx: 0, dy: 0, tilt: -2, printed: true, logoSrc: logoFor(id), logo: null };
+    renderPol();
+    const el = $('#studio'); el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function drawStudio() {
+    const st = studio, el = $('#studio'); if (!el) return;
+    el.innerHTML = `<div class="studio"><div class="kind">Polaroid frame</div><h3>${esc(st.name)}</h3>
+      <div class="grid">
+        <div class="wide"><label>Logo</label>${st.logoSrc ? `<img class="logo-pv" src="${esc(st.logoSrc)}" alt="">` : '<p class="note">No logo on file yet. Add one:</p>'}
+          <input type="file" accept="image/*" id="st-file" style="margin-top:8px"><p class="note">PNG with a see-through background looks best. A logo on white works too with “Printed on the paper” on.</p></div>
+        <div class="wide"><label>Frame</label><div class="bases">${Object.keys(BASES).map(n => `<button type="button" data-st-base="${n}" aria-pressed="${+n === st.base}"><img src="/img/polaroid/frame-${n}.png" alt="Frame ${n}"></button>`).join('')}</div></div>
+        <div><label for="st-corner">Logo goes</label><select id="st-corner" data-st="corner"><option value="right" ${st.corner === 'right' ? 'selected' : ''}>Bottom right</option><option value="left" ${st.corner === 'left' ? 'selected' : ''}>Bottom left</option><option value="center" ${st.corner === 'center' ? 'selected' : ''}>Bottom middle (no caption)</option></select></div>
+        <div><label for="st-printed">Look</label><select id="st-printed" data-st="printed"><option value="1" ${st.printed ? 'selected' : ''}>Printed on the paper</option><option value="" ${st.printed ? '' : 'selected'}>Sticker (as is)</option></select></div>
+        <div><label for="st-size">Size</label><input type="range" id="st-size" data-st="size" min="30" max="100" value="${st.size}"></div>
+        <div><label for="st-tilt">Tilt</label><input type="range" id="st-tilt" data-st="tilt" min="-10" max="10" value="${st.tilt}"></div>
+        <div><label for="st-dx">Left / right</label><input type="range" id="st-dx" data-st="dx" min="-120" max="120" value="${st.dx}"></div>
+        <div><label for="st-dy">Up / down</label><input type="range" id="st-dy" data-st="dy" min="-60" max="60" value="${st.dy}"></div>
+      </div>
+      <canvas id="st-canvas" width="650" height="790" aria-label="Preview of the Polaroid a visitor would get"></canvas>
+      <p class="note" style="text-align:center">Preview with a sample photo and today's caption, the way a visitor gets it.</p>
+      <div class="row"><button class="btn" type="button" id="st-approve" ${st.logoSrc ? '' : 'disabled'}>Approve frame</button><button class="btn off" type="button" id="st-cancel">Cancel</button></div>
+      <p class="err" id="st-err" hidden></p></div>`;
+    paint();
+  }
+  // the frame with the logo on it, at full size, plus where the caption fits
+  async function compose() {
+    const st = studio, b = BASES[st.base], frame = await loadImg(`/img/polaroid/frame-${st.base}.png`);
+    if (!st.logo || st.logo.dataset.src !== st.logoSrc) { st.logo = await loadImg(st.logoSrc); st.logo.dataset.src = st.logoSrc; }
+    const c = document.createElement('canvas'); c.width = frame.width; c.height = frame.height;
+    const g = c.getContext('2d'); g.drawImage(frame, 0, 0);
+    const [x0, , x1, y1] = b.win, top = y1 + 18, bottom = BOTTOM[st.base] - 34, boxH = (bottom - top) * st.size / 100, boxW = (st.corner === 'center' ? 520 : 380) * st.size / 100;
+    const lw = st.logo.naturalWidth, lh = st.logo.naturalHeight, k = Math.min(boxW / lw, boxH / lh), w = lw * k, h = lh * k;
+    const cx = (st.corner === 'right' ? x1 - 14 - w / 2 : st.corner === 'left' ? x0 + 14 + w / 2 : (x0 + x1) / 2) + st.dx, cy = (top + bottom) / 2 + st.dy;
+    g.save(); g.translate(cx, cy); g.rotate(st.tilt * Math.PI / 180);
+    if (st.printed) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.93; }
+    g.drawImage(st.logo, -w / 2, -h / 2, w, h); g.restore();
+    const left = cx - w / 2, right = cx + w / 2;
+    const cap = st.corner === 'right' ? { x: b.cap.x, y: b.cap.y, w: Math.max(200, left - 30 - b.cap.x), align: 'left' }
+      : st.corner === 'left' ? { x: right + 30, y: b.cap.y, w: Math.max(200, x1 - 10 - right - 30), align: 'left' }
+      : { x: b.cap.x, y: b.cap.y, w: 1, align: 'left', none: true };
+    return { c, cap, win: b.win };
+  }
+  let painting = 0;
+  async function paint() {
+    const n = ++painting, cv = $('#st-canvas'), err = $('#st-err'); if (!cv || !studio.logoSrc) { if (cv) { const g = cv.getContext('2d'); g.fillStyle = '#3A2418'; g.fillRect(0, 0, cv.width, cv.height); } return; }
+    try {
+      await Promise.all(['900 40px Grandstander', '40px "Covered By Your Grace"'].map(f => document.fonts.load(f)));
+      const [{ c, cap, win }, brick, photo] = await Promise.all([compose(), loadImg('/img/brick.jpg'), loadImg('/img/featured/terra-happy-sunday.jpg')]);
+      if (n !== painting) return;
+      const W = 1300, H = 1580, out = document.createElement('canvas'); out.width = W; out.height = H; const g = out.getContext('2d');
+      const bs = Math.max(W / brick.width, H / brick.height); g.drawImage(brick, (W - brick.width * bs) / 2, (H - brick.height * bs) / 2, brick.width * bs, brick.height * bs);
+      g.fillStyle = 'rgba(16,8,6,.55)'; g.fillRect(0, 0, W, H);
+      g.translate(W / 2, H / 2); g.rotate(-0.03); g.translate(-c.width / 2, -c.height / 2);
+      const [x0, y0, x1, y1] = win, ww = x1 - x0 + 16, wh = y1 - y0 + 16, sc = Math.max(ww / photo.width, wh / photo.height);
+      g.drawImage(photo, (photo.width - ww / sc) / 2, (photo.height - wh / sc) / 2, ww / sc, wh / sc, x0 - 8, y0 - 8, ww, wh);
+      g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 28; g.shadowOffsetY = 10; g.drawImage(c, 0, 0); g.shadowColor = 'transparent';
+      if (!cap.none) {
+        g.save(); g.translate(cap.x, cap.y); g.rotate(-0.02); g.fillStyle = '#2A1A10';
+        let px = 70; const f = p => `${p}px "Covered By Your Grace", cursive`; g.font = f(px); while (g.measureText(studio.name).width > cap.w && px > 46) g.font = f(px -= 2);
+        g.fillText(studio.name, 0, 0); g.fillStyle = '#941818'; g.font = '900 24px Grandstander, sans-serif';
+        g.fillText('DOWNTOWN EASTON · ' + new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase(), 3, 52); g.restore();
+        if (g.measureText(studio.name).width > cap.w) { err.textContent = 'The name gets cut short next to the logo. Make the logo smaller, or pick Bottom middle.'; err.hidden = false; } else err.hidden = true;
+      }
+      cv.getContext('2d').drawImage(out, 0, 0, cv.width, cv.height);
+    } catch (e) { err.textContent = e.message; err.hidden = false; }
+  }
+  document.addEventListener('input', ev => {
+    const k = ev.target.dataset && ev.target.dataset.st; if (!k || !studio) return;
+    studio[k] = k === 'corner' ? ev.target.value : k === 'printed' ? !!ev.target.value : +ev.target.value; paint();
+  });
+  document.addEventListener('change', ev => {
+    if (ev.target.id !== 'st-file' || !studio) return;
+    const f = ev.target.files && ev.target.files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = async () => { studio.logoSrc = await shrink(r.result, true).catch(() => r.result); drawStudio(); }; r.readAsDataURL(f);
+  });
+  document.addEventListener('click', async ev => {
+    const t = ev.target.closest('[data-pol-make],[data-pol-skip],[data-pol-remove],[data-st-base],#pol-start,#st-approve,#st-cancel'); if (!t) return;
+    try {
+      if (t.dataset.polMake) return openStudio(t.dataset.polMake, t.dataset.kind, t.dataset.name);
+      if (t.id === 'pol-start') { const sel = $('#pol-pick'), o = sel.selectedOptions[0]; return o && openStudio(sel.value, o.dataset.kind, o.textContent.replace(/ \(has one\)$/, '')); }
+      if (t.dataset.stBase) { studio.base = +t.dataset.stBase; document.querySelectorAll('[data-st-base]').forEach(b => b.setAttribute('aria-pressed', b === t)); return paint(); }
+      if (t.id === 'st-cancel') { studio = null; return renderPol(); }
+      if (t.dataset.polSkip) { if (!confirm('Skip this frame request?')) return; await api('/api/admin/polaroid-skip', { id: t.dataset.polSkip }); data.asks = data.asks.filter(a => a.id !== t.dataset.polSkip); return renderPol(); }
+      if (t.dataset.polRemove) { if (!confirm('Take this frame down? Visitors go back to the regular frames.')) return; await api('/api/admin/polaroid-remove', { id: t.dataset.polRemove }); data.polaroids = data.polaroids.filter(a => a.id !== t.dataset.polRemove); return renderPol(); }
+      if (t.id === 'st-approve') {
+        t.disabled = true; t.textContent = 'Saving…';
+        const { c, cap, win } = await compose();
+        const r = await api('/api/admin/polaroid', { id: studio.id, kind: studio.kind, name: studio.name, frame: c.toDataURL('image/png'), win, cap: cap.none ? { x: 155, y: 1195, w: 810, align: 'left', only: 'none' } : cap });
+        data.polaroids = [...(data.polaroids || []).filter(a => a.id !== studio.id), r.polaroid]; data.asks = (data.asks || []).filter(a => a.id !== studio.id);
+        studio = null; renderPol();
+        const box = $('#pol'); box.insertAdjacentHTML('afterbegin', '<p class="note" style="margin-top:0;color:#2A6A10"><b>Approved.</b> It\'s live in the app now.</p>');
+      }
+    } catch (e) { const err = $('#st-err'); if (err) { err.textContent = e.message; err.hidden = false; } else alert(e.message); const a = $('#st-approve'); if (a) { a.disabled = false; a.textContent = 'Approve frame'; } }
+  });
 
   document.addEventListener('click', async ev => {
     const pub = ev.target.closest('[data-publish]'), rej = ev.target.closest('[data-reject]'), un = ev.target.closest('[data-unpub]');
@@ -227,9 +375,10 @@ textarea{min-height:76px}
       if (dr.kind === 'event') { e.cats = e.cats ? [e.cats] : []; if (/^free$/i.test(e.price)) { e.free = true; e.price = ''; } else e.free = false; if (!e.date || !e.start) throw new Error('An event needs a date and a start time.'); delete e.repeats; }
       if (dr.kind !== 'event') { const base = e.id; let k = 2; const taken = dr.kind === 'artist' ? artists : []; const nk = n => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''); while (taken.some(a => a.id === e.id && nk(a.name) !== nk(e.name))) e.id = base + '-' + k++; }
       Object.keys(e).forEach(k => { if (e[k] === '' || e[k] == null) delete e[k]; });
-      const sh = u => u ? shrink(u).catch(() => null) : null;
-      const [photo, logo, ...more] = await Promise.all([sh(s.photo), sh(s.logo), ...(s.photos || []).map(sh)]);
-      await api('/api/admin/publish', { id: s.id, kind: dr.kind, entry: e, photo, logo, photos: more.filter(Boolean) });
+      const sh = (u, png) => u ? shrink(u, png).catch(() => null) : null;
+      const [photo, logo, ...more] = await Promise.all([sh(s.photo), sh(s.logo, true), ...(s.photos || []).map(u => sh(u))]);
+      const res = await api('/api/admin/publish', { id: s.id, kind: dr.kind, entry: e, photo, logo, photos: more.filter(Boolean) });
+      if (s.data.polaroid === 'yes' && dr.kind !== 'event') await api('/api/admin/polaroid-ask', { id: e.id, kind: dr.kind, name: e.name, logo: res.entry && res.entry.logo }).catch(() => {});
       if (dr.kind === 'artist') artists.push(e);
       done(box);
     } catch (e) { err.textContent = e.message; err.hidden = false; btn.disabled = false; }

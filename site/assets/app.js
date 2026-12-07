@@ -504,8 +504,11 @@
      A selfie (or any photo) from an event or a place, framed as a Polaroid with what it was, where and when, and the
      sign in the corner. Everything happens on the phone: the photo is never uploaded anywhere. */
   let polaroidFor = null;
+  // branded frames: a business's or artist's own frame, approved in /admin/ (or kept in site/data/polaroids.json)
+  let BRANDED = {};
   function pickPhoto(spec) {
-    polaroidFor = spec;
+    if (!spec) return;
+    polaroidFor = spec; spec.k = 0;
     let input = $('#polaroid-input');
     if (!input) {
       input = document.createElement('input');
@@ -534,17 +537,21 @@
   async function drawPolaroid(spec, file) {
     await Promise.all(['900 40px Grandstander', '40px "Covered By Your Grace"'].map(f => document.fonts && document.fonts.load ? document.fonts.load(f) : null));
     spec = { ...spec, line: T(spec.line) };
-    const fr = FRAMES[frameIndex % FRAMES.length];
+    // a branded frame comes first; "Another frame" then goes through Aerin's frames
+    const fr = spec.brand ? [spec.brand, ...FRAMES][(spec.k || 0) % (FRAMES.length + 1)] : FRAMES[frameIndex % FRAMES.length];
     const url = URL.createObjectURL(file);
-    const [photo, frame, brick] = await Promise.all([loadImg(url), loadImg(fr.src), loadImg('/img/brick.jpg')]);
+    const [photo, frame, brick] = await Promise.all([loadImg(url), loadImg(fr.src), fr.full ? null : loadImg('/img/brick.jpg')]);
     URL.revokeObjectURL(url);
-    const W = 1300, H = 1580, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const W = fr.full ? frame.width : 1300, H = fr.full ? frame.height : 1580, c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
-    // the Polaroid lies on the brick wall
-    const bs = Math.max(W / brick.width, H / brick.height);
-    g.drawImage(brick, (W - brick.width * bs) / 2, (H - brick.height * bs) / 2, brick.width * bs, brick.height * bs);
-    g.fillStyle = 'rgba(16,8,6,.55)'; g.fillRect(0, 0, W, H);
-    g.save(); g.translate(W / 2, H / 2); g.rotate(-0.03); g.translate(-frame.width / 2, -frame.height / 2);
+    g.save();
+    if (!fr.full) {
+      // the Polaroid lies on the brick wall
+      const bs = Math.max(W / brick.width, H / brick.height);
+      g.drawImage(brick, (W - brick.width * bs) / 2, (H - brick.height * bs) / 2, brick.width * bs, brick.height * bs);
+      g.fillStyle = 'rgba(16,8,6,.55)'; g.fillRect(0, 0, W, H);
+      g.translate(W / 2, H / 2); g.rotate(-0.03); g.translate(-frame.width / 2, -frame.height / 2);
+    }
     // the photo fills the window, from the middle, warmed a touch like old film
     const [x0, y0, x1, y1] = fr.win, pad = 8, ww = x1 - x0 + 2 * pad, wh = y1 - y0 + 2 * pad;
     const pw = photo.naturalWidth || photo.width, ph = photo.naturalHeight || photo.height, sc = Math.max(ww / pw, wh / ph);
@@ -555,10 +562,19 @@
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,20,10,.3)');
     g.fillStyle = vg; g.fillRect(x0 - pad, y0 - pad, ww, wh);
     // the frame on top, with a soft shadow on the wall
-    g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 28; g.shadowOffsetY = 10;
+    if (!fr.full) { g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 28; g.shadowOffsetY = 10; }
     g.drawImage(frame, 0, 0); g.shadowColor = 'transparent';
     // the caption, written on the frame in marker, clear of the stamp
     const cap = fr.cap;
+    if (cap.only === 'none') { g.restore(); return c; }
+    if (cap.only === 'line') {
+      // the frame already carries the name: just where and when, handwritten on its line
+      g.save(); g.translate(cap.x, cap.y); g.textAlign = cap.align; g.fillStyle = '#111';
+      let px = 52; g.font = `${px}px "Covered By Your Grace", cursive`;
+      while (g.measureText(spec.line).width > cap.w && px > 28) { px -= 2; g.font = `${px}px "Covered By Your Grace", cursive`; }
+      g.fillText(spec.line, 0, 0); g.restore(); g.restore();
+      return c;
+    }
     const sizeTo = (text, base, min, f) => { let px = base; g.font = f(px); while (g.measureText(text).width > cap.w && px > min) { px -= 2; g.font = f(px); } return px; };
     const fit = text => { let t = text; while (g.measureText(t).width > cap.w && t.length > 4) t = t.slice(0, -2); return t === text ? t : t.trimEnd() + '…'; };
     g.save(); g.translate(cap.x, cap.y); g.rotate(-0.02); g.textAlign = cap.align;
@@ -606,7 +622,11 @@
   }
   function placePolaroidSpec(id) {
     const p = P[id]; if (!p) return null;
-    return { id, title: p.name, line: `Downtown Easton · ${longDay(NOW.ymd)}` };
+    return { id, title: p.name, line: `Downtown Easton · ${longDay(NOW.ymd)}`, brand: BRANDED[id] };
+  }
+  function artistPolaroidSpec(id) {
+    const a = artists.find(x => x.id === id); if (!a) return null;
+    return { id, title: a.name, line: `Downtown Easton · ${longDay(NOW.ymd)}`, brand: BRANDED[id] };
   }
   function sendPostcard() {
     if (!postcard || !navigator.share) return;
@@ -1467,7 +1487,7 @@
         ${telHref(p.phone) ? `<a class="tube-btn off" href="${telHref(p.phone)}" data-call="${esc(p.id)}">${esc(T('Call'))}</a>` : ''}
         ${p.lat != null ? `<button class="tube-btn off" type="button" data-showmap="${esc(p.id)}">On the map</button>` : ''}
         ${p.addr ? `<a class="tube-btn off" href="${dirLink(p.addr, 'apple')}" target="_blank" rel="noopener">Apple Maps</a>` : ''}
-        <button class="tube-btn off" type="button" data-polaroid-place="${esc(p.id)}">Make a Polaroid</button></div>`);
+        <button class="tube-btn${BRANDED[p.id] ? '' : ' off'}" type="button" data-polaroid-place="${esc(p.id)}">${BRANDED[p.id] ? esc(T('Make a Polaroid in their frame')) : 'Make a Polaroid'}</button></div>`);
   }
   function artistSheet(id) {
     const a = artists.find(x => x.id === id); if (!a) return;
@@ -1482,6 +1502,7 @@
       ${a.see ? `<dt>See the work</dt><dd>${esc(a.see)}</dd>` : ''}
       ${a.phone ? `<dt>Phone</dt><dd>${telHref(a.phone) ? `<a href="${telHref(a.phone)}">${esc(a.phone)}</a>` : esc(a.phone)}</dd>` : ''}
       ${a.url ? `<dt>Web</dt><dd><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.url.replace(/^https?:\/\/(www\.)?/, ''))}</a></dd>` : ''}</dl>
+      ${BRANDED[a.id] ? `<div class="btns"><button class="tube-btn" type="button" data-polaroid-artist="${esc(a.id)}">Make a Polaroid</button></div>` : ''}
       ${a.source === 'ace' ? `<p class="blurb" style="text-align:center">Listed from the <a href="https://www.eastonart.org/ace-artists" target="_blank" rel="noopener">ACE artist directory</a>. ${esc(a.name)}, is this you? <a href="/join/#creative">Send your photos, links and a few words</a> and we'll fill in your page.</p>` : ''}`);
   }
   function planSheet() {
@@ -1803,8 +1824,9 @@
     if (t.id === 'pc-send') return sendPostcard();
     if (d.polaroidEv) return pickPhoto(eventPolaroidSpec(d.polaroidEv));
     if (d.polaroidPlace) return pickPhoto(placePolaroidSpec(d.polaroidPlace));
+    if (d.polaroidArtist) return pickPhoto(artistPolaroidSpec(d.polaroidArtist));
     if (t.id === 'pc-again' && polaroidFor) return pickPhoto(polaroidFor);
-    if (t.id === 'pc-frame' && polaroidFor && polaroidPhoto) { frameIndex++; return polaroidSheet(polaroidFor, polaroidPhoto, true); }
+    if (t.id === 'pc-frame' && polaroidFor && polaroidPhoto) { if (polaroidFor.brand) polaroidFor.k = (polaroidFor.k || 0) + 1; else frameIndex++; return polaroidSheet(polaroidFor, polaroidPhoto, true); }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#tour')) endTour(); else if ($('#biteroot')) closeBite(); else if ($('#cbroot')) closeCommentBox(); else if ($('#welcome')) closeWelcome(); else closeSheet(); } });
   document.addEventListener('input', e => {
@@ -1862,7 +1884,8 @@
     if (hit) out.place = hit.id; else delete out.place;
     return out;
   }
-  Promise.all(['settings.json', 'places.json', 'events.json', 'artists.json', 'guides.json'].map(getJSON).concat(getJSON('takeovers.json').catch(() => null), getFeed(), getPublished(), getJSON('bites.json').catch(() => null))).then(([settings, pl, ev, ar, gu, takeovers, feed, pub, biteData]) => {
+  Promise.all(['settings.json', 'places.json', 'events.json', 'artists.json', 'guides.json'].map(getJSON).concat(getJSON('takeovers.json').catch(() => null), getFeed(), getPublished(), getJSON('bites.json').catch(() => null), getJSON('polaroids.json').catch(() => null))).then(([settings, pl, ev, ar, gu, takeovers, feed, pub, biteData, pol]) => {
+    BRANDED = Object.fromEntries([...((pol && pol.frames) || []), ...((pub && pub.polaroids) || [])].filter(f => f && f.id && f.src && f.win && f.cap).map(f => [f.id, f]));
     if (pub) { pl = mergeById(pl, pub.places); ar = mergeArtists(ar, pub.artists); ev = mergeById(ev, pub.events); ar = [...ar.filter(a => a.source !== 'ace'), ...ar.filter(a => a.source === 'ace')]; }
     heroPhoto = settings.heroPhoto && settings.heroPhoto.src ? settings.heroPhoto : null;
     const keep = x => settings.showExamples || !x.example;
