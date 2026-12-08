@@ -137,7 +137,7 @@ textarea{min-height:76px}
   }
   function takeoverCard(s, i) {
     const d = s.data, received = new Date(s.received).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-    const kind = { 'business-week': 'Business week', 'artist-month': 'Artist month', 'vendor-spot': 'Holiday vendor', sponsor: 'Sponsor (own a slice)', 'day-plan': 'Day plan spot' }[d.kind] || 'Takeover';
+    const kind = { 'business-week': 'Business week', 'artist-month': 'Artist month', 'vendor-spot': 'Holiday vendor', sponsor: 'Sponsor (own a slice)', 'day-plan': 'Day plan spot', 'january-50': 'January 50% off (pop-up)' }[d.kind] || 'Takeover';
     return `<section class="card enamel" data-i="${i}"><div class="kind">Takeover request · ${esc(kind)}</div><h2>${esc(d.name || '(no name)')}</h2>
       <div class="when">Sent ${esc(received)} by ${esc(d.contact_name || '')} · ${esc(d.contact_email || '')}${d.contact_phone ? ' · ' + esc(d.contact_phone) : ''}</div>
       <div class="sent">${esc(Object.entries(d).filter(([k]) => !['ip','user_agent','referrer','bot-field','agree'].includes(k) && d[k]).map(([k, v]) => k + ': ' + v).join('\n'))}</div>
@@ -372,6 +372,7 @@ textarea{min-height:76px}
         e.lat = e.lat === '' ? null : +e.lat; e.lng = e.lng === '' ? null : +e.lng;
         if (e.lat == null || isNaN(e.lat) || e.lng == null || isNaN(e.lng)) throw new Error('This needs a spot on the map: fix the address or fill in latitude and longitude.');
         const existing = places.find(p => p.id === e.id); if (existing && existing.source) e.source = existing.source;
+        if (s.data.safe_spot === 'yes') e.safeSpot = true;
       }
       if (dr.kind === 'artist') { e.hire = e.hire === 'yes'; delete e.featured_interest; }
       if (dr.kind === 'event') { e.cats = e.cats ? [e.cats] : []; if (/^free$/i.test(e.price)) { e.free = true; e.price = ''; } else e.free = false; if (!e.date || !e.start) throw new Error('An event needs a date and a start time.'); delete e.repeats; }

@@ -528,7 +528,8 @@
     "hours": {
       "default": "07:00-17:00",
       "sun": "08:00-17:00"
-    }
+    },
+    "verified": "2026-12-08"
   },
   {
     "id": "the-state-cafe-and-grill",

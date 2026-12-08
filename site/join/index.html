@@ -227,6 +227,9 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
             <small>Optional. A square one looks best.</small>
             <label class="check" style="margin-top:10px"><input type="checkbox" name="polaroid" value="yes" id="f-polaroid"><span>Make me a free branded Polaroid frame with my logo. Visitors use it when they make a Polaroid at my spot.</span></label>
           </div>
+          <div class="field" data-for="business">
+            <label class="check"><input type="checkbox" name="safe_spot" value="yes" id="f-safe"><span>Make us a Safe Spot. Anyone who feels unsafe can step in during our hours, use a phone and wait for a ride. We get a Safe Spot tag in the app.</span></label>
+          </div>
           <div class="field">
             <label for="f-photo">Photos, up to 3</label>
             <div class="pics">
@@ -388,6 +391,9 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     if (f && total > 7.5*1024*1024) { el.value = ''; el.setCustomValidity('Your pictures add up to more than 8 MB. Choose a smaller one.'); el.reportValidity(); }
     showThumb();
   }));
+  const claim = new URLSearchParams(location.search).get('claim');
+  if (claim && $('#f-name') && !$('#f-name').value) $('#f-name').value = claim.slice(0, 80);
+  if (/[?&]safe=1\b/.test(location.search)) { const c = $('#f-safe'); if (c) c.checked = true; }
   const pre = location.hash.slice(1) === 'artist' ? 'creative' : location.hash.slice(1);
   if (labels[pre]) form.listing_type.value = pre;
   if (pre) $('#form-title').scrollIntoView();

@@ -1004,3 +1004,25 @@ html[data-tab="gifts"] body::before{background:linear-gradient(rgba(14,4,2,.22),
 }
 @media (min-width:1000px){.gifts{--s:1.8;--out:80px;max-width:660px}}
 html[data-tab="gifts"] #screen{overflow-x:hidden}
+
+/* good to know (safety) */
+.safe-tag{display:inline-block;font-family:var(--head);font-weight:900;font-size:9px;letter-spacing:.14em;text-transform:uppercase;background:#2F6B3A;color:#F4E2CE;border-radius:3px;padding:2px 6px 1px;margin-left:4px}
+.safe-line{margin:12px 0 0;font-size:15px;line-height:1.4}
+.safe-lede{margin:0 0 14px;font-size:16px;line-height:1.45}
+.safe-911{border:2px solid #C42020;border-radius:14px;padding:14px;text-align:center}
+.safe-911 p{margin:10px 0 0;font-size:15px;line-height:1.4}
+.sheet a.safe-call,a.safe-call{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:28px;background:#B01818;color:#FFF8EE;text-shadow:none;font-family:var(--caps);font-weight:800;font-size:16px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+.safe-sub{margin:4px 0 10px;font-size:15px;line-height:1.45}
+.safe-card{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.4}
+.safe-card a{font-weight:700;margin-top:2px}
+.safe-tips{margin:12px 0 0;padding-left:20px;font-size:15px;line-height:1.5}
+.safe-official{margin:16px 0 4px;font-size:13px;line-height:1.5;color:var(--soft)}
+.safe-h{font-family:var(--caps);font-weight:800;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#941818;margin:24px 0 6px}
+
+/* verified badge */
+.vbadge{display:inline-block;width:17px;height:17px;margin-left:6px;vertical-align:-2px;flex-shrink:0}
+.vbadge svg{display:block;width:100%;height:100%}
+.who .vbadge{width:20px;height:20px;vertical-align:-1px;filter:none;text-shadow:none}
+.v-line{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:15px;line-height:1.4}
+.v-line .vbadge{width:22px;height:22px;margin:0}
+.v-line.off{display:block;color:var(--soft)}

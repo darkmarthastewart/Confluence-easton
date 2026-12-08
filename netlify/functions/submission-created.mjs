@@ -23,7 +23,7 @@ export default async (req) => {
 };
 
 // a push to the owner's phone: what came in, and a tap opens the admin page
-const KINDS = { 'business-week': 'Week takeover', 'artist-month': 'Artist month', 'vendor-spot': 'Holiday vendor', 'day-plan': 'Day plan spot', sponsor: 'Sponsor' };
+const KINDS = { 'business-week': 'Week takeover', 'artist-month': 'Artist month', 'vendor-spot': 'Holiday vendor', 'day-plan': 'Day plan spot', sponsor: 'Sponsor', 'january-50': 'January 50% off' };
 export async function alert(s) {
   if (!s) return;
   const d = s.data || {}, f = s.form_name || 'listing', name = String(d.name || '').slice(0, 60);

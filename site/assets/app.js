@@ -790,8 +790,8 @@
     const lit = !o || o.open;
     const sign = o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : '';
     return `<button class="row place" type="button" data-place="${esc(p.id)}">${plaque(p, lit)}
-      <div style="min-width:0"><div class="row-title"${lit ? '' : ' style="color:var(--soft)"'}>${esc(p.name)}</div><div class="row-sub">${walkTxt(p) ? `<span class="walk">${esc(walkTxt(p))}</span> · ` : ''}${esc(sub)}${o && !o.open && typeof offer !== 'string' ? ' · ' + esc(o.txt) : ''}</div></div>
-      <div class="row-end">${sign}${bitesFor(p.id).length ? `<span class="bite-tag">${esc(T('Bite'))}</span>` : ''}${TO.businesses.some(b => b.place === p.id) ? takeoverTag : ''}${p.example ? '<span class="example">Example</span>' : ''}</div></button>`;
+      <div style="min-width:0"><div class="row-title"${lit ? '' : ' style="color:var(--soft)"'}>${esc(p.name)}${isVerified(p) ? vBadge() : ''}</div><div class="row-sub">${walkTxt(p) ? `<span class="walk">${esc(walkTxt(p))}</span> · ` : ''}${esc(sub)}${o && !o.open && typeof offer !== 'string' ? ' · ' + esc(o.txt) : ''}</div></div>
+      <div class="row-end">${sign}${bitesFor(p.id).length ? `<span class="bite-tag">${esc(T('Bite'))}</span>` : ''}${TO.businesses.some(b => b.place === p.id) ? takeoverTag : ''}${p.safeSpot ? safeTag : ''}${p.example ? '<span class="example">Example</span>' : ''}</div></button>`;
   }
   function guideCard(g) {
     const k = `<span class="k">${esc(g.who)} · ${g.stops.length} stops</span>`;
@@ -805,7 +805,7 @@
   }
   const artistCard = (a, feature) => `<button class="artist${feature ? ' enamel feature' : ''}" type="button" data-artist="${esc(a.id)}">
       <div class="frame">${artistArt(a)}</div>
-      <div style="min-width:0"><div class="who glow-pink">${wear(a.name)}</div><div class="med">${esc(a.medium)}</div>
+      <div style="min-width:0"><div class="who glow-pink">${wear(a.name)}${isVerified(a) ? vBadge() : ''}</div><div class="med">${esc(a.medium)}</div>
       ${feature ? `<p>${esc(a.bio)}</p>` : ''}${a.example ? '<span class="example" style="margin-top:6px">Example</span>' : ''}${a.source === 'ace' && !feature ? '<span class="ace-tag">ACE</span>' : ''}</div></button>`;
 
   /* ---------- takeovers ---------- */
@@ -838,6 +838,14 @@
     return { season, artist, business, businesses, featured, sponsor, slices, supporters, data };
   }
   const takeoverTag = '<span class="to-tag">Takeover</span>';
+  const safeTag = '<span class="safe-tag">Safe Spot</span>';
+  /* Verified: the business or creative sent (or confirmed) these details themselves through Get Listed, and they were
+     approved in /admin/. Publishing stamps "listed" with the date; "verified" (a date) can also be set by hand. */
+  const isVerified = x => !!(x && !x.example && (x.verified || x.listed));
+  const vWhen = x => { const d = String(x.verified || x.listed || ''); const m = +d.slice(5, 7); return m ? `${MONTH_SHORT[m - 1]} ${d.slice(0, 4)}` : ''; };
+  const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const vBadge = () => `<span class="vbadge" role="img" aria-label="${esc(T('Verified'))}" title="${esc(T('Verified'))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l2.4 1.8 3 .1.9 2.9 2.3 1.9-1 2.8 1 2.8-2.3 1.9-.9 2.9-3 .1L10 19l-2.4-1.8-3-.1-.9-2.9L1.4 12.4l1-2.8-1-2.8 2.3-1.9.9-2.9 3-.1z" fill="#2F6FE8"/><path d="M6.2 10.3l2.5 2.5 5.1-5.3" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+  const claimLink = (x, kind) => `/join/?claim=${encodeURIComponent(x.name)}#${kind}`;
   // winter pieces: Aerin's own vintage holiday collage stickers (img/winter). Sheet music and a snowflake on the season sign;
   // two hands dangle a disco-ball ornament and a gold star over the headliner card's corners, with a bow, a snowflake and a candy cane
   const WINTER_SIGN = '<span class="winter" aria-hidden="true"><img class="w-music" src="/img/winter/music.png" alt=""><img class="w-flake2" src="/img/winter/snowflake-b.png" alt=""></span>';
@@ -1181,7 +1189,7 @@
     </div>
     <div class="tb-wide">${keepsakesBlock()}</div>
     <div class="tb-wide">${commentBlock()}</div>
-    <div class="today-foot">${keptFree()}<p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#tour">${esc(T('New here? Take the tour'))}</a></p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a></p></div>
+    <div class="today-foot">${keptFree()}<p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#safety">${esc(T('Out late? Good to know'))}&nbsp;→</a></p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#tour">${esc(T('New here? Take the tour'))}</a></p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a></p></div>
     ${MAKERS}`;
   }
 
@@ -1473,6 +1481,9 @@
       ${o ? `<div class="statusline">${o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>'}<span class="tag">${esc(o.txt.toUpperCase())}${p.price ? ' · ' + p.price : ''}</span></div>` : ''}
       ${walkTxt(p) ? `<p class="walk-line"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.5 1.5 1.8 6.9l5.3 1.9 1.9 5.3z" fill="currentColor"/></svg>${esc(walkTxt(p))} ${esc(T('from you'))}</p>` : ''}
       ${p.example ? '<p style="margin:12px 0 0"><span class="example">Example listing</span></p>' : ''}
+      ${isVerified(p) ? `<p class="v-line">${vBadge()}<span><b>${esc(T('Verified'))}</b> · ${esc(T('details from the business itself'))}${vWhen(p) ? ' · ' + esc(vWhen(p)) : ''}</span></p>`
+        : p.example ? '' : `<p class="v-line off">${esc(T('Is this your business?'))} <a href="${esc(claimLink(p, 'business'))}">${esc(T('Get verified'))}</a>. ${esc(T('Add your hours, photos and logo. It’s free.'))}</p>`}
+      ${p.safeSpot ? `<p class="safe-line"><span class="safe-tag">Safe Spot</span> ${esc(T('Feel unsafe? Step in here. You can use a phone and wait for a ride.'))} <a href="#safety">${esc(T('Good to know'))}</a></p>` : ''}
       ${bitesFor(id).length ? `<div class="sec bites-sec" style="margin-top:18px">${esc(T('Small Bites'))}</div><div class="bites">${bitesFor(id).map(b => biteTicket(b, false)).join('')}</div>` : ''}
       ${p.blurb ? `<p class="blurb">${esc(p.blurb)}</p>` : ''}
       <dl class="meta">${p.addr ? `<dt>Address</dt><dd>${esc(shortAddr(p.addr))}</dd>` : ''}
@@ -1496,14 +1507,44 @@
       <div class="frame" style="margin:18px auto 0;max-width:280px">${artistArt(a)}</div>
       <div class="glow-pink" style="font-family:var(--script);font-size:46px;line-height:1.05;margin-top:20px">${wear(a.name)}</div>
       <div class="caps" style="font-size:12px;color:var(--rust-light);margin-top:8px">${esc(a.medium)}</div>
-      ${a.example ? '<p style="margin:10px 0 0"><span class="example">Example artist</span></p>' : ''}</div>
+      ${a.example ? '<p style="margin:10px 0 0"><span class="example">Example artist</span></p>' : ''}
+      ${isVerified(a) ? `<p class="v-line" style="justify-content:center">${vBadge()}<span><b>${esc(T('Verified'))}</b> · ${esc(T('details from the artist'))}${vWhen(a) ? ' · ' + esc(vWhen(a)) : ''}</span></p>` : ''}</div>
       ${(a.about || [a.bio]).map(t => `<p class="blurb" style="text-align:center">${esc(t)}</p>`).join('')}
       <dl class="meta">${a.hire ? `<dt>Hire</dt><dd>Available for hire${a.rate ? '. ' + esc(a.rate) : ''}</dd>` : ''}
       ${a.see ? `<dt>See the work</dt><dd>${esc(a.see)}</dd>` : ''}
       ${a.phone ? `<dt>Phone</dt><dd>${telHref(a.phone) ? `<a href="${telHref(a.phone)}">${esc(a.phone)}</a>` : esc(a.phone)}</dd>` : ''}
       ${a.url ? `<dt>Web</dt><dd><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.url.replace(/^https?:\/\/(www\.)?/, ''))}</a></dd>` : ''}</dl>
       ${BRANDED[a.id] ? `<div class="btns"><button class="tube-btn" type="button" data-polaroid-artist="${esc(a.id)}">Make a Polaroid</button></div>` : ''}
-      ${a.source === 'ace' ? `<p class="blurb" style="text-align:center">Listed from the <a href="https://www.eastonart.org/ace-artists" target="_blank" rel="noopener">ACE artist directory</a>. ${esc(a.name)}, is this you? <a href="/join/#creative">Send your photos, links and a few words</a> and we'll fill in your page.</p>` : ''}`);
+      ${a.source === 'ace' ? `<p class="blurb" style="text-align:center">Listed from the <a href="https://www.eastonart.org/ace-artists" target="_blank" rel="noopener">ACE artist directory</a>. ${esc(a.name)}, is this you? <a href="${esc(claimLink(a, 'creative'))}">Send your photos, links and a few words</a> and we'll fill in your page and verify it.</p>` : !isVerified(a) && !a.example ? `<p class="v-line off" style="text-align:center">${esc(T('Is this you?'))} <a href="${esc(claimLink(a, 'creative'))}">${esc(T('Get verified'))}</a>. ${esc(T('Add your photos, links and a few words. It’s free.'))}</p>` : ''}`);
+  }
+  /* ---------- good to know: out late, getting home, Safe Spots ----------
+     Only checked facts: 911, Easton police non-emergency through county dispatch (City of Easton FAQ), the city's
+     S. 3rd Street Garage (easton-pa.com/589). Safe Spots are businesses that said yes on Get Listed (safeSpot: true). */
+  function closesAt(p) {
+    const yest = rangesFor(p, (NOW.dow + 6) % 7) || [];
+    for (const [, c] of yest) if (c > 1440 && NOW.min < c - 1440) return c - 1440;
+    for (const [o, c] of rangesFor(p, NOW.dow) || []) if (NOW.min >= o && NOW.min < c) return c;
+    return 0;
+  }
+  function safetySheet() {
+    track({ k: 'safety', id: 'open' });
+    const safe = places.filter(p => p.safeSpot && !p.example);
+    const open = places.filter(p => p.type !== 'landmark' && p.type !== 'outdoors' && p.hours && openState(p)?.open).sort((a, b) => closesAt(b) - closesAt(a)).slice(0, 5);
+    sheet(`<h2 class="title glow-pink">${wear('Good to know')}</h2>
+      <p class="safe-lede">${esc(T('Downtown Easton is a friendly place. Here’s what to know if you’re out late or something feels off.'))}</p>
+      <div class="safe-911"><a class="safe-call" href="tel:911">${esc(T('Emergency? Call 911'))}</a>
+        <p>${esc(T('Not an emergency? Easton police, through county dispatch:'))} <a href="tel:+16107592200">610-759-2200</a></p></div>
+      <div class="safe-h">${esc(T('Safe Spots'))}</div>
+      ${safe.length ? `<p class="safe-sub">${esc(T('Feel unsafe? Step into any of these. You can use a phone and wait for a ride.'))}</p><div class="list">${safe.map(p => placeRow(p)).join('')}</div>`
+        : `<p class="safe-sub">${esc(T('A Safe Spot is a downtown business where anyone who feels unsafe can step in, use a phone and wait for a ride. The first ones are signing up now.'))}</p><p class="safe-sub"><a href="/join/?safe=1#business">${esc(T('Own a business? Be a Safe Spot'))}&nbsp;→</a></p>`}
+      <div class="safe-h">${esc(T('Open right now'))}</div>
+      ${open.length ? `<p class="safe-sub">${esc(T('Lit, open and staffed. Good places to wait for a ride instead of the curb.'))}</p><div class="list">${open.map(p => placeRow(p)).join('')}</div>`
+        : `<p class="safe-sub">${esc(T('Nothing downtown is open right now. If you’re waiting for a ride, wait somewhere well lit, like Centre Square.'))}</p>`}
+      <div class="safe-h">${esc(T('Getting home'))}</div>
+      <div class="safe-card"><b>${esc(T('S. 3rd Street Garage'))}</b><span>${esc(T('123 S. Third St., behind City Hall, two blocks south of Centre Square'))}</span>
+        <a href="${dirLink('123 S 3rd St, Easton, PA 18042')}" target="_blank" rel="noopener">${esc(T('Directions'))}</a></div>
+      <ul class="safe-tips"><li>${esc(T('Leaving late? Walk with a friend and stick to lit streets.'))}</li><li>${esc(T('Waiting for a ride? Wait inside an open spot above.'))}</li><li>${esc(T('Text someone your plan. You can send them your day from My plan.'))}</li></ul>
+      <p class="safe-official">${esc(T('Official sources:'))} <a href="https://easton-pa.com/229/Reporting-Crime" target="_blank" rel="noopener">${esc(T('City of Easton police'))}</a> · <a href="https://meganslaw.psp.pa.gov/" target="_blank" rel="noopener">${esc(T('PA State Police Megan’s Law site'))}</a></p>`);
   }
   function planSheet() {
     const mine = planItems(), days = [...new Set(mine.map(it => it.ymd))];
@@ -1764,6 +1805,7 @@
     if (h === 'welcome') { if (!$('#welcome')) welcome('full'); return; }
     if (h === 'comments') { history.replaceState(null, '', '#today'); go('today'); return setTimeout(commentBox, 300); }
     if (h === 'tour') { history.replaceState(null, '', '#today'); go('today'); return setTimeout(startTour, 450); }
+    if (h === 'safety') { history.replaceState(null, '', '#' + S.tab); return safetySheet(); }
     if (h === 'pick') return go('map', { pick: true, route: null, sel: null });
     if (h === 'directory-creatives') return go('directory', { seg: 'creatives', q: '' });
     if (h === 'directory-artists') return go('directory', { seg: 'creatives', q: '' });

@@ -98,6 +98,37 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 .slot .when{white-space:nowrap}
 @media (max-width:599px){.slot .right{flex-direction:column;align-items:flex-end;gap:6px}.slot .book{font-size:13px;padding:6px 12px}}
 .form-note{margin:0 0 4px;font-size:17px;color:var(--soft);max-width:62ch}
+/* January half-off pop-up */
+.jan-scrim{position:fixed;inset:0;z-index:50;background:rgba(14,8,6,.72);display:flex;align-items:center;justify-content:center;padding:max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px));overflow-y:auto;animation:janfade .35s ease both}
+.jan{width:min(480px,100%);padding:24px 18px 12px;outline:none;margin:auto;max-height:none;animation:janrise .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes janfade{from{opacity:0}to{opacity:1}}
+@keyframes janrise{from{opacity:0;transform:translateY(24px) rotate(-1deg)}to{opacity:1;transform:none}}
+.jan .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;font-size:30px;line-height:1;color:var(--ink);cursor:pointer}
+.jan .eb{font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--sc-red)}
+.jan .big{font-family:var(--script);font-size:clamp(36px,10vw,50px);line-height:1;margin:6px 0 6px;color:var(--ink)}
+.jan .big b{color:var(--sc-red);font-weight:inherit}
+.jan .lede{font-size:17px;line-height:1.3;margin:0 0 10px;color:var(--ink)}
+.jan .opts{display:grid;gap:6px;margin:0 0 10px}
+.jan .opt{display:flex;align-items:center;gap:10px;padding:7px 12px;border:2px solid var(--line);border-radius:12px;cursor:pointer;background:rgba(255,255,255,.35)}
+.jan .opt:has(input:checked){border-color:var(--sc-red);background:rgba(148,24,24,.07)}
+.jan .opt{position:relative}
+.jan .opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.jan .opt .dot{width:22px;height:22px;flex-shrink:0;border:2px solid var(--sc-red);border-radius:50%;background:#FFFDF9;box-sizing:border-box}
+.jan .opt:has(input:checked) .dot{background:var(--sc-red);box-shadow:inset 0 0 0 4px #FFFDF9}
+.jan .opt:has(input:focus-visible){outline:3px solid var(--sc-red);outline-offset:2px}
+.jan .opt .w{flex:1;min-width:0}
+.jan .opt .n{font-family:var(--caps);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.jan .opt .d{font-size:15px;color:var(--soft);line-height:1.15}
+.jan .opt .p{text-align:right;white-space:nowrap;font-family:var(--caps);font-weight:800;font-size:17px;color:var(--sc-red);line-height:1.1}
+.jan .opt .p s{display:block;font-size:13px;color:var(--soft);font-weight:600}
+.jan .opt .p small{display:block;font-size:11px;letter-spacing:.06em;color:var(--soft);font-weight:600}
+.jan .f{display:grid;gap:6px;margin:0 0 10px}
+.jan .f input{width:100%;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#FFFDF9;color:#1C1A19}
+.jan .go{width:100%;min-height:52px;border:0;border-radius:28px;background:var(--sc-red);color:#FFF1E0;font-family:var(--caps);font-weight:800;font-size:15px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.jan .go[disabled]{opacity:.6}
+.jan .fine{font-size:14px;color:var(--soft);margin:8px 0 0;text-align:center;line-height:1.4}
+.jan .no{display:block;margin:2px auto 0;min-height:44px;border:0;background:none;font-size:14px;color:var(--soft);text-decoration:underline;cursor:pointer}
+.jan .err{color:var(--sc-red);font-size:14px;margin:8px 0 0;text-align:center}
 </style>
 <script src="/assets/i18n.js"></script>
 <script src="/assets/tape.js" defer></script>
@@ -337,6 +368,75 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
   if (pre === 'artist') { form.kind.value = 'artist-month'; }
   if (pre === 'dayplan') { setTimeout(() => $('#dayplan').scrollIntoView({ block: 'start' }), 0); }
   if (pre === 'sponsor') { form.kind.value = 'sponsor'; setTimeout(() => $('#sponsor').scrollIntoView({ block: 'start' }), 0); }
+})();
+</script>
+<script>
+// January half-off pop-up: shows once per visitor until Dec 31 (add ?jan50 to the address to see it again).
+// No payment here: it sends a takeover request (kind january-50) and Aerin replies with a half-price invoice.
+(function(){
+  const END = '2026-12-31', KEY = 'jan50-closed';
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  const force = /[?&]jan50\b/.test(location.search);
+  let seen = false; try { seen = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  if (!force && (today > END || seen)) return;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const half = n => { const h = n / 2; return '$' + (Number.isInteger(h) ? h : h.toFixed(2)); };
+  fetch('/data/takeovers.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({})).then(t => {
+    const pr = (t && t.prices) || {}, tiers = pr.sponsorTiers || {};
+    const live = ((t && t.sponsors) || []).filter(x => x && x.name && !x.example && (!x.until || x.until >= '2027-01-01'));
+    const appleTaken = live.some(x => x.tier === 'apple'), slicesLeft = (pr.sponsorSlices || 5) - live.filter(x => x.tier === 'slice').length;
+    const opts = [
+      pr.businessWeek != null && ['week', 'Week takeover', 'One January week on Today', pr.businessWeek, 'per week'],
+      tiers.slice != null && slicesLeft > 0 && ['slice', 'Slice sponsor', `Your name under the sign · ${slicesLeft} left`, tiers.slice, 'for January'],
+      pr.dayPlanSpot != null && ['dayplan', 'Day plan spot', 'A stop in a January day plan', pr.dayPlanSpot, 'for January'],
+      tiers.apple != null && !appleTaken && ['apple', 'Whole Apple', '“Presented by” you, alone', tiers.apple, 'for January'],
+    ].filter(Boolean);
+    if (!opts.length) return;
+    setTimeout(() => show(opts), force ? 0 : 1200);
+  });
+  function close() { try { localStorage.setItem(KEY, '1'); } catch (e) {} const s = document.getElementById('jan50'); s && s.remove(); document.removeEventListener('keydown', onKey); }
+  function onKey(e) { if (e.key === 'Escape') close(); }
+  function show(opts) {
+    const s = document.createElement('div');
+    s.className = 'jan-scrim'; s.id = 'jan50';
+    s.innerHTML = `<form class="jan enamel" data-tape="1" role="dialog" aria-modal="true" aria-labelledby="jan-h" tabindex="-1" novalidate>
+      <button class="x" type="button" aria-label="Close">×</button>
+      <div class="eb">Founding offer · ends Dec 31</div>
+      <div class="big" id="jan-h">Half off <b>January.</b></div>
+      <p class="lede">Book a January spot before Dec 31 and pay <b>half price</b>. Pick one:</p>
+      <div class="opts">${opts.map(([v, n, d, p, per], i) => `<label class="opt"><input type="radio" name="spot" value="${v}"${i ? '' : ' checked'}><span class="dot" aria-hidden="true"></span><span class="w"><span class="n">${esc(n)}</span><span class="d" style="display:block">${esc(d)}</span></span><span class="p"><s>$${p}</s>${half(p)}<small>${per}</small></span></label>`).join('')}</div>
+      <div class="f">
+        <input name="name" placeholder="Business name" required maxlength="80" aria-label="Business name">
+        <input name="contact_name" placeholder="Your name" required maxlength="80" autocomplete="name" aria-label="Your name">
+        <input name="contact_email" type="email" placeholder="Email" required maxlength="120" autocomplete="email" aria-label="Email">
+      </div>
+      <button class="go" type="submit">Hold my January spot</button>
+      <p class="err" hidden></p>
+      <p class="fine">Nothing to pay now. I’ll confirm your spot and send a half-price invoice. Every paid spot is labeled in the app.</p>
+      <button class="no" type="button">No thanks</button>
+    </form>`;
+    document.body.appendChild(s);
+    const f = s.querySelector('form'), err = s.querySelector('.err');
+    s.addEventListener('click', e => { if (e.target === s) close(); });
+    s.querySelector('.x').addEventListener('click', close);
+    s.querySelector('.no').addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+    f.focus({ preventScroll: true });
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      const bad = [...f.querySelectorAll('input[required]')].find(i => !i.value.trim() || !i.checkValidity());
+      if (bad) { err.textContent = bad.name === 'contact_email' ? 'Add an email I can reply to.' : 'Fill in all three lines, please.'; err.hidden = false; bad.focus(); return; }
+      const o = opts.find(x => x[0] === f.spot.value);
+      const body = new URLSearchParams({ 'form-name': 'takeover', kind: 'january-50', when: `January 2027 · ${o[1]} · ${half(o[3])} ${o[4]} (50% off $${o[3]})`, name: f.name.value.trim(), contact_name: f.contact_name.value.trim(), contact_email: f.contact_email.value.trim(), pitch: 'January half-off offer, from the pop-up', agree: 'yes' });
+      const go = f.querySelector('.go'); go.disabled = true; go.textContent = 'Sending…'; err.hidden = true;
+      fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body }).then(r => {
+        if (!r.ok) throw 0;
+        try { localStorage.setItem(KEY, '1'); } catch (e) {}
+        f.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><div class="eb">You’re on the list</div><div class="big">January is <b>yours.</b></div><p class="lede">Thanks, ${esc(body.get('contact_name'))}. Your ${esc(o[1].toLowerCase())} is held at ${half(o[3])}. I’ll email you within a day to confirm and send the invoice.</p><button class="go" type="button">Done</button>`;
+        f.querySelectorAll('button').forEach(b => b.addEventListener('click', close));
+      }).catch(() => { go.disabled = false; go.textContent = 'Hold my January spot'; err.textContent = 'That didn’t send. Try again in a moment.'; err.hidden = false; });
+    });
+  }
 })();
 </script>
 <script src="/assets/stardust.js" defer></script>
