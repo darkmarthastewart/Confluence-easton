@@ -23,7 +23,7 @@ const field = (i, key, label, extra = {}) => ({ [`custom_fields[${i}][key]`]: ke
 const nyToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
 
 export default async (req) => {
-  const q = new URL(req.url).searchParams, what = q.get('for'), week = q.get('week') || '';
+  const q = new URL(req.url).searchParams, what = q.get('for'), week = q.get('week') || '', yearly = q.get('term') === 'year';
   if (!PRICES[what]) return go(SITE + '/takeovers/');
   if (what === 'week') {
     const w = new Date(week + 'T12:00:00Z');
@@ -60,6 +60,15 @@ export default async (req) => {
       'custom_text[submit][message]': 'Your name goes right under the Little Apple sign with the other Slices, and on the thank-you list. Billed monthly. Cancel any time.',
       'subscription_data[description]': 'Slice sponsor', 'subscription_data[metadata][for]': 'slice',
     });
+    // the whole year: one payment now, then once a year (price from takeovers.json prices.sponsorYear.slice)
+    const yearCents = Math.round((((t.prices || {}).sponsorYear || {}).slice || 0) * 100);
+    if (yearly && yearCents > 0) {
+      delete s['line_items[0][price]'];
+      Object.assign(s, { 'line_items[0][price_data][currency]': 'usd', 'line_items[0][price_data][unit_amount]': String(yearCents),
+        'line_items[0][price_data][recurring][interval]': 'year', 'line_items[0][price_data][product_data][name]': 'Slice sponsor · whole year',
+        'custom_text[submit][message]': 'Your name goes right under the Little Apple sign with the other Slices, and on the thank-you list, for a whole year. Billed once a year. Cancel any time.',
+        'subscription_data[description]': 'Slice sponsor · whole year' });
+    }
   }
   if (what === 'dayplan') {
     Object.assign(s, field(0, 'business', 'Business name'), {

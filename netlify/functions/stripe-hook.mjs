@@ -4,7 +4,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { notify } from '../lib/notify.mjs';
 
-const WHAT = { 2500: 'Seed', 2000: 'Day plan spot', 5000: 'Week takeover', 7500: 'Week takeover', 10000: 'Slice' };
+const WHAT = { 2500: 'Seed', 2000: 'Day plan spot', 5000: 'Week takeover', 7500: 'Week takeover', 10000: 'Slice', 120000: 'Slice (whole year)' };
 const PLANS = { date: 'Date night', kids: "Kids' day", family: 'Family in from out of town', rainy: 'Rainy afternoon', art: 'Art walk', night: 'Night out with friends' };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

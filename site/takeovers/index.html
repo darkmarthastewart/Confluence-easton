@@ -91,6 +91,9 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 /* pay buttons: Stripe checkout for week takeovers, day plan spots and Seeds */
 .kind .pay{align-self:flex-start;min-height:50px;padding:0 26px;font-size:15px;margin-top:6px;text-decoration:none;display:inline-flex;align-items:center}
 .tier .pay{margin-top:10px}
+.term{display:inline-flex;margin-top:8px;border:2px solid var(--ink);border-radius:30px;overflow:hidden}
+.term button{font:inherit;font-weight:800;font-size:15px;min-height:44px;padding:0 18px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.term button[aria-pressed="true"]{background:#941818;color:#FFF8EE}
 .pay-note{font-size:14px;color:var(--soft)}
 .slot{align-items:center}
 .slot .right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
@@ -186,10 +189,10 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       <div class="name glow-yellow">Presented by you</div>
       <p style="font-weight:700">Own a slice of the apple and help keep the app free for Easton and visitors.</p>
       <div class="tiers">
-        <div class="tier"><div class="t-name">Whole Apple <span>1 at a time</span></div><div class="t-price" id="price-apple">Ask about pricing</div>
+        <div class="tier"><div class="t-name">Whole Apple <span>1 at a time</span></div><div class="t-price" id="price-apple">Ask about pricing</div><div class="term" id="term-apple" role="group" aria-label="How long" hidden><button type="button" data-term="month" aria-pressed="true">1 month</button><button type="button" data-term="year" aria-pressed="false">Whole year</button></div>
           <p>"Presented by" you, alone, under the Little Apple sign on Today, every visit. Top of the thank-you list. A link to your listing or site.</p><div class="t-spots" id="spots-apple"></div>
           <a class="tube-btn pay off" href="#form-title" id="ask-apple">Get in touch</a></div>
-        <div class="tier"><div class="t-name">Slice <span>up to <b id="slice-max">5</b></span></div><div class="t-price" id="price-slice">Ask about pricing</div>
+        <div class="tier"><div class="t-name">Slice <span>up to <b id="slice-max">5</b></span></div><div class="t-price" id="price-slice">Ask about pricing</div><div class="term" id="term-slice" role="group" aria-label="How long" hidden><button type="button" data-term="month" aria-pressed="true">1 month</button><button type="button" data-term="year" aria-pressed="false">Whole year</button></div>
           <p>Your name right under the sign with the other Slices ("with you · and you"), linked. On the thank-you list.</p><div class="t-spots" id="spots-slice"></div>
           <a class="tube-btn pay" id="pay-slice" hidden>Get a Slice</a></div>
         <div class="tier"><div class="t-name">Seed <span>everyone welcome</span></div><div class="t-price" id="price-seed">Ask about pricing</div>
@@ -286,6 +289,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
   const monday = ymd => add(ymd, -((d(ymd).getUTCDay()+6)%7));
   const label = ymd => { const x = d(ymd); return `${MONTHS[x.getUTCMonth()]} ${x.getUTCDate()}`; };
   let open = { weeks: [], months: [], season: null };
+  const term = { apple: 'month', slice: 'month' };
 
   Promise.all([fetch('/data/takeovers.json',{cache:'no-cache'}).then(r=>r.json()), fetch('/data/places.json',{cache:'no-cache'}).then(r=>r.json()), fetch('/data/artists.json',{cache:'no-cache'}).then(r=>r.json())])
   .then(([t, places, artists]) => {
@@ -301,6 +305,15 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     const tiers = pr.sponsorTiers || {}, maxSlices = pr.sponsorSlices || 5;
     ['apple', 'slice', 'seed'].forEach(k => { if (tiers[k] != null) $('#price-' + k).innerHTML = `$${tiers[k]}<small> · ${k === 'seed' ? 'one time' : 'per month'}</small>`; });
     $('#slice-max').textContent = maxSlices;
+    // 1 month or the whole year, for the Whole Apple and a Slice
+    const yr = pr.sponsorYear || {}, money = n => '$' + Number(n).toLocaleString('en-US');
+    const showTerm = k => { const y = term[k] === 'year';
+      $('#price-' + k).innerHTML = y ? `${money(yr[k])}<small> · for the whole year</small>` : `${money(tiers[k])}<small> · per month</small>`;
+      $('#term-' + k).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.term === term[k])));
+      if (k === 'slice') { const b = $('#pay-slice'); b.href = '/api/pay?for=slice' + (y ? '&term=year' : ''); b.textContent = y ? 'Get a Slice for the year' : 'Get a Slice'; } };
+    ['apple', 'slice'].forEach(k => { if (yr[k] == null || tiers[k] == null) return; const g = $('#term-' + k); g.hidden = false;
+      g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; term[k] = b.dataset.term; showTerm(k); }); showTerm(k); });
+    open.sponsor_year = yr;
     const liveSp = (t.sponsors || []).filter(x => x && x.name && !x.example && (!x.from || today >= x.from) && (!x.until || today <= x.until));
     const apple = liveSp.find(x => x.tier === 'apple'), slices = liveSp.filter(x => x.tier === 'slice').length;
     $('#spots-apple').innerHTML = apple ? `Taken${apple.until ? ' until ' + label(apple.until) : ''}. Ask to be next.` : '<span class="glow-lime">Open.</span> Nobody has it yet.';
@@ -313,7 +326,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     if (full && full !== 'slice') { const n = document.createElement('p'); n.className = 'form-note'; n.textContent = 'That week just filled up. Pick another one.'; $('#weeks').before(n); }
     if (pay.dayplan) { const b = $('#pay-dayplan'); b.href = '/api/pay?for=dayplan'; b.hidden = false; $('#pay-dayplan-n').hidden = false; }
     if (full === 'slice') $('#spots-slice').textContent = 'All the Slices just filled up. Ask to be next below.';
-    if (pay.slice && slices < maxSlices && full !== 'slice') { const b = $('#pay-slice'); b.href = '/api/pay?for=slice'; b.hidden = false; }
+    if (pay.slice && slices < maxSlices && full !== 'slice') { const b = $('#pay-slice'); b.href = '/api/pay?for=slice' + (term.slice === 'year' ? '&term=year' : ''); b.hidden = false; }
     if (pay.seed) { const b = $('#pay-seed'); b.href = '/api/pay?for=seed'; b.hidden = false; }
     let w = monday(today), rows = '';
     for (let i = 0; i < 8; i++, w = add(w, 7)) {
@@ -352,17 +365,18 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     if (k === 'artist-month' || k === 'day-plan') opts = open.months.map(m => [m.key, m.text]);
     if (k === 'vendor-spot') opts = open.season ? [[open.season.id, open.season.name]] : [];
     if (k === 'sponsor') { const sp = open.sponsor || { apple: true, slice: true, tiers: {} }, pr = x => sp.tiers[x] != null ? ` · $${sp.tiers[x]}${x === 'seed' ? ' one time' : '/month'}` : '';
-      opts = [...(sp.apple ? [['apple', 'Whole Apple' + pr('apple')]] : []), ]; }
+      const yr = open.sponsor_year || {};
+      opts = [...(sp.apple ? [['apple', 'Whole Apple' + pr('apple')]] : []), ...(sp.apple && yr.apple != null ? [['apple · whole year', `Whole Apple · whole year · $${Number(yr.apple).toLocaleString('en-US')}`]] : [])]; }
     sel.innerHTML = (opts.length ? opts : [['', 'Any time that works']]).map(([v,t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
     const artist = k === 'artist-month';
     $('label[for="t-when"]').textContent = k === 'sponsor' ? 'Which tier' : 'When';
-    $('#t-when-s').textContent = k === 'sponsor' ? 'Billed monthly. We confirm the details when we reply.' : "Booked slots aren't shown.";
+    $('#t-when-s').textContent = k === 'sponsor' ? 'By the month or for the whole year. We confirm the details when we reply.' : "Booked slots aren't shown.";
     $('#t-name-l').textContent = artist ? 'Artist name' : 'Business name';
     $('#t-pitch-l').textContent = artist ? 'What would you make for the app?' : k === 'vendor-spot' ? 'What will you offer this season?' : k === 'day-plan' ? 'Which kind of day would you fit? (date night, kids, rainy day…)' : k === 'sponsor' ? "Tell us about you, and how you'd like your name to read" : 'What would you show or offer?';
     $('#t-pitch-s').textContent = artist ? 'A sketch of the idea is plenty. Link to your work below.' : 'An offer, news, a launch. Write it plainly; we\'ll fit it to the app.';
     $('#t-agree').textContent = artist ? 'I understand this is a trade: my graphics for a month on the app, with credit. No fee either way. I keep the rights.' : 'I understand this is a request. If it\'s approved I\'ll get an invoice, and the spot is mine once it\'s paid. Takeovers are labeled in the app.';
   }
-  $('#ask-apple').addEventListener('click', () => { form.kind.value = 'sponsor'; fillWhen(); $('#t-when').value = 'apple'; });
+  $('#ask-apple').addEventListener('click', () => { form.kind.value = 'sponsor'; fillWhen(); $('#t-when').value = term.apple === 'year' && open.sponsor_year && open.sponsor_year.apple != null ? 'apple · whole year' : 'apple'; });
   form.addEventListener('change', e => { if (e.target.name === 'kind') fillWhen(); });
   const pre = location.hash.slice(1);
   if (pre === 'vendor') { form.kind.value = 'vendor-spot'; }

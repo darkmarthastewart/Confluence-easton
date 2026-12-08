@@ -457,7 +457,7 @@
     "Your name goes on the “Kept free by” list at the bottom of Today within a day or so. You're helping keep Little Apple free for Easton.": "Tu nombre aparecerá en la lista “Gratis gracias a” al pie de Hoy en un día o así. Ayudas a que Little Apple siga gratis para Easton.",
     'That week just filled up. Pick another one.': 'Esa semana se acaba de llenar. Elige otra.',
     "Get in touch": "Escríbenos",
-    "Get a Slice": "Consigue un Pedazo",
+    "Get a Slice": "Consigue un Pedazo", "Get a Slice for the year": "Consigue un Pedazo por el año", "1 month": "1 mes", "Whole year": "Todo el año", "How long": "Por cuánto tiempo", " · for the whole year": " · por todo el año", "By the month or for the whole year. We confirm the details when we reply.": "Por mes o por todo el año. Confirmamos los detalles cuando respondamos.",
     "Which tier": "Qué nivel",
     "All the Slices just filled up. Ask to be next below.": "Los Pedazos se acaban de llenar. Pide ser el siguiente abajo.",
     "Week takeovers, day plan spots, Slices and Seeds don't need a request. Book and pay for those right up above. This form is for artist months, holiday vendors and the Whole Apple.": "Las semanas destacadas, los espacios en planes del día, los Pedazos y las Semillas no necesitan solicitud. Resérvalos y págalos aquí arriba. Este formulario es para meses de artista, vendedores de temporada y La Manzana Entera.",
