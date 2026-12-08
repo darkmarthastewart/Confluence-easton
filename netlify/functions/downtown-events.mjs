@@ -185,13 +185,14 @@ export default async (req, context, opts = {}) => {
   });
   events.sort((a, b) => (a.date + (a.start || '00:00')).localeCompare(b.date + (b.start || '00:00')));
   const sources = SOURCES.map((s, i) => ({ id: s.id, name: s.name, page: s.page, ok: results[i].status === 'fulfilled' }));
-  const anyOk = sources.some(s => s.ok);
+  const anyOk = sources.some(s => s.ok), allOk = sources.every(s => s.ok);
   return new Response(JSON.stringify({ updated: new Date().toISOString(), sources, events }), {
     status: anyOk ? 200 : 502,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'public, max-age=0, must-revalidate',
-      'Netlify-CDN-Cache-Control': anyOk ? 'public, durable, s-maxage=3600, stale-while-revalidate=86400' : 'no-store',
+      // a calendar that missed this run is retried in 5 minutes, not an hour
+      'Netlify-CDN-Cache-Control': !anyOk ? 'no-store' : allOk ? 'public, durable, s-maxage=3600, stale-while-revalidate=86400' : 'public, durable, s-maxage=300, stale-while-revalidate=3600',
     },
   });
 };
