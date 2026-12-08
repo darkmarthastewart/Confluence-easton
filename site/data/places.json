@@ -494,6 +494,7 @@
   },
   {
     "id": "sette-luna",
+    "verified": "2026-12-08",
     "name": "Sette Luna",
     "type": "food",
     "sub": "Restaurant",
@@ -520,6 +521,7 @@
   },
   {
     "id": "stoke-coal-fire-pizza-and-bar",
+    "verified": "2026-12-08",
     "name": "Stoke Coal Fire Pizza & Bar",
     "type": "food",
     "sub": "Restaurant",
@@ -3523,6 +3525,7 @@
   },
   {
     "id": "houseplanted-company",
+    "verified": "2026-12-08",
     "name": "Houseplanted Company",
     "type": "shop",
     "sub": "Plant shop",
