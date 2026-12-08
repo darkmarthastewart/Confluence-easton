@@ -372,7 +372,6 @@ textarea{min-height:76px}
         e.lat = e.lat === '' ? null : +e.lat; e.lng = e.lng === '' ? null : +e.lng;
         if (e.lat == null || isNaN(e.lat) || e.lng == null || isNaN(e.lng)) throw new Error('This needs a spot on the map: fix the address or fill in latitude and longitude.');
         const existing = places.find(p => p.id === e.id); if (existing && existing.source) e.source = existing.source;
-        if (s.data.safe_spot === 'yes') e.safeSpot = true;
       }
       if (dr.kind === 'artist') { e.hire = e.hire === 'yes'; delete e.featured_interest; }
       if (dr.kind === 'event') { e.cats = e.cats ? [e.cats] : []; if (/^free$/i.test(e.price)) { e.free = true; e.price = ''; } else e.free = false; if (!e.date || !e.start) throw new Error('An event needs a date and a start time.'); delete e.repeats; }

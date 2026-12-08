@@ -1006,8 +1006,6 @@ html[data-tab="gifts"] body::before{background:linear-gradient(rgba(14,4,2,.22),
 html[data-tab="gifts"] #screen{overflow-x:hidden}
 
 /* good to know (safety) */
-.safe-tag{display:inline-block;font-family:var(--head);font-weight:900;font-size:9px;letter-spacing:.14em;text-transform:uppercase;background:#2F6B3A;color:#F4E2CE;border-radius:3px;padding:2px 6px 1px;margin-left:4px}
-.safe-line{margin:12px 0 0;font-size:15px;line-height:1.4}
 .safe-lede{margin:0 0 14px;font-size:16px;line-height:1.45}
 .safe-911{border:2px solid #C42020;border-radius:14px;padding:14px;text-align:center}
 .safe-911 p{margin:10px 0 0;font-size:15px;line-height:1.4}

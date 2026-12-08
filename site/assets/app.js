@@ -791,7 +791,7 @@
     const sign = o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : '';
     return `<button class="row place" type="button" data-place="${esc(p.id)}">${plaque(p, lit)}
       <div style="min-width:0"><div class="row-title"${lit ? '' : ' style="color:var(--soft)"'}>${esc(p.name)}${isVerified(p) ? vBadge() : ''}</div><div class="row-sub">${walkTxt(p) ? `<span class="walk">${esc(walkTxt(p))}</span> · ` : ''}${esc(sub)}${o && !o.open && typeof offer !== 'string' ? ' · ' + esc(o.txt) : ''}</div></div>
-      <div class="row-end">${sign}${bitesFor(p.id).length ? `<span class="bite-tag">${esc(T('Bite'))}</span>` : ''}${TO.businesses.some(b => b.place === p.id) ? takeoverTag : ''}${p.safeSpot ? safeTag : ''}${p.example ? '<span class="example">Example</span>' : ''}</div></button>`;
+      <div class="row-end">${sign}${bitesFor(p.id).length ? `<span class="bite-tag">${esc(T('Bite'))}</span>` : ''}${TO.businesses.some(b => b.place === p.id) ? takeoverTag : ''}${p.example ? '<span class="example">Example</span>' : ''}</div></button>`;
   }
   function guideCard(g) {
     const k = `<span class="k">${esc(g.who)} · ${g.stops.length} stops</span>`;
@@ -838,7 +838,6 @@
     return { season, artist, business, businesses, featured, sponsor, slices, supporters, data };
   }
   const takeoverTag = '<span class="to-tag">Takeover</span>';
-  const safeTag = '<span class="safe-tag">Safe Spot</span>';
   /* Verified: the business or creative sent (or confirmed) these details themselves through Get Listed, and they were
      approved in /admin/. Publishing stamps "listed" with the date; "verified" (a date) can also be set by hand. */
   const isVerified = x => !!(x && !x.example && (x.verified || x.listed));
@@ -1483,7 +1482,6 @@
       ${p.example ? '<p style="margin:12px 0 0"><span class="example">Example listing</span></p>' : ''}
       ${isVerified(p) ? `<p class="v-line">${vBadge()}<span><b>${esc(T('Verified'))}</b> · ${esc(T('details from the business itself'))}${vWhen(p) ? ' · ' + esc(vWhen(p)) : ''}</span></p>`
         : p.example ? '' : `<p class="v-line off">${esc(T('Is this your business?'))} <a href="${esc(claimLink(p, 'business'))}">${esc(T('Get verified'))}</a>. ${esc(T('Add your hours, photos and logo. It’s free.'))}</p>`}
-      ${p.safeSpot ? `<p class="safe-line"><span class="safe-tag">Safe Spot</span> ${esc(T('Feel unsafe? Step in here. You can use a phone and wait for a ride.'))} <a href="#safety">${esc(T('Good to know'))}</a></p>` : ''}
       ${bitesFor(id).length ? `<div class="sec bites-sec" style="margin-top:18px">${esc(T('Small Bites'))}</div><div class="bites">${bitesFor(id).map(b => biteTicket(b, false)).join('')}</div>` : ''}
       ${p.blurb ? `<p class="blurb">${esc(p.blurb)}</p>` : ''}
       <dl class="meta">${p.addr ? `<dt>Address</dt><dd>${esc(shortAddr(p.addr))}</dd>` : ''}
@@ -1517,9 +1515,9 @@
       ${BRANDED[a.id] ? `<div class="btns"><button class="tube-btn" type="button" data-polaroid-artist="${esc(a.id)}">Make a Polaroid</button></div>` : ''}
       ${a.source === 'ace' ? `<p class="blurb" style="text-align:center">Listed from the <a href="https://www.eastonart.org/ace-artists" target="_blank" rel="noopener">ACE artist directory</a>. ${esc(a.name)}, is this you? <a href="${esc(claimLink(a, 'creative'))}">Send your photos, links and a few words</a> and we'll fill in your page and verify it.</p>` : !isVerified(a) && !a.example ? `<p class="v-line off" style="text-align:center">${esc(T('Is this you?'))} <a href="${esc(claimLink(a, 'creative'))}">${esc(T('Get verified'))}</a>. ${esc(T('Add your photos, links and a few words. It’s free.'))}</p>` : ''}`);
   }
-  /* ---------- good to know: out late, getting home, Safe Spots ----------
+  /* ---------- good to know: out late, getting home ----------
      Only checked facts: 911, Easton police non-emergency through county dispatch (City of Easton FAQ), the city's
-     S. 3rd Street Garage (easton-pa.com/589). Safe Spots are businesses that said yes on Get Listed (safeSpot: true). */
+     S. 3rd Street Garage (easton-pa.com/589). */
   function closesAt(p) {
     const yest = rangesFor(p, (NOW.dow + 6) % 7) || [];
     for (const [, c] of yest) if (c > 1440 && NOW.min < c - 1440) return c - 1440;
@@ -1528,15 +1526,11 @@
   }
   function safetySheet() {
     track({ k: 'safety', id: 'open' });
-    const safe = places.filter(p => p.safeSpot && !p.example);
     const open = places.filter(p => p.type !== 'landmark' && p.type !== 'outdoors' && p.hours && openState(p)?.open).sort((a, b) => closesAt(b) - closesAt(a)).slice(0, 5);
     sheet(`<h2 class="title glow-pink">${wear('Good to know')}</h2>
       <p class="safe-lede">${esc(T('Downtown Easton is a friendly place. Here’s what to know if you’re out late or something feels off.'))}</p>
       <div class="safe-911"><a class="safe-call" href="tel:911">${esc(T('Emergency? Call 911'))}</a>
         <p>${esc(T('Not an emergency? Easton police, through county dispatch:'))} <a href="tel:+16107592200">610-759-2200</a></p></div>
-      <div class="safe-h">${esc(T('Safe Spots'))}</div>
-      ${safe.length ? `<p class="safe-sub">${esc(T('Feel unsafe? Step into any of these. You can use a phone and wait for a ride.'))}</p><div class="list">${safe.map(p => placeRow(p)).join('')}</div>`
-        : `<p class="safe-sub">${esc(T('A Safe Spot is a downtown business where anyone who feels unsafe can step in, use a phone and wait for a ride. The first ones are signing up now.'))}</p><p class="safe-sub"><a href="/join/?safe=1#business">${esc(T('Own a business? Be a Safe Spot'))}&nbsp;→</a></p>`}
       <div class="safe-h">${esc(T('Open right now'))}</div>
       ${open.length ? `<p class="safe-sub">${esc(T('Lit, open and staffed. Good places to wait for a ride instead of the curb.'))}</p><div class="list">${open.map(p => placeRow(p)).join('')}</div>`
         : `<p class="safe-sub">${esc(T('Nothing downtown is open right now. If you’re waiting for a ride, wait somewhere well lit, like Centre Square.'))}</p>`}
