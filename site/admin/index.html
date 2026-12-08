@@ -140,7 +140,8 @@ textarea{min-height:76px}
     const kind = { 'business-week': 'Business week', 'artist-month': 'Artist month', 'vendor-spot': 'Holiday vendor', sponsor: 'Sponsor (own a slice)', 'day-plan': 'Day plan spot', 'january-50': 'January 50% off (pop-up)' }[d.kind] || 'Takeover';
     return `<section class="card enamel" data-i="${i}"><div class="kind">Takeover request · ${esc(kind)}</div><h2>${esc(d.name || '(no name)')}</h2>
       <div class="when">Sent ${esc(received)} by ${esc(d.contact_name || '')} · ${esc(d.contact_email || '')}${d.contact_phone ? ' · ' + esc(d.contact_phone) : ''}</div>
-      <div class="sent">${esc(Object.entries(d).filter(([k]) => !['ip','user_agent','referrer','bot-field','agree'].includes(k) && d[k]).map(([k, v]) => k + ': ' + v).join('\n'))}</div>
+      <div class="sent">${esc(Object.entries(d).filter(([k]) => !['ip','user_agent','referrer','bot-field','agree','photo','photo2','photo3','logo'].includes(k) && d[k] && typeof d[k] !== 'object').map(([k, v]) => k + ': ' + v).join('\n'))}</div>
+      ${[s.photo, ...(s.photos || [])].filter(Boolean).length ? `<div class="row">${[s.photo, ...(s.photos || [])].filter(Boolean).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" style="width:140px;height:140px;object-fit:cover;border-radius:6px"></a>`).join('')}</div>` : ''}
       <p class="note">Reply by email and send the invoice. When it's paid, send me the details and I'll put it in the app.</p>
       <div class="row"><button class="btn off" type="button" data-reject="${i}" data-quiet="1">Mark handled</button></div><p class="err" hidden></p></section>`;
   }
