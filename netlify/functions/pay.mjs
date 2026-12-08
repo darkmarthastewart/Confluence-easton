@@ -30,7 +30,8 @@ export default async (req) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(week) || isNaN(w) || w.getUTCDay() !== 1 || week <= nyToday() || w - new Date() > 183 * 864e5) return go(SITE + '/takeovers/#weeks-h');
   }
   const t = await fetch(new URL('/data/takeovers.json', req.url)).then(r => r.json()).catch(() => ({}));
-  const links = t.payLinks || {}, fallback = what === 'week' ? (links.weeks || {})[week] : links[what];
+  // the old per-week payment links charge $75, so a week never falls back to them
+  const links = t.payLinks || {}, fallback = what === 'week' ? SITE + '/takeovers/#weeks-h' : links[what];
   const key = process.env.STRIPE_SECRET_KEY || process.env.Stripe_Secret_Key;
   const stripe = (path, body, method = 'POST') => fetch('https://api.stripe.com/v1/' + path, {
     method, headers: { authorization: 'Bearer ' + key, 'content-type': 'application/x-www-form-urlencoded' }, body: body && new URLSearchParams(body),
@@ -38,7 +39,11 @@ export default async (req) => {
   const plain = () => go(fallback || SITE + '/takeovers/?full=' + encodeURIComponent(week) + '#weeks-h');
   if (!key) return plain();
 
-  const s = { mode: 'payment', 'line_items[0][price]': PRICES[what], 'line_items[0][quantity]': '1', ...BRAND, 'metadata[for]': what };
+  const weekCents = Math.round(((t.prices || {}).businessWeek || 0) * 100);
+  const s = { mode: 'payment', 'line_items[0][quantity]': '1', ...BRAND, 'metadata[for]': what };
+  // the week charges the price in takeovers.json, so the page and the checkout always agree
+  if (what === 'week' && weekCents > 0) Object.assign(s, { 'line_items[0][price_data][currency]': 'usd', 'line_items[0][price_data][unit_amount]': String(weekCents), 'line_items[0][price_data][product_data][name]': 'Week takeover' });
+  else s['line_items[0][price]'] = PRICES[what];
   if (what === 'seed') Object.assign(s, field(0, 'listname', 'Name for the thank-you list', { 'text[maximum_length]': '60' }), {
     submit_type: 'donate', success_url: SITE + '/thanks/?paid=seed', cancel_url: SITE + '/takeovers/#sponsor',
     'custom_text[submit][message]': 'Your name goes on the "Kept free by" list at the bottom of Today. A person, a family or a shop are all welcome.',

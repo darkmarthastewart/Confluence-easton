@@ -33,6 +33,7 @@ h2{font-family:var(--caps);font-weight:800;font-size:14px;letter-spacing:.28em;t
 .kind ul{margin:0;padding-left:18px;font-size:16px;color:var(--ink)}
 .kind .price{font-family:var(--block);font-size:30px;line-height:1;margin-top:auto;padding-top:8px}
 .kind .price small{font-family:var(--body);font-size:15px;color:var(--soft)}
+.kind .price s.was{font-size:.6em;color:var(--soft);text-decoration:line-through;text-decoration-color:#941818;text-decoration-thickness:3px;margin-right:4px}
 .cal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px}
 @media (max-width:720px){.cal{grid-template-columns:minmax(0,1fr)}}
 .cal h3{font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin:0 0 6px;color:var(--soft)}
@@ -293,7 +294,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     if (pr.businessWeek != null) $('#price-week').innerHTML = `$${pr.businessWeek}<small> · per week</small>`;
     if (pr.vendorSpot != null) {
       const early = pr.vendorEarly && today <= pr.vendorEarly.by ? pr.vendorEarly : null;
-      $('#price-vendor').innerHTML = early ? `$${early.price}<small> · per season, if booked by ${label(early.by)} · then $${pr.vendorSpot}</small>` : `$${pr.vendorSpot}<small> · per season</small>`;
+      $('#price-vendor').innerHTML = early ? `$${early.price}<small> · per season, if booked by ${label(early.by)} · then $${pr.vendorSpot}</small>` : `${pr.vendorWas ? `<s class="was">$${pr.vendorWas}</s> ` : ''}$${pr.vendorSpot}<small> · per season</small>`;
     }
     if (pr.dayPlanSpot != null) $('#price-dayplan').innerHTML = `$${pr.dayPlanSpot}<small> · per month</small>`;
     if (pr.dayPlanSpotsPerMonth) $('#dayplan-spots').textContent = `${pr.dayPlanSpotsPerMonth} spots a month.`;
