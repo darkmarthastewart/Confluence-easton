@@ -31,7 +31,7 @@ export default async (req) => {
   }
   const t = await fetch(new URL('/data/takeovers.json', req.url)).then(r => r.json()).catch(() => ({}));
   // the old per-week payment links charge $75, so a week never falls back to them
-  const links = t.payLinks || {}, fallback = what === 'week' ? SITE + '/takeovers/#weeks-h' : links[what];
+  const links = t.payLinks || {}, fallback = what === 'week' ? SITE + '/takeovers/#weeks-h' : what === 'slice' && yearly ? SITE + '/takeovers/#sponsor' : links[what];
   const key = process.env.STRIPE_SECRET_KEY || process.env.Stripe_Secret_Key;
   const stripe = (path, body, method = 'POST') => fetch('https://api.stripe.com/v1/' + path, {
     method, headers: { authorization: 'Bearer ' + key, 'content-type': 'application/x-www-form-urlencoded' }, body: body && new URLSearchParams(body),
@@ -53,7 +53,7 @@ export default async (req) => {
     const max = (t.prices || {}).sponsorSlices || 5, today = nyToday();
     const listed = (t.sponsors || []).filter(x => x && x.tier === 'slice' && !x.example && !x.stripe && (!x.until || today <= x.until)).length;
     let paid = 0;
-    try { paid = (await stripe(`subscriptions/search?limit=10&query=${encodeURIComponent(`status:'active' AND metadata['for']:'slice'`)}`, null, 'GET')).data.length; } catch (e) { return plain(); }
+    try { paid = (await stripe(`subscriptions/search?limit=10&query=${encodeURIComponent(`status:'active' AND metadata['for']:'slice'`)}`, null, 'GET')).data.length; } catch (e) { /* the key can't read subscriptions: count what's in takeovers.json only (the old plain link didn't count either) */ }
     if (listed + paid >= max) return go(SITE + '/takeovers/?full=slice#sponsor');
     Object.assign(s, field(0, 'name', 'Your name, as it should read', { 'text[maximum_length]': '60' }), field(1, 'link', 'Link to your listing or site', { optional: 'true' }), {
       mode: 'subscription', success_url: SITE + '/thanks/?paid=slice', cancel_url: SITE + '/takeovers/#sponsor',
