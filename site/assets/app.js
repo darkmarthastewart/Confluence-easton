@@ -18,7 +18,7 @@
   };
   const TABS = { today: 'Today', events: 'Events', map: 'Map', directory: 'Town', guides: 'Day/Night' };
 
-  const S = { tab: 'today', evCat: 'all', seg: 'businesses', dirCat: 'all', q: '', mapCat: 'all', sel: null, route: null, guide: null, pick: false };
+  const S = { tab: 'today', evCat: 'all', seg: 'businesses', dirCat: 'all', area: 'all', q: '', mapCat: 'all', sel: null, route: null, guide: null, pick: false };
   let places = [], P = {}, events = [], artists = [], guides = [], G = {}, occurrences = [];
   let saved = new Set();
   try { saved = new Set(JSON.parse(localStorage.getItem('confluence-plan') || '[]')); } catch (e) {}
@@ -784,13 +784,36 @@
     if (p.photo || p.logo) return `<div class="plaque${p.logo ? ' has-logo' : ''}"><img src="${esc(p.photo || p.logo)}" alt=""></div>`;
     return `<div class="plaque ${lit ? 'glow-' + TYPES[p.type].glow : 'dead'}">${esc(initials(p.name))}</div>`;
   }
+  /* ---------- neighborhoods: Downtown, West Ward, College Hill (and South Side, shown under All Easton) ----------
+     A place's "area" comes from places.json. Listings published later without one get it from their pin:
+     Bushkill Creek splits College Hill from the rest, 7th St. splits Downtown from the West Ward, the Lehigh splits off the South Side. */
+  const AREAS = [['all', 'All Easton'], ['downtown', 'Downtown'], ['west-ward', 'West Ward'], ['college-hill', 'College Hill']];
+  const AREA_NAME = { downtown: 'Downtown', 'west-ward': 'West Ward', 'college-hill': 'College Hill', southside: 'South Side' };
+  const CREEK = [[-75.200, 40.6960], [-75.2095, 40.6955], [-75.2152, 40.6952], [-75.2214, 40.7005], [-75.2400, 40.7040]];
+  function creekLat(lng) {
+    if (lng >= CREEK[0][0]) return CREEK[0][1];
+    for (let i = 0; i < CREEK.length - 1; i++) { const [x1, y1] = CREEK[i], [x2, y2] = CREEK[i + 1]; if (lng <= x1 && lng >= x2) return y1 + (y2 - y1) * (x1 - lng) / (x1 - x2); }
+    return CREEK[CREEK.length - 1][1];
+  }
+  function areaOf(p) {
+    if (p.area) return p.area;
+    if (p.lat == null || p.lng == null) return 'downtown';
+    if (p.lat < 40.6855) return 'southside';
+    if (p.lat > creekLat(p.lng)) return p.lng > -75.235 ? 'college-hill' : 'downtown';
+    return p.lng > -75.2178 ? 'downtown' : p.lng > -75.245 ? 'west-ward' : 'downtown';
+  }
+  const inArea = p => S.area === 'all' || areaOf(p) === S.area;
+  const areaChips = attr => `<div class="chips chips-wrap area-chips" role="group" aria-label="${esc(T('Neighborhood'))}">${AREAS.map(([k, l]) => `<button class="chip area-chip" type="button" ${attr}="${k}" aria-pressed="${S.area === k}">${esc(T(l))}</button>`).join('')}</div>`;
+  const areaInvite = () => S.area === 'west-ward' || S.area === 'college-hill'
+    ? `<p class="empty area-invite">${esc(T(AREA_NAME[S.area] + ' is new on Little Apple.'))} <a href="/join/#business">${esc(T('Own a business here? Get listed, free'))}&nbsp;→</a></p>` : '';
+
   function placeRow(p, offer) {
     const o = openState(p);
     const sub = (typeof offer === 'string' && offer) || (p.type === 'creative' && p.tags ? p.tags.join(' · ') : p.sub + (p.price ? ' · ' + p.price : ''));
     const lit = !o || o.open;
     const sign = o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : '';
     return `<button class="row place" type="button" data-place="${esc(p.id)}">${plaque(p, lit)}
-      <div style="min-width:0"><div class="row-title"${lit ? '' : ' style="color:var(--soft)"'}>${esc(p.name)}${isVerified(p) ? vBadge() : ''}</div><div class="row-sub">${walkTxt(p) ? `<span class="walk">${esc(walkTxt(p))}</span> · ` : ''}${esc(sub)}${o && !o.open && typeof offer !== 'string' ? ' · ' + esc(o.txt) : ''}</div></div>
+      <div style="min-width:0"><div class="row-title"${lit ? '' : ' style="color:var(--soft)"'}>${esc(p.name)}${isVerified(p) ? vBadge() : ''}</div><div class="row-sub">${walkTxt(p) ? `<span class="walk">${esc(walkTxt(p))}</span> · ` : ''}${areaOf(p) !== 'downtown' && S.area === 'all' ? `<span class="area-tag">${esc(T(AREA_NAME[areaOf(p)]))}</span> · ` : ''}${esc(sub)}${o && !o.open && typeof offer !== 'string' ? ' · ' + esc(o.txt) : ''}</div></div>
       <div class="row-end">${sign}${bitesFor(p.id).length ? `<span class="bite-tag">${esc(T('Bite'))}</span>` : ''}${TO.businesses.some(b => b.place === p.id) ? takeoverTag : ''}${p.example ? '<span class="example">Example</span>' : ''}</div></button>`;
   }
   function guideCard(g) {
@@ -1217,13 +1240,13 @@
     if (S.seg === 'businesses') {
       const cats = [['near', 'Near me'], ['all', 'All'], ['food', 'Food & drink'], ['shop', 'Shops'], ['service', 'Services'], ['landmark', 'Landmarks'], ['open', 'Open now']];
       const near = S.dirCat === 'near' && ME.at;
-      const list = places.filter(p => ['food', 'shop', 'service', 'landmark', 'outdoors'].includes(p.type) &&
+      const list = places.filter(p => ['food', 'shop', 'service', 'landmark', 'outdoors'].includes(p.type) && inArea(p) &&
         (S.dirCat === 'all' || S.dirCat === 'near' || (S.dirCat === 'open' ? openState(p)?.open : S.dirCat === 'landmark' ? (p.type === 'landmark' || p.type === 'outdoors') : p.type === S.dirCat)) &&
         match(p.name, p.sub, p.blurb)).sort(near ? (a, b) => (a.lat == null) - (b.lat == null) || metres(ME.at, a) - metres(ME.at, b) || 0 : (a, b) => a.name.localeCompare(b.name));
-      body = `<div class="chips">${cats.map(([k, l]) => `<button class="chip${k === 'near' ? ' chip-near' : ''}" type="button" data-dircat="${k}" aria-pressed="${S.dirCat === k}">${k === 'near' ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.5 1.5 1.8 6.9l5.3 1.9 1.9 5.3z" fill="currentColor"/></svg>' : ''}${l}</button>`).join('')}</div>
+      body = `${areaChips('data-area')}<div class="chips">${cats.map(([k, l]) => `<button class="chip${k === 'near' ? ' chip-near' : ''}" type="button" data-dircat="${k}" aria-pressed="${S.dirCat === k}">${k === 'near' ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.5 1.5 1.8 6.9l5.3 1.9 1.9 5.3z" fill="currentColor"/></svg>' : ''}${l}</button>`).join('')}</div>
         ${S.dirCat === 'near' ? nearNote() : ''}
         ${near && list[0] && walkMin(list[0]) == null ? `<p class="empty">${esc(T("You're a ways from downtown, so these are sorted by distance without walking times."))}</p>` : ''}
-        <div class="list cols2">${list.length ? list.map(placeRow).join('') : none}</div>`;
+        <div class="list cols2">${list.length ? list.map(placeRow).join('') : none}</div>${areaInvite()}`;
     } else {
       // Creatives: artists and creative services in one place, filtered by what they do or whether they take paid work
       const cats = [['all', 'All'], ['paint', 'Painters'], ['photo', 'Photographers'], ['make', 'Makers'], ['mixed', 'Mixed media'], ['hire', 'Available for hire']];
@@ -1321,7 +1344,7 @@
     const filters = [['all', 'All'], ['food', 'Food'], ['shop', 'Shops'], ['service', 'Services'], ['landmark', 'Landmarks'], ['creative', 'Creative'], ['outdoors', 'Outdoors']];
     $('#mapbar').innerHTML = route
       ? `<div class="routebar"><b class="glow-pink">${wear(route.title)}</b><button class="tube-btn off" style="min-height:38px;padding:0 14px;font-size:11px" type="button" id="clearroute">Clear route</button></div>`
-      : `<div class="chips">${filters.map(([k, l]) => `<button class="chip" type="button" data-mapcat="${k}" aria-pressed="${S.mapCat === k}">${l}</button>`).join('')}</div>`;
+      : `${areaChips('data-maparea')}<div class="chips">${filters.map(([k, l]) => `<button class="chip" type="button" data-mapcat="${k}" aria-pressed="${S.mapCat === k}">${l}</button>`).join('')}</div>`;
     const card = $('#mapcard'), sel = S.sel && P[S.sel];
     if (sel) {
       const o = openState(sel);
@@ -1344,7 +1367,9 @@
       }).on('click', () => { S.sel = p.id; renderMap(); }).addTo(layer));
       if (fit && pts.length) map.fitBounds(ll, { padding: [50, 50], maxZoom: 17 });
     } else {
-      places.filter(p => p.lat != null && (S.mapCat === 'all' || p.type === S.mapCat)).forEach(p => {
+      const shown = places.filter(p => p.lat != null && inArea(p) && (S.mapCat === 'all' || p.type === S.mapCat));
+      if (S.fitArea && shown.length) { S.fitArea = false; map.fitBounds(shown.map(p => [p.lat, p.lng]), { padding: [40, 40], maxZoom: 17 }); }
+      shown.forEach(p => {
         const on = S.sel === p.id;
         // the featured business gets a bigger pin with its logo, a gold ring and a "Featured" ribbon, drawn on top
         if (TO.featured && TO.featured.place === p.id) {
@@ -1841,6 +1866,8 @@
     if (d.seg) { S.seg = d.seg; S.q = ''; S.dirCat = 'all'; return go('directory'); }
     if (d.dircat) { S.dirCat = d.dircat; if (d.dircat === 'near' && !ME.at) locate(() => { if (S.tab === 'directory') render(true); }); return render(true); }
     if (d.mapcat) { S.mapCat = d.mapcat; S.sel = null; return renderMap(); }
+    if (d.maparea) { S.area = d.maparea; S.sel = null; S.fitArea = true; track({ k: 'area', id: d.maparea }); return renderMap(); }
+    if (d.area) { S.area = d.area; track({ k: 'area', id: d.area }); return render(true); }
     if (t.id === 'clearroute') { S.route = null; return renderMap(); }
     if (t.id === 'closecard') { S.sel = null; return renderMap(); }
     if (t.id === 'backguides') { S.guide = null; return render(); }

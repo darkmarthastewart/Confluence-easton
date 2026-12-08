@@ -7,7 +7,8 @@
     "addr": "Centre Square, Easton, PA",
     "lat": 40.6912,
     "lng": -75.2091,
-    "blurb": "Everybody calls it the Circle. The Soldiers' and Sailors' Monument stands in the middle and becomes the Peace Candle every holiday season."
+    "blurb": "Everybody calls it the Circle. The Soldiers' and Sailors' Monument stands in the middle and becomes the Peace Candle every holiday season.",
+    "area": "downtown"
   },
   {
     "id": "market",
@@ -26,7 +27,8 @@
     "_note": "Hours from easton-pa.com. Confirm with the market before launch.",
     "blurb": "Lunch with options. Local food vendors under one roof, so everyone at the table gets what they want.",
     "phone": "610-330-9942",
-    "url": "https://eastonpublicmarket.com"
+    "url": "https://eastonpublicmarket.com",
+    "area": "downtown"
   },
   {
     "id": "crayola",
@@ -38,7 +40,8 @@
     "lng": -75.209691,
     "blurb": "Right on the Circle. Bring the kids and expect them to leave a little more colorful than they came.",
     "phone": "610-515-8000",
-    "url": "https://www.crayolaexperience.com/easton"
+    "url": "https://www.crayolaexperience.com/easton",
+    "area": "downtown"
   },
   {
     "id": "state",
@@ -50,7 +53,8 @@
     "lng": -75.212398,
     "blurb": "The grand old stage on Northampton Street. Touring shows, concerts and comedy most weeks.",
     "phone": "1-800-999-STATE",
-    "url": "https://statetheatre.org"
+    "url": "https://statetheatre.org",
+    "area": "downtown"
   },
   {
     "id": "sigal",
@@ -62,7 +66,8 @@
     "lng": -75.210695,
     "blurb": "Easton's story, from the Forks to now. A good hour, rain or shine.",
     "phone": "610-253-1222",
-    "url": "https://nchgspa.org/"
+    "url": "https://nchgspa.org/",
+    "area": "downtown"
   },
   {
     "id": "library",
@@ -74,7 +79,8 @@
     "lng": -75.213668,
     "blurb": "Books, a quiet table and a children's room that earns its keep.",
     "phone": "610-258-2917",
-    "url": "http://www.eastonpl.org"
+    "url": "http://www.eastonpl.org",
+    "area": "downtown"
   },
   {
     "id": "scott-park",
@@ -85,7 +91,8 @@
     "lat": 40.6905,
     "lng": -75.2048,
     "approx": true,
-    "blurb": "Where the Lehigh slips into the Delaware. Sit by the water and watch two rivers become one."
+    "blurb": "Where the Lehigh slips into the Delaware. Sit by the water and watch two rivers become one.",
+    "area": "downtown"
   },
   {
     "id": "free-bridge",
@@ -95,7 +102,8 @@
     "addr": "Northampton St Bridge, Easton, PA",
     "lat": 40.69154,
     "lng": -75.204,
-    "blurb": "Walk across to New Jersey and back. Stop halfway and look upriver, especially near sunset."
+    "blurb": "Walk across to New Jersey and back. Stop halfway and look upriver, especially near sunset.",
+    "area": "downtown"
   },
   {
     "id": "stirner",
@@ -106,7 +114,8 @@
     "lat": 40.6958,
     "lng": -75.2125,
     "approx": true,
-    "blurb": "A paved path along the Bushkill Creek, with sculpture tucked in between the trees."
+    "blurb": "A paved path along the Bushkill Creek, with sculpture tucked in between the trees.",
+    "area": "college-hill"
   },
   {
     "id": "3rd-and-ferry-fish-market",
@@ -118,7 +127,8 @@
     "lng": -75.208699,
     "phone": "610-829-1404",
     "url": "https://thirdandferry.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "albanesi",
@@ -130,7 +140,8 @@
     "lng": -75.208227,
     "phone": "610-438-0754",
     "url": "https://www.albanesiwithgusto.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "amans-artisan-indian-cuisine",
@@ -142,7 +153,8 @@
     "lng": -75.210504,
     "phone": "484-298-0400",
     "url": "https://www.amanseaston.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "amigos-mexican-grill",
@@ -154,7 +166,8 @@
     "lng": -75.210164,
     "phone": "610-351-1040",
     "url": "https://www.facebook.com/people/Amigos-Mexican-Grill-Easton/61574883197093/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "angelos-restaurant",
@@ -166,7 +179,8 @@
     "lng": -75.211327,
     "phone": "610-252-6956",
     "url": "https://www.facebook.com/AngelosOn4thSt/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "antonios-pizzeria-and-restaurant",
@@ -178,7 +192,8 @@
     "lng": -75.208806,
     "phone": "610-253-9977",
     "url": "https://www.facebook.com/Antonios-Pizzeria-and-Restaurant-150609038298874",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "bar-torino",
@@ -190,7 +205,8 @@
     "lng": -75.20983,
     "phone": "(610) 438-4460",
     "url": "https://www.bar-torino.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "billys-downtown-diner",
@@ -202,7 +218,8 @@
     "lng": -75.209139,
     "phone": "610-438-3100",
     "url": "https://www.billysdiner.com/easton/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "bincho-don",
@@ -210,11 +227,12 @@
     "type": "food",
     "sub": "Restaurant",
     "addr": "325 Northampton Street, Easton, PA 18042",
-    "lat": 40.690257,
-    "lng": -75.209551,
+    "lat": 40.691236,
+    "lng": -75.210286,
     "phone": "(347) 351-2028",
     "url": "https://www.binchodon.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "bun-busterz",
@@ -226,7 +244,8 @@
     "lng": -75.207999,
     "phone": "610-829-9780",
     "url": "https://www.facebook.com/BunBusterz/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "casa-di-franco-pizzeria",
@@ -238,7 +257,8 @@
     "lng": -75.213323,
     "phone": "610-258-3268",
     "url": "https://onlineordering.cmpmobile.com/menu/casadifranco",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "centre-square-cheese",
@@ -246,10 +266,11 @@
     "type": "food",
     "sub": "Restaurant",
     "addr": "325 Northampton St., Easton, PA 18042",
-    "lat": 40.688432,
-    "lng": -75.220732,
+    "lat": 40.691236,
+    "lng": -75.210286,
     "url": "https://www.centresquarecheese.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "ciao-sandwich-shoppe",
@@ -261,7 +282,8 @@
     "lng": -75.209368,
     "phone": "610-510-0295",
     "url": "https://www.eatatciao.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "colonial-pizza-and-spaghetti-house",
@@ -273,7 +295,8 @@
     "lng": -75.20656,
     "phone": "610-252-3033",
     "url": "https://colonialpizzaeaston.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "crepes-at-casa",
@@ -281,10 +304,11 @@
     "type": "food",
     "sub": "Restaurant",
     "addr": "325 Northampton St., Easton, PA 18042",
-    "lat": 40.688432,
-    "lng": -75.220732,
+    "lat": 40.691236,
+    "lng": -75.210286,
     "url": "https://www.crepesatcasa.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "don-juan-mex-grill",
@@ -296,7 +320,8 @@
     "lng": -75.209686,
     "phone": "610-438-5661",
     "url": "https://donjuanmexgrill.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "college-hill"
   },
   {
     "id": "green-vida-co",
@@ -308,7 +333,8 @@
     "lng": -75.210483,
     "phone": "484-541-5309",
     "url": "http://greenvidacompany.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "josies-new-york-deli",
@@ -320,7 +346,8 @@
     "lng": -75.208805,
     "phone": "610-252-5081",
     "url": "https://www.josiesnewyorkdeli.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "love-pho-and-pl-cafe",
@@ -332,7 +359,8 @@
     "lng": -75.211838,
     "phone": "610-250-6424",
     "url": "https://www.facebook.com/LovePhoPLCafe/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "meli",
@@ -344,7 +372,8 @@
     "lng": -75.210224,
     "phone": "610-672-4730",
     "url": "https://melieaston.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "mesa-modern-mexican",
@@ -356,7 +385,8 @@
     "lng": -75.20871,
     "phone": "610-829-2101",
     "url": "https://www.mesamexican.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "mister-lees-noodles",
@@ -368,7 +398,8 @@
     "lng": -75.210483,
     "phone": "610-829-2799",
     "url": "https://www.misterleesnoodles.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "pearly-bakers-alehouse",
@@ -380,7 +411,8 @@
     "lng": -75.208564,
     "phone": "610-253-9949",
     "url": "http://www.pearlybakers.net",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "quadrant-book-mart-and-coffee-house",
@@ -392,7 +424,8 @@
     "lng": -75.209424,
     "phone": "610-252-1188",
     "url": "https://www.facebook.com/QuadrantBookMartCoffeeHouse",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "rios-brazilian-steakhouse",
@@ -404,7 +437,8 @@
     "lng": -75.208559,
     "phone": "(610) 614-1018",
     "url": "https://riosbr.com/menu/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "rivals-sports-bar-and-restaurant",
@@ -416,7 +450,8 @@
     "lng": -75.20823,
     "phone": "610-392-2932",
     "url": "https://www.rivalseaston.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "river-grille",
@@ -428,7 +463,8 @@
     "lng": -75.208227,
     "phone": "610-923-5110",
     "url": "https://www.rivergrilleeaston.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "rods-dogs",
@@ -440,7 +476,8 @@
     "lng": -75.210483,
     "phone": "(484) 548-1646",
     "url": "https://www.facebook.com/Rods-Dogs-108970444822379",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "scratch",
@@ -452,7 +489,8 @@
     "lng": -75.210483,
     "phone": "610-814-7774",
     "url": "http://scratcheaston.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "sette-luna",
@@ -464,7 +502,8 @@
     "lng": -75.207835,
     "phone": "610-253-8888",
     "url": "https://www.setteluna.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "sogo-fusion",
@@ -476,7 +515,8 @@
     "lng": -75.208136,
     "phone": "610-250-0198",
     "url": "https://www.sogofusion.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "stoke-coal-fire-pizza-and-bar",
@@ -488,7 +528,8 @@
     "lng": -75.208462,
     "phone": "610-829-1400",
     "url": "https://www.stokecoalfirepizza.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "takkii-ramen",
@@ -500,7 +541,8 @@
     "lng": -75.20955,
     "phone": "484-548-2348",
     "url": "https://www.takkiiramen.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "tapestry-lounge-and-cafe",
@@ -511,7 +553,8 @@
     "lat": 40.691605,
     "lng": -75.205368,
     "phone": "(484) 373-9161",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "terra-cafe",
@@ -529,7 +572,8 @@
       "default": "07:00-17:00",
       "sun": "08:00-17:00"
     },
-    "verified": "2026-12-08"
+    "verified": "2026-12-08",
+    "area": "downtown"
   },
   {
     "id": "the-state-cafe-and-grill",
@@ -541,7 +585,8 @@
     "lng": -75.212665,
     "phone": "610-829-0188",
     "url": "http://www.thestatecafeandgrill.net",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "three-oak-steakhouse",
@@ -553,7 +598,8 @@
     "lng": -75.210273,
     "phone": "610-559-5510",
     "url": "https://www.threeoaksteakhouse.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "thyme",
@@ -565,7 +611,8 @@
     "lng": -75.205528,
     "phone": "(610) 510-0309",
     "url": "https://www.thymeeaston.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "tia-bs-street-tacos",
@@ -577,7 +624,8 @@
     "lng": -75.205674,
     "phone": "610-596-1466",
     "url": "https://www.tiabsstreettacos.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "tokyo-sushi",
@@ -589,7 +637,8 @@
     "lng": -75.209458,
     "phone": "610-559-8888",
     "url": "https://www.tokyosushieastonpa.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "vault-brewing",
@@ -601,7 +650,8 @@
     "lng": -75.208072,
     "phone": "(484) 556 - 8600",
     "url": "https://www.vaultbrewingeaston.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "glazed",
@@ -613,7 +663,8 @@
     "lng": -75.206552,
     "phone": "(610) 438-2028",
     "url": "https://www.facebook.com/christiesbakeshop/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "heavenly-coffee-shop",
@@ -625,7 +676,8 @@
     "lng": -75.206364,
     "phone": "484-241-8148",
     "url": "https://heavenlycoffeeshopllc.com/home/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "mia-and-maddies-bakery",
@@ -636,7 +688,8 @@
     "lat": 40.692177,
     "lng": -75.207405,
     "url": "https://mia-maddie.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "pie-tart",
@@ -648,7 +701,8 @@
     "lng": -75.210884,
     "phone": "484-202-0235",
     "url": "https://www.pieplustart.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "repeater-coffee",
@@ -658,7 +712,8 @@
     "addr": "13 S. 2nd St, Easton, PA 18042",
     "lat": 40.690945,
     "lng": -75.207264,
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "seth-and-co-special-brew",
@@ -670,7 +725,8 @@
     "lng": -75.210154,
     "phone": "610-597-6156",
     "url": "https://www.sethandcocoffee.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "the-joint-coffee-co",
@@ -678,10 +734,11 @@
     "type": "food",
     "sub": "Coffee",
     "addr": "27 S. 3rd St., Easton, PA 18042",
-    "lat": 40.688432,
-    "lng": -75.220732,
+    "lat": 40.690253,
+    "lng": -75.209116,
     "url": "https://thejointcoffee.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "threebirds-coffee-house",
@@ -693,7 +750,8 @@
     "lng": -75.208136,
     "phone": "484-544-0737",
     "url": "https://threebirdscoffee.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "threebirds-nest",
@@ -705,7 +763,8 @@
     "lng": -75.210483,
     "phone": "484-546-0788",
     "url": "https://threebirdscoffee.com/nest",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "porters-pub",
@@ -724,7 +783,8 @@
       "sat": "11:00-00:00",
       "sun": "11:00-00:00"
     },
-    "listed": "2026-12-04"
+    "listed": "2026-12-04",
+    "area": "downtown"
   },
   {
     "id": "vera-cafe",
@@ -744,7 +804,8 @@
     "logo": "/img/biz/vera-cafe.png",
     "photo": "/img/listings/vera-cafe.jpg",
     "blurb": "This uniquely Turkish cafe offers traditional drinks, a cozy atmosphere and perfect post-date hours, with an expanded food menu coming soon!",
-    "listed": "2026-12-02"
+    "listed": "2026-12-02",
+    "area": "downtown"
   },
   {
     "id": "agamon-bakery",
@@ -756,7 +817,8 @@
     "lng": -75.205528,
     "phone": "484-373-9121",
     "url": "https://www.agamonbakery.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "bank-street-creamery",
@@ -768,7 +830,8 @@
     "lng": -75.210328,
     "phone": "610-252-5544",
     "url": "https://www.bankstreetcreamery.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "ceces-house",
@@ -776,11 +839,12 @@
     "type": "food",
     "sub": "Sweet treats",
     "addr": "16 N 3rd St., Easton, PA 18042",
-    "lat": 40.693895,
-    "lng": -75.209497,
+    "lat": 40.691959,
+    "lng": -75.209263,
     "phone": "484-578-9040",
     "url": "https://www.themodernbakery.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "chocodiem",
@@ -792,7 +856,8 @@
     "lng": -75.210483,
     "phone": "610-829-2722",
     "url": "https://chocodiem-us.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "duchess-cookies",
@@ -804,7 +869,8 @@
     "lng": -75.20846,
     "phone": "610-438-0887",
     "url": "https://duchesscookies.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "fox-bakery",
@@ -816,7 +882,8 @@
     "lng": -75.20912,
     "phone": "484-473-0636",
     "url": "https://www.facebook.com/foxbakerypa/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "frozenlandia",
@@ -828,7 +895,8 @@
     "lng": -75.209548,
     "phone": "908-763-7322",
     "url": "https://www.facebook.com/Frozenlandia-351285334990695",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "modern-crumb",
@@ -838,7 +906,8 @@
     "addr": "325 Northampton St., Easton, PA 18042",
     "lat": 40.691651,
     "lng": -75.21041,
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "sweet-girlz-bakery",
@@ -850,7 +919,8 @@
     "lng": -75.209523,
     "phone": "610-829-1030",
     "url": "http://www.sweetgirlzpa.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "the-carmelcorn-shop",
@@ -862,7 +932,8 @@
     "lng": -75.208557,
     "phone": "610-253-6461",
     "url": "http://www.carmelcornshop.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "lafayette-bar",
@@ -874,7 +945,8 @@
     "lng": -75.210979,
     "phone": "610-252-0711",
     "url": "https://www.lafayettebarjazz.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "presleys-cocktail-bar",
@@ -885,7 +957,8 @@
     "lat": 40.691584,
     "lng": -75.206768,
     "url": "https://www.presleysbar.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "sakade",
@@ -897,7 +970,8 @@
     "lng": -75.209751,
     "phone": "484-544-3003",
     "url": "https://www.skeggys.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "zen-social-lounge",
@@ -908,7 +982,8 @@
     "lat": 40.690269,
     "lng": -75.209271,
     "url": "https://www.gighospitalitygroup.com/zensociallounge",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "2nd-base-vintage",
@@ -920,7 +995,8 @@
     "lng": -75.211926,
     "phone": "484-544-3627",
     "url": "https://www.homebase610.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "angels-house-of-design-co",
@@ -932,7 +1008,8 @@
     "lng": -75.211906,
     "phone": "(610) 360-6737",
     "url": "https://www.angelshouseofdesign.com/?srsltid=AfmBOorpBdnCLBreyBIC_uUbfSiSc4F5fm7jr6UKcK5IbBGp4pxyL6Cr",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "belleville-market",
@@ -944,7 +1021,8 @@
     "lng": -75.208937,
     "phone": "484-212-5605",
     "url": "https://www.bellevillemarket.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "bellisima-by-ashley-maria",
@@ -955,7 +1033,8 @@
     "lat": 40.692663,
     "lng": -75.210951,
     "url": "https://bellisimabyash.com/collections/new-arrivals",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "easton-outdoor-company",
@@ -967,7 +1046,8 @@
     "lng": -75.207977,
     "phone": "610-829-1000",
     "url": "http://www.eastonoutdoorcompany.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "five-and-dime-skateboard-shop",
@@ -979,7 +1059,8 @@
     "lng": -75.206473,
     "phone": "484-544-4719",
     "url": "https://fiveanddimeeaston.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "for-the-girls",
@@ -991,7 +1072,8 @@
     "lng": -75.207032,
     "phone": "610-467-4000",
     "url": "https://www.forthegirlseaston.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "fort-arrow",
@@ -1003,7 +1085,8 @@
     "lng": -75.206878,
     "phone": "(484) 373-9349",
     "url": "https://fortandarrow.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "lucky-gal-vintage",
@@ -1014,7 +1097,8 @@
     "lat": 40.693033,
     "lng": -75.209549,
     "url": "https://www.luckygalvintage.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "minds-eye-vintage",
@@ -1025,7 +1109,8 @@
     "lat": 40.693034,
     "lng": -75.210082,
     "url": "https://www.mindseyevintage.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "new-york-tailors",
@@ -1036,7 +1121,8 @@
     "lat": 40.691315,
     "lng": -75.211404,
     "phone": "610-252-1345",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "no-separation",
@@ -1044,10 +1130,11 @@
     "type": "shop",
     "sub": "Apparel & footwear",
     "addr": "62 N 3rd St., Easton, PA 18042",
-    "lat": 40.69149,
-    "lng": -75.206281,
+    "lat": 40.69268,
+    "lng": -75.209314,
     "url": "https://www.knockoutclub.us/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "nyche-womens-clothing-boutique",
@@ -1058,7 +1145,8 @@
     "lat": 40.691108,
     "lng": -75.206244,
     "url": "https://shopnyche.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "snkr-box",
@@ -1070,7 +1158,8 @@
     "lng": -75.210122,
     "phone": "610-653-2735",
     "url": "https://www.snkrboxlv.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "yellow-balloon-consignment",
@@ -1082,7 +1171,8 @@
     "lng": -75.209094,
     "phone": "610-258-1200",
     "url": "https://www.yellowballoonconsign.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "easton-elite-jewelers",
@@ -1094,7 +1184,8 @@
     "lng": -75.212143,
     "phone": "(914) 255-1889",
     "url": "https://www.instagram.com/eastonselitejewelers/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "ingridable-design",
@@ -1106,7 +1197,8 @@
     "lng": -75.207357,
     "phone": "610-515-1454",
     "url": "http://www.ingridabledesign.biz/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "salvage-goods",
@@ -1118,7 +1210,8 @@
     "lng": -75.208715,
     "phone": "610-258-8176",
     "url": "https://salvagehomegoods.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "the-game-gallery",
@@ -1130,7 +1223,8 @@
     "lng": -75.210025,
     "phone": "610-829-1133",
     "url": "https://www.facebook.com/TheGameGalleryEaston",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "v-murrays-mercantile",
@@ -1142,7 +1236,8 @@
     "lng": -75.21066,
     "phone": "610-984-2927",
     "url": "https://www.facebook.com/V.MurraysMercantile",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "american-printing-unltd",
@@ -1153,7 +1248,8 @@
     "lat": 40.691622,
     "lng": -75.207361,
     "url": "http://pinters.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "fine-wine-and-good-spirits",
@@ -1165,7 +1261,8 @@
     "lng": -75.205518,
     "phone": "484-438-6511",
     "url": "https://www.finewineandgoodspirits.com/home?gad_source=1&gclid=CjwKCAjwwLO_BhB2EiwAx2e-3-EwK5F3XfedeDc29nKCa2FkoaAVKMASjyp0HjZ2V_1KWljI_Yj5RxoCV3gQAvD_BwE&gclsrc=aw.ds",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "highmark-farmstand",
@@ -1177,7 +1274,8 @@
     "lng": -75.210483,
     "phone": "610-250-2072",
     "url": "https://www.store.eastonpublicmarket.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "luca-and-sons",
@@ -1185,9 +1283,10 @@
     "type": "shop",
     "sub": "Specialty shop",
     "addr": "325 Northampton, Easton, PA 18042",
-    "lat": 40.688432,
-    "lng": -75.220732,
-    "source": "shopdowntowneaston"
+    "lat": 40.691236,
+    "lng": -75.210286,
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "project-paw",
@@ -1198,7 +1297,8 @@
     "lat": 40.690919,
     "lng": -75.212443,
     "url": "https://www.healthyanimalcenter.org/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "stone-farm-cellars-46",
@@ -1210,7 +1310,8 @@
     "lng": -75.209644,
     "phone": "570-204-3643",
     "url": "https://stonefarmcellarsandvineyard.com/46-easton",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "tolino-vineyards",
@@ -1222,7 +1323,8 @@
     "lng": -75.210483,
     "phone": "484-357-7932",
     "url": "https://www.tolinovineyards.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "trading-post",
@@ -1234,7 +1336,8 @@
     "lng": -75.211241,
     "phone": "610-216-2806",
     "url": "https://www.tradingpostspringcity.com/easton",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "aura-ceramics-and-supplies",
@@ -1246,7 +1349,8 @@
     "lng": -75.206977,
     "phone": "610-252-2872",
     "url": "https://auraceramics.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "beauty-emporium",
@@ -1258,7 +1362,8 @@
     "lng": -75.209963,
     "phone": "610-253-6808",
     "url": "https://www.loc8nearme.com/pennsylvania/easton/beauty-emporium/2891241/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "bloomies-by-pippa",
@@ -1270,7 +1375,8 @@
     "lng": -75.206951,
     "phone": "610-258-6331",
     "url": "https://bloomiesfloralshop.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "book-and-puppet-co",
@@ -1282,7 +1388,8 @@
     "lng": -75.206864,
     "phone": "484-544-4738",
     "url": "https://bookandpuppet.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "dc-dancewear",
@@ -1294,7 +1401,8 @@
     "lng": -75.211705,
     "phone": "610-923-6100",
     "url": "https://www.dcdancewear.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "downtown-shoe-repair",
@@ -1305,7 +1413,8 @@
     "lat": 40.689295,
     "lng": -75.208546,
     "phone": "610-991-3434",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "easton-candle-company",
@@ -1316,7 +1425,8 @@
     "lat": 40.6937,
     "lng": -75.20898,
     "url": "https://www.eastoncandleco.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "easton-exchange",
@@ -1327,7 +1437,8 @@
     "lat": 40.691836,
     "lng": -75.208887,
     "phone": "610-515-0520",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "easton-record-exchange",
@@ -1339,7 +1450,8 @@
     "lng": -75.208867,
     "phone": "610-515-0520",
     "url": "https://www.facebook.com/EastonRecordExchange",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "edible-arrangements",
@@ -1351,7 +1463,8 @@
     "lng": -75.206597,
     "phone": "610-330-0883",
     "url": "https://www.ediblearrangements.com/stores/155-northampton-st-easton-pa-18042",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "home-towne-pet-shoppe",
@@ -1363,7 +1476,8 @@
     "lng": -75.211321,
     "phone": "484-661-1000",
     "url": "https://www.hometownepetshoppe.com/products/shop/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "homegrown-cannabis-store",
@@ -1375,7 +1489,8 @@
     "lng": -75.212147,
     "phone": "(484) 548-1408",
     "url": "https://www.homegrowncbdstore.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "lauters-fine-furniture",
@@ -1387,7 +1502,8 @@
     "lng": -75.207767,
     "phone": "610-258-6246",
     "url": "https://www.lauters.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "love-blossoms-flowers-and-gifts",
@@ -1399,7 +1515,8 @@
     "lng": -75.210154,
     "phone": "704-450-2189",
     "url": "https://loveblossomsflowersgifts.weddingflorals.net/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "monarch-the-furniture-store",
@@ -1411,7 +1528,8 @@
     "lng": -75.208387,
     "phone": "610-258-6186",
     "url": "https://www.monarchfurniture.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "pl-asian-market",
@@ -1423,7 +1541,8 @@
     "lng": -75.21181,
     "phone": "610-515-9935",
     "url": "https://www.facebook.com/PL-Asian-Market-612320625538171/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "polliwogs-and-petunias-childrens-boutique",
@@ -1435,7 +1554,8 @@
     "lng": -75.208399,
     "phone": "917-755-4818",
     "url": "https://www.polliwogsandpetunias.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "sonny-daze",
@@ -1443,11 +1563,12 @@
     "type": "shop",
     "sub": "Shop",
     "addr": "131 N. 3rd St., Easton, PA 18042",
-    "lat": 40.693837,
-    "lng": -75.211555,
+    "lat": 40.693559,
+    "lng": -75.209222,
     "phone": "484-548-4843",
     "url": "https://www.facebook.com/SonnyDaze2020/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "the-london-shop",
@@ -1459,7 +1580,8 @@
     "lng": -75.210643,
     "phone": "610-258-0161",
     "url": "https://thelondonshopofeaston.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "the-loving-piece",
@@ -1467,11 +1589,12 @@
     "type": "shop",
     "sub": "Shop",
     "addr": "7 N. Third St., Easton, PA 18042",
-    "lat": 40.694724,
-    "lng": -75.209592,
+    "lat": 40.6917,
+    "lng": -75.209089,
     "phone": "484-206-8140",
     "url": "https://thelovingpiece.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "token",
@@ -1483,7 +1606,8 @@
     "lng": -75.208475,
     "phone": "610-730-2372",
     "url": "https://www.token249.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "trek-bicycle-easton",
@@ -1495,7 +1619,8 @@
     "lng": -75.206221,
     "phone": "610-253-1140",
     "url": "https://www.trekbikes.com/us/en_US/retail/easton/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "connexions-gallery",
@@ -1507,7 +1632,8 @@
     "lng": -75.20759,
     "phone": "610-250-7627",
     "url": "https://connexionsgallery.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "stirner-modern-gallery",
@@ -1519,7 +1645,8 @@
     "lng": -75.208217,
     "phone": "908-472-7574",
     "url": "https://stirnermodern.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "the-journey-home",
@@ -1530,7 +1657,8 @@
     "lat": 40.690005,
     "lng": -75.206883,
     "url": "https://thejourneyhome.blog/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "1753-bachmann-publick-house",
@@ -1541,7 +1669,8 @@
     "lat": 40.691487,
     "lng": -75.206973,
     "url": "https://sigalmuseum.org/visit/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "bank-street-annex",
@@ -1553,7 +1682,8 @@
     "lng": -75.210025,
     "phone": "610-253-0515",
     "url": "http://www.bankstreetannex.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "farmers-market",
@@ -1564,7 +1694,8 @@
     "lat": 40.69037,
     "lng": -75.20502,
     "url": "https://eastonfarmersmarket.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "hologram-zoo-lehigh-valley",
@@ -1572,11 +1703,12 @@
     "type": "landmark",
     "sub": "Museum & attraction",
     "addr": "123 S 3rd St #4, , Easton, PA 18042",
-    "lat": 40.688432,
-    "lng": -75.220732,
+    "lat": 40.689434,
+    "lng": -75.20904,
     "phone": "(610) 438-0059",
     "url": "https://hologramzoolv.com/?gad_source=1&gad_campaignid=22803596085&gbraid=0AAAABAucbYQufsv5Z3jUxpQHzG0pfYR-L&gclid=CjwKCAjwy7HEBhBJEiwA5hQNosbHXMOIsgeCoy__zbltLsiuLarzFns3FtyicRogDAuzJOcyjrLgkBoCRIsQAvD_BwE",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "if-museum",
@@ -1588,7 +1720,8 @@
     "lng": -75.211056,
     "phone": "610-258-0777",
     "url": "https://artfusionism.org/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "national-canal-museum",
@@ -1600,7 +1733,8 @@
     "lng": -75.239329,
     "phone": "610-923-3548 ext. 400",
     "url": "https://canals.org",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "southside"
   },
   {
     "id": "nurture-nature-center",
@@ -1612,7 +1746,8 @@
     "lng": -75.213692,
     "phone": "610-253-4432",
     "url": "https://nurturenature.org",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "off-center-escape-rooms",
@@ -1624,7 +1759,8 @@
     "lng": -75.210352,
     "phone": "(610) 905-0572",
     "url": "https://www.offcenterescape.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "parsons-taylor-house",
@@ -1635,7 +1771,8 @@
     "lat": 40.689779,
     "lng": -75.210798,
     "url": "https://www.parsonstaylorhousetours.org/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "naturale-beauty-salon",
@@ -1643,11 +1780,12 @@
     "type": "landmark",
     "sub": "Kids' activity",
     "addr": "135 Northampton St., Easton, PA 18042",
-    "lat": 40.688432,
-    "lng": -75.220732,
+    "lat": 40.691424,
+    "lng": -75.206184,
     "phone": "347-650-7306",
     "url": "https://naturalebeautyonmain.glossgenius.com/about",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "grand-eastonian-hotel-and-suites",
@@ -1659,7 +1797,8 @@
     "lng": -75.206244,
     "phone": "610-258-6350",
     "url": "https://grandeastoniansuiteshotel.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "the-lafayette-inn",
@@ -1671,7 +1810,8 @@
     "lng": -75.207452,
     "phone": "610-253-4500",
     "url": "https://lafayetteinn.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "college-hill"
   },
   {
     "id": "townley-house-boutique-hotel",
@@ -1683,7 +1823,8 @@
     "lng": -75.209632,
     "phone": "484-544-4801",
     "url": "https://www.townleyhousehotel.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "buck-hall-lafayette-williams-center-for-the-arts",
@@ -1691,11 +1832,12 @@
     "type": "service",
     "sub": "Education",
     "addr": "219 N. Third St., Easton, PA 18042",
-    "lat": 40.6935,
-    "lng": -75.20932,
+    "lat": 40.694733,
+    "lng": -75.209294,
     "phone": "610-330-5000",
     "url": "https://the-arts.lafayette.edu/williams-arts-campus/buck-hall/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "easton-school-of-rock",
@@ -1707,7 +1849,8 @@
     "lng": -75.211401,
     "phone": "610-923-7625",
     "url": "https://locations.schoolofrock.com/easton",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "jennie-somogyi-ballet-academy",
@@ -1719,7 +1862,8 @@
     "lng": -75.209238,
     "phone": "484-548-0241",
     "url": "http://jsballet.co",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "lafayette-college",
@@ -1731,7 +1875,8 @@
     "lng": -75.207931,
     "phone": "610-330-5000",
     "url": "https://www.lafayette.edu",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "college-hill"
   },
   {
     "id": "lifestyle-barber-academy",
@@ -1743,7 +1888,8 @@
     "lng": -75.210884,
     "phone": "484-828-9252",
     "url": "https://www.lifestylebarberacademy.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "amazinme-esthetics-studio",
@@ -1755,7 +1901,8 @@
     "lng": -75.210034,
     "phone": "610-477-9837",
     "url": "https://www.vagaro.com/amazinmeesthetics",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "boxology",
@@ -1767,7 +1914,8 @@
     "lng": -75.205496,
     "phone": "(610) 663-5632",
     "url": "https://boxology.life/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "conroy-chiropractic-and-wellness-p-c",
@@ -1779,7 +1927,8 @@
     "lng": -75.208353,
     "phone": "484-515-5741",
     "url": "https://www.conroychiropractic.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "easton-yoga",
@@ -1791,7 +1940,8 @@
     "lng": -75.213789,
     "phone": "610-923-7522",
     "url": "https://www.eastonyoga.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "glow-barn",
@@ -1801,7 +1951,8 @@
     "addr": "22 Center Square, Easton, PA 18042",
     "lat": 40.690533,
     "lng": -75.209544,
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "iriya-wellness-and-aesthetics",
@@ -1809,11 +1960,12 @@
     "type": "service",
     "sub": "Health & well-being",
     "addr": "100 Northampton St., Easton, PA 18042",
-    "lat": 40.688432,
-    "lng": -75.220732,
+    "lat": 40.69134,
+    "lng": -75.205266,
     "phone": "(610) 904-3040",
     "url": "https://iriyawellness.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "ks-touch-of-grace-therapeutic-massage-llc",
@@ -1825,7 +1977,8 @@
     "lng": -75.213789,
     "phone": "484-548-0633",
     "url": "https://kstouchofgrace.square.site/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "kind-heart-healing-llc",
@@ -1837,7 +1990,8 @@
     "lng": -75.213789,
     "phone": "484-548-5535",
     "url": "https://kindhearthealingllc.square.site/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "lifestyle-barber-shop",
@@ -1848,7 +2002,8 @@
     "lat": 40.689453,
     "lng": -75.208693,
     "phone": "(610) 438-1994",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "lift-easton-studio-yoga-and-massage",
@@ -1860,7 +2015,8 @@
     "lng": -75.206883,
     "phone": "484-548-4840",
     "url": "http://lifteaston.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "metropolitan-ink-and-beauty-bar",
@@ -1868,11 +2024,12 @@
     "type": "service",
     "sub": "Health & well-being",
     "addr": "28 N. 3rd St., Easton, PA 18042",
-    "lat": 40.688432,
-    "lng": -75.220732,
+    "lat": 40.692212,
+    "lng": -75.209282,
     "phone": "(610) 297-6126",
     "url": "https://www.metropolitaninkandbeautybar.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "natures-way-market",
@@ -1884,7 +2041,8 @@
     "lng": -75.206362,
     "phone": "610-253-0940",
     "url": "https://natureswayeaston.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "nuhouse",
@@ -1896,7 +2054,8 @@
     "lng": -75.210208,
     "phone": "610-438-1765",
     "url": "https://nu-house.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "sacred-realm-healing",
@@ -1908,7 +2067,8 @@
     "lng": -75.21117,
     "phone": "484-861-7287",
     "url": "https://healingwellnesscorner.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "the-shanthi-project",
@@ -1920,7 +2080,8 @@
     "lng": -75.209081,
     "phone": "(610) 255-7230",
     "url": "https://www.shanthiproject.org/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "the-skin-clinic",
@@ -1932,7 +2093,8 @@
     "lng": -75.206103,
     "phone": "610-515-9038",
     "url": "https://www.skinclinicpa.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "barber-shop-plus",
@@ -1944,7 +2106,8 @@
     "lng": -75.213781,
     "phone": "+1 484 347 2017",
     "url": "https://thebarbershopplus.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "gentlemens-barbershop",
@@ -1956,7 +2119,8 @@
     "lng": -75.2115,
     "phone": "(610) 253-1101",
     "url": "https://www.thegentlemensbarbershop.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "leos-barber-shop",
@@ -1968,7 +2132,8 @@
     "lng": -75.211523,
     "phone": "610-253-3577",
     "url": "https://www.leosbarbershop.net/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "the-strand",
@@ -1980,7 +2145,8 @@
     "lng": -75.211977,
     "phone": "610-258-1111",
     "url": "https://thestrand-beautysalon.business.site/?utm_source=gmb&utm_medium=referral",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "bloom-room-easton",
@@ -1990,7 +2156,8 @@
     "addr": "527 Northampton Street, Easton, PA 18042",
     "lat": 40.691359,
     "lng": -75.21398,
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "blooming-lotus-intimate-care",
@@ -2002,7 +2169,8 @@
     "lng": -75.207926,
     "phone": "484-545-6898",
     "url": "https://lotusintimatecare.glossgenius.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "blushtan",
@@ -2013,7 +2181,8 @@
     "lat": 40.691111,
     "lng": -75.20671,
     "phone": "(610) 295-3519",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "cliff-ross-printing-and-design",
@@ -2025,7 +2194,8 @@
     "lng": -75.211213,
     "phone": "610-829-1333",
     "url": "https://www.cliffrossprints.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "creations-by-laura-dimarco",
@@ -2037,7 +2207,8 @@
     "lng": -75.209001,
     "phone": "610-730-4334",
     "url": "https://creationsbylauradimarco.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "drake-hileman-and-davis-pc",
@@ -2045,11 +2216,12 @@
     "type": "service",
     "sub": "Service",
     "addr": "1 South 3rd Street, Easton, PA 18042",
-    "lat": 40.690806,
-    "lng": -75.211203,
+    "lat": 40.69081,
+    "lng": -75.209153,
     "phone": "610-709-7458",
     "url": "https://www.dhdlaw.com/office-locations/easton/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "easton-corner-market",
@@ -2057,10 +2229,11 @@
     "type": "service",
     "sub": "Service",
     "addr": "505 Northampton St., Easton, PA 18042",
-    "lat": 40.691312,
-    "lng": -75.210937,
+    "lat": 40.691096,
+    "lng": -75.213253,
     "phone": "610-923-7300",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "emanuel-travel-service",
@@ -2072,7 +2245,8 @@
     "lng": -75.209438,
     "phone": "610-252-7376",
     "url": "https://emanueltravel.net/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "family-dollar",
@@ -2083,7 +2257,8 @@
     "lat": 40.691327,
     "lng": -75.209768,
     "phone": "610-333-1125",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "fidelity-bank",
@@ -2091,7 +2266,8 @@
     "type": "service",
     "sub": "Service",
     "addr": "Easton, PA 18042",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "frank-and-dots-beer-depot",
@@ -2102,7 +2278,8 @@
     "lat": 40.694102,
     "lng": -75.205663,
     "phone": "610-253-6556",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "jacks-market",
@@ -2113,7 +2290,8 @@
     "lat": 40.690856,
     "lng": -75.207725,
     "phone": "610-252-1303",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "lilgeeks-technology-consultation",
@@ -2124,7 +2302,8 @@
     "lat": 40.69153,
     "lng": -75.206951,
     "phone": "484-544-0494",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "luco",
@@ -2135,7 +2314,8 @@
     "lat": 40.691097,
     "lng": -75.207356,
     "phone": "610-258-3561",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "platinum-star-cleaning-services-llc",
@@ -2147,7 +2327,8 @@
     "lng": -75.211919,
     "phone": "(610) 504-5469",
     "url": "https://platinumstarservices.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "prestige-dry-cleaners",
@@ -2159,7 +2340,8 @@
     "lng": -75.210563,
     "phone": "484-548-1629",
     "url": "https://prestigedrycleaner.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "puffs-discount",
@@ -2170,7 +2352,8 @@
     "lat": 40.690997,
     "lng": -75.207475,
     "phone": "610-515-8088",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "square-one-markets",
@@ -2182,7 +2365,8 @@
     "lng": -75.208837,
     "phone": "484-544-8530",
     "url": "http://squareonemarkets.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "the-pink-drip-beauty-bar",
@@ -2192,7 +2376,8 @@
     "addr": "16 N. Fourth St., Easton, PA 18042",
     "lat": 40.691565,
     "lng": -75.211282,
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "the-social-tour",
@@ -2204,7 +2389,8 @@
     "lng": -75.207986,
     "phone": "484-425-7133",
     "url": "http://thesocialtour.us",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "w-graphics",
@@ -2215,7 +2401,8 @@
     "lat": 40.691644,
     "lng": -75.211352,
     "phone": "610-252-3565",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "berkshire-hathaway-home-services-paul-ford-realtors",
@@ -2227,7 +2414,8 @@
     "lng": -75.206221,
     "phone": "610-253-6123",
     "url": "https://www.bhhspaulfordrealtors.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "free-bridge-realty",
@@ -2239,7 +2427,8 @@
     "lng": -75.205799,
     "phone": "610-252-2552",
     "url": "https://freebridgerealty.com",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "lecompte-realty",
@@ -2251,7 +2440,8 @@
     "lng": -75.213928,
     "phone": "484-293-1582",
     "url": "https://lecompterealty.com/",
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "community-bank",
@@ -2261,7 +2451,8 @@
     "addr": "100 N 3rd St., Easton, PA 18042",
     "lat": 40.693378,
     "lng": -75.209683,
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "first-united-church-of-christ",
@@ -2271,7 +2462,8 @@
     "addr": "27 N 3rd St., Easton, PA 18042",
     "lat": 40.692166,
     "lng": -75.20889,
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "jimmys-hot-dogs",
@@ -2281,7 +2473,8 @@
     "addr": "9 N 3rd St., Easton, PA 18042",
     "lat": 40.692582,
     "lng": -75.209368,
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "pnc-bank",
@@ -2291,7 +2484,8 @@
     "addr": "61 N 3rd St., Easton, PA 18042",
     "lat": 40.69294,
     "lng": -75.209056,
-    "source": "shopdowntowneaston"
+    "source": "shopdowntowneaston",
+    "area": "downtown"
   },
   {
     "id": "5th-layer-studios",
@@ -2312,7 +2506,8 @@
     },
     "photo": "/img/listings/5th-layer-studios.jpg",
     "blurb": "5th Layer Studios is a tattoo and piercing studio founded in January 2019, in beautiful historic downtown Easton.",
-    "listed": "2026-12-02"
+    "listed": "2026-12-02",
+    "area": "downtown"
   },
   {
     "id": "jiva-fitness",
@@ -2340,7 +2535,8 @@
       "Special events"
     ],
     "blurb": "Flexible memberships, corporate and group discounts, no joining fee, no contracts, no nonsense. Just fitness, fun and community. Sundays are for special events and workshops.",
-    "listed": "2026-12-02"
+    "listed": "2026-12-02",
+    "area": "southside"
   },
   {
     "id": "dark-martha-stewart",
@@ -2359,6 +2555,78 @@
       "Workshops"
     ],
     "blurb": "The studio of artist, designer and creative director Aerin Soroka. Brand identities, websites, menus, murals, beverage programs, guest experiences and workshops, plus anything bold that doesn't fit neatly into a category.",
-    "listed": "2026-12-07"
+    "listed": "2026-12-07",
+    "area": "downtown"
+  },
+  {
+    "id": "college-hill-cafe",
+    "name": "College Hill Cafe",
+    "type": "food",
+    "sub": "Breakfast & lunch",
+    "addr": "501 Cattell St., Easton, PA 18042",
+    "lat": 40.702475,
+    "lng": -75.206853,
+    "phone": "610-252-5090",
+    "source": "research",
+    "area": "college-hill"
+  },
+  {
+    "id": "college-hill-tavern",
+    "name": "College Hill Tavern",
+    "type": "food",
+    "sub": "Pub",
+    "addr": "420 Cattell St., Easton, PA 18042",
+    "lat": 40.701693,
+    "lng": -75.206611,
+    "source": "research",
+    "area": "college-hill"
+  },
+  {
+    "id": "campus-corner-pizzeria",
+    "name": "Campus Corner Pizzeria",
+    "type": "food",
+    "sub": "Pizza",
+    "addr": "208 Cattell St., Easton, PA 18042",
+    "lat": 40.69971,
+    "lng": -75.205601,
+    "url": "https://www.campuscornerpizzeria.com/",
+    "source": "research",
+    "area": "college-hill"
+  },
+  {
+    "id": "schiffs-food-service-store",
+    "name": "Schiff’s Food Service Store",
+    "type": "shop",
+    "sub": "Grocery",
+    "addr": "1242 Northampton St., Easton, PA 18042",
+    "lat": 40.690298,
+    "lng": -75.2275,
+    "source": "research",
+    "area": "west-ward"
+  },
+  {
+    "id": "west-ward-market",
+    "name": "West Ward Market",
+    "type": "food",
+    "sub": "Farmers’ market",
+    "addr": "923 Pine St., Easton, PA 18042",
+    "lat": 40.689955,
+    "lng": -75.221329,
+    "url": "https://westwardmarket.com/",
+    "blurb": "An outdoor community market at the 10th & Pine Community Garden, Thursdays 5 to 8 p.m., May to October.",
+    "source": "research",
+    "area": "west-ward"
+  },
+  {
+    "id": "easton-area-community-center",
+    "name": "Easton Area Community Center",
+    "type": "service",
+    "sub": "Community center",
+    "addr": "901 Washington St., Easton, PA 18042",
+    "lat": 40.686944,
+    "lng": -75.220806,
+    "blurb": "After-school and sports programs for kids 5 to 18, serving the West Ward for over 60 years.",
+    "source": "research",
+    "area": "west-ward"
   }
 ]
