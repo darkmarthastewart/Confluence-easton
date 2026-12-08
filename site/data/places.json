@@ -507,7 +507,7 @@
     "verified": "2026-12-08",
     "name": "Sette Luna",
     "type": "food",
-    "sub": "Restaurant",
+    "sub": "Tuscan trattoria",
     "addr": "219 Ferry St., Easton, PA 18042",
     "lat": 40.689918,
     "lng": -75.207835,
@@ -527,7 +527,7 @@
       "/img/biz/sette-luna-award.jpg"
     ],
     "blurb": "Voted Favorite Easton in Lehigh Valley Style’s 2025 Restaurant Awards.\n\nIn 2005 Josh had the idea for a restaurant where he could put his knowledge and experience to use. Two decades of work, learning, and trials added up to a leap of faith. Moving back home to Easton, and partnering with his parents to launch a 42 seat restaurant that could be his vision. He knew he wanted the focal point to be the wood fired pizza oven, mirroring the hearth he grew up around at home.\n\nSette Luna opened to a line of people, and the line never stopped. In months, they were at capacity, then over capacity, with people lining up in the street. In the first year we doubled the capacity, added a bar, and started an award winning wine program.\n\nAnd so here we are, well over a decade later, over a million served, more memories, and experiences than ever, more excited for the future than we ever have been before.\n\n— Josh Palmer, Owner/Chef",
-    "cardPhoto": "/img/biz/sette-luna-card.jpg"
+    "logo": "/img/biz/sette-luna.png"
   },
   {
     "id": "sogo-fusion",
