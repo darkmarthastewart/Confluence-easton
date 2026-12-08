@@ -62,6 +62,12 @@ legend{font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.2e
 .check{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;font-size:16px}
 .check input{width:20px;height:20px;margin:2px 0 0;accent-color:#B5E35A}
 .hp{position:absolute;left:-9999px}
+.gift-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr) minmax(0,1.4fr);gap:10px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line)}
+@media (max-width:560px){.gift-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gift-row .field:first-child{grid-column:1/-1}.gift-row .field:last-child{grid-column:1/-1}}
+.gift-tier{grid-column:1/-1;font-family:var(--caps);font-weight:800;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--sc-red)}
+.field input[type=file]{padding:8px;font-size:15px}
+.free-deal{border:2px dashed var(--sc-red);padding:12px 14px;font-size:16px;line-height:1.45}
+.free-deal b{color:var(--sc-red)}
 form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 .faq details{border-bottom:1px solid var(--line);padding:14px 0}
 .faq summary{font-weight:700;font-size:18px;text-transform:uppercase;cursor:pointer}
@@ -172,6 +178,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       <div class="name" style="color:var(--sc-red)">Vendor spot</div>
       <p id="season-text">During the holidays, the app gets its own Gifts tab, and every vendor gets a spot on it. We push Christmas in these parts.</p>
       <ul><li>Your own gift tag on the Gifts tab, with a photo</li><li>Up to five gift ideas, with prices</li><li>Your holiday offer, all season</li></ul>
+      <p class="free-deal"><b>Free for the first 4:</b> send 3 gift ideas with photos (under $25, $50 and $100) and your spot is free for the rest of December. <a href="#gifts" data-gifts>Send yours</a></p>
       <div class="price" id="price-vendor">Ask about pricing</div>
     </div>
     <div class="kind enamel" id="dayplan">
@@ -214,7 +221,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 
   <h2 id="form-title">Request a takeover</h2>
   <p class="form-note">Week takeovers, day plan spots, Slices and Seeds don't need a request. Book and pay for those right up above. This form is for artist months, holiday vendors and the Whole Apple.</p>
-  <form class="enamel" name="takeover" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="bot-field" aria-labelledby="form-title">
+  <form class="enamel" name="takeover" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" aria-labelledby="form-title">
     <input type="hidden" name="form-name" value="takeover">
     <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
     <fieldset>
@@ -233,6 +240,22 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       </div>
       <div class="field"><label for="t-pitch" id="t-pitch-l">What would you show or offer?</label><textarea id="t-pitch" name="pitch" required maxlength="600"></textarea><small id="t-pitch-s">An offer, news, a launch. Write it plainly; we'll fit it to the app.</small></div>
       <div class="field"><label for="t-web">Website, Instagram or portfolio</label><input id="t-web" name="website" type="text" maxlength="200"></div>
+    </fieldset>
+    <fieldset id="gift-ideas" hidden>
+      <legend>Your 3 gift ideas</legend>
+      <p class="free-deal"><b>The first 4 vendors to send 3 gift ideas with photos get their spot free for the rest of December.</b> One gift under $25, one under $50 and one under $100.</p>
+      <div class="gift-row"><div class="gift-tier">Under $25</div>
+        <div class="field"><label for="g1">Gift</label><input id="g1" name="gift_1" type="text" maxlength="80" data-gift></div>
+        <div class="field"><label for="g1p">Price</label><input id="g1p" name="gift_1_price" type="text" maxlength="12" inputmode="decimal" placeholder="$" data-gift></div>
+        <div class="field"><label for="g1f">Photo</label><input id="g1f" name="photo" type="file" accept="image/*" data-pic data-gift></div></div>
+      <div class="gift-row"><div class="gift-tier">Under $50</div>
+        <div class="field"><label for="g2">Gift</label><input id="g2" name="gift_2" type="text" maxlength="80" data-gift></div>
+        <div class="field"><label for="g2p">Price</label><input id="g2p" name="gift_2_price" type="text" maxlength="12" inputmode="decimal" placeholder="$" data-gift></div>
+        <div class="field"><label for="g2f">Photo</label><input id="g2f" name="photo2" type="file" accept="image/*" data-pic data-gift></div></div>
+      <div class="gift-row"><div class="gift-tier">Under $100</div>
+        <div class="field"><label for="g3">Gift</label><input id="g3" name="gift_3" type="text" maxlength="80" data-gift></div>
+        <div class="field"><label for="g3p">Price</label><input id="g3p" name="gift_3_price" type="text" maxlength="12" inputmode="decimal" placeholder="$" data-gift></div>
+        <div class="field"><label for="g3f">Photo</label><input id="g3f" name="photo3" type="file" accept="image/*" data-pic data-gift></div></div>
     </fieldset>
     <fieldset>
       <legend>Just for us</legend>
@@ -368,7 +391,9 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       const yr = open.sponsor_year || {};
       opts = [...(sp.apple ? [['apple', 'Whole Apple' + pr('apple')]] : []), ...(sp.apple && yr.apple != null ? [['apple · whole year', `Whole Apple · whole year · $${Number(yr.apple).toLocaleString('en-US')}`]] : [])]; }
     sel.innerHTML = (opts.length ? opts : [['', 'Any time that works']]).map(([v,t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
-    const artist = k === 'artist-month';
+    const artist = k === 'artist-month', vendor = k === 'vendor-spot';
+    $('#gift-ideas').hidden = !vendor;
+    form.querySelectorAll('[data-gift]').forEach(el => { el.required = vendor; });
     $('label[for="t-when"]').textContent = k === 'sponsor' ? 'Which tier' : 'When';
     $('#t-when-s').textContent = k === 'sponsor' ? 'By the month or for the whole year. We confirm the details when we reply.' : "Booked slots aren't shown.";
     $('#t-name-l').textContent = artist ? 'Artist name' : 'Business name';
@@ -378,8 +403,38 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
   }
   $('#ask-apple').addEventListener('click', () => { form.kind.value = 'sponsor'; fillWhen(); $('#t-when').value = term.apple === 'year' && open.sponsor_year && open.sponsor_year.apple != null ? 'apple · whole year' : 'apple'; });
   form.addEventListener('change', e => { if (e.target.name === 'kind') fillWhen(); });
+  // gift photos: each one is shrunk in the phone to 1600px, so three fit under Netlify's 8 MB limit for one request
+  async function shrinkFile(f) {
+    if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(f.type) || !window.DataTransfer) return f;
+    try {
+      const img = new Image(); img.src = URL.createObjectURL(f); await img.decode();
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      if (k === 1 && f.size < 1.5*1024*1024) return f;
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const png = f.type === 'image/png', x = c.getContext('2d');
+      if (!png) { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
+      x.drawImage(img, 0, 0, c.width, c.height);
+      const b = await new Promise(r => c.toBlob(r, png ? 'image/png' : 'image/jpeg', 0.85));
+      return b && b.size < f.size ? new File([b], f.name.replace(/\.\w+$/, '') + (png ? '.png' : '.jpg'), { type: b.type }) : f;
+    } catch { return f; }
+  }
+  const picInputs = [...form.querySelectorAll('[data-pic]')];
+  picInputs.forEach(inp => inp.addEventListener('change', async e => {
+    const el = e.target; el.setCustomValidity('');
+    let f = el.files[0];
+    if (f && f.size > 1.5*1024*1024) {
+      const small = await shrinkFile(f);
+      if (small !== f) { const dt = new DataTransfer(); dt.items.add(small); el.files = dt.files; f = small; }
+    }
+    const total = picInputs.reduce((n, i) => n + (i.files[0] ? i.files[0].size : 0), 0);
+    if (f && total > 7.5*1024*1024) { el.value = ''; el.setCustomValidity('Your photos add up to more than 8 MB. Choose a smaller one.'); el.reportValidity(); }
+  }));
+  document.querySelectorAll('[data-gifts]').forEach(x => x.addEventListener('click', e => { e.preventDefault(); form.kind.value = 'vendor-spot'; fillWhen(); $('#form-title').scrollIntoView({ block: 'start' }); }));
+  // the free-spot offer runs through December 31 (Easton time)
+  if (Date.now() >= Date.parse('2027-01-01T05:00:00Z')) document.querySelectorAll('.free-deal').forEach(x => { x.hidden = true; });
   const pre = location.hash.slice(1);
   if (pre === 'vendor') { form.kind.value = 'vendor-spot'; }
+  if (pre === 'gifts') { form.kind.value = 'vendor-spot'; setTimeout(() => $('#form-title').scrollIntoView({ block: 'start' }), 0); }
   if (pre === 'artist') { form.kind.value = 'artist-month'; }
   if (pre === 'dayplan') { setTimeout(() => $('#dayplan').scrollIntoView({ block: 'start' }), 0); }
   if (pre === 'sponsor') { form.kind.value = 'sponsor'; setTimeout(() => $('#sponsor').scrollIntoView({ block: 'start' }), 0); }
