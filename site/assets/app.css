@@ -144,7 +144,7 @@ body{background:#120C0A}
 .signboard .kind{font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.32em;margin-top:6px;text-transform:uppercase}
 .statusline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .statusline .open-sign,.statusline .closed-sign{font-size:15px;padding:5px 12px;letter-spacing:.2em}
-.sheet p.blurb{font-size:19px;line-height:1.35;margin:16px 0}
+.sheet p.blurb{font-size:19px;line-height:1.35;margin:16px 0;white-space:pre-line} /* keeps the paragraph breaks a business writes */
 .meta{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px 12px;font-size:17px;margin:14px 0}
 .meta dt{font-family:var(--caps);font-weight:800;font-size:11px;letter-spacing:.16em;color:var(--muted);padding-top:3px;text-transform:uppercase}
 .meta dd{margin:0;overflow-wrap:anywhere}
