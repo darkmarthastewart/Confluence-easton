@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bulletin Board · Little Apple Easton</title>
+<meta name="theme-color" content="#211714">
+<link rel="icon" href="/icon-192.png">
+<link rel="preload" href="/assets/fonts/grandstander-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/base.css">
+<style>
+.page{max-width:980px;margin:0 auto;padding-block:calc(18px + env(safe-area-inset-top, 0px)) 72px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.top a.link{font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.16em;text-decoration:none}
+h1{font-family:var(--head);font-weight:900;font-size:clamp(32px,7vw,52px);line-height:1.02;margin:28px 0 6px;color:#FFE9EE;text-shadow:0 0 3px #fff,0 0 12px #FF4F7B,0 0 26px rgba(255,31,90,.6)}
+.lede{font-size:18px;margin:0 0 18px;color:var(--ink)}
+.cork{padding:22px 18px;border-radius:6px;background:#B98A5A;background-image:radial-gradient(rgba(70,40,15,.28) 1px,transparent 1.5px),radial-gradient(rgba(255,235,200,.22) 1px,transparent 1.5px);background-size:7px 7px,11px 11px;background-position:0 0,3px 5px;box-shadow:inset 0 0 0 8px #6E4220,inset 0 0 0 10px #4A2A12}
+.slips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:20px 16px;align-items:start}
+.slip{position:relative;margin:0;padding:18px 16px 12px;background:var(--tint,#FFF6C9);transform:rotate(var(--tilt,0deg));box-shadow:0 6px 14px rgba(0,0,0,.35);color:#2A1A10}
+.slip .pin{position:absolute;left:50%;top:-7px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FF8A8A,#C42020 55%,#7A0E0E);box-shadow:0 3px 4px rgba(0,0,0,.45)}
+.slip blockquote{margin:0;font-family:var(--hand);font-size:20px;line-height:1.3}
+.slip.pol{background:#FFFDF6;padding:12px 12px 10px}.slip.pol img{display:block;width:100%;height:auto}.slip.pol blockquote{margin-top:8px;font-size:18px}
+.slip figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:8px;font-family:var(--hand);font-size:17px;color:#4A3426}
+.at{padding:2px 8px;border-radius:3px;background:#2A1A10;color:#FFF6EA;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.06em;text-decoration:none}
+.repost{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(42,26,16,.3);font-size:14px;font-family:inherit;color:#2A1A10}
+.repost a.save{display:table;margin-top:6px;padding:7px 12px;border-radius:999px;background:#941818;color:#FFF6EA;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.08em;text-decoration:none}
+.repost code{display:block;margin-top:6px;padding:6px 8px;background:#F4E2CE;border-radius:3px;font-size:13px;white-space:normal}
+.empty{padding:20px;background:#FFFDF6;color:#2A1A10;font-size:18px;border-radius:4px}
+.filter{margin:0 0 16px;font-size:16px;color:var(--ink)}.filter a{color:inherit}
+</style>
+</head>
+<body class="night">
+<div class="page">
+  <header class="top">
+    <a class="wordmark" href="/"><img class="wordmark-logo" src="/img/logo-small.png" alt="Little Apple Easton" width="480" height="169"></a>
+    <a class="link glow-yellow" href="/">SEE THE APP →</a>
+  </header>
+  <h1 id="h">The bulletin board</h1>
+  <p class="lede" id="lede">Notes and Polaroids from people downtown, pinned by Little Apple.</p>
+  <p class="filter" id="filter" hidden></p>
+  <div class="cork"><div id="out"><p class="empty">Loading…</p></div></div>
+</div>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const at = new URLSearchParams(location.search).get('place') || '';
+  const TINTS = ['#FFF6C9', '#FDE2E4', '#E2F0FB', '#E6F4DD', '#FFFDF6'], TILT = [-2.2, 1.6, -1, 2.4, -1.8, 1.1];
+  Promise.all([fetch('/api/listings').then(r => r.json()).catch(() => ({})), fetch('/data/places.json').then(r => r.json()).catch(() => [])]).then(([pub, pl]) => {
+    const P = Object.fromEntries([...pl, ...(pub.places || [])].map(p => [p.id, p]));
+    let notes = (pub.notes || []).filter(n => n && (n.text || n.photo)).sort((a, b) => String(b.listed || '').localeCompare(String(a.listed || '')));
+    if (at) {
+      const p = P[at] || { name: at };
+      notes = notes.filter(n => n.place === at);
+      $('#h').textContent = 'Tagged at ' + p.name;
+      $('#lede').textContent = 'Notes and Polaroids people pinned to the board and tagged to ' + p.name + '. Polaroids marked OK to repost are yours to share, with credit.';
+      $('#filter').innerHTML = '<a href="/board/">See the whole board →</a>'; $('#filter').hidden = false;
+    }
+    if (!notes.length) { $('#out').innerHTML = `<p class="empty">${at ? 'Nothing tagged here yet. When someone pins a note or a Polaroid and tags this spot, it shows up here.' : 'Nothing pinned yet. Be the first: open the app and tap Pin a note.'}</p>`; return; }
+    $('#out').innerHTML = `<div class="slips">${notes.map((n, i) => { const p = n.place && P[n.place];
+      const credit = `Photo${n.name ? ' by ' + n.name : ''}, pinned on Little Apple Easton (littleappleeaston.com)`;
+      return `<figure class="slip${n.photo ? ' pol' : ''}" style="--tilt:${TILT[i % 6]}deg;--tint:${TINTS[i % 5]}"><i class="pin" aria-hidden="true"></i>
+        ${n.photo ? `<img src="${esc(n.photo)}" alt="A Polaroid someone pinned${p ? ' at ' + esc(p.name) : ''}" loading="lazy">` : ''}
+        ${n.text ? `<blockquote>${esc(n.text)}</blockquote>` : ''}
+        <figcaption>${n.name ? `<span>— ${esc(n.name)}</span>` : ''}${p && !at ? `<a class="at" href="/board/?place=${encodeURIComponent(p.id)}">@ ${esc(p.name)}</a>` : ''}</figcaption>
+        ${n.photo && n.repost && at ? `<div class="repost"><b>OK to repost, with credit.</b><a class="save" href="${esc(n.photo)}" download="littleapple-polaroid-${esc(n.id)}.jpg">Save photo</a><code>${esc(credit)}</code></div>` : ''}
+        </figure>`; }).join('')}</div>`;
+  });
+})();
+</script>
+</body>
+</html>

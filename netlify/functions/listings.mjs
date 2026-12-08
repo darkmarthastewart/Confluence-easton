@@ -18,7 +18,7 @@
 import { getStore } from '@netlify/blobs';
 
 const json = (b, status = 200, extra = {}) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra } });
-const KINDS = { place: 'places', artist: 'artists', event: 'events', bite: 'bites' };
+const KINDS = { place: 'places', artist: 'artists', event: 'events', bite: 'bites', note: 'notes' };
 const SAFE_ID = /^[a-z0-9][a-z0-9-]{0,120}$/;
 
 function authed(req) {
@@ -77,7 +77,7 @@ export default async (req, context, store = getStore({ name: 'listings', consist
   // ---- public ----
   if (path === '/api/listings') {
     const live = await all(store, 'live/');
-    const out = { places: [], artists: [], events: [], bites: [], polaroids: await all(store, 'polaroid/') };
+    const out = { places: [], artists: [], events: [], bites: [], notes: [], polaroids: await all(store, 'polaroid/') };
     live.forEach(l => { if (KINDS[l.kind]) out[KINDS[l.kind]].push(l.entry); });
     out.polaroids.forEach(f => delete f.key);
     return json(out, 200, { 'Cache-Control': 'public, max-age=0, must-revalidate' });
@@ -198,7 +198,7 @@ export default async (req, context, store = getStore({ name: 'listings', consist
   }
   if (path === '/api/admin/unpublish') {
     const key = String(body.key || '');
-    if (!/^live\/(place|artist|event|bite)-[a-z0-9-]+$/.test(key)) return json({ error: 'bad key' }, 400);
+    if (!/^live\/(place|artist|event|bite|note)-[a-z0-9-]+$/.test(key)) return json({ error: 'bad key' }, 400);
     const l = await store.get(key, { type: 'json' });
     await store.delete(key);
     if (l && l.entry) await dropPics('live', l.entry.id);

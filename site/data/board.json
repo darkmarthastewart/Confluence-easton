@@ -1,0 +1,8 @@
+{
+  "_how": "The bulletin board on Today. Notes people send (and Polaroids they pin) come in through the 'note' form, wait on /admin/ and are pinned from there; these are only the examples shown while the board is new. Each note: {id, text, place (a listing id, optional), name (optional), example: true}.",
+  "notes": [
+    { "id": "ex-circle-dogs", "example": true, "place": "centre-square", "text": "There's a deaf woman with a French bulldog who walks her dog in the circle. I don't know ASL, but we still laugh and seemingly communicate as our dogs play. Love has no language." },
+    { "id": "ex-presleys", "example": true, "place": "presleys-cocktail-bar", "text": "My go-to is Presley's. Ask Jean to make the ____." },
+    { "id": "ex-stoke", "example": true, "place": "stoke-coal-fire-pizza-and-bar", "text": "Stoke had the best girl dinner deal!" }
+  ]
+}

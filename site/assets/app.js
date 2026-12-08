@@ -415,6 +415,50 @@
           <button class="honor-go" type="button" data-cbox="${h.k}">${esc(T(x ? 'Nominate the next one' : 'Nominate on a comment card'))} →</button>
         </div>`; }).join('')}</div>`;
   }
+  /* ---------- the bulletin board: notes from patrons, and Polaroids people pin and tag to a spot (so the spot can repost
+     them, when the person said that's OK). Everything is checked on /admin/ before it goes up. ---------- */
+  const NOTE_TINTS = ['#FFF6C9', '#FDE2E4', '#E2F0FB', '#E6F4DD', '#FFFDF6'];
+  function noteSlip(n, i) {
+    const p = n.place && P[n.place], tilt = [-2.2, 1.6, -1, 2.4, -1.8, 1.1][i % 6];
+    return `<figure class="slip${n.photo ? ' pol' : ''}" style="--tilt:${tilt}deg;--tint:${NOTE_TINTS[i % NOTE_TINTS.length]}"><i class="pin" aria-hidden="true"></i>
+      ${n.photo ? `<img src="${esc(n.photo)}" alt="${esc(T('A Polaroid someone pinned') + (p ? ' · ' + p.name : ''))}" loading="lazy">` : ''}
+      ${n.text ? `<blockquote>${esc(n.text)}</blockquote>` : ''}
+      <figcaption>${n.name ? `<span class="slip-by">— ${esc(n.name)}</span>` : ''}${p ? `<button class="slip-at" type="button" data-place="${esc(p.id)}">@ ${esc(p.name)}</button>` : ''}${n.example ? '<span class="example">Example</span>' : ''}</figcaption></figure>`;
+  }
+  function boardBlock() {
+    const few = notes.slice(0, 6);
+    return `<div class="sec">${esc(T('Bulletin board'))}</div>
+      <div class="pinboard"><div class="pb-head"><p>${esc(T('Notes from people downtown. A kindness you saw, your go-to order, a deal you loved.'))}</p>
+        <div class="pb-btns"><button class="tube-btn" type="button" data-note="1">${esc(T('Pin a note'))}</button><button class="tube-btn off" type="button" data-ks="polaroid">${esc(T('Pin a Polaroid'))}</button></div></div>
+        ${few.length ? `<div class="slips">${few.map(noteSlip).join('')}</div>` : ''}
+        ${notes.length > few.length ? `<button class="pb-more" type="button" data-board="1">${esc(T('See the whole board'))} →</button>` : ''}</div>`;
+  }
+  function boardSheet() {
+    sheet(`<h2 class="title glow-pink">${wear(T('Bulletin board'))}</h2><div class="pinboard in-sheet"><div class="slips">${notes.map(noteSlip).join('')}</div></div>
+      <div class="btns"><button class="tube-btn" type="button" data-note="1">${esc(T('Pin a note'))}</button></div>`);
+  }
+  const placeOptions = sel => `<option value="">${esc(T('Nowhere in particular'))}</option>${places.filter(p => !p.example).slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${esc(p.id)}"${p.id === sel ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}`;
+  const sendNote = fd => fetch('/', { method: 'POST', body: fd }).then(r => { if (!r.ok) throw new Error(r.status); });
+  function noteForm(at) {
+    sheet(`<h2 class="title glow-pink">${wear(T('Pin a note'))}</h2>
+      <p class="lede" style="color:var(--ink)">${esc(T('It goes up on the board once Martha reads it. Keep it kind.'))}</p>
+      <form id="noteform" class="note-form" novalidate>
+        <label for="nt-text">${esc(T('Your note'))}</label><textarea id="nt-text" rows="4" maxlength="280" required placeholder="${esc(T('My go-to order, a kindness I saw, a deal I loved…'))}"></textarea>
+        <label for="nt-place">${esc(T('Tag a spot (optional)'))}</label><select id="nt-place">${placeOptions(at)}</select>
+        <label for="nt-name">${esc(T('Sign it (optional)'))}</label><input id="nt-name" type="text" maxlength="40" placeholder="${esc(T('first name, initials or @handle'))}">
+        <p class="err" id="nt-err" hidden></p>
+        <div class="btns"><button class="tube-btn" type="submit">${esc(T('Pin it'))}</button></div>
+      </form>`);
+    $('#noteform').onsubmit = ev => {
+      ev.preventDefault();
+      const t = $('#nt-text').value.trim(); if (!t) { $('#nt-text').focus(); return; }
+      const fd = new FormData(); fd.append('form-name', 'note'); fd.append('bot-field', ''); fd.append('kind', 'note'); fd.append('text', t.slice(0, 280));
+      fd.append('place', $('#nt-place').value); fd.append('place_name', $('#nt-place').value ? P[$('#nt-place').value].name : ''); fd.append('name', $('#nt-name').value.trim().slice(0, 40));
+      const b = ev.target.querySelector('button[type=submit]'); b.disabled = true;
+      sendNote(fd).then(() => { track({ k: 'card', id: 'note' }); sheet(`<h2 class="title glow-pink">${wear(T('Pinned!'))}</h2><p class="lede" style="color:var(--ink)">${esc(T('Thanks. Your note goes up on the board once Martha reads it.'))}</p><div class="btns"><button class="tube-btn" type="button" id="pc-done">${esc(T('Done'))}</button></div>`); })
+        .catch(() => { b.disabled = false; const e = $('#nt-err'); e.textContent = T('That didn’t go through. Check your signal and try again.'); e.hidden = false; });
+    };
+  }
   function commentBlock() {
     const n = tokenCount();
     return `<div class="sec">${esc(T('Comment box'))}</div>
@@ -630,10 +674,18 @@
     polaroidPhoto = file;
     if (!again) track({ k: 'polaroid', id: spec.id });
     sheet(`<h2 class="title glow-pink">${wear('Your Polaroid')}</h2>
-      <p class="lede" style="color:var(--ink)">Made right here on your phone. Your photo isn't uploaded anywhere.</p>
+      <p class="lede" style="color:var(--ink)">Made right here on your phone. Your photo isn't uploaded anywhere unless you pin it to the board.</p>
       <div class="pc-frame"><p class="loading" id="pc-loading">Shaking it like a Polaroid…</p><img id="pc-img" class="polaroid-img" alt="Your Polaroid: ${esc(spec.title)}" hidden></div>
       <div class="btns"><button class="tube-btn" type="button" id="pc-send" hidden>Send it</button><a class="tube-btn off" id="pc-save" download="easton-polaroid.jpg" hidden>Save it</a>
-        <button class="tube-btn off" type="button" id="pc-frame">Another frame</button><button class="tube-btn off" type="button" id="pc-again">Use another photo</button><button class="tube-btn off" type="button" id="pc-done">Done</button></div>`);
+        <button class="tube-btn off" type="button" id="pc-frame">Another frame</button><button class="tube-btn off" type="button" id="pc-again">Use another photo</button><button class="tube-btn off" type="button" id="pc-pin" hidden>${esc(T('Pin it to the board'))}</button><button class="tube-btn off" type="button" id="pc-done">Done</button></div>
+      <form id="pinform" class="note-form" hidden novalidate>
+        <label for="pn-place">${esc(T('Tag the spot'))}</label><select id="pn-place">${placeOptions(spec.place || '')}</select>
+        <label for="pn-text">${esc(T('Say something (optional)'))}</label><input id="pn-text" type="text" maxlength="140">
+        <label for="pn-name">${esc(T('Credit (optional)'))}</label><input id="pn-name" type="text" maxlength="40" placeholder="${esc(T('first name, initials or @handle'))}">
+        <label class="check"><input type="checkbox" id="pn-ok" checked> <span id="pn-oktxt">${esc(T('It’s OK for the spot I tagged to repost my Polaroid, with credit.'))}</span></label>
+        <p class="err" id="pn-err" hidden></p>
+        <div class="btns"><button class="tube-btn" type="submit">${esc(T('Pin it'))}</button></div>
+      </form>`);
     try {
       const canvas = await drawPolaroid(spec, file);
       const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
@@ -643,17 +695,30 @@
       img.src = url; img.hidden = false; $('#pc-loading').remove();
       const save = $('#pc-save'); save.href = url; save.hidden = false;
       if (navigator.canShare && navigator.canShare({ files: [postcard.file] })) $('#pc-send').hidden = false;
+      // pin it to the board: the Polaroid is sent (only now) to be checked, tagged to a spot so that spot can repost it
+      const pin = $('#pc-pin'), pf = $('#pinform'); pin.hidden = false;
+      pin.onclick = () => { pf.hidden = false; pin.hidden = true; pf.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' }); };
+      pf.onsubmit = ev => {
+        ev.preventDefault();
+        const at = $('#pn-place').value, fd = new FormData();
+        fd.append('form-name', 'note'); fd.append('bot-field', ''); fd.append('kind', 'polaroid'); fd.append('text', $('#pn-text').value.trim().slice(0, 140));
+        fd.append('place', at); fd.append('place_name', at ? P[at].name : ''); fd.append('name', $('#pn-name').value.trim().slice(0, 40));
+        fd.append('repost', $('#pn-ok').checked && at ? 'yes' : 'no'); fd.append('photo', postcard.file);
+        const b = pf.querySelector('button[type=submit]'); b.disabled = true;
+        sendNote(fd).then(() => { track({ k: 'card', id: 'pin-polaroid' }); pf.innerHTML = `<p class="pinned">${esc(T('Pinned! It goes up on the board once Martha checks it.'))}</p>`; })
+          .catch(() => { b.disabled = false; const e = $('#pn-err'); e.textContent = T('That didn’t go through. Check your signal and try again.'); e.hidden = false; });
+      };
     } catch (e) { const l = $('#pc-loading'); if (l) l.textContent = "That photo didn't take. Try another one."; }
   }
   const longDay = ymd => { const d = ymdDate(ymd); return `${DAY_NAMES[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
   function eventPolaroidSpec(key) {
     const o = occurrences.find(x => x.key === key); if (!o) return null;
     const p = P[o.place];
-    return { id: o.id, title: o.title, line: [p ? p.name : o.where, longDay(o.ymd)].filter(Boolean).join(' · ') };
+    return { id: o.id, place: p ? p.id : '', title: o.title, line: [p ? p.name : o.where, longDay(o.ymd)].filter(Boolean).join(' · ') };
   }
   function placePolaroidSpec(id) {
     const p = P[id]; if (!p) return null;
-    return { id, title: p.name, line: `Downtown Easton · ${longDay(NOW.ymd)}`, brand: BRANDED[id] };
+    return { id, place: id, title: p.name, line: `Downtown Easton · ${longDay(NOW.ymd)}`, brand: BRANDED[id] };
   }
   function artistPolaroidSpec(id) {
     const a = artists.find(x => x.id === id); if (!a) return null;
@@ -983,7 +1048,7 @@
     </section>`;
   }
   /* ---------- Small Bites: deals for showing the app at the counter ---------- */
-  let bites = [];
+  let bites = [], notes = [];
   const hm = t => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
   // when a bite can be used today: null if not today, else { now, from, to }
   function biteToday(b) {
@@ -1253,6 +1318,7 @@
     <div class="tb"><a class="opennote" href="/join/#business"><b>${esc(T('Open right now and not on this list?'))}</b>${esc(T('Tell us your hours and your OPEN sign lights up here.'))}<span>${esc(T('Add your hours →'))}</span></a></div>
     </div>
     </div>
+    <div class="tb-wide">${boardBlock()}</div>
     <div class="tb-wide">${keepsakesBlock()}</div>
     <div class="tb-wide">${commentBlock()}</div>
     <div class="today-foot">${keptFree()}<p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#safety">${esc(T('Out late? Good to know'))}&nbsp;→</a></p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#tour">${esc(T('New here? Take the tour'))}</a></p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a></p></div>
@@ -1561,6 +1627,8 @@
       ${p.inMarket && P.market ? `<button class="mkt-link" type="button" data-place="market">${marketTag}<span>${esc(T('Inside the Easton Public Market'))}&nbsp;→</span></button>` : ''}
       ${bitesFor(id).length ? `<div class="sec bites-sec" style="margin-top:18px">${esc(T('Small Bites'))}</div><div class="bites">${bitesFor(id).map(b => biteTicket(b, false)).join('')}</div>` : ''}
       ${p.blurb ? `<p class="blurb">${esc(p.blurb)}</p>` : ''}
+      ${notes.some(n => n.place === id) ? `<div class="sec" style="margin-top:18px">${esc(T('On the bulletin board'))}</div><div class="pinboard in-sheet"><div class="slips">${notes.filter(n => n.place === id).map(noteSlip).join('')}</div></div>` : ''}
+      ${p.example ? '' : `<button class="pb-more" type="button" data-note="${esc(id)}">${esc(T('Pin a note about this spot'))} →</button>`}
       <dl class="meta">${p.addr ? `<dt>Address</dt><dd>${esc(shortAddr(p.addr))}</dd>` : ''}
         ${p.hours ? `<dt>Hours</dt><dd>${hoursText(p)}</dd>` : ''}
         ${p.tags ? `<dt>Offers</dt><dd>${esc(p.tags.join(', '))}</dd>` : ''}
@@ -1932,6 +2000,8 @@
     if (d.cbox) return commentBox(honorOf(d.cbox) ? d.cbox : '');
     if (d.ks === 'postcard') return keepsakePostcard();
     if (d.ks === 'polaroid') return keepsakePolaroid();
+    if (d.note) return noteForm(P[d.note] ? d.note : '');
+    if (d.board) return boardSheet();
     if (d.bfdot) { const st = t.closest('.bizfeature-wide').querySelector('.bf-posts'), post = st.querySelectorAll('.bf-post')[+d.bfdot]; if (post) st.scrollTo({ left: post.offsetLeft - st.offsetLeft, behavior: 'smooth' }); return; }
     if (t.id === 'makepostcard') return postcardSheet(planPostcardSpec());
     if (d.postcard) return postcardSheet(guidePostcardSpec(d.postcard));
@@ -2001,13 +2071,16 @@
     if (hit) out.place = hit.id; else delete out.place;
     return out;
   }
-  Promise.all(['settings.json', 'places.json', 'events.json', 'artists.json', 'guides.json'].map(getJSON).concat(getJSON('takeovers.json').catch(() => null), getFeed(), getPublished(), getJSON('bites.json').catch(() => null), getJSON('polaroids.json').catch(() => null))).then(([settings, pl, ev, ar, gu, takeovers, feed, pub, biteData, pol]) => {
+  Promise.all(['settings.json', 'places.json', 'events.json', 'artists.json', 'guides.json'].map(getJSON).concat(getJSON('takeovers.json').catch(() => null), getFeed(), getPublished(), getJSON('bites.json').catch(() => null), getJSON('board.json').catch(() => null), getJSON('polaroids.json').catch(() => null))).then(([settings, pl, ev, ar, gu, takeovers, feed, pub, biteData, boardData, pol]) => {
     BRANDED = Object.fromEntries([...((pol && pol.frames) || []), ...((pub && pub.polaroids) || [])].filter(f => f && f.id && f.src && f.win && f.cap).map(f => [f.id, f]));
     if (pub) { pl = mergeById(pl, pub.places); ar = mergeArtists(ar, pub.artists); ev = mergeById(ev, pub.events); ar = [...ar.filter(a => a.source !== 'ace'), ...ar.filter(a => a.source === 'ace')]; }
     heroPhoto = settings.heroPhoto && settings.heroPhoto.src ? settings.heroPhoto : null;
     const keep = x => settings.showExamples || !x.example;
     places = pl.filter(keep); P = Object.fromEntries(places.map(p => [p.id, p]));
     bites = mergeById((biteData && biteData.bites) || [], pub && pub.bites).filter(keep).filter(b => b.id && b.offer && (b.example ? b.name : P[b.place]) && !(b.end && b.end < NOW.ymd));
+    // the bulletin board: notes and Polaroids pinned from /admin/, newest first; the examples only while it's new
+    const pinned = ((pub && pub.notes) || []).filter(n => n && n.id && (n.text || n.photo)).sort((a, b) => String(b.listed || '').localeCompare(String(a.listed || '')));
+    notes = (pinned.length >= 3 ? pinned : [...pinned, ...((boardData && boardData.notes) || []).filter(keep)]).map(n => ({ ...n, place: P[n.place] ? n.place : '' }));
     events = ev.filter(keep).filter(e => !e.place || P[e.place]);
     if (feed && Array.isArray(feed.events)) {
       const have = new Set(events.map(e => (e.title + '|' + (e.date || '')).toLowerCase()));

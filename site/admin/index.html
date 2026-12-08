@@ -127,6 +127,35 @@ textarea{min-height:76px}
       <div class="sent">${esc(d.why || '')}</div>
       <div class="row"><button class="btn off" type="button" data-reject="${i}" data-quiet="1">Mark read</button></div><p class="err" hidden></p></section>`;
   }
+  // the bulletin board: a note or a pinned Polaroid, checked here before it goes up
+  function noteCard(s, i) {
+    const d = s.data, received = new Date(s.received).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const pol = d.kind === 'polaroid';
+    return `<section class="card enamel" data-i="${i}"><div class="kind">Bulletin board · ${pol ? 'Polaroid' : 'note'}</div><h2>${esc(pol ? (d.place_name ? 'Polaroid at ' + d.place_name : 'A Polaroid') : (d.text || '').slice(0, 60) + ((d.text || '').length > 60 ? '…' : ''))}</h2>
+      <div class="when">Sent ${esc(received)}${d.name ? ' · signed ' + esc(d.name) : ''}${pol ? ' · repost OK: ' + (d.repost === 'yes' ? 'yes' : 'no') : ''}</div>
+      ${s.photo ? `<img src="${esc(s.photo)}" alt="" style="display:block;max-width:280px;width:100%;margin:10px 0">` : pol ? '<p class="note">The photo didn&#39;t come through.</p>' : ''}
+      <div class="grid">
+        <div class="wide"><label for="nt${i}">${pol ? 'Caption' : 'Note'} (fix typos if you like)</label><textarea id="nt${i}" data-nk="text" rows="3" maxlength="280">${esc(d.text || '')}</textarea></div>
+        <div><label for="np${i}">Tagged spot</label><select id="np${i}" data-nk="place"><option value="">None</option>${allPlaces().map(p => `<option value="${esc(p.id)}"${p.id === d.place ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>
+        <div><label for="nn${i}">Signed</label><input id="nn${i}" data-nk="name" type="text" maxlength="40" value="${esc(d.name || '')}"></div>
+      </div>
+      <div class="row"><button class="btn" type="button" data-pubnote="${i}">Pin to the board</button><button class="btn off" type="button" data-reject="${i}">Don't post</button></div><p class="err" hidden></p></section>`;
+  }
+  document.addEventListener('click', async ev => {
+    const pb = ev.target.closest('[data-pubnote]'); if (!pb) return;
+    const i = +pb.dataset.pubnote, s = data.pending[i], box = document.querySelector(`[data-i="${i}"]`), err = box.querySelector('.err');
+    pb.disabled = true; err.hidden = true;
+    try {
+      const e = { kind: s.data.kind === 'polaroid' ? 'polaroid' : 'note' }; box.querySelectorAll('[data-nk]').forEach(el => { const v = el.value.trim(); if (v) e[el.dataset.nk] = v; });
+      if (e.kind === 'note' && !e.text) throw new Error('A note needs words.');
+      if (e.kind === 'polaroid' && !s.photo) throw new Error('This Polaroid has no photo to pin.');
+      if (e.kind === 'polaroid') e.repost = s.data.repost === 'yes' && !!e.place;
+      e.id = (new Date().toISOString().slice(0, 10) + '-' + slug(e.place || e.kind) + '-' + s.id.slice(-6)).slice(0, 100);
+      const photo = s.photo ? await shrink(s.photo).catch(() => null) : null;
+      await api('/api/admin/publish', { id: s.id, kind: 'note', entry: e, photo });
+      done(box);
+    } catch (x) { err.textContent = x.message; err.hidden = false; pb.disabled = false; }
+  });
   function commentCard(s, i) {
     const d = s.data, received = new Date(s.received).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     const apples = /^\d/.test(d.rating || '') ? '🍎'.repeat(+d.rating[0]) + ' ' + d.rating : 'No rating';
@@ -172,6 +201,7 @@ textarea{min-height:76px}
   function card(s, i) {
     if (s.form === 'bite') return biteCard(s, i);
     if (s.form === 'nominate') return nominationCard(s, i);
+    if (s.form === 'note') return noteCard(s, i);
     if (s.form === 'comment') return commentCard(s, i);
     if (s.form && s.form !== 'listing') return takeoverCard(s, i);
     const dr = draft(s), e = dr.entry, d = s.data, n = 'p' + i;
@@ -226,8 +256,8 @@ textarea{min-height:76px}
       <div class="sec">Published from here</div><div class="card enamel" id="live"></div>`;
     renderLive(lv); renderPol(); renderReports();
   }
-  const liveRow = l => ({ key: l.key, tracker: l.kind === 'bite' && l.track && l.entry ? `/bites/track/?id=${l.entry.id}&k=${l.track}` : '', name: l.kind === 'bite' ? `${l.entry.offer} · ${(allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place}` : l.entry.name || l.entry.title,
-    kind: { place: 'Business', artist: 'Creative', event: 'Event', bite: 'Small Bite' }[l.kind], on: l.entry.listed });
+  const liveRow = l => ({ key: l.key, tracker: l.kind === 'bite' && l.track && l.entry ? `/bites/track/?id=${l.entry.id}&k=${l.track}` : '', name: l.kind === 'bite' ? `${l.entry.offer} · ${(allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place}` : l.kind === 'note' ? (l.entry.text || 'Polaroid').slice(0, 50) + (l.entry.place ? ' · @' + ((allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place) : '') : l.entry.name || l.entry.title,
+    kind: { place: 'Business', artist: 'Creative', event: 'Event', bite: 'Small Bite', note: l.entry.kind === 'polaroid' ? 'Board Polaroid' : 'Board note' }[l.kind], on: l.entry.listed });
   const EMPTY = '<p class="empty">Nothing waiting. New listings show up here the moment they\'re sent.</p>';
   function renderLive(lv) {
     $('#live').innerHTML = lv.length ? lv.map(l => `<div class="live"><span><b>${esc(l.name)}</b> · ${esc(l.kind)}${l.on ? ' · ' + esc(l.on) : ''}</span>${l.tracker ? `<button class="btn off" type="button" data-copy="${esc(location.origin + l.tracker)}">Copy tracker link</button>` : ''}<button class="btn off" type="button" data-unpub="${esc(l.key)}">Unpublish</button></div>`).join('') : '<p class="note">Nothing yet.</p>';

@@ -61,6 +61,7 @@ td:not(:first-child),th:not(:first-child){text-align:right}
 .tile .l{min-height:2.3em}
 .tbl{overflow-x:auto}
 .save{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.board-link{align-self:center;font-family:var(--head);font-weight:900;font-size:14px;color:#941818}
 .save button{font:inherit;font-family:var(--head);font-weight:900;font-size:14px;padding:10px 16px;border-radius:6px;border:2px solid #941818;background:#941818;color:#FFF6EA;cursor:pointer}
 @media print{body{background:#fff!important}.top a.link,.save,.note{display:none}h1{color:#2A1A10;text-shadow:none}.lede{color:#2A1A10}.card{box-shadow:none!important;background:#fff!important}details{display:block}details>summary{display:none}details:not([open])>*:not(summary){display:block}}
 </style>
@@ -118,7 +119,7 @@ td:not(:first-child),th:not(:first-child){text-align:right}
       <div class="axis"><span>${esc(days[0] ? day(days[0].day) : '')}</span><span>${esc(days.length ? day(days[days.length - 1].day) : '')}</span></div>
       <details><summary>See every number by day</summary><div class="tbl"><table><thead><tr><th>DAY</th>${rows.map(r => `<th>${r[3]}</th>`).join('')}</tr></thead>
         <tbody>${counted.slice().reverse().map(d => `<tr><td>${esc(day(d.day, { weekday: 'short', month: 'short', day: 'numeric' }))}</td>${rows.map(r => `<td>${d[r[0]]}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>
-      <div class="save"><button type="button" id="print">Save as PDF or print</button></div>
+      <div class="save"><button type="button" id="print">Save as PDF or print</button><a class="board-link" href="/board/?place=${encodeURIComponent(s.place)}">Polaroids and notes tagged at your spot →</a></div>
     </div>`;
     $('#print').onclick = () => window.print();
   }).catch(fail);
