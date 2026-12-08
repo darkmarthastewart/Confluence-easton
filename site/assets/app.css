@@ -695,7 +695,8 @@ html[data-season="christmas"] .winner-sec{margin-top:62px}
 /* up to four takeovers in a week */
 .to-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .takeover.small{padding:16px 10px 12px}
-.takeover.small .name{font-size:24px}
+.takeover.small{container-type:inline-size}
+.takeover.small .name{font-size:24px;font-size:clamp(17px,12cqi,24px)} /* long words like "Houseplanted" shrink to fit instead of breaking mid-word */
 .takeover.small .kind{font-size:10px;letter-spacing:.14em}
 .takeover.small .offer{font-size:15px}
 .takeover .to-logo{display:block;width:auto;height:150px;max-width:80%;object-fit:contain;border-radius:8px}

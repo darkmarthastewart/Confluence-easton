@@ -3520,5 +3520,17 @@
     "blurb": "Groceries, bill pay, money orders and money transfers.",
     "source": "research",
     "area": "southside"
+  },
+  {
+    "id": "houseplanted-company",
+    "name": "Houseplanted Company",
+    "type": "shop",
+    "sub": "Plant shop",
+    "addr": "325 Northampton St. (Easton Public Market), Easton, PA 18042",
+    "lat": 40.691545,
+    "lng": -75.210483,
+    "blurb": "A plant shop inside the Easton Public Market.",
+    "source": "research",
+    "area": "downtown"
   }
 ]
