@@ -189,3 +189,18 @@ html[data-phase="day"] .wordmark-logo{filter:drop-shadow(2px 3px 0 rgba(0,0,0,.3
 .dms-like{font-size:17px}
 .dms-line{font-size:14px;line-height:1.25;margin:2px 0 0;max-width:none}
 .dms-hire{justify-self:start;margin-top:8px;padding:6px 12px;font-size:10px;letter-spacing:.1em}
+
+/* sign-up tabs: one row of tabs at the top of Get Listed, Small Bites and Takeovers, so it's clear which form you're on */
+.signup-tabs{margin:22px 0 6px}
+.signup-tabs .st-q{font-family:var(--head);font-weight:900;font-size:15px;letter-spacing:.06em;color:#F4E2CE;margin:0 0 10px}
+.signup-tabs nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media (max-width:760px){.signup-tabs nav{grid-template-columns:repeat(2,minmax(0,1fr))}.signup-tabs nav a:last-child{grid-column:1/-1}}
+.signup-tabs a{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:64px;padding:10px 12px;text-decoration:none;text-align:center;
+  background:#F4E2CE;color:#2A1A10;border:3px solid #F4E2CE;border-radius:6px;box-shadow:0 6px 12px rgba(0,0,0,.35)}
+.signup-tabs a b{font-family:var(--head);font-weight:900;font-size:17px;line-height:1.1}
+.signup-tabs a span{font-family:var(--hand);font-size:15px;opacity:.8}
+.signup-tabs a[aria-current="page"]{background:#941818;border-color:#941818;color:#FFF6EA}
+.signup-tabs a[aria-current="page"] span,.signup-tabs a[aria-current="page"] b{color:#FFF6EA;opacity:1}
+.signup-tabs a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+/* section headings inside the cream forms: dark red, readable (the yellow glow only works on the dark wall) */
+:root :is(.enamel,.tin,.shoppe) legend{color:var(--sc-red);text-shadow:none}

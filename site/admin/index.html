@@ -34,7 +34,7 @@ textarea{min-height:76px}
 .btn[disabled]{opacity:.5;cursor:default}
 .note{font-size:16px;color:#7A5A3A;margin-top:6px}
 .err{color:#C42020;font-family:var(--head);font-weight:900;font-size:14px;margin-top:8px}
-.live{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed rgba(42,26,16,.25);font-size:18px}
+.live{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px dashed rgba(42,26,16,.25);font-size:18px}
 .login{padding:20px 16px;margin-top:24px;color:#2A1A10}
 .empty{font-size:19px;color:#F4E2CE;opacity:.85}
 .pol-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px dashed rgba(42,26,16,.25);font-size:18px}
@@ -220,11 +220,11 @@ textarea{min-height:76px}
       <div class="sec">Published from here</div><div class="card enamel" id="live"></div>`;
     renderLive(lv); renderPol();
   }
-  const liveRow = l => ({ key: l.key, name: l.kind === 'bite' ? `${l.entry.offer} · ${(allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place}` : l.entry.name || l.entry.title,
+  const liveRow = l => ({ key: l.key, tracker: l.kind === 'bite' && l.track && l.entry ? `/bites/track/?id=${l.entry.id}&k=${l.track}` : '', name: l.kind === 'bite' ? `${l.entry.offer} · ${(allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place}` : l.entry.name || l.entry.title,
     kind: { place: 'Business', artist: 'Creative', event: 'Event', bite: 'Small Bite' }[l.kind], on: l.entry.listed });
   const EMPTY = '<p class="empty">Nothing waiting. New listings show up here the moment they\'re sent.</p>';
   function renderLive(lv) {
-    $('#live').innerHTML = lv.length ? lv.map(l => `<div class="live"><span><b>${esc(l.name)}</b> · ${esc(l.kind)}${l.on ? ' · ' + esc(l.on) : ''}</span><button class="btn off" type="button" data-unpub="${esc(l.key)}">Unpublish</button></div>`).join('') : '<p class="note">Nothing yet.</p>';
+    $('#live').innerHTML = lv.length ? lv.map(l => `<div class="live"><span><b>${esc(l.name)}</b> · ${esc(l.kind)}${l.on ? ' · ' + esc(l.on) : ''}</span>${l.tracker ? `<button class="btn off" type="button" data-copy="${esc(location.origin + l.tracker)}">Copy tracker link</button>` : ''}<button class="btn off" type="button" data-unpub="${esc(l.key)}">Unpublish</button></div>`).join('') : '<p class="note">Nothing yet.</p>';
   }
   // after publishing or rejecting one, only that card goes away, so edits in the others are kept
   function done(box) {
@@ -376,6 +376,11 @@ textarea{min-height:76px}
     } catch (e) { const err = $('#st-err'); if (err) { err.textContent = e.message; err.hidden = false; } else alert(e.message); const a = $('#st-approve'); if (a) { a.disabled = false; a.textContent = 'Approve frame'; } }
   });
 
+  document.addEventListener('click', ev => {
+    const c = ev.target.closest('[data-copy]'), d = ev.target.closest('[data-dismiss]');
+    if (c) { const t = c.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { const was = c.textContent; c.textContent = 'Copied'; setTimeout(() => c.textContent = was, 1500); }).catch(() => prompt('Copy this link:', t)); }
+    if (d) done(d.closest('.card'));
+  });
   document.addEventListener('click', async ev => {
     const pb = ev.target.closest('[data-pubbite]'); if (!pb) return;
     const i = +pb.dataset.pubbite, s = data.pending[i], box = document.querySelector(`[data-i="${i}"]`), err = box.querySelector('.err');
@@ -388,8 +393,11 @@ textarea{min-height:76px}
       const days = [...box.querySelectorAll('[data-bday]:checked')].map(x => x.dataset.bday); if (days.length && days.length < 7) e.days = days;
       if (e.limit === 'day') delete e.limit;
       e.id = (e.place + '-' + slug(e.offer)).slice(0, 100).replace(/-$/, '');
-      await api('/api/admin/publish', { id: s.id, kind: 'bite', entry: e });
-      done(box);
+      const res = await api('/api/admin/publish', { id: s.id, kind: 'bite', entry: e });
+      const link = res.tracker ? location.origin + res.tracker : '';
+      box.innerHTML = `<div class="kind">Small Bite · published</div><h2>${esc(e.offer)}</h2>
+        <p class="note">It's in the app now. Send ${esc(s.data.contact_name || 'them')} this private link so they can see how often it's used${s.data.contact_email ? ' (' + esc(s.data.contact_email) + ')' : ''}:</p>
+        <div class="row"><input readonly value="${esc(link)}" style="flex:1;min-width:0" onclick="this.select()"><button class="btn" type="button" data-copy="${esc(link)}">Copy link</button><button class="btn off" type="button" data-dismiss>Done</button></div>`;
     } catch (x) { err.textContent = x.message; err.hidden = false; pb.disabled = false; }
   });
 

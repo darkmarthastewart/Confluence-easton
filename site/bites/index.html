@@ -143,6 +143,7 @@ form legend{color:var(--sc-red,#C42020);text-shadow:none}
     <a class="link glow-yellow" href="/">SEE THE APP →</a>
   </header>
 
+
   <section class="hero">
     <div class="caps glow-yellow" style="font-size:12px">For Easton businesses · free</div>
     <div class="rusted">GOT A DEAL?</div>
@@ -159,6 +160,16 @@ form legend{color:var(--sc-red,#C42020);text-shadow:none}
         <li><div><b>People show up</b>Your deal shows on the home screen and your listing, with a Bite tag next to your name around town.</div></li>
       </ol>
 
+      <div class="signup-tabs">
+        <p class="st-q">What do you want to sign up for?</p>
+        <nav aria-label="Sign up for">
+          <a href="/join/#business" data-st="business"><b>Business listing</b><span>free</span></a>
+          <a href="/join/#creative" data-st="creative"><b>Creative or artist</b><span>free</span></a>
+          <a href="/join/#event" data-st="event"><b>Event</b><span>free</span></a>
+          <a href="/bites/" data-st="bite" aria-current="page"><b>Small Bite deal</b><span>free</span></a>
+          <a href="/takeovers/" data-st="takeover"><b>Takeover or sponsor</b><span>paid spots</span></a>
+        </nav>
+      </div>
       <h2 id="form-title">Your Small Bite</h2>
       <form class="enamel" name="bite" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="bot-field" aria-labelledby="form-title">
         <input type="hidden" name="form-name" value="bite">

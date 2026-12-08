@@ -110,6 +110,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     <a class="link glow-yellow" href="/">SEE THE APP →</a>
   </header>
 
+
   <section class="hero">
     <div class="caps glow-yellow" style="font-size:12px">For Easton businesses, creatives &amp; artists</div>
     <div class="rusted">TWO RIVERS MEET HERE.</div>
@@ -137,12 +138,22 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
         <li><div><b>You're on the map</b>Your listing shows up in the app. Something changes? Send the form again with the same name.</div></li>
       </ol>
 
+      <div class="signup-tabs">
+        <p class="st-q">What do you want to sign up for?</p>
+        <nav aria-label="Sign up for">
+          <a href="/join/#business" data-st="business" aria-current="page"><b>Business listing</b><span>free</span></a>
+          <a href="/join/#creative" data-st="creative"><b>Creative or artist</b><span>free</span></a>
+          <a href="/join/#event" data-st="event"><b>Event</b><span>free</span></a>
+          <a href="/bites/" data-st="bite"><b>Small Bite deal</b><span>free</span></a>
+          <a href="/takeovers/" data-st="takeover"><b>Takeover or sponsor</b><span>paid spots</span></a>
+        </nav>
+      </div>
       <h2 id="form-title">Tell us about you</h2>
       <form class="enamel" name="listing" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" aria-labelledby="form-title">
         <input type="hidden" name="form-name" value="listing">
         <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
-        <fieldset>
+        <fieldset hidden>
           <legend>What are you listing?</legend>
           <div class="types">
             <label><input type="radio" name="listing_type" value="business" id="t-business" checked><span>Business</span></label>
@@ -307,9 +318,9 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
   const $ = s => document.querySelector(s);
   const form = document.forms.listing;
   const labels = {
-    business:{name:'Business name', ph:'Your business', addr:'Street address', addrNote:'Puts you on the map.', desc:'Describe your business in a sentence or two', glow:'glow-pink'},
-    creative:{name:'Your name or studio name', ph:'Your name', addr:'Studio address', addrNote:'Optional. Only if people can visit you.', desc:'Tell people about your work in a sentence or two', glow:'glow-yellow'},
-    event:{name:'Event name', ph:'Your event', addr:'Where is it?', addrNote:'Venue name and street address.', desc:'Describe the event in a sentence or two', glow:'glow-red'}
+    business:{title:'Your business listing', name:'Business name', ph:'Your business', addr:'Street address', addrNote:'Puts you on the map.', desc:'Describe your business in a sentence or two', glow:'glow-pink'},
+    creative:{title:'Your creative or artist listing', name:'Your name or studio name', ph:'Your name', addr:'Studio address', addrNote:'Optional. Only if people can visit you.', desc:'Tell people about your work in a sentence or two', glow:'glow-yellow'},
+    event:{title:'Your event', name:'Event name', ph:'Your event', addr:'Where is it?', addrNote:'Venue name and street address.', desc:'Describe the event in a sentence or two', glow:'glow-red'}
   };
   // which fields are required for each type
   const required = {business:['f-category','f-address'], creative:['f-medium'], event:['f-date','f-start','f-address']};
@@ -321,6 +332,8 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     document.querySelectorAll('[data-for]').forEach(el => { el.hidden = !el.dataset.for.split(' ').includes(t); });
     allReq.forEach(id => { $('#'+id).required = required[t].includes(id); });
     $('#l-name').textContent = L.name;
+    $('#form-title').textContent = L.title;
+    document.querySelectorAll('.signup-tabs [data-st]').forEach(a => { if (a.dataset.st === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('#l-desc').textContent = L.desc;
     if (L.addr) { $('#l-address').textContent = L.addr; $('#s-address').textContent = L.addrNote; }
     $('#pv-thumb').className = 'plaque ' + L.glow;
@@ -393,6 +406,12 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
   if (claim && $('#f-name') && !$('#f-name').value) $('#f-name').value = claim.slice(0, 80);
   const pre = location.hash.slice(1) === 'artist' ? 'creative' : location.hash.slice(1);
   if (labels[pre]) form.listing_type.value = pre;
+  // the tabs up top switch between the business, creative and event forms right here
+  document.querySelectorAll('.signup-tabs [data-st]').forEach(a => { if (!labels[a.dataset.st]) return; a.addEventListener('click', e => {
+    e.preventDefault(); form.listing_type.value = a.dataset.st; applyType();
+    try { history.replaceState(null, '', '#' + a.dataset.st); } catch (er) {}
+    $('#form-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }); });
   if (pre) $('#form-title').scrollIntoView();
   applyType();
 })();

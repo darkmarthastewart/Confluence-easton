@@ -1,6 +1,7 @@
 // Published listings, and the private review behind /admin/.
 //   GET  /api/listings              public: everything published through /admin/ ({ places, artists, events, bites })
 //   GET  /api/photo/<pending|live>/<id>  a listing's photo
+//   GET  /api/bite-stats?id=&k=     public with the bite's private key: how often a Small Bite was used (for the business)
 //   GET  /api/admin/pending         private: submissions waiting for review, and what's published
 //   POST /api/admin/publish         private: { id, kind: place|artist|event|bite, entry, photo?: dataURL } publishes it
 //   POST /api/admin/reject          private: { id } throws a submission away
@@ -32,7 +33,21 @@ async function all(store, prefix) {
   return (await Promise.all(blobs.map(b => store.get(b.key, { type: 'json' }).then(v => v && { key: b.key, ...v })))).filter(Boolean);
 }
 
-export default async (req, context, store = getStore({ name: 'listings', consistency: 'strong' })) => {
+const TZ = 'America/New_York';
+const eastonDay = d => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+export async function biteStats(entry, visits, days = 90) {
+  const keys = []; for (let i = days - 1; i >= 0; i--) keys.push(eastonDay(new Date(Date.now() - i * 864e5)));
+  const docs = await Promise.all(keys.map(d => visits.get('day/' + d, { type: 'json' }).catch(() => null)));
+  const n = (doc, t) => (doc && doc.things && doc.things[t]) || 0;
+  const daily = keys.map((day, i) => ({ day, uses: n(docs[i], 'bite:' + entry.id), opens: n(docs[i], 'place:' + entry.place) }));
+  const since = entry.listed || keys[0], live = daily.filter(d => d.day >= since);
+  const sum = (arr, f) => arr.reduce((t, d) => t + d[f], 0);
+  return { bite: { id: entry.id, place: entry.place, offer: entry.offer, details: entry.details, days: entry.days, from: entry.from, to: entry.to, start: entry.start, end: entry.end, listed: entry.listed },
+    uses: { total: sum(live, 'uses'), last7: sum(live.slice(-7), 'uses'), today: live.length ? live[live.length - 1].uses : 0 },
+    opens: { total: sum(live, 'opens'), last7: sum(live.slice(-7), 'opens') }, daily: live.slice(-30) };
+}
+
+export default async (req, context, store = getStore({ name: 'listings', consistency: 'strong' }), visitsStore = getStore({ name: 'visits', consistency: 'strong' })) => {
   const path = new URL(req.url).pathname;
 
   // ---- public ----
@@ -48,6 +63,15 @@ export default async (req, context, store = getStore({ name: 'listings', consist
     const r = await store.getWithMetadata(`photos/${pm[1]}/${pm[2]}`, { type: 'arrayBuffer' });
     if (!r) return new Response('not found', { status: 404 });
     return new Response(r.data, { headers: { 'Content-Type': (r.metadata && r.metadata.type) || 'image/jpeg', 'Cache-Control': pm[1] === 'live' ? 'public, max-age=86400' : 'no-store' } });
+  }
+
+  // a business's own tracker: uses of its Small Bite, plus opens of its listing, from the app's private counter
+  if (path === '/api/bite-stats') {
+    const q = new URL(req.url).searchParams, bid = q.get('id') || '', k = q.get('k') || '';
+    if (!SAFE_ID.test(bid) || !/^[a-f0-9]{20}$/.test(k)) return json({ error: 'not found' }, 404);
+    const l = await store.get(`live/bite-${bid}`, { type: 'json' });
+    if (!l || l.track !== k) return json({ error: 'not found' }, 404);
+    return json(await biteStats(l.entry, visitsStore));
   }
 
   // ---- private ----
@@ -81,9 +105,12 @@ export default async (req, context, store = getStore({ name: 'listings', consist
       if (more.length) entry.photos = await Promise.all(more.map((x, i) => put(x, `${entry.id}-${i + 2}`)));
     } catch (e) { return json({ error: e.message }, 400); }
     entry.listed = new Date().toISOString().slice(0, 10);
-    await store.setJSON(`live/${kind}-${entry.id}`, { kind, entry, from: id });
+    const rec = { kind, entry, from: id };
+    // a Small Bite gets a private key for its tracker link (kept when the same bite is published again)
+    if (kind === 'bite') { const was = await store.get(`live/bite-${entry.id}`, { type: 'json' }); rec.track = (was && was.track) || crypto.randomUUID().replace(/-/g, '').slice(0, 20); if (was && was.entry && was.entry.listed) entry.listed = was.entry.listed; }
+    await store.setJSON(`live/${kind}-${entry.id}`, rec);
     await store.delete(`pending/${id}`); await dropPics('pending', id);
-    return json({ ok: true, key: `live/${kind}-${entry.id}`, entry });
+    return json({ ok: true, key: `live/${kind}-${entry.id}`, entry, tracker: rec.track ? `/bites/track/?id=${entry.id}&k=${rec.track}` : undefined });
   }
   // branded Polaroid frames: a frame PNG with the business's logo on it, plus where the photo and caption go
   const POL_KINDS = ['place', 'artist'];
@@ -134,4 +161,4 @@ export default async (req, context, store = getStore({ name: 'listings', consist
   return json({ error: 'not found' }, 404);
 };
 
-export const config = { path: ['/api/listings', '/api/photo/*', '/api/admin/*'] };
+export const config = { path: ['/api/listings', '/api/photo/*', '/api/admin/*', '/api/bite-stats'] };
