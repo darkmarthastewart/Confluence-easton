@@ -32,7 +32,7 @@ export async function alert(s) {
     takeover: ['Takeover request', `${KINDS[d.kind] || 'A takeover'}${name ? ': ' + name : ''}.`, ['star']],
     nominate: ['New nomination', 'Someone sent a nomination.', ['raised_hands']],
     bite: ['Small Bite to approve', `${name || 'A business'}: ${String(d.offer || '').slice(0, 60)}.`, ['ticket']],
-    comment: ['New comment', 'Someone left a comment for you.', ['speech_balloon']],
+    comment: d.topic ? [`Nomination: ${String(d.topic).slice(0, 40)}`, `${String(d.nominee || 'Someone').slice(0, 60)} was nominated on a comment card.`, ['raised_hands']] : ['New comment', 'Someone left a comment for you.', ['speech_balloon']],
   }[f] || ['New form', `The ${f} form was sent.`, ['envelope']];
   await notify({ title: say[0], message: say[1] + ' Tap to open admin.', tags: say[2], click: 'https://littleappleeaston.com/admin/' });
 }

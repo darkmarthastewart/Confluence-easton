@@ -130,6 +130,11 @@ textarea{min-height:76px}
   function commentCard(s, i) {
     const d = s.data, received = new Date(s.received).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     const apples = /^\d/.test(d.rating || '') ? '🍎'.repeat(+d.rating[0]) + ' ' + d.rating : 'No rating';
+    if (d.topic) return `<section class="card enamel" data-i="${i}"><div class="kind">Nomination · ${esc(d.topic)}${d.lang === 'es' ? ' · in Spanish' : ''}</div><h2>${esc(d.nominee || '(no name)')}</h2>
+      <div class="when">Sent ${esc(received)} on a comment card · Contact them? ${esc(d.contact_me || 'No')}${d.contact ? ' · ' + esc(d.contact) : ''}</div>
+      <div class="sent">${esc(d.comment || '')}</div>
+      <p class="note">To feature them, add them under "honors" in site/data/takeovers.json (or ask Claude to).</p>
+      <div class="row"><button class="btn off" type="button" data-reject="${i}" data-quiet="1">Mark read</button></div><p class="err" hidden></p></section>`;
     return `<section class="card enamel" data-i="${i}"><div class="kind">Comment card${d.card_no ? ' · No. ' + esc(d.card_no) : ''}${d.lang === 'es' ? ' · in Spanish' : ''}</div><h2>${esc(apples)}</h2>
       <div class="when">Sent ${esc(received)} · Contact them? ${esc(d.contact_me || 'No')}${d.contact ? ' · ' + esc(d.contact) : ''}</div>
       <div class="sent">${esc(d.comment || '(no comment, just a rating)')}</div>

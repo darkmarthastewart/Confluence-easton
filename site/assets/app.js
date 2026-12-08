@@ -397,6 +397,24 @@
         <path d="M0-26C0-38 3-48 9-56" fill="none" stroke="#5E3F0C" stroke-width="5" stroke-linecap="round"/><path d="M4-40C10-56 26-58 32-52C26-42 14-38 4-40Z" fill="#9C6C1A" stroke="#5E3F0C" stroke-width="3"/></g>
     </svg>`;
   }
+  // Easton honors: a feel-good story each week, a musician and an Easton employee each month. People nominate on a comment card.
+  const HONORS = [
+    { k: 'story', title: 'Feel-good story of the week', ask: 'Seen something good happen in Easton? A kindness, a comeback, a neighbor who showed up?', who: 'Who or what is the story about?', why: 'Tell us the story:', ph: 'the barista who walked a lost dog home…' },
+    { k: 'musician', title: 'Musician of the month', ask: 'Who’s the Easton musician everyone should hear? Bands, buskers, choirs, solo acts, anyone with a song.', who: 'Musician or band', why: 'Why should everyone hear them?', ph: 'where they play, what they sound like…' },
+    { k: 'employee', title: 'Easton employee of the month', ask: 'Who makes your day downtown? The server, the clerk, the bus driver who always waves.', who: 'Their name, and where they work', why: 'What makes them great?', ph: 'remembers my order, makes everyone laugh…' }];
+  const honorOf = k => HONORS.find(h => h.k === k);
+  function honorsBlock() {
+    const now = TO.honors || {};
+    const live = h => { const x = now[h.k]; return x && x.name && (!x.from || x.from <= NOW.ymd) && (!x.until || x.until >= NOW.ymd) ? x : null; };
+    return `<div class="sec">${esc(T('Easton honors'))}</div>
+      <div class="honors">${HONORS.map(h => { const x = live(h);
+        return `<div class="honor enamel${x ? ' has' : ''}">
+          <div class="honor-k">${esc(T(h.title))}</div>
+          ${x ? `${x.img ? `<img class="honor-img" src="${esc(x.img)}" alt="${esc(x.imgAlt || x.name)}" loading="lazy">` : ''}<div class="honor-name">${esc(x.name)}</div>${x.where ? `<div class="honor-where">${esc(x.where)}</div>` : ''}${x.blurb ? `<p>${esc(x.blurb)}</p>` : ''}`
+            : `<p>${esc(T(h.ask))}</p>`}
+          <button class="honor-go" type="button" data-cbox="${h.k}">${esc(T(x ? 'Nominate the next one' : 'Nominate on a comment card'))} →</button>
+        </div>`; }).join('')}</div>`;
+  }
   function commentBlock() {
     const n = tokenCount();
     return `<div class="sec">${esc(T('Comment box'))}</div>
@@ -407,17 +425,20 @@
       </button>`;
   }
   function closeCommentBox() { const r = $('#cbroot'); if (r) r.remove(); }
-  function commentBox() {
+  function commentBox(topic = '') {
     closeSheet(); closeCommentBox(); flushOutbox();
     let rate = 0;
     const root = document.createElement('div'); root.id = 'cbroot'; root.className = 'cbox';
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T('Comment box'));
     const fresh = () => `<form class="cb-card" id="cbcard" novalidate>
           <div class="cb-head"><b>${esc(T('Comment card'))}</b><span>No. ${String(tokenCount() + 1).padStart(4, '0')}</span></div>
-          <div class="cb-q">${esc(T('How was your time downtown?'))}</div>
-          <div class="cb-apples" role="group" aria-label="${esc(T('How was your time downtown?'))}">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-cbrate="${i}" aria-pressed="false" aria-label="${i} / 5">${appleIcon}</button>`).join('')}</div>
-          <label class="cb-q" for="cbtxt">${esc(T('Comments, compliments, concerns:'))}</label>
-          <textarea id="cbtxt" rows="4" maxlength="600" placeholder="${esc(T('more benches. the tacos. that one great dog on Northampton St.'))}"></textarea>
+          <div class="cb-q">${esc(T('This card is for'))}</div>
+          <div class="cb-yn cb-for">${[['', 'A comment'], ...HONORS.map(h => [h.k, h.title])].map(([k, l]) => `<label><input type="radio" name="cbfor" value="${k}"${k === topic ? ' checked' : ''}> ${esc(T(l))}</label>`).join('')}</div>
+          <div class="cb-rate"${topic ? ' hidden' : ''}><div class="cb-q">${esc(T('How was your time downtown?'))}</div>
+          <div class="cb-apples" role="group" aria-label="${esc(T('How was your time downtown?'))}">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-cbrate="${i}" aria-pressed="false" aria-label="${i} / 5">${appleIcon}</button>`).join('')}</div></div>
+          <div class="cb-contact cb-nom"${topic ? '' : ' hidden'}><label class="cb-q" for="cbwho">${esc(T(topic ? honorOf(topic).who : HONORS[0].who))}</label><input id="cbwho" type="text" maxlength="120"></div>
+          <label class="cb-q" for="cbtxt" id="cbtxtq">${esc(T(topic ? honorOf(topic).why : 'Comments, compliments, concerns:'))}</label>
+          <textarea id="cbtxt" rows="4" maxlength="600" placeholder="${esc(T(topic ? honorOf(topic).ph : 'more benches. the tacos. that one great dog on Northampton St.'))}"></textarea>
           <div class="cb-q">${esc(T('Would you like a manager to contact you?'))}</div>
           <div class="cb-yn"><label><input type="radio" name="cbyn" value="y"> ${esc(T('Yes'))}</label><label><input type="radio" name="cbyn" value="n"> ${esc(T('No'))}</label><label><input type="radio" name="cbyn" value="w" checked> ${esc(T('I’ll wait by the phone'))}</label></div>
           <div class="cb-contact" id="cbcontact" hidden><label class="cb-q" for="cbreach">${esc(T('Your email or phone'))}</label><input id="cbreach" type="text" maxlength="120" autocomplete="email" placeholder="${esc(T('so management can reach you'))}"></div>
@@ -432,17 +453,27 @@
     document.querySelector('.app').appendChild(root);
     const wire = () => {
       rate = 0;
+      // switching what the card is for: a nomination asks who and why instead of the apple rating
+      root.querySelectorAll('[name="cbfor"]').forEach(r => r.onchange = () => {
+        const k = root.querySelector('[name="cbfor"]:checked').value, h = honorOf(k);
+        root.querySelector('.cb-rate').hidden = !!h; root.querySelector('.cb-nom').hidden = !h;
+        if (h) root.querySelector('label[for="cbwho"]').textContent = T(h.who);
+        $('#cbtxtq').textContent = T(h ? h.why : 'Comments, compliments, concerns:');
+        $('#cbtxt').placeholder = T(h ? h.ph : 'more benches. the tacos. that one great dog on Northampton St.');
+      });
       root.querySelectorAll('[name="cbyn"]').forEach(r => r.onchange = () => { const y = root.querySelector('[name="cbyn"]:checked').value === 'y'; $('#cbcontact').hidden = !y; if (y) $('#cbreach').focus(); });
       root.querySelectorAll('[data-cbrate]').forEach(b => b.onclick = () => { rate = +b.dataset.cbrate; root.querySelectorAll('[data-cbrate]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.cbrate <= rate))); });
       $('#cbcard').onsubmit = ev => {
         ev.preventDefault();
-        const txt = $('#cbtxt');
-        if (!txt.value.trim() && !rate) { txt.placeholder = T('Write something first. Even just “nice.”'); txt.focus(); return; }
+        const txt = $('#cbtxt'), forK = (root.querySelector('[name="cbfor"]:checked') || {}).value || '', h = honorOf(forK), who = $('#cbwho').value.trim();
+        if (h && !who) { $('#cbwho').placeholder = T('Who are you nominating?'); $('#cbwho').focus(); return; }
+        if (!txt.value.trim() && (h || !rate)) { txt.placeholder = T('Write something first. Even just “nice.”'); txt.focus(); return; }
         const yn = (root.querySelector('[name="cbyn"]:checked') || {}).value || 'w';
         const card = { rating: rate ? rate + ' / 5' : '', comment: txt.value.trim().slice(0, 600), contact_me: { y: 'Yes', n: 'No', w: 'I’ll wait by the phone' }[yn],
-          contact: yn === 'y' ? $('#cbreach').value.trim().slice(0, 120) : '', lang: window.I18N && I18N.lang === 'es' ? 'es' : 'en', card_no: String(tokenCount() + 1) };
+          contact: yn === 'y' ? $('#cbreach').value.trim().slice(0, 120) : '', lang: window.I18N && I18N.lang === 'es' ? 'es' : 'en', card_no: String(tokenCount() + 1), topic: h ? h.title : '', nominee: h ? who.slice(0, 120) : '' };
+        if (h) card.rating = '';
         sendCard(card).catch(() => { const q = outbox(); q.push(card); try { localStorage.setItem(CB_OUT, JSON.stringify(q.slice(-20))); } catch (e) {} });
-        track({ k: 'card', id: rate ? String(rate) : 'none' });
+        track({ k: 'card', id: h ? 'nominate-' + h.k : rate ? String(rate) : 'none' });
         txt.blur(); $('#cbcard').classList.add('drop'); root.querySelector('.cb-box').classList.add('fed');
         setTimeout(() => {
           txt.value = '';   // gone, really
@@ -452,8 +483,8 @@
           const pool = LOVES.filter(x => x !== last), love = n === 1 ? LOVES[0] : pool[Math.floor(Math.random() * pool.length)];
           try { localStorage.setItem(CB_KEY + '-last', love); } catch (e) {}
           const done = $('#cbdone');
-          done.innerHTML = `<p class="cb-thanks">${esc(T('Thanks for the suggestion.'))}</p>
-            <h3>${esc(T('Your suggestion is headed to management.'))}</h3>
+          done.innerHTML = `<p class="cb-thanks">${esc(T(h ? 'Thanks for the nomination.' : 'Thanks for the suggestion.'))}</p>
+            <h3>${esc(T(h ? 'Your nomination is headed to management.' : 'Your suggestion is headed to management.'))}</h3>
             <p class="cb-eta">${esc(T('Estimated response time: any day now.'))}</p>
             <p class="cb-mean">${esc(T('In the meantime, here’s a token.'))}</p>
             <div class="cb-token">${tokenSvg()}</div>
@@ -1191,6 +1222,7 @@
     <div class="tb">${riversBox()}</div>
     <div class="tb">${seasonBlock()}</div>
     <div class="tb">${winnerBlock()}</div>
+    <div class="tb">${honorsBlock()}</div>
     </div>
     <div class="tcol">
     <div class="tb"><div class="notice">We're just getting started, so you'll see a few <span class="example">Example</span> listings while the real ones come in. Run a business, make things or put on events? <a href="/join/">Get on the map, free</a>.</div></div>
@@ -1897,7 +1929,7 @@
     if (t.id === 'radiobtn') return toggleRadio();
     if (d.bite) return biteCoupon(d.bite);
     if (t.id === 'biteclose') return closeBite();
-    if (d.cbox) return commentBox();
+    if (d.cbox) return commentBox(honorOf(d.cbox) ? d.cbox : '');
     if (d.ks === 'postcard') return keepsakePostcard();
     if (d.ks === 'polaroid') return keepsakePolaroid();
     if (d.bfdot) { const st = t.closest('.bizfeature-wide').querySelector('.bf-posts'), post = st.querySelectorAll('.bf-post')[+d.bfdot]; if (post) st.scrollTo({ left: post.offsetLeft - st.offsetLeft, behavior: 'smooth' }); return; }
