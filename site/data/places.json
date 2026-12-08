@@ -20,15 +20,18 @@
     "lng": -75.210483,
     "hours": {
       "default": "09:00-19:00",
-      "sun": "09:00-15:00",
+      "fri": "09:00-20:00",
+      "sat": "09:00-20:00",
+      "sun": "09:00-17:00",
       "mon": "closed",
       "tue": "closed"
     },
-    "_note": "Hours from easton-pa.com. Confirm with the market before launch.",
     "blurb": "Lunch with options. Local food vendors under one roof, so everyone at the table gets what they want.",
     "phone": "610-330-9942",
     "url": "https://eastonpublicmarket.com",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/easton-public-market.png",
+    "verified": "2026-12-08"
   },
   {
     "id": "crayola",
@@ -232,7 +235,8 @@
     "phone": "(347) 351-2028",
     "url": "https://www.binchodon.com/",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "inMarket": true
   },
   {
     "id": "bun-busterz",
@@ -270,7 +274,8 @@
     "lng": -75.210286,
     "url": "https://www.centresquarecheese.com/",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "inMarket": true
   },
   {
     "id": "ciao-sandwich-shoppe",
@@ -308,7 +313,8 @@
     "lng": -75.210286,
     "url": "https://www.crepesatcasa.com/",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "inMarket": true
   },
   {
     "id": "don-juan-mex-grill",
@@ -334,7 +340,8 @@
     "phone": "484-541-5309",
     "url": "http://greenvidacompany.com",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "inMarket": true
   },
   {
     "id": "josies-new-york-deli",
@@ -399,7 +406,8 @@
     "phone": "610-829-2799",
     "url": "https://www.misterleesnoodles.com",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "inMarket": true
   },
   {
     "id": "pearly-bakers-alehouse",
@@ -477,7 +485,8 @@
     "phone": "(484) 548-1646",
     "url": "https://www.facebook.com/Rods-Dogs-108970444822379",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "inMarket": true
   },
   {
     "id": "scratch",
@@ -490,7 +499,8 @@
     "phone": "610-814-7774",
     "url": "http://scratcheaston.com",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "inMarket": true
   },
   {
     "id": "sette-luna",
@@ -504,7 +514,19 @@
     "phone": "610-253-8888",
     "url": "https://www.setteluna.com",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "hours": {
+      "default": "11:30-21:30",
+      "fri": "11:30-22:30",
+      "sat": "11:30-22:30",
+      "sun": "10:30-21:00"
+    },
+    "photo": "/img/biz/sette-luna-front.jpg",
+    "photos": [
+      "/img/biz/sette-luna-drink.jpg",
+      "/img/biz/sette-luna-award.jpg"
+    ],
+    "blurb": "On Ferry St., with tables out front. Voted Favorite Easton in Lehigh Valley Style’s 2025 Restaurant Awards."
   },
   {
     "id": "sogo-fusion",
@@ -524,14 +546,22 @@
     "verified": "2026-12-08",
     "name": "Stoke Coal Fire Pizza & Bar",
     "type": "food",
-    "sub": "Restaurant",
+    "sub": "Pizza & bar",
     "addr": "1 Lehn's Court, Easton, PA 18042",
     "lat": 40.690677,
     "lng": -75.208462,
     "phone": "610-829-1400",
     "url": "https://www.stokecoalfirepizza.com",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/stoke.png",
+    "hours": {
+      "default": "11:30-22:00",
+      "fri": "11:30-23:00",
+      "sat": "11:30-23:00",
+      "sun": "11:30-21:00"
+    },
+    "blurb": "Our coal-fired oven is the heart of everything we do, cranking out pies with that perfect crisp and char you just can’t fake. Alongside the pizza, we keep the menu fresh with pastas, sandwiches, and plates that hit the spot without overcomplicating things.\n\nWe’re rooted in the middle of downtown, and we like it that way... loud, warm, and always buzzing with energy. Whether you’re rolling in with friends, family, or just yourself, Stoke is a place to kick back, grab something good, and feel right at home."
   },
   {
     "id": "takkii-ramen",
@@ -766,7 +796,8 @@
     "phone": "484-546-0788",
     "url": "https://threebirdscoffee.com/nest",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "inMarket": true
   },
   {
     "id": "porters-pub",
@@ -859,7 +890,8 @@
     "phone": "610-829-2722",
     "url": "https://chocodiem-us.com",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "inMarket": true
   },
   {
     "id": "duchess-cookies",
@@ -909,7 +941,8 @@
     "lat": 40.691651,
     "lng": -75.21041,
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "inMarket": true
   },
   {
     "id": "sweet-girlz-bakery",
@@ -1277,7 +1310,8 @@
     "phone": "610-250-2072",
     "url": "https://www.store.eastonpublicmarket.com",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "inMarket": true
   },
   {
     "id": "luca-and-sons",
@@ -1288,7 +1322,8 @@
     "lat": 40.691236,
     "lng": -75.210286,
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "inMarket": true
   },
   {
     "id": "project-paw",
@@ -1326,7 +1361,8 @@
     "phone": "484-357-7932",
     "url": "https://www.tolinovineyards.com",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "inMarket": true
   },
   {
     "id": "trading-post",
@@ -3526,14 +3562,57 @@
   {
     "id": "houseplanted-company",
     "verified": "2026-12-08",
-    "name": "Houseplanted Company",
+    "name": "Houseplanted",
     "type": "shop",
     "sub": "Plant shop",
-    "addr": "325 Northampton St. (Easton Public Market), Easton, PA 18042",
+    "addr": "325 Northampton St., Easton, PA 18042",
     "lat": 40.691545,
     "lng": -75.210483,
-    "blurb": "A plant shop inside the Easton Public Market.",
-    "source": "research",
-    "area": "downtown"
+    "blurb": "Tiny urban houseplant shop. Voted Best Indoor Plant Shop 2026. Design. Care. Grow.",
+    "source": "business",
+    "area": "downtown",
+    "logo": "/img/biz/houseplanted.png",
+    "photos": [
+      "/img/biz/houseplanted-tree.jpg",
+      "/img/biz/houseplanted-cyclamen.jpg"
+    ],
+    "hours": {
+      "default": "09:00-18:00",
+      "sun": "09:00-17:00",
+      "mon": "closed",
+      "tue": "closed"
+    },
+    "instagram": "houseplanted_easton",
+    "url": "https://www.instagram.com/houseplanted_easton/",
+    "inMarket": true
+  },
+  {
+    "id": "snkr-box-lv",
+    "name": "Snkr Box LV",
+    "type": "shop",
+    "sub": "Shop",
+    "addr": "5 N Bank Street Unit A Easton PA 18042",
+    "lat": 40.691321,
+    "lng": -75.210104,
+    "phone": "6106532735",
+    "url": "https://www.instagram.com/snkrboxlv/",
+    "price": "$",
+    "hours": {
+      "default": "12:00-19:00",
+      "mon": "closed",
+      "fri": "12:00-20:00",
+      "sat": "12:00-20:00",
+      "sun": "12:00-18:00"
+    },
+    "blurb": "We specialize in sneakers and clothing. We carry vintage and we also produce our own apparel.",
+    "source": "get-listed",
+    "logo": "/api/photo/live/snkr-box-lv-logo",
+    "listed": "2026-12-06",
+    "area": "downtown",
+    "photos": [
+      "/img/biz/snkr-box-wall.jpg",
+      "/img/biz/snkr-box-tee.jpg",
+      "/img/biz/snkr-box-beanies.jpg"
+    ]
   }
 ]

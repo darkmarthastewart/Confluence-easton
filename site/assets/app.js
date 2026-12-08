@@ -821,7 +821,7 @@
     const sign = o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : '';
     return `<button class="row place" type="button" data-place="${esc(p.id)}">${plaque(p, lit)}
       <div style="min-width:0"><div class="row-title"${lit ? '' : ' style="color:var(--soft)"'}>${esc(p.name)}${isVerified(p) ? vBadge() : ''}</div><div class="row-sub">${walkTxt(p) ? `<span class="walk">${esc(walkTxt(p))}</span> · ` : ''}${areaOf(p) !== 'downtown' && S.area === 'all' ? `<span class="area-tag">${esc(T(AREA_NAME[areaOf(p)]))}</span> · ` : ''}${esc(sub)}${o && !o.open && typeof offer !== 'string' ? ' · ' + esc(o.txt) : ''}</div></div>
-      <div class="row-end">${sign}${bitesFor(p.id).length ? `<span class="bite-tag">${esc(T('Bite'))}</span>` : ''}${TO.businesses.some(b => b.place === p.id) ? takeoverTag : ''}${p.example ? '<span class="example">Example</span>' : ''}</div></button>`;
+      <div class="row-end">${sign}${bitesFor(p.id).length ? `<span class="bite-tag">${esc(T('Bite'))}</span>` : ''}${TO.businesses.some(b => b.place === p.id) ? takeoverTag : ''}${p.inMarket && !(S.tab === 'directory' && S.seg === 'market') ? marketTag : ''}${p.example ? '<span class="example">Example</span>' : ''}</div></button>`;
   }
   function guideCard(g) {
     const k = `<span class="k">${esc(g.who)} · ${g.stops.length} stops</span>`;
@@ -868,6 +868,9 @@
     return { season, artist, business, businesses, featured, sponsor, slices, supporters, data };
   }
   const takeoverTag = '<span class="to-tag">Takeover</span>';
+  // vendors inside the Easton Public Market ("inMarket": true in places.json) carry a little market tag
+  const marketTag = `<span class="mkt-tag">${esc(T('Market'))}</span>`;
+  const marketVendors = () => places.filter(p => p.inMarket).sort((a, b) => a.name.localeCompare(b.name));
   /* Verified: the business or creative sent (or confirmed) these details themselves through Get Listed, and they were
      approved in /admin/. Publishing stamps "listed" with the date; "verified" (a date) can also be set by hand. */
   const isVerified = x => !!(x && !x.example && (x.verified || x.listed));
@@ -1238,10 +1241,10 @@
   }
 
   function directory() {
-    const segs = [['businesses', 'Businesses'], ['creatives', 'Creatives']];
+    const segs = [['businesses', 'Businesses'], ['market', 'Market'], ['creatives', 'Creatives']];
     const q = S.q.trim().toLowerCase();
     const match = (...f) => !q || f.join(' ').toLowerCase().includes(q);
-    const ph = { businesses: 'Search shops, food, coffee', creatives: 'Search names or what they do, like portraits' }[S.seg];
+    const ph = { businesses: 'Search shops, food, coffee', market: 'Search the market', creatives: 'Search names or what they do, like portraits' }[S.seg];
     const none = '<p class="empty">Nobody by that name yet. Try another word.</p>';
     let body = '';
     if (S.seg === 'businesses') {
@@ -1254,6 +1257,13 @@
         ${S.dirCat === 'near' ? nearNote() : ''}
         ${near && list[0] && walkMin(list[0]) == null ? `<p class="empty">${esc(T("You're a ways from downtown, so these are sorted by distance without walking times."))}</p>` : ''}
         <div class="list cols2">${list.length ? list.map(placeRow).join('') : none}</div>${areaInvite()}`;
+    } else if (S.seg === 'market') {
+      // the Easton Public Market: the market itself up top, then everyone inside it
+      const m = P.market, list = marketVendors().filter(p => match(p.name, p.sub, p.blurb));
+      body = `${m ? `<div class="mkt-head">${placeRow(m)}${m.hours ? `<p class="mkt-hours">${hoursText(m)}</p>` : ''}</div>` : ''}
+        <div class="sec">${esc(T('Inside the market'))}</div>
+        <div class="list cols2">${list.length ? list.map(placeRow).join('') : none}</div>
+        <p class="empty area-invite">${esc(T('Have a stand in the market?'))} <a href="/join/#business">${esc(T('Get listed, free'))}&nbsp;→</a></p>`;
     } else {
       // Creatives: artists and creative services in one place, filtered by what they do or whether they take paid work
       const cats = [['all', 'All'], ['paint', 'Painters'], ['photo', 'Photographers'], ['make', 'Makers'], ['mixed', 'Mixed media'], ['hire', 'Available for hire']];
@@ -1514,6 +1524,7 @@
       ${p.example ? '<p style="margin:12px 0 0"><span class="example">Example listing</span></p>' : ''}
       ${isVerified(p) ? `<p class="v-line">${vBadge()}<span><b>${esc(T('Verified'))}</b> · ${esc(T('details from the business itself'))}${vWhen(p) ? ' · ' + esc(vWhen(p)) : ''}</span></p>`
         : p.example ? '' : `<p class="v-line off">${esc(T('Is this your business?'))} <a href="${esc(claimLink(p, 'business'))}">${esc(T('Get verified'))}</a>. ${esc(T('Add your hours, photos and logo. It’s free.'))}</p>`}
+      ${p.inMarket && P.market ? `<button class="mkt-link" type="button" data-place="market">${marketTag}<span>${esc(T('Inside the Easton Public Market'))}&nbsp;→</span></button>` : ''}
       ${bitesFor(id).length ? `<div class="sec bites-sec" style="margin-top:18px">${esc(T('Small Bites'))}</div><div class="bites">${bitesFor(id).map(b => biteTicket(b, false)).join('')}</div>` : ''}
       ${p.blurb ? `<p class="blurb">${esc(p.blurb)}</p>` : ''}
       <dl class="meta">${p.addr ? `<dt>Address</dt><dd>${esc(shortAddr(p.addr))}</dd>` : ''}
@@ -1522,6 +1533,7 @@
         ${p.rate ? `<dt>Rates</dt><dd>${esc(p.rate)}</dd>` : ''}
         ${p.phone ? `<dt>Phone</dt><dd>${telHref(p.phone) ? `<a href="${telHref(p.phone)}" data-call="${esc(p.id)}">${esc(p.phone)}</a>` : esc(p.phone)}</dd>` : ''}
         ${p.url ? `<dt>Web</dt><dd><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></dd>` : ''}</dl>
+      ${id === 'market' && marketVendors().length ? `<div class="sec" style="margin-top:20px">${esc(T('Inside the market'))}</div><div class="list">${marketVendors().map(v => placeRow(v)).join('')}</div>` : ''}
       ${evs.length ? `<div class="sec" style="margin-top:20px">Coming up here</div><div class="list">${evs.map(evRow).join('')}</div>` : ''}
       ${stopBlock(p, adding)}
       <div class="btns">${p.addr ? `<a class="tube-btn" href="${dirLink(p.addr)}" target="_blank" rel="noopener">Directions</a>` : ''}

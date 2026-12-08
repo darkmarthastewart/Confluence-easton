@@ -100,7 +100,7 @@
     'Family attraction': 'Atracción familiar', 'Performing arts': 'Artes escénicas', 'History museum': 'Museo de historia', 'Library': 'Biblioteca', 'Riverfront park': 'Parque junto al río', 'Walkable bridge': 'Puente peatonal',
     'Trail with outdoor art': 'Sendero con arte al aire libre', 'Farmers’ market': 'Mercado de agricultores', "Kids' activity": 'Actividad para niños', 'Church': 'Iglesia',
     // directory
-    'BUSINESSES': 'NEGOCIOS', 'CREATIVES': 'CREATIVOS', 'Businesses': 'Negocios', 'Creatives': 'Creativos', 'Directory section': 'Sección del directorio',
+    'BUSINESSES': 'NEGOCIOS', 'MARKET': 'MERCADO', 'CREATIVES': 'CREATIVOS', 'Businesses': 'Negocios', 'Creatives': 'Creativos', 'Directory section': 'Sección del directorio',
     'Food & drink': 'Comida y bebida', 'Shops': 'Tiendas', 'Services': 'Servicios', 'Landmarks': 'Lugares de interés', 'Open now': 'Abierto ahora', 'Creative': 'Creativos', 'Outdoors': 'Aire libre',
     'Search shops, food, coffee': 'Busca tiendas, comida, café', 'Search names or what they do, like portraits': 'Busca nombres o lo que hacen, como retratos',
     'Nobody by that name yet. Try another word.': 'Todavía no hay nadie con ese nombre. Prueba otra palabra.',
@@ -305,6 +305,8 @@
     "What does he win? Jack! Kidding. Thomas gets bragging rights and a little free advertising. He's Easton's go-to social media guru. Get in touch and see how Tomatillo Social can help your business thrive in a digital world.": '¿Y qué se gana? ¡Nada! Es broma. Thomas se lleva el derecho a presumir y un poco de publicidad gratis. Es el gurú de las redes sociales de Easton. Escríbele y descubre cómo Tomatillo Social puede ayudar a tu negocio a crecer en el mundo digital.',
     'Live': 'En vivo', 'Playing · tap to stop': 'Sonando · toca para parar', 'Tap for Lafayette College radio': 'Toca para la radio de Lafayette College',
     'Bite': 'Bite',
+    'Market': 'Mercado', 'Inside the market': 'Dentro del mercado', 'Inside the Easton Public Market': 'Dentro del Easton Public Market',
+    'Have a stand in the market?': '¿Tienes un puesto en el mercado?', 'Get listed, free': 'Inscríbete gratis', 'Search the market': 'Busca en el mercado',
     'Show the app at the counter, get a little something.': 'Muestra la app en el mostrador y llévate un detallito.',
     'Coming soon': 'Muy pronto', 'Little deals from downtown, just for showing the app.': 'Pequeñas ofertas del centro, solo por mostrar la app.',
     'Own a business? Offer a Small Bite': '¿Tienes un negocio? Ofrece un Small Bite',
