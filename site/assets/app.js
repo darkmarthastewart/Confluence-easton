@@ -784,10 +784,10 @@
     if (p.photo || p.logo) return `<div class="plaque${p.logo ? ' has-logo' : ''}"><img src="${esc(p.photo || p.logo)}" alt=""></div>`;
     return `<div class="plaque ${lit ? 'glow-' + TYPES[p.type].glow : 'dead'}">${esc(initials(p.name))}</div>`;
   }
-  /* ---------- neighborhoods: Downtown, West Ward, College Hill (and South Side, shown under All Easton) ----------
+  /* ---------- neighborhoods: Downtown, West Ward, College Hill, South Side ----------
      A place's "area" comes from places.json. Listings published later without one get it from their pin:
      Bushkill Creek splits College Hill from the rest, 7th St. splits Downtown from the West Ward, the Lehigh splits off the South Side. */
-  const AREAS = [['all', 'All Easton'], ['downtown', 'Downtown'], ['west-ward', 'West Ward'], ['college-hill', 'College Hill']];
+  const AREAS = [['all', 'All Easton'], ['downtown', 'Downtown'], ['west-ward', 'West Ward'], ['college-hill', 'College Hill'], ['southside', 'South Side']];
   const AREA_NAME = { downtown: 'Downtown', 'west-ward': 'West Ward', 'college-hill': 'College Hill', southside: 'South Side' };
   const CREEK = [[-75.200, 40.6960], [-75.2095, 40.6955], [-75.2152, 40.6952], [-75.2214, 40.7005], [-75.2400, 40.7040]];
   function creekLat(lng) {
@@ -795,16 +795,23 @@
     for (let i = 0; i < CREEK.length - 1; i++) { const [x1, y1] = CREEK[i], [x2, y2] = CREEK[i + 1]; if (lng <= x1 && lng >= x2) return y1 + (y2 - y1) * (x1 - lng) / (x1 - x2); }
     return CREEK[CREEK.length - 1][1];
   }
+  // Rough line of the Lehigh River, east to west, for places saved without an area.
+  const RIVER = [[-75.200, 40.6870], [-75.205, 40.6862], [-75.212, 40.6847], [-75.218, 40.6830], [-75.225, 40.6820], [-75.235, 40.6800], [-75.245, 40.6770]];
+  function riverLat(lng) {
+    if (lng >= RIVER[0][0]) return RIVER[0][1];
+    for (let i = 0; i < RIVER.length - 1; i++) { const [x1, y1] = RIVER[i], [x2, y2] = RIVER[i + 1]; if (lng <= x1 && lng >= x2) return y1 + (y2 - y1) * (x1 - lng) / (x1 - x2); }
+    return RIVER[RIVER.length - 1][1];
+  }
   function areaOf(p) {
     if (p.area) return p.area;
     if (p.lat == null || p.lng == null) return 'downtown';
-    if (p.lat < 40.6855) return 'southside';
+    if (p.lat < riverLat(p.lng)) return 'southside';
     if (p.lat > creekLat(p.lng)) return p.lng > -75.235 ? 'college-hill' : 'downtown';
     return p.lng > -75.2178 ? 'downtown' : p.lng > -75.245 ? 'west-ward' : 'downtown';
   }
   const inArea = p => S.area === 'all' || areaOf(p) === S.area;
   const areaChips = attr => `<div class="chips chips-wrap area-chips" role="group" aria-label="${esc(T('Neighborhood'))}">${AREAS.map(([k, l]) => `<button class="chip area-chip" type="button" ${attr}="${k}" aria-pressed="${S.area === k}">${esc(T(l))}</button>`).join('')}</div>`;
-  const areaInvite = () => S.area === 'west-ward' || S.area === 'college-hill'
+  const areaInvite = () => S.area !== 'all' && S.area !== 'downtown'
     ? `<p class="empty area-invite">${esc(T(AREA_NAME[S.area] + ' is new on Little Apple.'))} <a href="/join/#business">${esc(T('Own a business here? Get listed, free'))}&nbsp;→</a></p>` : '';
 
   function placeRow(p, offer) {

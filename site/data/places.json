@@ -2536,7 +2536,7 @@
     ],
     "blurb": "Flexible memberships, corporate and group discounts, no joining fee, no contracts, no nonsense. Just fitness, fun and community. Sundays are for special events and workshops.",
     "listed": "2026-12-02",
-    "area": "southside"
+    "area": "west-ward"
   },
   {
     "id": "dark-martha-stewart",
@@ -3484,5 +3484,41 @@
     "blurb": "Personal training and nutrition coaching.",
     "source": "westwardeaston",
     "area": "west-ward"
+  },
+  {
+    "id": "bravo-supermarket",
+    "name": "Bravo Supermarket",
+    "type": "shop",
+    "sub": "Supermarket",
+    "addr": "250 Line St., Easton, PA 18042",
+    "lat": 40.674377,
+    "lng": -75.210604,
+    "blurb": "The South Side’s full-service supermarket, open since 2024.",
+    "source": "research",
+    "area": "southside"
+  },
+  {
+    "id": "pinos-pizzeria",
+    "name": "Pino’s Pizzeria",
+    "type": "food",
+    "sub": "Pizza & Italian",
+    "addr": "230 Line St., Easton, PA 18042",
+    "lat": 40.674416,
+    "lng": -75.210177,
+    "blurb": "Pizza and Italian food since 1969, in the C-Town Shopping Center.",
+    "source": "research",
+    "area": "southside"
+  },
+  {
+    "id": "berwick-convenience-store",
+    "name": "Berwick Convenience Store",
+    "type": "shop",
+    "sub": "Convenience store",
+    "addr": "742 W. Berwick St., Easton, PA 18042",
+    "lat": 40.678231,
+    "lng": -75.221688,
+    "blurb": "Groceries, bill pay, money orders and money transfers.",
+    "source": "research",
+    "area": "southside"
   }
 ]
