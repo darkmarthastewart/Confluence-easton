@@ -301,6 +301,7 @@
     'Like this app?': '¿Te gusta esta app?', 'I make things like this: apps, websites, brands, murals and menus, by hand, in Easton.': 'Hago cosas como esta: apps, sitios web, marcas, murales y menús, a mano, en Easton.',
     'Work with Dark Martha Stewart →': 'Trabaja con Dark Martha Stewart →', 'More from Dark Martha Stewart': 'Más de Dark Martha Stewart', 'The studio': 'El estudio',
     'Martha, the study app': 'Martha, la app para estudiar', 'Made in Easton by Dark Martha Stewart': 'Hecho en Easton por Dark Martha Stewart', 'More from Dark Martha Stewart ': 'Más de Dark Martha Stewart',
+    'Business of the week': 'Negocio de la semana', 'Nominate next month’s business of the week here': 'Nomina aquí al negocio de la semana del próximo mes',
     'Your art here': 'Tu arte aquí', 'Easton artists · free': 'Artistas de Easton · gratis', 'Submit your art →': 'Envía tu arte →',
     'A colorful painting of hands pouring a martini, hanging in a downtown cafe': 'Una pintura colorida de manos sirviendo un martini, colgada en un café del centro',
     'Make art in Easton? Each month an artist gets this spot on the home screen, with where to see or buy the work. Send yours in today. It’s free.': '¿Haces arte en Easton? Cada mes un artista tiene este lugar en la pantalla de inicio, con dónde ver o comprar su obra. Envía la tuya hoy. Es gratis.',

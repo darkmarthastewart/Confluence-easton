@@ -1122,7 +1122,7 @@
     const handle = f.instagram ? String(f.instagram).replace(/^@/, '') : '';
     const head = `<div class="bf-head">
         <div class="frame">${p.logo ? `<img class="art" src="${esc(p.logo)}" alt="${esc(p.name)} logo">` : `<div class="art biz-initials">${esc(initials(p.name))}</div>`}</div>
-        <div style="min-width:0"><div class="who glow-pink">${wear(p.name)}</div>
+        <div style="min-width:0"><span class="botw-tag">${esc(T(f.tag || 'Business of the week'))}</span><div class="who glow-pink">${wear(p.name)}</div>
           <div class="med">${esc(p.sub)}${p.addr ? ' · ' + esc(shortAddr(p.addr)) : ''}</div>
           ${f.note ? `<p>${esc(f.note)}</p>` : ''}
           <div class="bf-actions">${o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : ''}
@@ -1135,7 +1135,7 @@
       </div>
       ${posts.length > 1 ? `<div class="bf-dots" aria-hidden="true">${posts.map((x, i) => `<button type="button" tabindex="-1" data-bfdot="${i}"${i ? '' : ' class="on"'}></button>`).join('')}</div>` : ''}` : '';
     const follow = handle ? `<a class="bf-follow" href="https://www.instagram.com/${esc(handle)}/" target="_blank" rel="noopener" data-pk="web" data-pl="${esc(p.id)}">${esc(T('Follow'))} @${esc(handle)} ${esc(T('on Instagram'))}</a>` : '';
-    return `<div class="sec">${esc(f.title || 'Featured business')}</div><a class="sec-pill wide" href="/nominate/">${esc(T('Nominate your favorite spot and show them some love'))} →</a>
+    return `<div class="sec">${esc(f.title || 'Featured business')}</div><a class="botw-nom" href="/nominate/">${esc(T('Nominate next month’s business of the week here'))} →</a>
       <section class="bizfeature-wide enamel${posts.length ? ' has-posts' : ''}">${head}${strip}${follow}</section>`;
   }
   // the carousel's dots follow the swipe, and tapping a dot slides to that post
@@ -1367,7 +1367,7 @@
     const card = $('#mapcard'), sel = S.sel && P[S.sel];
     if (sel) {
       const o = openState(sel);
-      card.innerHTML = `<h4 class="glow-pink">${wear(sel.name)}</h4><p>${esc(sel.sub)}${sel.addr ? ' · ' + esc(shortAddr(sel.addr)) : ''}${o ? ' · ' + esc(o.txt) : ''}${exTag(sel)}${TO.featured && TO.featured.place === sel.id ? ` <span class="feat-tag">${esc(T('Featured business'))}</span>` : ''}</p>
+      card.innerHTML = `<h4 class="glow-pink">${wear(sel.name)}</h4><p>${esc(sel.sub)}${sel.addr ? ' · ' + esc(shortAddr(sel.addr)) : ''}${o ? ' · ' + esc(o.txt) : ''}${exTag(sel)}${TO.featured && TO.featured.place === sel.id ? ` <span class="feat-tag">${esc(T('Business of the week'))}</span>` : ''}</p>
         <div class="btns" style="margin-top:0"><button class="tube-btn" type="button" data-place="${esc(sel.id)}">Details</button>
         <a class="tube-btn off" href="${dirLink(sel.addr)}" target="_blank" rel="noopener" data-pk="dir" data-pl="${esc(sel.id)}">Directions</a>
         <button class="tube-btn off" type="button" id="closecard">Close</button></div>`;
@@ -1395,8 +1395,8 @@
           const fs = on ? 60 : 50;
           return L.marker([p.lat, p.lng], {
             icon: L.divIcon({ className: '', html: `<div class="pin-feat${on ? ' sel' : ''}">${p.logo ? `<img src="${esc(p.logo)}" alt="">` : `<b>${esc(initials(p.name))}</b>`}<span>${esc(T('Featured'))}</span></div>`, iconSize: [fs, fs], iconAnchor: [fs / 2, fs / 2] }),
-            title: p.name + ' · ' + T('Featured business'), keyboard: true, zIndexOffset: 1000
-          }).bindTooltip(p.name + ' · ' + T('Featured business')).on('click', () => { S.sel = p.id; renderMap(); }).addTo(layer);
+            title: p.name + ' · ' + T('Business of the week'), keyboard: true, zIndexOffset: 1000
+          }).bindTooltip(p.name + ' · ' + T('Business of the week')).on('click', () => { S.sel = p.id; renderMap(); }).addTo(layer);
         }
         const size = on ? 28 : 20;
         L.marker([p.lat, p.lng], {
