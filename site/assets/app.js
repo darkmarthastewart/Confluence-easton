@@ -1054,7 +1054,10 @@
   function closeBite() { clearInterval(biteTimer); const r = $('#biteroot'); if (r) r.remove(); }
 
   // a takeover's logo when we have one (it carries the name), otherwise the name in neon
-  const toName = p => p.logo ? `<img class="to-logo" src="${esc(p.logo)}" alt="${esc(p.name)}" loading="lazy">` : `<span class="name glow-lime">${wear(p.name)}</span>`;
+  // a place with no logo can have a "cardPhoto" instead; the photo doesn't carry the name, so the name goes under it
+  const toName = p => p.logo ? `<img class="to-logo" src="${esc(p.logo)}" alt="${esc(p.name)}" loading="lazy">`
+    : p.cardPhoto ? `<img class="to-logo to-photo" src="${esc(p.cardPhoto)}" alt="" loading="lazy">` : `<span class="name glow-lime">${wear(p.name)}</span>`;
+  const toKind = (p, b) => !p.logo && p.cardPhoto ? p.name : (b.headline || p.sub);
   function businessBlock() {
     const list = TO.businesses, ex = TO.data && TO.data.exampleTakeover;
     if (!list.length) return ex && ex.name ? `<div class="sec sec-tagged"><span class="to-head glow-pink">${esc(T("This week's takeover"))}</span><a class="sec-pill" href="/takeovers/">${esc(T('4 spots available a week. Get listed today.'))}</a></div>
@@ -1064,14 +1067,14 @@
     const full = list.length >= ((TO.data && TO.data.businessesPerWeek) || 4);
     if (list.length > 1) return `<div class="sec sec-tagged"><span class="to-head glow-pink">${esc(T("This week's takeovers"))}</span><a class="sec-pill" href="/takeovers/">${esc(T(full ? 'All 4 spots taken this week. Book yours for an upcoming week.' : '4 spots available a week. Get listed today.'))}</a></div><div class="to-grid">${list.map(b => {
       const p = P[b.place], o = openState(p);
-      return `<button class="takeover enamel small${p.logo ? ' has-logo' : ''}" type="button" data-place="${esc(p.id)}">${toName(p)}
-        <span class="kind">${esc(b.headline || p.sub)}</span>${b.offer ? `<span class="offer">${esc(b.offer)}</span>` : ''}
+      return `<button class="takeover enamel small${p.logo || p.cardPhoto ? ' has-logo' : ''}" type="button" data-place="${esc(p.id)}">${toName(p)}
+        <span class="kind">${esc(toKind(p, b))}</span>${b.offer ? `<span class="offer">${esc(b.offer)}</span>` : ''}
         <span class="foot">${o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : ''}${p.example ? '<span class="example">Example</span>' : ''}</span></button>`; }).join('')}</div>`;
     const b = list[0], p = P[b.place], o = openState(p);
     return `<div class="sec sec-tagged"><span class="to-head glow-pink">${esc(T("This week's takeover"))}</span><a class="sec-pill" href="/takeovers/">${esc(T('4 spots available a week. Get listed today.'))}</a></div>
       <button class="takeover enamel" type="button" data-place="${esc(p.id)}">${rivets}
         ${toName(p)}
-        <span class="kind">${esc(b.headline || p.sub)}</span>
+        <span class="kind">${esc(toKind(p, b))}</span>
         ${b.offer ? `<span class="offer">${esc(b.offer)}</span>` : ''}
         <span class="foot">${o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : ''}${p.example ? '<span class="example">Example</span>' : ''}</span>
       </button>`;
