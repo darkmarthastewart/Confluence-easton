@@ -57,7 +57,7 @@ textarea{min-height:76px}
 <div class="page">
   <a class="wordmark" href="/"><img class="wordmark-logo" src="/img/logo-small.png" alt="Little Apple Easton" width="480" height="169"></a>
   <h1 class="glow-pink">Waiting for you</h1>
-  <p class="lede">Listings people sent through Get Listed, takeover requests, nominations and comment cards. Check them, fix anything, then publish.</p>
+  <p class="lede">Listings people sent through Get Listed, Small Bites, takeover requests, nominations and comment cards. Check them, fix anything, then publish.</p>
   <form class="login enamel" id="login" hidden>
     <label for="pw">Password</label>
     <input id="pw" type="password" autocomplete="current-password" required>
@@ -145,7 +145,27 @@ textarea{min-height:76px}
       <p class="note">Reply by email and send the invoice. When it's paid, send me the details and I'll put it in the app.</p>
       <div class="row"><button class="btn off" type="button" data-reject="${i}" data-quiet="1">Mark handled</button></div><p class="err" hidden></p></section>`;
   }
+  // Small Bites: a deal a business sent through /bites/. Pick which listing it belongs to, fix the wording, publish.
+  const allPlaces = () => { const m = new Map(places.map(p => [p.id, p])); (data.live || []).filter(l => l.kind === 'place').forEach(l => m.set(l.entry.id, { ...m.get(l.entry.id), ...l.entry })); return [...m.values()].filter(p => p.name && !p.example).sort((a, b) => a.name.localeCompare(b.name)); };
+  const biteDays = v => [...new Set(String(v || '').toLowerCase().split(/[^a-z]+/).filter(x => DAYS.includes(x)))];
+  function biteCard(s, i) {
+    const d = s.data, n = 'b' + i, received = new Date(s.received).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const pl = allPlaces(), match = pl.find(p => slug(p.name) === slug(d.name || '')), days = biteDays(d.days);
+    let f = field(n + 'place', 'Which listing', match ? match.id : '', { key: 'place', wide: true, select: [['', '(not in the app yet: publish their listing first)'], ...pl.map(p => [p.id, p.name])] });
+    f += field(n + 'offer', 'The deal (big line)', d.offer || '', { key: 'offer', wide: true }) + field(n + 'details', 'One more line', d.details || '', { key: 'details', wide: true });
+    f += field(n + 'fine', 'Fine print', d.fine || '', { key: 'fine', wide: true });
+    f += `<div class="wide"><label>Days (none checked = every day)</label><div class="days">${DAYS.map((dy, k) => `<div><span>${DAY_L[k]}</span><input type="checkbox" data-bday="${dy}" ${days.includes(dy) ? 'checked' : ''} style="width:22px;height:22px"></div>`).join('')}</div></div>`;
+    f += field(n + 'from', 'From', d.from || '', { key: 'from', type: 'time' }) + field(n + 'to', 'Until', d.to || '', { key: 'to', type: 'time' });
+    f += field(n + 'start', 'Starts', d.start || '', { key: 'start', type: 'date' }) + field(n + 'end', 'Ends', d.end || '', { key: 'end', type: 'date' });
+    f += field(n + 'limit', 'How often', d.limit || 'day', { key: 'limit', select: [['day', 'Once a day per phone'], ['once', 'Just once per phone'], ['none', 'No limit']] });
+    return `<section class="card enamel" data-i="${i}"><div class="kind">Small Bite</div><h2>${esc(d.name || '(no name)')}</h2>
+      <div class="when">Sent ${esc(received)} by ${esc(d.contact_name || '')} · ${esc(d.contact_email || '')}${d.contact_phone ? ' · ' + esc(d.contact_phone) : ''}</div>
+      ${match ? '' : '<p class="note">This business isn\'t in the app yet. Publish their listing first (they may have sent Get Listed too), reload, then publish this.</p>'}
+      <div class="grid">${f}</div>
+      <div class="row"><button class="btn" type="button" data-pubbite="${i}">Publish</button><button class="btn off" type="button" data-reject="${i}">Reject</button></div><p class="err" hidden></p></section>`;
+  }
   function card(s, i) {
+    if (s.form === 'bite') return biteCard(s, i);
     if (s.form === 'nominate') return nominationCard(s, i);
     if (s.form === 'comment') return commentCard(s, i);
     if (s.form && s.form !== 'listing') return takeoverCard(s, i);
@@ -194,12 +214,14 @@ textarea{min-height:76px}
 
   function render() {
     const { pending, live } = data;
-    const lv = live.map(l => ({ key: l.key, name: l.entry.name || l.entry.title, kind: { place: 'Business', artist: 'Creative', event: 'Event' }[l.kind], on: l.entry.listed }));
+    const lv = live.map(liveRow);
     $('#main').innerHTML = `<div id="pending">${pending.length ? pending.map(card).join('') : EMPTY}</div>
       <div class="sec">Polaroid frames</div><div class="card enamel" id="pol"></div>
       <div class="sec">Published from here</div><div class="card enamel" id="live"></div>`;
     renderLive(lv); renderPol();
   }
+  const liveRow = l => ({ key: l.key, name: l.kind === 'bite' ? `${l.entry.offer} · ${(allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place}` : l.entry.name || l.entry.title,
+    kind: { place: 'Business', artist: 'Creative', event: 'Event', bite: 'Small Bite' }[l.kind], on: l.entry.listed });
   const EMPTY = '<p class="empty">Nothing waiting. New listings show up here the moment they\'re sent.</p>';
   function renderLive(lv) {
     $('#live').innerHTML = lv.length ? lv.map(l => `<div class="live"><span><b>${esc(l.name)}</b> · ${esc(l.kind)}${l.on ? ' · ' + esc(l.on) : ''}</span><button class="btn off" type="button" data-unpub="${esc(l.key)}">Unpublish</button></div>`).join('') : '<p class="note">Nothing yet.</p>';
@@ -208,7 +230,7 @@ textarea{min-height:76px}
   function done(box) {
     box.remove();
     if (!document.querySelector('#pending .card')) $('#pending').innerHTML = EMPTY;
-    api('/api/admin/pending').then(d => { data.polaroids = d.polaroids; data.asks = d.asks; data.live = d.live; if (!studio) renderPol(); return d; }).then(d => renderLive(d.live.map(l => ({ key: l.key, name: l.entry.name || l.entry.title, kind: { place: 'Business', artist: 'Creative', event: 'Event' }[l.kind], on: l.entry.listed })))).catch(() => {});
+    api('/api/admin/pending').then(d => { data.polaroids = d.polaroids; data.asks = d.asks; data.live = d.live; if (!studio) renderPol(); return d; }).then(d => renderLive(d.live.map(liveRow))).catch(() => {});
   }
 
   // shrink a photo to 1200px on the longest side before publishing it
@@ -352,6 +374,23 @@ textarea{min-height:76px}
         const box = $('#pol'); box.insertAdjacentHTML('afterbegin', '<p class="note" style="margin-top:0;color:#2A6A10"><b>Approved.</b> It\'s live in the app now.</p>');
       }
     } catch (e) { const err = $('#st-err'); if (err) { err.textContent = e.message; err.hidden = false; } else alert(e.message); const a = $('#st-approve'); if (a) { a.disabled = false; a.textContent = 'Approve frame'; } }
+  });
+
+  document.addEventListener('click', async ev => {
+    const pb = ev.target.closest('[data-pubbite]'); if (!pb) return;
+    const i = +pb.dataset.pubbite, s = data.pending[i], box = document.querySelector(`[data-i="${i}"]`), err = box.querySelector('.err');
+    pb.disabled = true; err.hidden = true;
+    try {
+      const e = {}; box.querySelectorAll('[data-k]').forEach(el => { if (el.dataset.k && el.value.trim()) e[el.dataset.k] = el.value.trim(); });
+      if (!e.place) throw new Error('Pick which listing this belongs to. If it isn\'t there, publish the business first.');
+      if (!e.offer) throw new Error('The deal needs a big line.');
+      if (e.from && e.to && e.to <= e.from) throw new Error('"Until" should be after "From".');
+      const days = [...box.querySelectorAll('[data-bday]:checked')].map(x => x.dataset.bday); if (days.length && days.length < 7) e.days = days;
+      if (e.limit === 'day') delete e.limit;
+      e.id = (e.place + '-' + slug(e.offer)).slice(0, 100).replace(/-$/, '');
+      await api('/api/admin/publish', { id: s.id, kind: 'bite', entry: e });
+      done(box);
+    } catch (x) { err.textContent = x.message; err.hidden = false; pb.disabled = false; }
   });
 
   document.addEventListener('click', async ev => {

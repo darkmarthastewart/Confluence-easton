@@ -1000,10 +1000,10 @@
     const real = bites.filter(b => !b.example).sort((a, b) => biteRank(a) - biteRank(b));
     const list = real.concat(real.length < 2 ? bites.filter(b => b.example) : []).slice(0, 4);
     const head = `<div class="sec">${esc(T('Small Bites'))}</div><p class="bites-sub">${esc(T('Show the app at the counter, get a little something.'))}</p>`;
-    if (!list.length) return head + `<a class="bite-ticket empty" href="/join/#business"><span class="bt-offer">${esc(T('Coming soon'))}</span><span class="bt-when">${esc(T('Little deals from downtown, just for showing the app.'))}</span>
+    if (!list.length) return head + `<a class="bite-ticket empty" href="/bites/"><span class="bt-offer">${esc(T('Coming soon'))}</span><span class="bt-when">${esc(T('Little deals from downtown, just for showing the app.'))}</span>
       <span class="bt-use">${esc(T('Own a business? Offer a Small Bite'))} →</span></a>`;
     return head + `<div class="bites">${list.map(b => biteTicket(b)).join('')}</div>
-      <p class="bites-more"><a href="/join/#business">${esc(T('Own a business? Offer a Small Bite'))} →</a></p>`;
+      <p class="bites-more"><a href="/bites/">${esc(T('Own a business? Offer a Small Bite'))} →</a></p>`;
   }
   // the coupon: full screen, with a ticking watch and the time to the second, so staff can tell it's live, not a screenshot
   let biteTimer = null;
@@ -1029,7 +1029,7 @@
     root.innerHTML = `<button class="sheet-close" type="button" id="biteclose" aria-label="Close">×</button>
       <div class="bc-card">
         <img class="bc-logo" src="/img/logo-bite.png" alt="Little Apple Easton" width="1200" height="422">
-        ${b.example ? `<div class="bc-example">${esc(T('Example: this is how a Small Bite looks at the counter.'))} <a href="/join/#business">${esc(T('Offer one'))} →</a></div>` : ''}
+        ${b.example ? `<div class="bc-example">${esc(T('Example: this is how a Small Bite looks at the counter.'))} <a href="/bites/">${esc(T('Offer one'))} →</a></div>` : ''}
         <div class="bc-kicker">${esc(T('Small Bite'))}</div>
         <div class="bc-name">${esc(name)}</div>
         <div class="bc-offer">${esc(b.offer)}</div>

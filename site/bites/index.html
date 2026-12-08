@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Offer a Small Bite · Little Apple Easton</title>
+<meta name="description" content="Got a deal for people who show the app at the counter? Make it a Small Bite on Little Apple Easton. Free.">
+<meta name="theme-color" content="#211714">
+<meta property="og:title" content="Offer a Small Bite on Little Apple Easton">
+<meta property="og:description" content="A little deal for people who show the app at the counter. Free for Easton businesses.">
+<meta property="og:image" content="https://littleappleeaston.com/og.png">
+<meta property="og:url" content="https://littleappleeaston.com/bites/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon-192.png">
+<link rel="preload" href="/assets/fonts/grandstander-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/covered-by-your-grace-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/base.css">
+<style>
+.page{max-width:1120px;margin:0 auto;padding-block:calc(18px + env(safe-area-inset-top, 0px)) 72px;padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.top .wordmark .script{font-size:34px}
+.top a.link{font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.16em;text-decoration:none}
+.hero{padding:44px 0 20px;max-width:760px}
+.hero .rusted{font-family:var(--block);font-size:clamp(46px,8vw,84px);line-height:.92;margin:14px 0 0;color:var(--rust-light);text-shadow:2px 2px 0 #3A170A;letter-spacing:.01em}
+.hero .lit{font-family:var(--script);font-size:clamp(42px,7vw,72px);line-height:1.05;margin:2px 0 18px}
+.hero p{font-size:20px;margin:0;max-width:58ch;color:var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:start}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr);gap:28px}.preview-wrap{order:-1}}
+h2{font-family:var(--caps);font-weight:800;font-size:14px;letter-spacing:.28em;text-transform:uppercase;color:var(--rust-light);margin:44px 0 14px}
+.gets{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.gets{grid-template-columns:minmax(0,1fr)}}
+.gets li{padding:14px}
+.gets b{display:block;font-weight:700;font-size:18px;text-transform:uppercase;margin-bottom:2px}
+.gets span{font-size:16px;color:var(--soft)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line);counter-increment:s;font-size:17px;color:var(--soft)}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--pink-tube);color:var(--pink);box-shadow:0 0 8px var(--pink-glow),inset 0 0 6px var(--pink-glow);font-family:var(--block);font-size:19px}
+.steps b{display:block;font-weight:700;font-size:18px;text-transform:uppercase;color:var(--ink)}
+
+form{padding:20px;display:grid;gap:18px;margin-top:8px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:14px;min-width:0}
+legend{font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.2em;color:var(--yellow);text-shadow:0 0 6px #FFC93C;padding:0;margin-bottom:10px;text-transform:uppercase}
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media (max-width:560px){.types{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.types label{position:relative}
+.types input{position:absolute;opacity:0;inset:0}
+.types span{display:grid;place-items:center;min-height:44px;border:2px solid var(--line);font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);cursor:pointer;text-align:center;padding:4px}
+.types input:checked+span{border-color:var(--yellow);color:var(--yellow);text-shadow:0 0 6px #FFC93C;box-shadow:0 0 6px var(--yellow-glow),inset 0 0 6px var(--yellow-glow)}
+.types input:focus-visible+span{outline:2px solid var(--yellow);outline-offset:2px}
+.field{display:grid;gap:6px;min-width:0}
+.field label,.field .lbl{font-family:var(--caps);font-weight:800;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.field small{color:var(--muted);font-size:15px}
+.field input[type=text],.field input[type=email],.field input[type=tel],.field input[type=url],.field input[type=date],.field input[type=time],.field select,.field textarea{width:100%;background:#141516;border:2px solid var(--rust-dark);padding:11px 12px;font-size:17px;color:var(--ink)}
+.field input::placeholder,.field textarea::placeholder{color:#857C76}
+.field input[type=file]{font-size:15px;color:var(--soft);max-width:100%}
+.pics{display:grid;gap:8px}
+.field input[type=file]::file-selector-button{font-family:var(--caps);font-weight:800;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#F4E2CE;background:var(--rust-dark,#6E2E14);border:0;border-radius:20px;padding:9px 16px;margin-right:12px;cursor:pointer}
+.field input[type=file]::file-selector-button:hover{filter:brightness(1.15)}
+.field textarea{min-height:100px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:560px){.two,.three{grid-template-columns:minmax(0,1fr)}}
+.check{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;font-size:16px}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:#D93A30}
+.private{font-size:15px;color:var(--soft);margin:-6px 0 0}
+.count{font-family:var(--block);font-size:16px;color:var(--muted);justify-self:end}
+.hp{position:absolute;left:-9999px}
+form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
+
+.preview-wrap{position:sticky;top:max(20px, env(safe-area-inset-top, 0px))}
+@media (max-width:900px){.preview-wrap{position:static}}
+.preview{padding:16px;border-width:4px}
+.preview .cap{font-family:var(--caps);font-weight:800;font-size:10px;letter-spacing:.2em;color:var(--muted);margin-bottom:12px;text-transform:uppercase}
+.pv-row{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.pv-title{font-weight:700;font-size:18px;line-height:1.15;text-transform:uppercase;overflow-wrap:anywhere}
+.pv-sub{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.pv-body .pv-name{font-family:var(--script);font-size:38px;line-height:1.05;margin:16px 0 4px;overflow-wrap:anywhere}
+.pv-body p{font-size:17px;margin:8px 0;overflow-wrap:anywhere}
+.pv-meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:15px;margin:0}
+.pv-meta dt{font-family:var(--caps);font-weight:800;font-size:10px;letter-spacing:.14em;color:var(--muted);padding-top:3px;text-transform:uppercase}
+.pv-meta dd{margin:0;overflow-wrap:anywhere}
+.preview-note{font-size:14px;color:var(--muted);text-align:center;margin-top:10px}
+.more-btn{display:flex;justify-content:center;align-items:center;width:max-content;max-width:100%;margin:14px auto 0;min-height:50px;padding:0 26px;font-size:14px;text-decoration:none}
+
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}
+.faq summary{font-weight:700;font-size:18px;text-transform:uppercase;cursor:pointer}
+.faq p{margin:8px 0 0;color:var(--soft);max-width:62ch;font-size:17px}
+
+/* supper club layer */
+.hero .lit{font-family:var(--head);font-weight:900;font-size:clamp(34px,6vw,56px);line-height:1.02}
+.hero .rusted{font-family:var(--head);font-weight:900;color:#C42020;-webkit-text-stroke:2px #F4E2CE;text-shadow:0 0 4px #FF2A3A,0 0 14px #FF1F3A,0 0 30px rgba(196,32,32,.7);transform:rotate(-2deg);display:inline-block;font-size:clamp(36px,7vw,68px)}
+.gets li,.preview,form,.kind{margin-top:10px}
+.gets b,.steps b,.faq summary{font-family:var(--head);font-weight:900;text-transform:none}
+:root .types input:checked+span{border-color:var(--wine);color:#F4E2CE;background:var(--wine);text-shadow:none;box-shadow:none}
+.types span{font-family:var(--head);font-weight:900;color:var(--paper-muted);border-color:rgba(30,26,24,.3)}
+.field label,.field .lbl,legend{font-family:var(--head)}
+.pv-body .pv-name,.kind .name{font-family:var(--head);font-weight:900;font-size:30px}
+.pv-title{font-family:var(--hand);text-transform:none;font-weight:400;font-size:20px}
+.steps li::before{font-family:var(--head)}
+.slot .when{font-family:var(--head);font-weight:900;text-transform:none}
+.kind .price{font-family:var(--head);font-weight:900}
+
+/* Small Bites page */
+.bite-ticket{position:relative;display:block;width:100%;text-align:left;font:inherit;color:#2A1A10;text-decoration:none;cursor:pointer;
+  background:#F4E2CE;border:0;padding:14px 18px 14px 26px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));
+  /* coupon edge: a perforated left side, and a little round bite out of the top-right corner (all cut with masks) */
+  --hole:radial-gradient(circle 5px at 0 50%,#0000 97%,#000) 0 0/100% 14px repeat-y;
+  -webkit-mask:var(--hole),radial-gradient(circle 22px at 100% 0,#0000 97%,#000),radial-gradient(circle 7px at calc(100% - 25px) 9px,#0000 97%,#000),radial-gradient(circle 7px at calc(100% - 17px) 20px,#0000 97%,#000),radial-gradient(circle 7px at calc(100% - 6px) 25px,#0000 97%,#000);
+  -webkit-mask-composite:source-in;
+  mask:var(--hole),radial-gradient(circle 22px at 100% 0,#0000 97%,#000),radial-gradient(circle 7px at calc(100% - 25px) 9px,#0000 97%,#000),radial-gradient(circle 7px at calc(100% - 17px) 20px,#0000 97%,#000),radial-gradient(circle 7px at calc(100% - 6px) 25px,#0000 97%,#000);
+  mask-composite:intersect}
+.bite-ticket::before{content:"";position:absolute;left:14px;top:10px;bottom:10px;border-left:2px dashed rgba(42,26,16,.35)}
+.bite-ticket .bt-name{display:block;font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#941818;padding-right:28px}
+.bite-ticket .bt-offer{display:block;font-family:var(--head);font-weight:900;font-size:24px;line-height:1.1;margin-top:3px;padding-right:28px}
+.bite-ticket .bt-when{display:block;font-family:var(--hand);font-size:17px;margin-top:4px;opacity:.85}
+.bite-ticket .bt-use{display:inline-block;margin-top:8px;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C42020}
+
+.bite-ticket{cursor:default}
+.days7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.days7 label{position:relative}
+.days7 input{position:absolute;opacity:0;inset:0}
+.days7 span{display:grid;place-items:center;min-height:42px;border:2px solid rgba(30,26,24,.3);font-family:var(--head);font-weight:900;font-size:12px;color:var(--paper-muted);cursor:pointer}
+:root .days7 input:checked+span{background:var(--wine);border-color:var(--wine);color:#F4E2CE}
+.days7 input:focus-visible+span{outline:2px solid var(--yellow);outline-offset:2px}
+.limits{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:560px){.limits{grid-template-columns:minmax(0,1fr)}}
+.examples{display:flex;flex-wrap:wrap;gap:6px}
+.examples button{font:inherit;font-family:var(--hand);font-size:16px;padding:4px 10px;border:1px dashed rgba(30,26,24,.4);background:transparent;color:inherit;cursor:pointer;border-radius:14px}
+.pv-ticket{margin-top:6px}
+.pv-ticket .bt-offer{overflow-wrap:anywhere}
+.notlisted{font-size:15px;margin:-4px 0 0}
+form legend{color:var(--sc-red,#C42020);text-shadow:none}
+.field label small{font-size:inherit;letter-spacing:inherit;opacity:.65}
+.pv-ticket{background:#FFF8EC;box-shadow:inset 0 0 0 2px rgba(196,32,32,.4)}
+</style>
+<script src="/assets/i18n.js"></script>
+<script src="/assets/tape.js" defer></script>
+</head>
+<body class="night">
+<div class="page">
+  <header class="top">
+    <a class="wordmark" href="/"><img class="wordmark-logo" src="/img/logo-small.png" alt="Little Apple Easton" width="480" height="169"></a>
+    <a class="link glow-yellow" href="/">SEE THE APP →</a>
+  </header>
+
+  <section class="hero">
+    <div class="caps glow-yellow" style="font-size:12px">For Easton businesses · free</div>
+    <div class="rusted">GOT A DEAL?</div>
+    <div class="lit glow-pink">Make it a Small Bite.</div>
+    <p>A Small Bite is a little something for people who show the app at the counter: a free cookie, 10% off, a second coffee on the house. It shows on the app's home screen and on your listing. When someone taps it, a full-screen coupon opens with a live, ticking clock, so your staff can tell it's real and not a screenshot.</p>
+  </section>
+
+  <div class="cols">
+    <div style="min-width:0">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><div><b>Tell us your deal</b>Fill out the form below. Pick the days and hours it's good for, or leave them open.</div></li>
+        <li><div><b>A person checks it</b>Not a bot. We read every Small Bite before it goes up.</div></li>
+        <li><div><b>People show up</b>Your deal shows on the home screen and your listing, with a Bite tag next to your name around town.</div></li>
+      </ol>
+
+      <h2 id="form-title">Your Small Bite</h2>
+      <form class="enamel" name="bite" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="bot-field" aria-labelledby="form-title">
+        <input type="hidden" name="form-name" value="bite">
+        <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+
+        <fieldset>
+          <legend>The deal</legend>
+          <div class="field">
+            <label for="f-name">Business name</label>
+            <input id="f-name" name="name" type="text" list="places" required autocomplete="organization" placeholder="Your business">
+            <datalist id="places"></datalist>
+            <p class="notlisted" id="notlisted" hidden>Not on Little Apple yet? That's fine. Send this, then <a href="/join/#business">get listed here</a> too (free), and we'll put both up together.</p>
+          </div>
+          <div class="field">
+            <label for="f-offer">Your deal, in a few words</label>
+            <input id="f-offer" name="offer" type="text" maxlength="40" required placeholder="Free cookie with any coffee">
+            <div class="examples" aria-label="Ideas"><button type="button">10% off your order</button><button type="button">Free cookie with any coffee</button><button type="button">$2 off any pint</button><button type="button">Free gift wrap</button><button type="button">Buy one, get one half off</button></div>
+            <span class="count" id="c-offer">0/40</span>
+          </div>
+          <div class="field">
+            <label for="f-details">One more line <small>(optional)</small></label>
+            <input id="f-details" name="details" type="text" maxlength="120" placeholder="Show the app at the register.">
+          </div>
+          <div class="field">
+            <label for="f-fine">Fine print <small>(optional)</small></label>
+            <input id="f-fine" name="fine" type="text" maxlength="140" placeholder="Dine-in only. Can't be combined with other offers.">
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>When it's good</legend>
+          <div class="field">
+            <span class="lbl" id="l-days">Days</span>
+            <div class="days7" role="group" aria-labelledby="l-days">
+              <label><input type="checkbox" name="days" value="mon"><span>Mon</span></label><label><input type="checkbox" name="days" value="tue"><span>Tue</span></label><label><input type="checkbox" name="days" value="wed"><span>Wed</span></label><label><input type="checkbox" name="days" value="thu"><span>Thu</span></label><label><input type="checkbox" name="days" value="fri"><span>Fri</span></label><label><input type="checkbox" name="days" value="sat"><span>Sat</span></label><label><input type="checkbox" name="days" value="sun"><span>Sun</span></label>
+            </div>
+            <small>Leave them all off for every day you're open.</small>
+          </div>
+          <div class="two">
+            <div class="field"><label for="f-from">From <small>(optional)</small></label><input id="f-from" name="from" type="time"></div>
+            <div class="field"><label for="f-to">Until <small>(optional)</small></label><input id="f-to" name="to" type="time"></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="f-start">Starts <small>(optional)</small></label><input id="f-start" name="start" type="date"></div>
+            <div class="field"><label for="f-end">Ends <small>(optional)</small></label><input id="f-end" name="end" type="date"></div>
+          </div>
+          <div class="field">
+            <span class="lbl" id="l-limit">How often can someone use it?</span>
+            <div class="types limits" role="radiogroup" aria-labelledby="l-limit">
+              <label><input type="radio" name="limit" value="day" checked><span>Once a day</span></label>
+              <label><input type="radio" name="limit" value="once"><span>Just once</span></label>
+              <label><input type="radio" name="limit" value="none"><span>No limit</span></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Who we talk to</legend>
+          <div class="two">
+            <div class="field"><label for="f-cname">Your name</label><input id="f-cname" name="contact_name" type="text" required autocomplete="name"></div>
+            <div class="field"><label for="f-email">Email</label><input id="f-email" name="contact_email" type="email" required autocomplete="email"></div>
+          </div>
+          <div class="field"><label for="f-phone">Phone <small>(optional)</small></label><input id="f-phone" name="contact_phone" type="tel" autocomplete="tel"></div>
+          <p class="private">Only we see these. We'll get in touch if anything needs a tweak.</p>
+        </fieldset>
+
+        <label class="check"><input type="checkbox" name="agree" value="yes" required><span>I can offer this deal for my business, and staff will honor it when someone shows the coupon.</span></label>
+        <button class="tube-btn" type="submit">Send my Small Bite</button>
+      </form>
+    </div>
+
+    <aside class="preview-wrap" aria-label="Preview">
+      <div class="preview enamel">
+        <div class="cap">How it looks in the app</div>
+        <div class="bite-ticket pv-ticket" aria-live="polite">
+          <span class="bt-name" id="pv-name">Your business</span>
+          <span class="bt-offer" id="pv-offer">Your deal here</span>
+          <span class="bt-when" id="pv-when">Every day</span>
+          <span class="bt-use">Tap at the counter →</span>
+        </div>
+      </div>
+      <p class="preview-note">Updates as you type.</p>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s), form = document.forms.bite;
+  const DAYS = ['mon','tue','wed','thu','fri','sat','sun'], DL = {mon:'Mon',tue:'Tue',wed:'Wed',thu:'Thu',fri:'Fri',sat:'Sat',sun:'Sun'};
+  const fmt = v => { if (!v) return ''; let [h, m] = v.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2,'0')} ${ap}` : `${h} ${ap}`; };
+  let names = [];
+  function preview() {
+    const d = [...form.querySelectorAll('[name=days]:checked')].map(x => x.value);
+    const k = d.join(',');
+    let when = !d.length || d.length === 7 ? 'Every day' : k === 'mon,tue,wed,thu,fri' ? 'Weekdays' : k === 'sat,sun' ? 'Weekends' : d.map(x => DL[x]).join(', ');
+    const f = form.from.value, t = form.to.value;
+    if (f && t) when += ' · ' + fmt(f) + '–' + fmt(t); else if (f) when += ' · from ' + fmt(f); else if (t) when += ' · until ' + fmt(t);
+    $('#pv-name').textContent = form.name.value.trim() || 'Your business';
+    $('#pv-offer').textContent = form.offer.value.trim() || 'Your deal here';
+    $('#pv-when').textContent = when;
+    $('#c-offer').textContent = form.offer.value.length + '/40';
+    const n = form.name.value.trim().toLowerCase();
+    $('#notlisted').hidden = !n || n.length < 3 || !names.length || names.some(x => x.toLowerCase() === n);
+  }
+  form.addEventListener('input', preview); form.addEventListener('change', preview);
+  document.querySelectorAll('.examples button').forEach(b => b.addEventListener('click', () => { form.offer.value = b.textContent; preview(); form.offer.focus(); }));
+  form.addEventListener('submit', e => { if (form.to.value && form.from.value && form.to.value <= form.from.value) { e.preventDefault(); alert('"Until" should be after "From".'); } else if (form.end.value && form.start.value && form.end.value < form.start.value) { e.preventDefault(); alert('The end date should be after the start date.'); } });
+  // the business names already in the app, so people can pick theirs
+  Promise.all([fetch('/data/places.json').then(r => r.json()).catch(() => []), fetch('/api/listings').then(r => r.json()).then(j => j.places || []).catch(() => [])]).then(([a, b]) => {
+    names = [...new Set([...a, ...b].filter(p => p && p.name && !p.example && ['food','shop','service','landmark','creative'].includes(p.type)).map(p => p.name))].sort((x, y) => x.localeCompare(y));
+    $('#places').innerHTML = names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">`).join('');
+    const q = new URLSearchParams(location.search).get('name'); if (q && !form.name.value) form.name.value = q;
+    preview();
+  });
+  preview();
+})();
+</script>
+<script src="/assets/stardust.js" defer></script>
+<script>
+// visitor counter: this page's view, nothing personal (see netlify/functions/visits.mjs)
+(function(){ try {
+  if (localStorage.getItem('confluence-nocount') === '1' || !navigator.sendBeacon) return;
+  var d = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()), b = { p: 'bites' };
+  if (localStorage.getItem('confluence-seen') !== d) { localStorage.setItem('confluence-seen', d); b.n = 1; }
+  navigator.sendBeacon('/api/hit', new Blob([JSON.stringify(b)], { type: 'text/plain' }));
+} catch (e) {} })();
+</script>
+</body>
+</html>

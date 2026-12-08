@@ -11,7 +11,7 @@ import { getStore } from '@netlify/blobs';
 import { notify } from '../lib/notify.mjs';
 
 const TZ = 'America/New_York';
-const SCREENS = new Set(['today', 'events', 'map', 'directory', 'guides', 'welcome', 'join', 'takeovers', 'thanks', 'stats']);
+const SCREENS = new Set(['today', 'events', 'map', 'directory', 'guides', 'welcome', 'join', 'takeovers', 'thanks', 'stats', 'bites']);
 const KINDS = new Set(['place', 'event', 'artist', 'guide', 'sponsor', 'out', 'postcard', 'polaroid', 'bite', 'stop', 'card', 'scan', 'call', 'cal', 'safety', 'area']);
 const VISITOR_MARKS = [300, 500, 1000, 2500, 5000, 10000], HOUR_MARKS = [150, 400, 1000, 3000];
 const SLUG = /^[a-z0-9][a-z0-9@._-]{0,80}$/i;
