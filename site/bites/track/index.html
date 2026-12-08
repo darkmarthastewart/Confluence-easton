@@ -62,7 +62,7 @@ td:not(:first-child),th:not(:first-child){text-align:right}
   <h1>Your Small Bite</h1>
   <p class="lede">How often people are using your deal. This is your private link: bookmark it, and check back anytime.</p>
   <div id="out"><p class="lede">Loading…</p></div>
-  <p class="note">A use counts when someone opens your coupon in the app while it's good, once per phone per day. Listing opens count each time someone taps into your page. Nothing personal is kept about anyone. The numbers are close, not exact.</p>
+  <p class="note">A use counts when someone opens your coupon in the app while it's good, once per phone per day. Listing opens count each time your page is opened in the app. Nothing personal is kept about anyone. The numbers are close, not exact.</p>
 </div>
 <script>
 (function(){
@@ -93,7 +93,7 @@ td:not(:first-child),th:not(:first-child){text-align:right}
       <div class="tiles">
         <div class="tile"><div class="n">${s.uses.total}</div><div class="l">TIMES USED</div><div class="s">since it went live</div></div>
         <div class="tile"><div class="n">${s.uses.last7}</div><div class="l">THIS WEEK</div><div class="s">last 7 days</div></div>
-        <div class="tile"><div class="n">${s.opens.total}</div><div class="l">LISTING OPENS</div><div class="s">people who tapped your page</div></div>
+        <div class="tile"><div class="n">${s.opens.total}</div><div class="l">LISTING OPENS</div><div class="s">times your page was opened</div></div>
       </div>
       <div class="sec">Uses per day</div><p class="sub">${days.length > 1 ? 'Tap or hover a day for its count.' : 'Your first days will fill in here.'}</p>
       <div class="chart" role="img" aria-label="Uses per day, ${esc(days.length)} days">

@@ -77,7 +77,7 @@ textarea{min-height:76px}
   const url = u => { u = String(u || '').trim(); if (!u) return ''; if (/^https?:\/\//i.test(u)) return u; u = u.replace(/^instagram\//i, 'instagram.com/'); return 'https://' + u; };
   const ig = u => { const m = String(u || '').match(/instagram\.com\/([A-Za-z0-9_.]+)/i); return m ? '@' + m[1] + ' on Instagram' : ''; };
   let pw = ''; try { pw = sessionStorage.getItem('ce-admin') || ''; } catch (e) {}
-  let places = [], artists = [], data = { pending: [], live: [] }, repoFrames = [];
+  let places = [], artists = [], data = { pending: [], live: [] }, repoFrames = [], TOS = {};
 
   const api = (path, body) => fetch(path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + pw, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined })
     .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || r.status), { status: r.status }); return j; });
@@ -87,7 +87,7 @@ textarea{min-height:76px}
 
   function load() {
     Promise.all([api('/api/admin/pending'), fetch('/data/places.json').then(r => r.json()), fetch('/data/artists.json').then(r => r.json())])
-      .then(([d, pl, ar]) => { data = d; places = pl; artists = ar; fetch('/data/polaroids.json').then(r => r.json()).then(j => { repoFrames = j.frames || []; if (!studio) renderPol(); }).catch(() => {}); $('#login').hidden = true; $('#loginerr').hidden = true; render(); })
+      .then(([d, pl, ar]) => { data = d; places = pl; artists = ar; fetch('/data/polaroids.json').then(r => r.json()).then(j => { repoFrames = j.frames || []; if (!studio) renderPol(); }).catch(() => {}); fetch('/data/takeovers.json').then(r => r.json()).then(j => { TOS = j; renderReports(); }).catch(() => {}); $('#login').hidden = true; $('#loginerr').hidden = true; render(); })
       .catch(e => showLogin(e.status === 401 ? 'That password didn\'t work.' : e.status === 503 ? 'Set ADMIN_PASSWORD in Netlify first (see the README).' : 'Couldn\'t load: ' + e.message));
   }
 
@@ -217,8 +217,9 @@ textarea{min-height:76px}
     const lv = live.map(liveRow);
     $('#main').innerHTML = `<div id="pending">${pending.length ? pending.map(card).join('') : EMPTY}</div>
       <div class="sec">Polaroid frames</div><div class="card enamel" id="pol"></div>
+      <div class="sec">Reports for paid spots</div><div class="card enamel" id="reports"></div>
       <div class="sec">Published from here</div><div class="card enamel" id="live"></div>`;
-    renderLive(lv); renderPol();
+    renderLive(lv); renderPol(); renderReports();
   }
   const liveRow = l => ({ key: l.key, tracker: l.kind === 'bite' && l.track && l.entry ? `/bites/track/?id=${l.entry.id}&k=${l.track}` : '', name: l.kind === 'bite' ? `${l.entry.offer} · ${(allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place}` : l.entry.name || l.entry.title,
     kind: { place: 'Business', artist: 'Creative', event: 'Event', bite: 'Small Bite' }[l.kind], on: l.entry.listed });
@@ -232,6 +233,61 @@ textarea{min-height:76px}
     if (!document.querySelector('#pending .card')) $('#pending').innerHTML = EMPTY;
     api('/api/admin/pending').then(d => { data.polaroids = d.polaroids; data.asks = d.asks; data.live = d.live; if (!studio) renderPol(); return d; }).then(d => renderLive(d.live.map(liveRow))).catch(() => {});
   }
+
+  // every paid spot gets a private report link: page opens, calls, directions, website taps, plans, Polaroids, Small Bites
+  const spSlug = sp => sp.place || String(sp.name).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  function paidSpots() {
+    const out = [], name = id => (allPlaces().find(p => p.id === id) || {}).name, today = new Date().toISOString().slice(0, 10);
+    const old = d => d && d < new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
+    (TOS.businesses || []).forEach(b => { if (b.place && name(b.place) && !old(b.until)) out.push({ place: b.place, name: name(b.place), spot: 'Takeover week', from: b.weekOf, until: b.until || '' }); });
+    (TOS.sponsors || []).forEach(sp => { if (old(sp.until)) return; const id = spSlug(sp); out.push({ place: id, name: name(id) || sp.name, spot: { apple: 'Whole Apple sponsor', slice: 'Slice sponsor', seed: 'Seed sponsor' }[sp.tier] || 'Sponsor', from: sp.from || today, until: sp.until || '', sp: spSlug(sp) }); });
+    (TOS.seasons || []).forEach(se => (se.vendors || []).forEach(v => { if (v.place && name(v.place) && !old(v.until)) out.push({ place: v.place, name: name(v.place), spot: 'Gift tab vendor', from: v.from || se.from || today, until: v.until || se.until || '' }); }));
+    return out;
+  }
+  function renderReports() {
+    const box = $('#reports'); if (!box) return;
+    const have = (data.reports || []).slice().sort((a, b) => a.name.localeCompare(b.name)), has = id => have.some(r => r.place === id);
+    const todo = paidSpots().filter(x => !has(x.place));
+    const link = r => location.origin + `/report/?id=${r.place}&k=${r.track}`;
+    const dd = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const spotTxt = r => [r.spot, r.from ? dd(r.from) + (r.until ? ' – ' + dd(r.until) : ' on') : ''].filter(Boolean).join(' · ');
+    box.innerHTML = `<p class="note" style="margin-top:0">Each business with a paid spot gets its own private report: page opens, directions, calls, website and Instagram taps, plans, Polaroids and Small Bite uses during their spot. Make the link, then send it to them.</p>
+      ${todo.length ? `<label style="margin-top:14px">Paid spots without a report yet</label>${todo.map((x, i) => `<div class="pol-row"><span><b>${esc(x.name)}</b> · ${esc(spotTxt(x))}</span>
+        <span class="row"><button class="btn sm" type="button" data-rep-make="${i}">Make report</button></span></div>`).join('')}` : ''}
+      ${have.length ? `<label style="margin-top:18px">Reports</label>${have.map(r => `<div class="pol-row"><span><b>${esc(r.name)}</b> · ${esc(spotTxt(r))}</span>
+        <span class="row"><a class="btn off sm" href="${esc(link(r))}" target="_blank" rel="noopener" style="text-decoration:none">Open</a><button class="btn sm" type="button" data-copy="${esc(link(r))}">Copy link</button><button class="btn off sm" type="button" data-rep-off="${esc(r.place)}">Turn off</button></span></div>`).join('')}` : ''}
+      <label style="margin-top:18px">Make one for any business</label>
+      <div class="grid" style="margin-top:4px">
+        <div class="wide"><label for="rep-place">Business</label><select id="rep-place">${allPlaces().map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>
+        <div><label for="rep-spot">What they paid for</label><input id="rep-spot" type="text" placeholder="Takeover week"></div>
+        <div><label for="rep-from">Starts</label><input id="rep-from" type="date"></div>
+        <div><label for="rep-until">Ends (leave blank to keep going)</label><input id="rep-until" type="date"></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn" type="button" id="rep-go">Make report link</button></div>
+      <p class="err" id="rep-err" hidden></p>`;
+    box._todo = todo;
+  }
+  async function makeReport(body, btn) {
+    btn.disabled = true; const err = $('#rep-err'); if (err) err.hidden = true;
+    try {
+      const res = await api('/api/admin/report', body);
+      data.reports = (data.reports || []).filter(r => r.place !== res.report.place).concat(res.report);
+      renderReports();
+      const b = document.querySelector(`#reports [data-copy$="id=${res.report.place}&k=${res.report.track}"]`);
+      if (b) { const row = b.closest('.pol-row'); row.style.background = '#FFF1C9'; b.textContent = 'Copy link to send'; row.scrollIntoView({ block: 'center' }); }
+    } catch (e) { btn.disabled = false; if (err) { err.textContent = e.message; err.hidden = false; } else alert(e.message); }
+  }
+  document.addEventListener('click', async ev => {
+    const mk = ev.target.closest('[data-rep-make]'), go = ev.target.closest('#rep-go'), off = ev.target.closest('[data-rep-off]');
+    if (mk) { const x = $('#reports')._todo[+mk.dataset.repMake]; return makeReport({ place: x.place, name: x.name, spot: x.spot, from: x.from, until: x.until || undefined, sp: x.sp }, mk); }
+    if (go) {
+      const sel = $('#rep-place'), f = $('#rep-from').value, u = $('#rep-until').value;
+      if (f && u && u < f) { const e = $('#rep-err'); e.textContent = '"Ends" should be after "Starts".'; e.hidden = false; return; }
+      return makeReport({ place: sel.value, name: sel.selectedOptions[0].textContent, spot: $('#rep-spot').value.trim() || 'Paid spot', from: f || undefined, until: u || undefined }, go);
+    }
+    if (off) { if (!confirm('Turn this report link off? The business won\'t be able to open it anymore.')) return; off.disabled = true;
+      try { await api('/api/admin/report-remove', { place: off.dataset.repOff }); data.reports = (data.reports || []).filter(r => r.place !== off.dataset.repOff); renderReports(); } catch (e) { alert(e.message); off.disabled = false; } }
+  });
 
   // shrink a photo to 1200px on the longest side before publishing it
   async function shrink(src, png) {

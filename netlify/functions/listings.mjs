@@ -2,6 +2,7 @@
 //   GET  /api/listings              public: everything published through /admin/ ({ places, artists, events, bites })
 //   GET  /api/photo/<pending|live>/<id>  a listing's photo
 //   GET  /api/bite-stats?id=&k=     public with the bite's private key: how often a Small Bite was used (for the business)
+//   GET  /api/report?id=&k=         public with the report's private key: a paid spot's numbers (for the business)
 //   GET  /api/admin/pending         private: submissions waiting for review, and what's published
 //   POST /api/admin/publish         private: { id, kind: place|artist|event|bite, entry, photo?: dataURL } publishes it
 //   POST /api/admin/reject          private: { id } throws a submission away
@@ -10,6 +11,8 @@
 //   POST /api/admin/polaroid-remove private: { id } takes a branded frame down
 //   POST /api/admin/polaroid-ask    private: { id, kind, name, logo } remembers that a published listing asked for a frame
 //   POST /api/admin/polaroid-skip   private: { id } clears that ask
+//   POST /api/admin/report          private: { place, name, from, until, sp, spot } makes (or updates) a paid spot's report link
+//   POST /api/admin/report-remove   private: { place } turns a report link off
 // Private calls need the password set as ADMIN_PASSWORD in Netlify (Site configuration > Environment variables).
 
 import { getStore } from '@netlify/blobs';
@@ -47,6 +50,27 @@ export async function biteStats(entry, visits, days = 90) {
     opens: { total: sum(live, 'opens'), last7: sum(live.slice(-7), 'opens') }, daily: live.slice(-30) };
 }
 
+// A paid spot's report: what the app counted for one business over its spot, day by day.
+// Every count comes from the same private counter as /stats/ (no one's identity is kept).
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+export const REPORT_ROWS = ['opens', 'calls', 'dir', 'web', 'plans', 'polaroids', 'bites', 'sponsor'];
+export async function reportStats(rep, visits, now = new Date()) {
+  const today = eastonDay(now);
+  const end = rep.until && rep.until < today ? rep.until : today;
+  let start = rep.from && rep.from <= end ? rep.from : eastonDay(new Date(now.getTime() - 29 * 864e5));
+  const keys = [];
+  for (let i = 0; i < 120; i++) { const d = eastonDay(new Date(Date.parse(end + 'T12:00:00Z') - i * 864e5)); if (d < start) break; keys.unshift(d); }
+  const docs = await Promise.all(keys.map(d => visits.get('day/' + d, { type: 'json' }).catch(() => null)));
+  const id = rep.place, sp = rep.sp || id;
+  const daily = keys.map((day, i) => {
+    const t = (docs[i] && docs[i].things) || {}, n = k => t[k] || 0;
+    let bites = 0; for (const [k, v] of Object.entries(t)) if (k.startsWith('bite:' + id + '-')) bites += v;
+    return { day, opens: n('place:' + id), calls: n('call:' + id), dir: n('dir:' + id), web: n('web:' + id), plans: n('stop:' + id), polaroids: n('polaroid:' + id), bites, sponsor: rep.sp ? n('sponsor:' + sp) : 0 };
+  });
+  const totals = {}; REPORT_ROWS.forEach(r => { totals[r] = daily.reduce((a, d) => a + d[r], 0); });
+  return { place: id, name: rep.name, spot: rep.spot || '', from: keys[0] || start, until: rep.until || null, through: end, sponsor: !!rep.sp, totals, daily };
+}
+
 export default async (req, context, store = getStore({ name: 'listings', consistency: 'strong' }), visitsStore = getStore({ name: 'visits', consistency: 'strong' })) => {
   const path = new URL(req.url).pathname;
 
@@ -74,6 +98,14 @@ export default async (req, context, store = getStore({ name: 'listings', consist
     return json(await biteStats(l.entry, visitsStore));
   }
 
+  if (path === '/api/report') {
+    const q = new URL(req.url).searchParams, rid = q.get('id') || '', k = q.get('k') || '';
+    if (!SAFE_ID.test(rid) || !/^[a-f0-9]{20}$/.test(k)) return json({ error: 'not found' }, 404);
+    const rep = await store.get(`report/${rid}`, { type: 'json' });
+    if (!rep || rep.track !== k) return json({ error: 'not found' }, 404);
+    return json(await reportStats(rep, visitsStore));
+  }
+
   // ---- private ----
   if (!path.startsWith('/api/admin/')) return json({ error: 'not found' }, 404);
   const ok = authed(req);
@@ -81,9 +113,9 @@ export default async (req, context, store = getStore({ name: 'listings', consist
   if (!ok) return json({ error: 'Wrong password.' }, 401);
 
   if (path === '/api/admin/pending' && req.method === 'GET') {
-    const [pending, live, polaroids, asks] = await Promise.all([all(store, 'pending/'), all(store, 'live/'), all(store, 'polaroid/'), all(store, 'polaroid-ask/')]);
+    const [pending, live, polaroids, asks, reports] = await Promise.all([all(store, 'pending/'), all(store, 'live/'), all(store, 'polaroid/'), all(store, 'polaroid-ask/'), all(store, 'report/')]);
     pending.sort((a, b) => String(b.received).localeCompare(String(a.received)));
-    return json({ pending, live, polaroids, asks });
+    return json({ pending, live, polaroids, asks, reports });
   }
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
   let body; try { body = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
@@ -145,6 +177,20 @@ export default async (req, context, store = getStore({ name: 'listings', consist
     await store.delete(`polaroid-ask/${body.id}`);
     return json({ ok: true });
   }
+  if (path === '/api/admin/report') {
+    const { place, name, from, until, sp, spot } = body || {};
+    if (!SAFE_ID.test(place || '') || (from && !DAY.test(from)) || (until && !DAY.test(until)) || (sp && !/^[a-z0-9][a-z0-9@._-]{0,80}$/.test(sp))) return json({ error: 'missing business, or a date isn\'t YYYY-MM-DD' }, 400);
+    const was = await store.get(`report/${place}`, { type: 'json' });
+    const rec = { place, name: String(name || place).slice(0, 120), spot: String(spot || '').slice(0, 80), from: from || null, until: until || null, sp: sp || null,
+      track: (was && was.track) || crypto.randomUUID().replace(/-/g, '').slice(0, 20), made: (was && was.made) || new Date().toISOString() };
+    await store.setJSON(`report/${place}`, rec);
+    return json({ ok: true, report: rec, link: `/report/?id=${place}&k=${rec.track}` });
+  }
+  if (path === '/api/admin/report-remove') {
+    if (!SAFE_ID.test(body.place || '')) return json({ error: 'missing business' }, 400);
+    await store.delete(`report/${body.place}`);
+    return json({ ok: true });
+  }
   if (path === '/api/admin/reject') {
     if (!SAFE_ID.test(body.id || '')) return json({ error: 'missing id' }, 400);
     await store.delete(`pending/${body.id}`); await dropPics('pending', body.id);
@@ -161,4 +207,4 @@ export default async (req, context, store = getStore({ name: 'listings', consist
   return json({ error: 'not found' }, 404);
 };
 
-export const config = { path: ['/api/listings', '/api/photo/*', '/api/admin/*', '/api/bite-stats'] };
+export const config = { path: ['/api/listings', '/api/photo/*', '/api/admin/*', '/api/bite-stats', '/api/report'] };

@@ -922,7 +922,7 @@
         ${v.offer ? `<div class="gs-offer"><span class="gso-k">${esc(T('Holiday offer'))}</span><span class="gso-t">${esc(v.offer)}</span>${v.offerFine ? `<span class="gso-fine">${esc(v.offerFine)}</span>` : ''}</div>` : ''}
         ${p || url ? `<div class="btns gs-btns">
           ${p ? `<button class="tube-btn" type="button" data-place="${esc(p.id)}">${esc(T('See the shop'))}</button>` : ''}
-          ${url ? `<a class="tube-btn${p ? ' off' : ''}" href="${esc(url)}" target="_blank" rel="noopener">${esc(T('Shop online'))}</a>` : ''}
+          ${url ? `<a class="tube-btn${p ? ' off' : ''}" href="${esc(url)}" target="_blank" rel="noopener"${p ? ` data-pk="web" data-pl="${esc(p.id)}"` : ''}>${esc(T('Shop online'))}</a>` : ''}
           ${tel ? `<a class="tube-btn off" href="${tel}" data-call="${esc(p.id)}">${esc(T('Call'))}</a>` : ''}
         </div>` : ''}
       </div>
@@ -1129,12 +1129,12 @@
             <button class="bf-link" type="button" data-place="${esc(p.id)}">See the listing →</button></div></div>
       </div>`;
     const strip = posts.length ? `<div class="bf-posts" role="region" aria-label="${esc(T('Latest from') + ' ' + (handle ? '@' + handle : p.name))}" tabindex="0">
-        ${posts.map((x, i) => `<a class="bf-post" href="${esc(x.url || (handle ? 'https://www.instagram.com/' + handle + '/' : p.url || '#'))}" target="_blank" rel="noopener">
+        ${posts.map((x, i) => `<a class="bf-post" href="${esc(x.url || (handle ? 'https://www.instagram.com/' + handle + '/' : p.url || '#'))}" target="_blank" rel="noopener" data-pk="web" data-pl="${esc(p.id)}">
           <img src="${esc(x.img)}" alt="${esc(x.alt || x.caption || p.name + ' post ' + (i + 1))}" loading="lazy">
           ${x.caption ? `<span class="bf-cap">${esc(x.caption)}</span>` : ''}</a>`).join('')}
       </div>
       ${posts.length > 1 ? `<div class="bf-dots" aria-hidden="true">${posts.map((x, i) => `<button type="button" tabindex="-1" data-bfdot="${i}"${i ? '' : ' class="on"'}></button>`).join('')}</div>` : ''}` : '';
-    const follow = handle ? `<a class="bf-follow" href="https://www.instagram.com/${esc(handle)}/" target="_blank" rel="noopener">${esc(T('Follow'))} @${esc(handle)} ${esc(T('on Instagram'))}</a>` : '';
+    const follow = handle ? `<a class="bf-follow" href="https://www.instagram.com/${esc(handle)}/" target="_blank" rel="noopener" data-pk="web" data-pl="${esc(p.id)}">${esc(T('Follow'))} @${esc(handle)} ${esc(T('on Instagram'))}</a>` : '';
     return `<div class="sec">${esc(f.title || 'Featured business')}</div><a class="sec-pill wide" href="/nominate/">${esc(T('Nominate your favorite spot and show them some love'))} →</a>
       <section class="bizfeature-wide enamel${posts.length ? ' has-posts' : ''}">${head}${strip}${follow}</section>`;
   }
@@ -1370,7 +1370,7 @@
       const o = openState(sel);
       card.innerHTML = `<h4 class="glow-pink">${wear(sel.name)}</h4><p>${esc(sel.sub)}${sel.addr ? ' · ' + esc(shortAddr(sel.addr)) : ''}${o ? ' · ' + esc(o.txt) : ''}${exTag(sel)}${TO.featured && TO.featured.place === sel.id ? ` <span class="feat-tag">${esc(T('Featured business'))}</span>` : ''}</p>
         <div class="btns" style="margin-top:0"><button class="tube-btn" type="button" data-place="${esc(sel.id)}">Details</button>
-        <a class="tube-btn off" href="${dirLink(sel.addr)}" target="_blank" rel="noopener">Directions</a>
+        <a class="tube-btn off" href="${dirLink(sel.addr)}" target="_blank" rel="noopener" data-pk="dir" data-pl="${esc(sel.id)}">Directions</a>
         <button class="tube-btn off" type="button" id="closecard">Close</button></div>`;
       card.hidden = false;
     } else if (!S.pick) card.hidden = true;
@@ -1535,14 +1535,14 @@
         ${p.tags ? `<dt>Offers</dt><dd>${esc(p.tags.join(', '))}</dd>` : ''}
         ${p.rate ? `<dt>Rates</dt><dd>${esc(p.rate)}</dd>` : ''}
         ${p.phone ? `<dt>Phone</dt><dd>${telHref(p.phone) ? `<a href="${telHref(p.phone)}" data-call="${esc(p.id)}">${esc(p.phone)}</a>` : esc(p.phone)}</dd>` : ''}
-        ${p.url ? `<dt>Web</dt><dd><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></dd>` : ''}</dl>
+        ${p.url ? `<dt>Web</dt><dd><a href="${esc(p.url)}" target="_blank" rel="noopener" data-pk="web" data-pl="${esc(p.id)}">${esc(p.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></dd>` : ''}</dl>
       ${id === 'market' && marketVendors().length ? `<div class="sec" style="margin-top:20px">${esc(T('Inside the market'))}</div><div class="list">${marketVendors().map(v => placeRow(v)).join('')}</div>` : ''}
       ${evs.length ? `<div class="sec" style="margin-top:20px">Coming up here</div><div class="list">${evs.map(evRow).join('')}</div>` : ''}
       ${stopBlock(p, adding)}
-      <div class="btns">${p.addr ? `<a class="tube-btn" href="${dirLink(p.addr)}" target="_blank" rel="noopener">Directions</a>` : ''}
+      <div class="btns">${p.addr ? `<a class="tube-btn" href="${dirLink(p.addr)}" target="_blank" rel="noopener" data-pk="dir" data-pl="${esc(p.id)}">Directions</a>` : ''}
         ${telHref(p.phone) ? `<a class="tube-btn off" href="${telHref(p.phone)}" data-call="${esc(p.id)}">${esc(T('Call'))}</a>` : ''}
         ${p.lat != null ? `<button class="tube-btn off" type="button" data-showmap="${esc(p.id)}">On the map</button>` : ''}
-        ${p.addr ? `<a class="tube-btn off" href="${dirLink(p.addr, 'apple')}" target="_blank" rel="noopener">Apple Maps</a>` : ''}
+        ${p.addr ? `<a class="tube-btn off" href="${dirLink(p.addr, 'apple')}" target="_blank" rel="noopener" data-pk="dir" data-pl="${esc(p.id)}">Apple Maps</a>` : ''}
         <button class="tube-btn${BRANDED[p.id] ? '' : ' off'}" type="button" data-polaroid-place="${esc(p.id)}">${BRANDED[p.id] ? esc(T('Make a Polaroid in their frame')) : 'Make a Polaroid'}</button></div>`);
   }
   function artistSheet(id) {
@@ -1862,6 +1862,7 @@
     if (spEl) track({ k: 'sponsor', id: spEl.dataset.sp });
     const cl = e.target.closest('[data-call]'); if (cl) track({ k: 'call', id: cl.dataset.call });
     const ca = e.target.closest('[data-cal]'); if (ca) track({ k: 'cal', id: ca.dataset.cal });
+    const pk = e.target.closest('[data-pk]'); if (pk) track({ k: pk.dataset.pk, id: pk.dataset.pl }); // a business's own website/Instagram or directions, for its report
     const out = e.target.closest('a[target="_blank"]:not([data-cal])');
     if (out) { try { track({ k: 'out', id: new URL(out.href).hostname.replace(/^www\./, '') }); } catch (err) {} }
     const t = e.target.closest('button, a, #scrim');

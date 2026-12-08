@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your Report · Little Apple Easton</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#211714">
+<link rel="icon" href="/icon-192.png">
+<link rel="preload" href="/assets/fonts/grandstander-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/base.css">
+<style>
+.page{max-width:820px;margin:0 auto;padding-block:calc(18px + env(safe-area-inset-top, 0px)) 72px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.top a.link{font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.16em;text-decoration:none}
+h1{font-family:var(--head);font-weight:900;font-size:clamp(32px,7vw,52px);line-height:1.02;margin:28px 0 6px;color:#FFE9EE;text-shadow:0 0 3px #fff,0 0 12px #FF4F7B,0 0 26px rgba(255,31,90,.6)}
+.lede{font-size:18px;margin:0 0 18px;color:var(--ink)}
+.card{padding:20px;margin-top:14px;color:#2A1A10}
+.biz{display:flex;align-items:center;gap:14px}
+.biz img{width:64px;height:64px;object-fit:contain;border-radius:6px;background:#fff;flex:none}
+.biz .nm{font-family:var(--head);font-weight:900;font-size:24px;line-height:1.1}
+.biz .since{font-family:var(--hand);font-size:17px;opacity:.8}
+.deal{margin-top:14px;padding:14px 16px;border:2px dashed rgba(148,24,24,.45);border-radius:6px;background:#FFF8EC}
+.deal .of{font-family:var(--head);font-weight:900;font-size:26px;line-height:1.1;color:#2A1A10}
+.deal .wh{font-family:var(--hand);font-size:17px;margin-top:4px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.tiles .tile:first-child{grid-column:span 2}
+@media (max-width:620px){.tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tiles .tile:first-child{grid-column:1/-1}}
+.tile{background:#FFF8EC;border-radius:6px;padding:14px 14px 12px;box-shadow:inset 0 0 0 2px rgba(42,26,16,.12)}
+.tile .n{font-family:var(--head);font-weight:900;font-size:36px;line-height:1;color:#2A1A10;font-variant-numeric:tabular-nums}
+.tile:first-child .n{font-size:56px;color:#941818}
+.tile .l{font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.06em;margin-top:6px;color:#4A3426}
+.tile .s{font-family:var(--hand);font-size:15px;opacity:.75}
+.sec{font-family:var(--head);font-weight:900;font-size:16px;margin:22px 0 2px;color:#2A1A10}
+.sub{font-family:var(--hand);font-size:16px;margin:0 0 10px;opacity:.8}
+.chart{position:relative;height:170px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;align-items:end;border-bottom:1px solid rgba(42,26,16,.35);padding-top:20px}
+.chart .gl{position:absolute;left:0;right:0;border-top:1px dashed rgba(42,26,16,.15);pointer-events:none}
+.chart .gl span{position:absolute;right:0;top:-16px;font-size:12px;font-family:var(--head);font-weight:900;color:#6B5444}
+.bar{position:relative;height:100%;display:flex;align-items:flex-end;cursor:default;outline:none}
+.bar i{display:block;width:100%;background:#941818;border-radius:4px 4px 0 0;min-height:0}
+.bar.zero i{height:2px!important;background:rgba(42,26,16,.18);border-radius:0}
+.bar:hover i,.bar:focus i{background:#6E1010}
+.tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#2A1A10;color:#FFF6EA;font-family:var(--head);font-weight:900;font-size:13px;padding:5px 8px;border-radius:4px;pointer-events:none;display:none;z-index:2}
+.bar:hover .tip,.bar:focus .tip{display:block}
+.bar:first-child .tip{left:0;transform:none}.bar:last-child .tip{left:auto;right:0;transform:none}
+.axis{display:flex;justify-content:space-between;font-family:var(--head);font-weight:900;font-size:12px;color:#6B5444;margin-top:6px}
+details{margin-top:12px}
+summary{cursor:pointer;font-family:var(--head);font-weight:900;font-size:14px;color:#941818}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid rgba(42,26,16,.12)}
+th{font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.06em}
+th,td{white-space:nowrap}
+.bar.ahead i{height:0!important}
+.bar.ahead{cursor:default}
+td:not(:first-child),th:not(:first-child){text-align:right}
+.note{font-size:15px;color:var(--ink);opacity:.85;margin-top:16px}
+.err{padding:20px;margin-top:20px;color:#2A1A10;font-size:18px}
+.spot{display:inline-block;margin-top:6px;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.12em;color:#941818;border:2px solid #941818;border-radius:4px;padding:2px 8px}
+.range{margin-top:14px;font-family:var(--head);font-weight:900;font-size:20px;color:#2A1A10}
+.range small{display:block;font-family:var(--hand);font-weight:400;font-size:16px;opacity:.8}
+.tile .l{min-height:2.3em}
+.tbl{overflow-x:auto}
+.save{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.save button{font:inherit;font-family:var(--head);font-weight:900;font-size:14px;padding:10px 16px;border-radius:6px;border:2px solid #941818;background:#941818;color:#FFF6EA;cursor:pointer}
+@media print{body{background:#fff!important}.top a.link,.save,.note{display:none}h1{color:#2A1A10;text-shadow:none}.lede{color:#2A1A10}.card{box-shadow:none!important;background:#fff!important}details{display:block}details>summary{display:none}details:not([open])>*:not(summary){display:block}}
+</style>
+</head>
+<body class="night">
+<div class="page">
+  <header class="top">
+    <a class="wordmark" href="/"><img class="wordmark-logo" src="/img/logo-small.png" alt="Little Apple Easton" width="480" height="169"></a>
+    <a class="link glow-yellow" href="/">SEE THE APP →</a>
+  </header>
+  <h1>Your Little Apple report</h1>
+  <p class="lede">What the app counted for your business during your spot. This is your private link: bookmark it, and check back anytime. It keeps filling in until your spot ends.</p>
+  <div id="out"><p class="lede">Loading…</p></div>
+  <p class="note">Every number comes from the same counter as the public stats page at littleappleeaston.com/stats. Page opens count each time your page is opened in the app. Taps count each time someone taps that button on your page. Nothing personal is kept about anyone: no names, no cookies, no locations. The numbers are close, not exact.</p>
+</div>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const q = new URLSearchParams(location.search), id = q.get('id') || '', k = q.get('k') || '';
+  const day = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', o || { month: 'short', day: 'numeric' });
+  const ROWS = [
+    ['opens', 'PAGE OPENS', 'times your page was opened', 'OPENS'],
+    ['dir', 'DIRECTIONS TAPS', 'Directions & Apple Maps', 'DIRECTIONS'],
+    ['calls', 'CALLS', 'taps on Call', 'CALLS'],
+    ['web', 'WEBSITE & INSTAGRAM', 'taps out to your links', 'WEB'],
+    ['plans', 'ADDED TO PLANS', 'stops planned at your spot', 'PLANS'],
+    ['polaroids', 'POLAROIDS', 'made in your frame', 'POLAROIDS'],
+    ['bites', 'SMALL BITE USES', 'coupons opened', 'BITES'],
+    ['sponsor', 'SPONSOR TAPS', 'taps on your sponsor name', 'SPONSOR']];
+  const fail = () => { $('#out').innerHTML = '<div class="err enamel">This report link doesn\'t work. It may be missing a piece, or the report was turned off. Ask Little Apple for a new link.</div>'; };
+  if (!id || !k) return fail();
+  Promise.all([fetch('/api/report?id=' + encodeURIComponent(id) + '&k=' + encodeURIComponent(k)).then(r => r.ok ? r.json() : null),
+    fetch('/data/places.json').then(r => r.json()).catch(() => []), fetch('/api/listings').then(r => r.json()).then(j => j.places || []).catch(() => [])]).then(([s, a, b]) => {
+    if (!s || !s.totals) return fail();
+    const p = [...a, ...b].reverse().find(x => x.id === s.place) || {};
+    const rows = !p.id && s.sponsor ? ROWS.filter(r => r[0] === 'sponsor') : ROWS.filter(r => r[0] !== 'sponsor' || s.sponsor);
+    const m = rows[0][0], ml = m === 'opens' ? 'opens' : 'taps', mt = m === 'opens' ? 'Page opens' : 'Sponsor taps';
+    const counted = s.daily || [], max = Math.max(1, ...counted.map(d => d[m]));
+    // the rest of the spot shows as empty days still to come
+    const days = counted.slice(), iso = d => d.toISOString().slice(0, 10);
+    if (s.until) for (let t = new Date(s.through + 'T12:00:00Z'); days.length < 120;) { t = new Date(t.getTime() + 864e5); const d = iso(t); if (d > s.until) break; days.push({ day: d, ahead: true }); }
+    const top = max <= 4 ? max : Math.ceil(max / 5) * 5;
+    const long = { month: 'long', day: 'numeric', year: 'numeric' };
+    const done = s.until && s.through >= s.until;
+    $('#out').innerHTML = `<div class="card enamel">
+      <div class="biz">${p.logo ? `<img src="${esc(p.logo)}" alt="">` : ''}<div><div class="nm">${esc(s.name || p.name || s.place)}</div>${s.spot ? `<span class="spot">${esc(s.spot.toUpperCase())}</span>` : ''}</div></div>
+      <div class="range">${esc(day(s.from, long))} – ${esc(day(s.until || s.through, long))}<small>${done ? 'Your spot has ended. These are your final numbers.' : `Counted through ${esc(day(s.through, { weekday: 'long', month: 'long', day: 'numeric' }))}. Today keeps adding up.`}</small></div>
+      <div class="tiles">${rows.map(r => `<div class="tile"><div class="n">${s.totals[r[0]].toLocaleString()}</div><div class="l">${r[1]}</div><div class="s">${r[2]}</div></div>`).join('')}</div>
+      <div class="sec">${mt} per day</div><p class="sub">${counted.length > 1 ? 'Tap or hover a day for its count.' : 'Your first days will fill in here.'}${days.length > counted.length ? ' Empty days are still to come.' : ''}</p>
+      <div class="chart" role="img" aria-label="${mt} per day, ${esc(days.length)} days">
+        <div class="gl" style="bottom:calc(100% - 20px)"><span>${top}</span></div><div class="gl" style="bottom:calc((100% - 20px) / 2)"><span>${top % 2 ? (top / 2).toFixed(1) : top / 2}</span></div>
+        ${days.map(d => d.ahead ? `<div class="bar ahead" aria-label="${esc(day(d.day))}: still to come"><i></i></div>` : `<div class="bar${d[m] ? '' : ' zero'}" tabindex="0" aria-label="${esc(day(d.day))}: ${d[m]} ${ml}"><i style="height:${(d[m] / top * 100).toFixed(1)}%"></i><span class="tip">${esc(day(d.day, { weekday: 'short', month: 'short', day: 'numeric' }))} · ${d[m]} ${ml}</span></div>`).join('')}
+      </div>
+      <div class="axis"><span>${esc(days[0] ? day(days[0].day) : '')}</span><span>${esc(days.length ? day(days[days.length - 1].day) : '')}</span></div>
+      <details><summary>See every number by day</summary><div class="tbl"><table><thead><tr><th>DAY</th>${rows.map(r => `<th>${r[3]}</th>`).join('')}</tr></thead>
+        <tbody>${counted.slice().reverse().map(d => `<tr><td>${esc(day(d.day, { weekday: 'short', month: 'short', day: 'numeric' }))}</td>${rows.map(r => `<td>${d[r[0]]}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>
+      <div class="save"><button type="button" id="print">Save as PDF or print</button></div>
+    </div>`;
+    $('#print').onclick = () => window.print();
+  }).catch(fail);
+})();
+</script>
+</body>
+</html>
