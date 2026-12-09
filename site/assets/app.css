@@ -1076,3 +1076,12 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .pb-btns .tube-btn.off{background:#FFFDF6;color:#941818;border-color:#941818;box-shadow:0 3px 0 rgba(94,14,14,.35)}
 .pb-btns .tube-btn::before,.pb-btns .tube-btn::after{display:none}
 .slip .example{color:#5A4030;border-color:#8A6A55;background:transparent;text-shadow:none}
+/* Today: the big button to the Easton Public Market tab */
+.mkt-btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;margin:4px 0 6px;padding:16px 20px;border:0;border-radius:14px;background:#2F6B3A;color:#FFF6EA;text-align:left;cursor:pointer;font:inherit;box-shadow:0 0 0 3px #F4E2CE,0 8px 20px rgba(0,0,0,.35)}
+.mkt-btn .mb-k{font-family:var(--head);font-weight:900;font-size:22px;letter-spacing:.02em}
+.mkt-btn .mb-t{font-family:var(--hand, inherit);font-size:17px;opacity:.92}
+.mkt-btn:focus-visible{outline:3px solid #F6D86B;outline-offset:3px}
+/* Easton honors: a NEW! stamp and the line under the heading */
+.honors-sec{display:flex;align-items:center;justify-content:flex-start;gap:14px}
+.new-stamp{display:inline-block;font-family:var(--head);font-weight:900;font-size:14px;letter-spacing:.12em;color:#941818;border:3px solid #941818;border-radius:6px;padding:2px 8px 1px;transform:rotate(-8deg);background:#F6D86B}
+.honors-line{margin:2px 0 12px;font-size:17px;opacity:.9}

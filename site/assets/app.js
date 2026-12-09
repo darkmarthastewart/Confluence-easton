@@ -406,7 +406,8 @@
   function honorsBlock() {
     const now = TO.honors || {};
     const live = h => { const x = now[h.k]; return x && x.name && (!x.from || x.from <= NOW.ymd) && (!x.until || x.until >= NOW.ymd) ? x : null; };
-    return `<div class="sec">${esc(T('Easton honors'))}</div>
+    return `<div class="sec honors-sec">${esc(T('Easton honors'))}<span class="new-stamp">${esc(T('NEW!'))}</span></div>
+      <p class="honors-line">${esc(T("Let's be good apples and plant the right seeds."))}</p>
       <div class="honors">${HONORS.map(h => { const x = live(h);
         return `<div class="honor enamel${x ? ' has' : ''}">
           <div class="honor-k">${esc(T(h.title))}</div>
@@ -1242,6 +1243,10 @@
     st.parentElement.querySelectorAll('[data-bfdot]').forEach((d, k) => d.classList.toggle('on', k === i));
   }, true);
   // open call: an artist's work on the home screen, in the card the Name This App winner had
+  // a big button to the Easton Public Market tab (Town > Market)
+  function marketButton() {
+    return `<button class="mkt-btn" type="button" data-seg="market"><span class="mb-k">${esc(T('Easton Public Market'))}</span><span class="mb-t">${esc(T('Hours and every vendor inside'))} →</span></button>`;
+  }
   function winnerBlock() {
     return `<div class="sec winner-sec">${esc(T('Your art here'))}</div>
       <a class="artist enamel feature winner art-call" href="/join/#artist">
@@ -1286,11 +1291,7 @@
     <div class="tb">${skyBox()}</div>
     <div class="tb">${riversBox()}</div>
     <div class="tb">${seasonBlock()}</div>
-    <div class="tb">${winnerBlock()}</div>
-    <div class="tb">${honorsBlock()}</div>
-    </div>
-    <div class="tcol">
-    <div class="tb"><div class="notice">We're just getting started, so you'll see a few <span class="example">Example</span> listings while the real ones come in. Run a business, make things or put on events? <a href="/join/">Get on the map, free</a>.</div></div>
+    <div class="tb">${marketButton()}</div>
     <div class="tb"><h2 class="title glow-pink">${wear(hello)}</h2><p class="subtitle">${esc(dayLabel(NOW.ymd).replace('Today · ', ''))} · Here's what's on downtown</p>
     ${mine.length ? `<div class="sec">Your plan</div><div class="list">${mine.map(planRow).join('')}</div>` : ''}
     <div class="enamel board" style="margin-top:20px">
@@ -1298,25 +1299,29 @@
       ${upcoming.length ? boardDays.map(d => `<div class="board-day">${esc(dayLabel(d))}</div>${upcoming.filter(o => o.ymd === d).map(evRow).join('')}`).join('') : '<p class="empty">Quiet week on the calendar so far. Wander anyway; downtown has a way of surprising you.</p>'}
     </div>
     <p style="text-align:right;margin:8px 0 0"><a href="#events" class="tag" style="text-decoration:none">See everything →</a></p></div>
-    <div class="tb">${artistBlock()}</div>
+    <div class="tb">${openNow.length ? `<div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div>`
+      : firstTomorrow.length ? `<div class="sec">${esc(T('Open first tomorrow'))} <a href="#directory">Around town</a></div><div class="list">${firstTomorrow.map(x => placeRow(x.p, T('Opens') + ' ' + fmt(x.at))).join('')}</div>`
+      : `<div class="sec">Open right now <a href="#directory">Around town</a></div>`}
+</div>
+    <div class="tb"><a class="opennote" href="/join/#business"><b>${esc(T('Open right now and not on this list?'))}</b>${esc(T('Tell us your hours and your OPEN sign lights up here.'))}<span>${esc(T('Add your hours →'))}</span></a></div>
+    <div class="tb"><div class="notice">We're just getting started, so you'll see a few <span class="example">Example</span> listings while the real ones come in. Run a business, make things or put on events? <a href="/join/">Get on the map, free</a>.</div></div>
+    </div>
+    <div class="tcol"></div>
+    </div>
+    ${TO.featured ? `<div class="tb-wide">${featuredBusinessBlock()}</div>` : ''}
+    <div class="today-cols">
+    <div class="tcol">
     <div class="tb">${businessBlock()}</div>
+    <div class="tb">${winnerBlock()}</div>
+    <div class="tb">${honorsBlock()}</div>
+    </div>
+    <div class="tcol">
+    <div class="tb">${artistBlock()}</div>
     <div class="tb">${bitesBlock()}</div>
     </div>
     </div>
     <div class="tb-wide">
     ${guides.length ? `<div class="tb"><div class="sec">Make a day of it <a href="#guides">See all</a></div><a class="sec-pill wide" href="/takeovers/#dayplan">${esc(T('New day plans every month. $20 secures your business a spot (limited availability).'))}</a><div class="hcards">${guides.map(guideCard).join('')}</div></div>` : ''}
-    </div>
-    ${TO.featured ? `<div class="tb-wide">${featuredBusinessBlock()}</div>` : ''}
-    <div class="today-cols">
-    <div class="tcol">
-    <div class="tb">${openNow.length ? `<div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div>`
-      : firstTomorrow.length ? `<div class="sec">${esc(T('Open first tomorrow'))} <a href="#directory">Around town</a></div><div class="list">${firstTomorrow.map(x => placeRow(x.p, T('Opens') + ' ' + fmt(x.at))).join('')}</div>`
-      : `<div class="sec">Open right now <a href="#directory">Around town</a></div>`}
-</div>
-    </div>
-    <div class="tcol">
-    <div class="tb"><a class="opennote" href="/join/#business"><b>${esc(T('Open right now and not on this list?'))}</b>${esc(T('Tell us your hours and your OPEN sign lights up here.'))}<span>${esc(T('Add your hours →'))}</span></a></div>
-    </div>
     </div>
     <div class="tb-wide">${boardBlock()}</div>
     <div class="tb-wide">${keepsakesBlock()}</div>

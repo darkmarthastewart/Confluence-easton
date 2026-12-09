@@ -141,6 +141,11 @@
   ],
   "featuredBusinesses": [
     {
+      "place": "tolino-vineyards",
+      "from": "2026-12-08",
+      "title": "Business of the week"
+    },
+    {
       "place": "terra-cafe",
       "from": "2026-12-01",
       "title": "Business of the week",
@@ -165,7 +170,8 @@
           "caption": "Happy Sunday from Terra Cafe!",
           "alt": "An iced latte with coffee beans: Happy Sunday!"
         }
-      ]
+      ],
+      "until": "2026-12-07"
     }
   ],
   "businessesPerWeek": 4,
