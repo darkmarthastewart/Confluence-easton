@@ -739,7 +739,7 @@
   const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function homeScreenTip() {
-    if (standalone() || $('#a2hs') || $('#welcome') || $('#scrim')) return;
+    if (standalone() || $('#a2hs') || $('#welcome') || $('#scrim') || $('#listtip')) return;
     try { if (localStorage.getItem('confluence-a2hs')) return; } catch (e) { return; }
     const ios = isIOS();
     if (!ios && !installPrompt) return;
@@ -760,6 +760,27 @@
   // after a minute of looking around, or after opening a few things
   let sheetsOpened = 0;
   setTimeout(homeScreenTip, 60000);
+
+  /* "Get listed" card: once someone's looked around for half a minute, a small card asks business owners, makers and
+     event hosts to get on the app, free. Waits its turn behind the welcome, the tour and any open sheet or coupon.
+     "Get listed" hides it for good; × or "Not now" hides it for 30 days. */
+  const LIST_KEY = 'littleapple-listed';
+  function listedTip(tries = 0) {
+    try { const v = localStorage.getItem(LIST_KEY); if (v === 'yes' || (v && Date.now() - Number(v) < 30 * 864e5)) return; } catch (e) { return; }
+    if ($('#welcome') || $('#scrim') || $('#tour') || $('#touroffer') || $('#a2hs') || $('#biteroot') || $('#listtip')) return tries < 8 && setTimeout(() => listedTip(tries + 1), 15000);
+    const el = document.createElement('aside');
+    el.className = 'a2hs list-tip enamel'; el.id = 'listtip'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T('Get listed on Little Apple'));
+    el.innerHTML = `<button class="a2hs-x" type="button" id="listtip-x" aria-label="${esc(T('Not now'))}">×</button>
+      <img src="/img/logo-bite.png" alt="" width="52" height="52" style="object-fit:contain;border-radius:0">
+      <div><b>${esc(T('Own a business or make things?'))}</b><p>${esc(T('Get on Little Apple, free. Shops, restaurants, bars, artists, events and deals.'))}</p>
+        <div class="tour-offer-btns"><a class="tube-btn" href="/join/" id="listtip-go">${esc(T('Get listed free'))}</a><button class="tour-skip" type="button" id="listtip-no">${esc(T('Not now'))}</button></div>
+        <a class="list-tip-bite" href="/bites/" id="listtip-bite">${esc(T('Or add a deal to Small Bites'))} →</a></div>`;
+    document.querySelector('.app').appendChild(el);
+    const done = v => { try { localStorage.setItem(LIST_KEY, v); } catch (e) {} el.remove(); };
+    el.querySelector('#listtip-x').onclick = el.querySelector('#listtip-no').onclick = () => done(String(Date.now()));
+    el.querySelector('#listtip-go').onclick = el.querySelector('#listtip-bite').onclick = () => { try { localStorage.setItem(LIST_KEY, 'yes'); } catch (e) {} };
+  }
+  setTimeout(listedTip, 30000);
 
   /* ---------- helpers ---------- */
   const T = s => (window.I18N ? I18N.t(s) : s);   // Spanish when it's chosen (site/assets/i18n.js)
