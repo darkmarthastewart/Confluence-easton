@@ -1291,7 +1291,6 @@
     <div class="tb">${skyBox()}</div>
     <div class="tb">${riversBox()}</div>
     <div class="tb">${seasonBlock()}</div>
-    <div class="tb">${marketButton()}</div>
     <div class="tb"><h2 class="title glow-pink">${wear(hello)}</h2><p class="subtitle">${esc(dayLabel(NOW.ymd).replace('Today · ', ''))} · Here's what's on downtown</p>
     ${mine.length ? `<div class="sec">Your plan</div><div class="list">${mine.map(planRow).join('')}</div>` : ''}
     <div class="enamel board" style="margin-top:20px">
@@ -1299,11 +1298,7 @@
       ${upcoming.length ? boardDays.map(d => `<div class="board-day">${esc(dayLabel(d))}</div>${upcoming.filter(o => o.ymd === d).map(evRow).join('')}`).join('') : '<p class="empty">Quiet week on the calendar so far. Wander anyway; downtown has a way of surprising you.</p>'}
     </div>
     <p style="text-align:right;margin:8px 0 0"><a href="#events" class="tag" style="text-decoration:none">See everything →</a></p></div>
-    <div class="tb">${openNow.length ? `<div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div>`
-      : firstTomorrow.length ? `<div class="sec">${esc(T('Open first tomorrow'))} <a href="#directory">Around town</a></div><div class="list">${firstTomorrow.map(x => placeRow(x.p, T('Opens') + ' ' + fmt(x.at))).join('')}</div>`
-      : `<div class="sec">Open right now <a href="#directory">Around town</a></div>`}
-
-    <a class="opennote" href="/join/#business"><b>${esc(T('Open right now and not on this list?'))}</b>${esc(T('Tell us your hours and your OPEN sign lights up here.'))}<span>${esc(T('Add your hours →'))}</span></a></div>
+    <div class="tb">${businessBlock()}</div>
     <div class="tb"><div class="notice">We're just getting started, so you'll see a few <span class="example">Example</span> listings while the real ones come in. Run a business, make things or put on events? <a href="/join/">Get on the map, free</a>.</div></div>
     </div>
     <div class="tcol"></div>
@@ -1311,8 +1306,13 @@
     ${TO.featured ? `<div class="tb-wide">${featuredBusinessBlock()}</div>` : ''}
     <div class="today-cols" data-balance>
     <div class="tcol">
-    <div class="tb">${businessBlock()}</div>
+    <div class="tb">${openNow.length ? `<div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div>`
+      : firstTomorrow.length ? `<div class="sec">${esc(T('Open first tomorrow'))} <a href="#directory">Around town</a></div><div class="list">${firstTomorrow.map(x => placeRow(x.p, T('Opens') + ' ' + fmt(x.at))).join('')}</div>`
+      : `<div class="sec">Open right now <a href="#directory">Around town</a></div>`}
+
+    <a class="opennote" href="/join/#business"><b>${esc(T('Open right now and not on this list?'))}</b>${esc(T('Tell us your hours and your OPEN sign lights up here.'))}<span>${esc(T('Add your hours →'))}</span></a></div>
     <div class="tb">${winnerBlock()}</div>
+    <div class="tb">${marketButton()}</div>
     <div class="tb">${honorsBlock()}</div>
     <div class="tb">${artistBlock()}</div>
     <div class="tb">${bitesBlock()}</div>
