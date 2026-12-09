@@ -832,8 +832,8 @@
 
   // Two-column blocks on wide screens: deal each card into whichever column is shorter so neither side ends early.
   // Runs after Today renders, when images load (heights change) and on resize. Phones keep the written order.
-  function balanceCols() {
-    const box = $('#screen .today-cols[data-balance]'); if (!box) return;
+  function balanceCols() { document.querySelectorAll('#screen .today-cols[data-balance]').forEach(balanceBox); }
+  function balanceBox(box) {
     const cols = box.querySelectorAll(':scope > .tcol'); if (cols.length !== 2) return;
     if (!box.__order) box.__order = [...box.querySelectorAll(':scope > .tcol > .tb')];
     const items = box.__order;
@@ -1302,23 +1302,22 @@
     <div class="tb">${openNow.length ? `<div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div>`
       : firstTomorrow.length ? `<div class="sec">${esc(T('Open first tomorrow'))} <a href="#directory">Around town</a></div><div class="list">${firstTomorrow.map(x => placeRow(x.p, T('Opens') + ' ' + fmt(x.at))).join('')}</div>`
       : `<div class="sec">Open right now <a href="#directory">Around town</a></div>`}
-</div>
-    <div class="tb"><a class="opennote" href="/join/#business"><b>${esc(T('Open right now and not on this list?'))}</b>${esc(T('Tell us your hours and your OPEN sign lights up here.'))}<span>${esc(T('Add your hours →'))}</span></a></div>
+
+    <a class="opennote" href="/join/#business"><b>${esc(T('Open right now and not on this list?'))}</b>${esc(T('Tell us your hours and your OPEN sign lights up here.'))}<span>${esc(T('Add your hours →'))}</span></a></div>
     <div class="tb"><div class="notice">We're just getting started, so you'll see a few <span class="example">Example</span> listings while the real ones come in. Run a business, make things or put on events? <a href="/join/">Get on the map, free</a>.</div></div>
     </div>
     <div class="tcol"></div>
     </div>
     ${TO.featured ? `<div class="tb-wide">${featuredBusinessBlock()}</div>` : ''}
-    <div class="today-cols">
+    <div class="today-cols" data-balance>
     <div class="tcol">
     <div class="tb">${businessBlock()}</div>
     <div class="tb">${winnerBlock()}</div>
     <div class="tb">${honorsBlock()}</div>
-    </div>
-    <div class="tcol">
     <div class="tb">${artistBlock()}</div>
     <div class="tb">${bitesBlock()}</div>
     </div>
+    <div class="tcol"></div>
     </div>
     <div class="tb-wide">
     ${guides.length ? `<div class="tb"><div class="sec">Make a day of it <a href="#guides">See all</a></div><a class="sec-pill wide" href="/takeovers/#dayplan">${esc(T('New day plans every month. $20 secures your business a spot (limited availability).'))}</a><div class="hcards">${guides.map(guideCard).join('')}</div></div>` : ''}
