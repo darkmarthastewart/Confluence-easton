@@ -310,7 +310,7 @@
     'Pin it to the board': 'Clávala en el tablón', 'Tag the spot': 'Etiqueta el lugar', 'Say something (optional)': 'Di algo (opcional)', 'Credit (optional)': 'Crédito (opcional)',
     'It’s OK for the spot I tagged to repost my Polaroid, with credit.': 'Está bien que el lugar que etiqueté vuelva a publicar mi Polaroid, con crédito.', 'Pinned! It goes up on the board once Martha checks it.': '¡Clavada! Se publica en el tablón cuando Martha la revise.',
     'On the bulletin board': 'En el tablón de anuncios', 'Pin a note about this spot': 'Clava una nota sobre este lugar',
-    'NEW!': '¡NUEVO!', "Let's be good apples and plant the right seeds.": 'Seamos buenas manzanas y sembremos las semillas correctas.', 'Hours and every vendor inside': 'Su horario y todos los puestos de adentro',
+    'Easton Public Market logo': 'Logo del Easton Public Market', 'NEW!': '¡NUEVO!', "Let's be good apples and plant the right seeds.": 'Seamos buenas manzanas y sembremos las semillas correctas.', 'Hours and every vendor inside': 'Su horario y todos los puestos de adentro',
     'Easton Public Market': 'Easton Public Market',
     'Easton honors': 'Honores de Easton', 'Feel-good story of the week': 'La buena noticia de la semana', 'Musician of the month': 'Músico del mes', 'Easton employee of the month': 'Empleado de Easton del mes',
     'Nominate on a comment card': 'Nomina en una tarjeta de comentarios', 'Nominate the next one': 'Nomina al siguiente', 'This card is for': 'Esta tarjeta es para', 'A comment': 'Un comentario',

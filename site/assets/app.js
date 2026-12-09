@@ -1245,7 +1245,7 @@
   // open call: an artist's work on the home screen, in the card the Name This App winner had
   // a big button to the Easton Public Market tab (Town > Market)
   function marketButton() {
-    return `<button class="mkt-btn" type="button" data-seg="market"><span class="mb-k">${esc(T('Easton Public Market'))}</span><span class="mb-t">${esc(T('Hours and every vendor inside'))} →</span></button>`;
+    return `<button class="mkt-btn" type="button" data-seg="market"><img class="mb-logo" src="/img/biz/easton-public-market.png" alt=""><span class="mb-txt"><span class="mb-k">${esc(T('Easton Public Market'))}</span><span class="mb-t">${esc(T('Hours and every vendor inside'))} →</span></span></button>`;
   }
   function winnerBlock() {
     return `<div class="sec winner-sec">${esc(T('Your art here'))}</div>
@@ -1365,7 +1365,7 @@
     } else if (S.seg === 'market') {
       // the Easton Public Market: the market itself up top, then everyone inside it
       const m = P.market, list = marketVendors().filter(p => match(p.name, p.sub, p.blurb));
-      body = `${m ? `<div class="mkt-head">${placeRow(m)}${m.hours ? `<p class="mkt-hours">${hoursText(m)}</p>` : ''}</div>` : ''}
+      body = `${m ? `<div class="mkt-head"><img class="mkt-logo" src="/img/biz/easton-public-market.png" alt="${esc(T('Easton Public Market logo'))}">${placeRow(m)}${m.hours ? `<p class="mkt-hours">${hoursText(m)}</p>` : ''}</div>` : ''}
         <div class="sec">${esc(T('Inside the market'))}</div>
         <div class="list cols2">${list.length ? list.map(placeRow).join('') : none}</div>
         <p class="empty area-invite">${esc(T('Have a stand in the market?'))} <a href="/join/#business">${esc(T('Get listed, free'))}&nbsp;→</a></p>`;
