@@ -1095,7 +1095,7 @@
   }
   function bitesBlock() {
     const real = bites.filter(b => !b.example).sort((a, b) => biteRank(a) - biteRank(b));
-    const list = real.concat(real.length < 2 ? bites.filter(b => b.example) : []).slice(0, 4);
+    const list = real.concat(real.length < 2 ? bites.filter(b => b.example) : []).slice(0, 6);
     const head = `<div class="sec">${esc(T('Small Bites'))}</div><p class="bites-sub">${esc(T('Show the app at the counter, get a little something.'))}</p>`;
     if (!list.length) return head + `<a class="bite-ticket empty" href="/bites/"><span class="bt-offer">${esc(T('Coming soon'))}</span><span class="bt-when">${esc(T('Little deals from downtown, just for showing the app.'))}</span>
       <span class="bt-use">${esc(T('Own a business? Offer a Small Bite'))} →</span></a>`;

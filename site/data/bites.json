@@ -9,6 +9,30 @@
       "details": "Show the app at the counter."
     },
     {
+      "id": "example-date",
+      "example": true,
+      "name": "The Centre Square fountain",
+      "offer": "A date with someone cute",
+      "details": "Show the app by the fountain and smile. Results not guaranteed.",
+      "fine": "Cupid is not affiliated with Little Apple. One heart per phone.",
+      "limit": "once"
+    },
+    {
+      "id": "example-bakery",
+      "example": true,
+      "name": "Your bakery here",
+      "offer": "Free cookie with any coffee",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "from": "14:00",
+      "to": "17:00"
+    },
+    {
       "id": "example-shop",
       "example": true,
       "name": "Your shop here",
@@ -22,6 +46,27 @@
       ],
       "from": "14:00",
       "to": "18:00"
+    },
+    {
+      "id": "example-bar",
+      "example": true,
+      "name": "Your bar here",
+      "offer": "$2 off your first drink",
+      "details": "Show the app when you order.",
+      "days": [
+        "thu",
+        "fri",
+        "sat"
+      ],
+      "from": "17:00",
+      "to": "19:00"
+    },
+    {
+      "id": "example-books",
+      "example": true,
+      "name": "Your bookshop here",
+      "offer": "Free bookmark with any book",
+      "limit": "once"
     }
   ]
 }
