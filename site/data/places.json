@@ -1185,19 +1185,6 @@
     "area": "downtown"
   },
   {
-    "id": "snkr-box",
-    "name": "SNKR Box",
-    "type": "shop",
-    "sub": "Apparel & footwear",
-    "addr": "5A N. Bank St., Easton, PA 18042",
-    "lat": 40.691307,
-    "lng": -75.210122,
-    "phone": "610-653-2735",
-    "url": "https://www.snkrboxlv.com",
-    "source": "shopdowntowneaston",
-    "area": "downtown"
-  },
-  {
     "id": "yellow-balloon-consignment",
     "name": "Yellow Balloon Consignment",
     "type": "shop",
