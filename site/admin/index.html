@@ -480,7 +480,7 @@ textarea{min-height:76px}
       const e = {}; box.querySelectorAll('[data-k]').forEach(el => { if (el.dataset.k && el.value.trim()) e[el.dataset.k] = el.value.trim(); });
       if (!e.place) throw new Error('Pick which listing this belongs to. If it isn\'t there, publish the business first.');
       if (!e.offer) throw new Error('The deal needs a big line.');
-      if (e.from && e.to && e.to <= e.from) throw new Error('"Until" should be after "From".');
+      if (e.from && e.to && e.to === e.from) throw new Error('"From" and "Until" are the same time. Leave both empty for all day.');
       const days = [...box.querySelectorAll('[data-bday]:checked')].map(x => x.dataset.bday); if (days.length && days.length < 7) e.days = days;
       if (e.limit === 'day') delete e.limit;
       e.id = (e.place + '-' + slug(e.offer)).slice(0, 100).replace(/-$/, '');

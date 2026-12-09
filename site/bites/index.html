@@ -125,6 +125,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 .limits{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:560px){.limits{grid-template-columns:minmax(0,1fr)}}
 .examples{display:flex;flex-wrap:wrap;gap:6px}
+.drink-note{margin:6px 0 0;font-size:14px;color:var(--muted)}
 .examples button{font:inherit;font-family:var(--hand);font-size:16px;padding:4px 10px;border:1px dashed rgba(30,26,24,.4);background:transparent;color:inherit;cursor:pointer;border-radius:14px}
 .pv-ticket{margin-top:6px}
 .pv-ticket .bt-offer{overflow-wrap:anywhere}
@@ -185,9 +186,10 @@ form legend{color:var(--sc-red,#C42020);text-shadow:none}
           </div>
           <div class="field">
             <label for="f-offer">Your deal, in a few words</label>
-            <input id="f-offer" name="offer" type="text" maxlength="40" required placeholder="Free cookie with any coffee">
-            <div class="examples" aria-label="Ideas"><button type="button">10% off your order</button><button type="button">Free cookie with any coffee</button><button type="button">$2 off any pint</button><button type="button">Free gift wrap</button><button type="button">Buy one, get one half off</button></div>
-            <span class="count" id="c-offer">0/40</span>
+            <input id="f-offer" name="offer" type="text" maxlength="60" required placeholder="Free cookie with any coffee">
+            <div class="examples" aria-label="Ideas"><button type="button">10% off your order</button><button type="button">Free cookie with any coffee</button><button type="button">$2 off any pint</button><button type="button">Free gift wrap</button><button type="button">Buy one, get one half off</button><button type="button">Free appetizer with 2 entrées</button><button type="button">Kids eat free</button><button type="button">Free fries with any drink</button><button type="button">$5 off when you spend $30</button></div>
+            <p class="drink-note">Drink deal? Keep it inside your posted happy hour or daily special.</p>
+            <span class="count" id="c-offer">0/60</span>
           </div>
           <div class="field">
             <label for="f-details">One more line <small>(optional)</small></label>
@@ -212,6 +214,7 @@ form legend{color:var(--sc-red,#C42020);text-shadow:none}
             <div class="field"><label for="f-from">From <small>(optional)</small></label><input id="f-from" name="from" type="time"></div>
             <div class="field"><label for="f-to">Until <small>(optional)</small></label><input id="f-to" name="to" type="time"></div>
           </div>
+          <small class="late-note">Running past midnight is fine, like 9 PM to 1 AM.</small>
           <div class="two">
             <div class="field"><label for="f-start">Starts <small>(optional)</small></label><input id="f-start" name="start" type="date"></div>
             <div class="field"><label for="f-end">Ends <small>(optional)</small></label><input id="f-end" name="end" type="date"></div>
@@ -271,13 +274,13 @@ form legend{color:var(--sc-red,#C42020);text-shadow:none}
     $('#pv-name').textContent = form.name.value.trim() || 'Your business';
     $('#pv-offer').textContent = form.offer.value.trim() || 'Your deal here';
     $('#pv-when').textContent = when;
-    $('#c-offer').textContent = form.offer.value.length + '/40';
+    $('#c-offer').textContent = form.offer.value.length + '/60';
     const n = form.name.value.trim().toLowerCase();
     $('#notlisted').hidden = !n || n.length < 3 || !names.length || names.some(x => x.toLowerCase() === n);
   }
   form.addEventListener('input', preview); form.addEventListener('change', preview);
   document.querySelectorAll('.examples button').forEach(b => b.addEventListener('click', () => { form.offer.value = b.textContent; preview(); form.offer.focus(); }));
-  form.addEventListener('submit', e => { if (form.to.value && form.from.value && form.to.value <= form.from.value) { e.preventDefault(); alert('"Until" should be after "From".'); } else if (form.end.value && form.start.value && form.end.value < form.start.value) { e.preventDefault(); alert('The end date should be after the start date.'); } });
+  form.addEventListener('submit', e => { if (form.to.value && form.from.value && form.to.value === form.from.value) { e.preventDefault(); alert('"From" and "Until" are the same time. Leave both empty for all day.'); } else if (form.end.value && form.start.value && form.end.value < form.start.value) { e.preventDefault(); alert('The end date should be after the start date.'); } });
   // the business names already in the app, so people can pick theirs
   Promise.all([fetch('/data/places.json').then(r => r.json()).catch(() => []), fetch('/api/listings').then(r => r.json()).then(j => j.places || []).catch(() => [])]).then(([a, b]) => {
     names = [...new Set([...a, ...b].filter(p => p && p.name && !p.example && ['food','shop','service','landmark','creative'].includes(p.type)).map(p => p.name))].sort((x, y) => x.localeCompare(y));

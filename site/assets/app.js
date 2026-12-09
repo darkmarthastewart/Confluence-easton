@@ -1053,13 +1053,17 @@
   /* ---------- Small Bites: deals for showing the app at the counter ---------- */
   let bites = [], notes = [];
   const hm = t => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
-  // when a bite can be used today: null if not today, else { now, from, to }
+  // when a bite can be used today: null if not today, else { now, from, to }.
+  // Hours can run past midnight (from 21:00 to 01:00): the early hours belong to the day before.
+  const ymdShift = (ymd, n) => { const x = new Date(ymd + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  const biteDayOK = (b, ymd, dow) => !(b.start && ymd < b.start) && !(b.end && ymd > b.end) && !(b.days && b.days.length && !b.days.includes(DAYS[dow]));
   function biteToday(b) {
-    if (b.start && NOW.ymd < b.start) return null;
-    if (b.end && NOW.ymd > b.end) return null;
-    if (b.days && b.days.length && !b.days.includes(DAYS[NOW.dow])) return null;
     const from = hm(b.from) ?? 0, to = hm(b.to) ?? 1440;
-    if (NOW.min >= to) return null;
+    if (hm(b.from) != null && hm(b.to) != null && to < from) {
+      if (NOW.min < to && biteDayOK(b, ymdShift(NOW.ymd, -1), (NOW.dow + 6) % 7)) return { now: true, from: 0, to };
+      return biteDayOK(b, NOW.ymd, NOW.dow) ? { now: NOW.min >= from, from, to: 1440 } : null;
+    }
+    if (!biteDayOK(b, NOW.ymd, NOW.dow) || NOW.min >= to) return null;
     return { now: NOW.min >= from, from, to };
   }
   function biteDays(b) {
@@ -1091,7 +1095,7 @@
     const t = biteToday(b);
     return `<button class="bite-ticket${t && t.now ? '' : ' later'}" type="button" data-bite="${esc(b.id)}">
       ${withName ? `<span class="bt-name">${esc(biteName(b))}${b.example ? ' <span class="example">Example</span>' : ''}</span>` : ''}
-      <span class="bt-offer">${esc(b.offer)}</span>
+      <span class="bt-offer${b.offer.length > 36 ? ' long' : ''}">${esc(b.offer)}</span>
       <span class="bt-when">${biteWhen(b)}</span>
       <span class="bt-use">${esc(T(t && t.now ? 'Tap at the counter' : 'See the details'))} →</span></button>`;
   }
@@ -1131,7 +1135,7 @@
         ${b.example ? `<div class="bc-example">${esc(T('Example: this is how a Small Bite looks at the counter.'))} <a href="/bites/">${esc(T('Offer one'))} →</a></div>` : ''}
         <div class="bc-kicker">${esc(T('Small Bite'))}</div>
         <div class="bc-name">${esc(name)}</div>
-        <div class="bc-offer">${esc(b.offer)}</div>
+        <div class="bc-offer${b.offer.length > 36 ? ' long' : ''}">${esc(b.offer)}</div>
         ${b.details ? `<p class="bc-details">${esc(b.details)}</p>` : ''}
         ${live ? `<div class="bc-live"><span class="bc-watch" aria-hidden="true"><img src="/img/hero-watch.png" alt=""><svg viewBox="-100 -100 200 200"><g class="bh"><path d="M0 12 L-5 0 L0 -50 L5 0 Z"/></g><g class="bm"><path d="M0 14 L-3.4 0 L0 -78 L3.4 0 Z"/></g><g class="bs"><path d="M0 18 L-1.4 0 L0 -84 L1.4 0 Z"/></g><circle r="7"/></svg></span>
           <div><div class="bc-time" id="bctime"></div><div class="bc-show">${esc(T('Show this screen at the counter'))}</div></div></div>`
