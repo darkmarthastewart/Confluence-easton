@@ -969,6 +969,9 @@ html[data-tab="gifts"] body::before{background:linear-gradient(rgba(14,4,2,.22),
 .gifts{--s:1;--out:0px}
 .gift-deco{position:relative;height:calc(74px * var(--s));z-index:3;pointer-events:none}
 .gift-deco:first-child{height:calc(78px * var(--s))}
+/* the first present sits lower and a bit smaller so it clears the intro line */
+.gift-deco:first-child{height:calc(92px * var(--s))}
+.gift-deco:first-child .gd-gift{width:calc(78px * var(--s));transform:translateY(-22%) rotate(-9deg)}
 .gd{position:absolute;top:50%;height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
 .gd-l{left:calc(-8px - var(--out))}.gd-r{right:calc(-8px - var(--out))}
 .gd-tree{width:calc(62px * var(--s));transform:translateY(-50%) rotate(-8deg)}
