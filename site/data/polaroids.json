@@ -38,6 +38,78 @@
         "w": 574,
         "align": "left"
       }
+    },
+    {
+      "id": "presleys-cocktail-bar",
+      "kind": "place",
+      "name": "Presley’s Cocktail Bar",
+      "src": "/img/polaroid/presleys-cocktail-bar.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1170,
+        "w": 523,
+        "align": "left"
+      }
+    },
+    {
+      "id": "sette-luna",
+      "kind": "place",
+      "name": "Sette Luna",
+      "src": "/img/polaroid/sette-luna.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1170,
+        "w": 446,
+        "align": "left"
+      }
+    },
+    {
+      "id": "state",
+      "kind": "place",
+      "name": "State Theatre",
+      "src": "/img/polaroid/state.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1170,
+        "w": 409,
+        "align": "left"
+      }
+    },
+    {
+      "id": "lafayette-bar",
+      "kind": "place",
+      "name": "Lafayette Bar",
+      "src": "/img/polaroid/lafayette-bar.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1170,
+        "w": 400,
+        "align": "left"
+      }
     }
   ]
 }
