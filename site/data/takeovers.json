@@ -143,7 +143,27 @@
     {
       "place": "tolino-vineyards",
       "from": "2026-12-08",
-      "title": "Business of the week"
+      "title": "Business of the week",
+      "posts": [
+        {
+          "img": "/img/featured/tolino-tasting.jpg",
+          "url": "https://www.tolinovineyards.com",
+          "caption": "Papa's Red, Merlot and Cabernet Franc, ready to taste",
+          "alt": "Three Tolino wines, Papa's Red, Merlot and Cabernet Franc, with three tasting cups"
+        },
+        {
+          "img": "/img/featured/tolino-river.jpg",
+          "url": "https://www.tolinovineyards.com",
+          "caption": "Tolino wines by the river",
+          "alt": "Three bottles of Tolino wine on a wall, with a river and bridge behind"
+        },
+        {
+          "img": "/img/featured/tolino-lineup.jpg",
+          "url": "https://www.tolinovineyards.com",
+          "caption": "The Tolino lineup",
+          "alt": "A row of Tolino wines, white, rosé and red, around a small Tolino barrel"
+        }
+      ]
     },
     {
       "place": "terra-cafe",

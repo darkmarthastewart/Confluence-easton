@@ -1355,15 +1355,24 @@
     "id": "tolino-vineyards",
     "name": "Tolino Vineyards",
     "type": "shop",
-    "sub": "Specialty shop",
+    "sub": "Winery tasting room",
     "addr": "325 Northampton St., Easton, PA 18042",
     "lat": 40.691545,
     "lng": -75.210483,
-    "phone": "484-357-7932",
+    "phone": "610-829-9657",
     "url": "https://www.tolinovineyards.com",
     "source": "shopdowntowneaston",
     "area": "downtown",
-    "inMarket": true
+    "inMarket": true,
+    "hours": {
+      "default": "closed",
+      "wed": "12:00-17:00",
+      "thu": "12:00-19:00",
+      "fri": "12:00-19:00",
+      "sat": "12:00-19:00",
+      "sun": "12:00-17:00"
+    },
+    "logo": "/img/biz/tolino-vineyards.jpg"
   },
   {
     "id": "trading-post",
