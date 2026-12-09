@@ -992,7 +992,9 @@
         <span class="offer">${esc(hl.desc)}</span>
         <span class="foot"><span class="tag glow-teal">FREE</span><span class="tag">${esc(hl.hours)}</span></span>
       </a>` : '';
-    return `<section class="season" aria-label="${esc(z.name)}">${xmas ? WINTER_SIGN : ''}${banner}
+    // while the gift guide is on, the season sign is a button to it
+    const sign = giftsOn() ? `<a class="season-go" href="#gifts" aria-label="${esc(z.name)}: ${esc(T('Gift ideas'))}">${banner}<span class="season-cta">${esc(T('Gift ideas'))} →</span></a>` : banner;
+    return `<section class="season" aria-label="${esc(z.name)}">${xmas ? WINTER_SIGN : ''}${sign}
       ${head}
     </section>`;
   }
