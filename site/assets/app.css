@@ -1098,3 +1098,7 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 /* longer deals (up to 60 letters) get a smaller line so they fit */
 .bite-ticket .bt-offer.long,#screen .tb .bite-ticket .bt-offer.long{font-size:clamp(16px,4.4vw,19px)}
 .bc-offer.long{font-size:31px}
+/* the "get listed" card (shares the home-screen card's look) */
+.list-tip p{margin:4px 0 10px}
+.list-tip .tube-btn{display:inline-flex;align-items:center;text-decoration:none}
+.list-tip-bite{display:inline-block;margin-top:10px;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#C42020;text-decoration:none}
