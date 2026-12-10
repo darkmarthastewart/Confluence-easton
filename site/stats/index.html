@@ -91,7 +91,7 @@ details summary{cursor:pointer;font-family:var(--head);font-weight:900;font-size
   const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const label = ymd => { const [y, m, d] = ymd.split('-').map(Number); return `${MONTHS[m - 1]} ${d}`; };
   const n = x => Number(x || 0).toLocaleString('en-US');
-  const SCREEN_NAMES = { today: 'Today', events: 'Events', map: 'Map', directory: 'Town', guides: 'Day/Night', welcome: 'Welcome', join: 'Get Listed', takeovers: 'Takeovers', thanks: 'Thanks page', stats: 'This page' };
+  const SCREEN_NAMES = { today: 'Today', events: 'Events', map: 'Map', directory: 'Town', guides: 'Day/Night', welcome: 'Welcome', join: 'Get Listed', takeovers: 'Takeovers', thanks: 'Thanks page', stats: 'This page', bites: 'Small Bites form', links: 'IG links page' };
 
   Promise.all([
     fetch('/api/stats', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
