@@ -646,9 +646,20 @@
     if (cap.only === 'line') {
       // the frame already carries the name: just where and when, handwritten on its line
       g.save(); g.translate(cap.x, cap.y); g.textAlign = cap.align; g.fillStyle = '#111';
-      let px = 52; g.font = `${px}px "Covered By Your Grace", cursive`;
-      while (g.measureText(spec.line).width > cap.w && px > 28) { px -= 2; g.font = `${px}px "Covered By Your Grace", cursive`; }
-      g.fillText(spec.line, 0, 0); g.restore(); g.restore();
+      const font = px => { g.font = `${px}px "Covered By Your Grace", cursive`; };
+      let px = 52; font(px);
+      while (g.measureText(spec.line).width > cap.w && px > 44) font(px -= 2);
+      const parts = spec.line.split(' · ');
+      if (g.measureText(spec.line).width > cap.w && parts.length === 2) {
+        // too long for one line beside the logo: where on top, when underneath
+        px = 52; font(px);
+        while (Math.max(...parts.map(t => g.measureText(t).width)) > cap.w && px > 28) font(px -= 2);
+        g.fillText(parts[0], 0, -px * 0.5); g.fillText(parts[1], 0, px * 0.5);
+      } else {
+        while (g.measureText(spec.line).width > cap.w && px > 28) font(px -= 2);
+        g.fillText(spec.line, 0, 0);
+      }
+      g.restore(); g.restore();
       return c;
     }
     const sizeTo = (text, base, min, f) => { let px = base; g.font = f(px); while (g.measureText(text).width > cap.w && px > min) { px -= 2; g.font = f(px); } return px; };

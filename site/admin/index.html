@@ -409,8 +409,9 @@ textarea{min-height:76px}
     if (st.printed) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.93; }
     g.drawImage(st.logo, -w / 2, -h / 2, w, h); g.restore();
     const left = cx - w / 2, right = cx + w / 2;
-    const cap = st.corner === 'right' ? { x: b.cap.x, y: b.cap.y, w: Math.max(200, left - 30 - b.cap.x), align: 'left' }
-      : st.corner === 'left' ? { x: right + 30, y: b.cap.y, w: Math.max(200, x1 - 10 - right - 30), align: 'left' }
+    // the logo already names the business, so the caption is just where and when
+    const cap = st.corner === 'right' ? { x: b.cap.x, y: b.cap.y + 62, w: Math.max(200, left - 30 - b.cap.x), align: 'left', only: 'line' }
+      : st.corner === 'left' ? { x: right + 30, y: b.cap.y + 62, w: Math.max(200, x1 - 10 - right - 30), align: 'left', only: 'line' }
       : { x: b.cap.x, y: b.cap.y, w: 1, align: 'left', none: true };
     return { c, cap, win: b.win };
   }
@@ -429,11 +430,11 @@ textarea{min-height:76px}
       g.drawImage(photo, (photo.width - ww / sc) / 2, (photo.height - wh / sc) / 2, ww / sc, wh / sc, x0 - 8, y0 - 8, ww, wh);
       g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 28; g.shadowOffsetY = 10; g.drawImage(c, 0, 0); g.shadowColor = 'transparent';
       if (!cap.none) {
-        g.save(); g.translate(cap.x, cap.y); g.rotate(-0.02); g.fillStyle = '#2A1A10';
-        let px = 70; const f = p => `${p}px "Covered By Your Grace", cursive`; g.font = f(px); while (g.measureText(studio.name).width > cap.w && px > 46) g.font = f(px -= 2);
-        g.fillText(studio.name, 0, 0); g.fillStyle = '#941818'; g.font = '900 24px Grandstander, sans-serif';
-        g.fillText('DOWNTOWN EASTON · ' + new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase(), 3, 52); g.restore();
-        if (g.measureText(studio.name).width > cap.w) { err.textContent = 'The name gets cut short next to the logo. Make the logo smaller, or pick Bottom middle.'; err.hidden = false; } else err.hidden = true;
+        // same as the app draws it: the date line, handwritten
+        const line = 'Downtown Easton · ' + new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        g.save(); g.translate(cap.x, cap.y); g.fillStyle = '#111';
+        let px = 52; const f = p => `${p}px "Covered By Your Grace", cursive`; g.font = f(px); while (g.measureText(line).width > cap.w && px > 28) g.font = f(px -= 2);
+        g.fillText(line, 0, 0); g.restore(); err.hidden = true;
       }
       cv.getContext('2d').drawImage(out, 0, 0, cv.width, cv.height);
     } catch (e) { err.textContent = e.message; err.hidden = false; }
@@ -459,7 +460,7 @@ textarea{min-height:76px}
       if (t.id === 'st-approve') {
         t.disabled = true; t.textContent = 'Saving…';
         const { c, cap, win } = await compose();
-        const r = await api('/api/admin/polaroid', { id: studio.id, kind: studio.kind, name: studio.name, frame: c.toDataURL('image/png'), win, cap: cap.none ? { x: 155, y: 1195, w: 810, align: 'left', only: 'none' } : cap });
+        const r = await api('/api/admin/polaroid', { id: studio.id, kind: studio.kind, name: studio.name, frame: c.toDataURL('image/png'), win, cap: cap.none ? { x: 155, y: 1195, w: 810, align: 'left', only: 'none' } : { x: cap.x, y: cap.y, w: cap.w, align: cap.align, only: 'line' } });
         data.polaroids = [...(data.polaroids || []).filter(a => a.id !== studio.id), r.polaroid]; data.asks = (data.asks || []).filter(a => a.id !== studio.id);
         studio = null; renderPol();
         const box = $('#pol'); box.insertAdjacentHTML('afterbegin', '<p class="note" style="margin-top:0;color:#2A6A10"><b>Approved.</b> It\'s live in the app now.</p>');
