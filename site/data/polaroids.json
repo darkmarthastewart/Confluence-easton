@@ -110,6 +110,222 @@
         "w": 400,
         "align": "left"
       }
+    },
+    {
+      "id": "raven-color-and-hair-design",
+      "kind": "place",
+      "name": "Raven Color & Hair Design",
+      "src": "/img/polaroid/raven-color-and-hair-design.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1170,
+        "w": 522,
+        "align": "left"
+      }
+    },
+    {
+      "id": "the-loving-piece",
+      "kind": "place",
+      "name": "The Loving Piece",
+      "src": "/img/polaroid/the-loving-piece.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1170,
+        "w": 443,
+        "align": "left"
+      }
+    },
+    {
+      "id": "angels-house-of-design-co",
+      "kind": "place",
+      "name": "Angel’s House of Design Co.",
+      "src": "/img/polaroid/angels-house-of-design-co.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1170,
+        "w": 562,
+        "align": "left"
+      }
+    },
+    {
+      "id": "snkr-box-lv",
+      "kind": "place",
+      "name": "Snkr Box LV",
+      "src": "/img/polaroid/snkr-box-lv.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1170,
+        "w": 395,
+        "align": "left"
+      }
+    },
+    {
+      "id": "5th-layer-studios",
+      "kind": "place",
+      "name": "5th Layer Studios Tattoos & Piercings",
+      "src": "/img/polaroid/5th-layer-studios.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1170,
+        "w": 395,
+        "align": "left"
+      }
+    },
+    {
+      "id": "jimmy-s-hot-dogs-and-ciao-sandwich-shoppe",
+      "kind": "place",
+      "name": "Jimmy's Hot Dogs & Ciao Sandwich Shoppe",
+      "src": "/img/polaroid/jimmy-s-hot-dogs-and-ciao-sandwich-shoppe.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1170,
+        "w": 395,
+        "align": "left"
+      }
+    },
+    {
+      "id": "jiva-fitness",
+      "kind": "place",
+      "name": "Jiva Fitness 2.0",
+      "src": "/img/polaroid/jiva-fitness.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1170,
+        "w": 568,
+        "align": "left"
+      }
+    },
+    {
+      "id": "peninsula-leather",
+      "kind": "place",
+      "name": "Peninsula Leather",
+      "src": "/img/polaroid/peninsula-leather.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1170,
+        "w": 395,
+        "align": "left"
+      }
+    },
+    {
+      "id": "porters-pub-and-resturant",
+      "kind": "place",
+      "name": "Porters’ Pub & Restaurant",
+      "src": "/img/polaroid/porters-pub-and-resturant.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1170,
+        "w": 395,
+        "align": "left"
+      }
+    },
+    {
+      "id": "vera-cafe",
+      "kind": "place",
+      "name": "Vera Cafe",
+      "src": "/img/polaroid/vera-cafe.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1170,
+        "w": 525,
+        "align": "left"
+      }
+    },
+    {
+      "id": "julia-kay-design",
+      "kind": "artist",
+      "name": "Julia Kay Design",
+      "src": "/img/polaroid/julia-kay-design.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1170,
+        "w": 395,
+        "align": "left"
+      }
+    },
+    {
+      "id": "lisa-ferrara",
+      "kind": "artist",
+      "name": "Lisa Ferrara",
+      "src": "/img/polaroid/lisa-ferrara.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1170,
+        "w": 395,
+        "align": "left"
+      }
     }
   ]
 }
