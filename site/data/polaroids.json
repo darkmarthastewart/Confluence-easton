@@ -326,6 +326,24 @@
         "w": 395,
         "align": "left"
       }
+    },
+    {
+      "id": "tolino-vineyards",
+      "kind": "place",
+      "name": "Tolino Vineyards",
+      "src": "/img/polaroid/tolino-vineyards.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1170,
+        "w": 395,
+        "align": "left"
+      }
     }
   ]
 }
