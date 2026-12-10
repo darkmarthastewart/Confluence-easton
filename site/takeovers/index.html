@@ -108,7 +108,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 .slot .when{white-space:nowrap}
 @media (max-width:599px){.slot .right{flex-direction:column;align-items:flex-end;gap:6px}.slot .book{font-size:13px;padding:6px 12px}}
 .form-note{margin:0 0 4px;font-size:17px;color:var(--soft);max-width:62ch}
-/* January half-off pop-up */
+/* half off the rest of December pop-up */
 .jan-scrim{position:fixed;inset:0;z-index:50;background:rgba(14,8,6,.72);display:flex;align-items:center;justify-content:center;padding:max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px));overflow-y:auto;animation:janfade .35s ease both}
 .jan{width:min(480px,100%);padding:24px 18px 12px;outline:none;margin:auto;max-height:none;animation:janrise .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes janfade{from{opacity:0}to{opacity:1}}
@@ -452,7 +452,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 })();
 </script>
 <script>
-// January half-off pop-up: shows once per visitor until Dec 31 (add ?jan50 to the address to see it again).
+// Half off the rest of December pop-up: shows once per visitor until Dec 31 (add ?jan50 to the address to see it again).
 // No payment here: it sends a takeover request (kind january-50) and Aerin replies with a half-price invoice.
 (function(){
   const END = '2026-12-31', KEY = 'jan50-closed';
@@ -464,13 +464,13 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
   const half = n => { const h = n / 2; return '$' + (Number.isInteger(h) ? h : h.toFixed(2)); };
   fetch('/data/takeovers.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({})).then(t => {
     const pr = (t && t.prices) || {}, tiers = pr.sponsorTiers || {};
-    const live = ((t && t.sponsors) || []).filter(x => x && x.name && !x.example && (!x.until || x.until >= '2027-01-01'));
+    const live = ((t && t.sponsors) || []).filter(x => x && x.name && !x.example && (!x.until || x.until >= today));
     const appleTaken = live.some(x => x.tier === 'apple'), slicesLeft = (pr.sponsorSlices || 5) - live.filter(x => x.tier === 'slice').length;
     const opts = [
-      pr.businessWeek != null && ['week', 'Week takeover', 'One January week on Today', pr.businessWeek, 'per week'],
-      tiers.slice != null && slicesLeft > 0 && ['slice', 'Slice sponsor', `Your name under the sign · ${slicesLeft} left`, tiers.slice, 'for January'],
-      pr.dayPlanSpot != null && ['dayplan', 'Day plan spot', 'A stop in a January day plan', pr.dayPlanSpot, 'for January'],
-      tiers.apple != null && !appleTaken && ['apple', 'Whole Apple', '“Presented by” you, alone', tiers.apple, 'for January'],
+      pr.businessWeek != null && ['week', 'Week takeover', 'One week on Today this month', pr.businessWeek, 'per week'],
+      tiers.slice != null && slicesLeft > 0 && ['slice', 'Slice sponsor', `Your name under the sign · ${slicesLeft} left`, tiers.slice, 'through Dec 31'],
+      pr.dayPlanSpot != null && ['dayplan', 'Day plan spot', 'A stop in a day plan', pr.dayPlanSpot, 'through Dec 31'],
+      tiers.apple != null && !appleTaken && ['apple', 'Whole Apple', '“Presented by” you, alone', tiers.apple, 'through Dec 31'],
     ].filter(Boolean);
     if (!opts.length) return;
     setTimeout(() => show(opts), force ? 0 : 1200);
@@ -483,15 +483,15 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     s.innerHTML = `<form class="jan enamel" data-tape="1" role="dialog" aria-modal="true" aria-labelledby="jan-h" tabindex="-1" novalidate>
       <button class="x" type="button" aria-label="Close">×</button>
       <div class="eb">Founding offer · ends Dec 31</div>
-      <div class="big" id="jan-h">Half off <b>January.</b></div>
-      <p class="lede">Book a January spot before Dec 31 and pay <b>half price</b>. Pick one:</p>
+      <div class="big" id="jan-h">Half off <b>the rest of December.</b></div>
+      <p class="lede">Book a spot for the rest of December and pay <b>half price</b>. Pick one:</p>
       <div class="opts">${opts.map(([v, n, d, p, per], i) => `<label class="opt"><input type="radio" name="spot" value="${v}"${i ? '' : ' checked'}><span class="dot" aria-hidden="true"></span><span class="w"><span class="n">${esc(n)}</span><span class="d" style="display:block">${esc(d)}</span></span><span class="p"><s>$${p}</s>${half(p)}<small>${per}</small></span></label>`).join('')}</div>
       <div class="f">
         <input name="name" placeholder="Business name" required maxlength="80" aria-label="Business name">
         <input name="contact_name" placeholder="Your name" required maxlength="80" autocomplete="name" aria-label="Your name">
         <input name="contact_email" type="email" placeholder="Email" required maxlength="120" autocomplete="email" aria-label="Email">
       </div>
-      <button class="go" type="submit">Hold my January spot</button>
+      <button class="go" type="submit">Hold my spot</button>
       <p class="err" hidden></p>
       <p class="fine">Nothing to pay now. I’ll confirm your spot and send a half-price invoice. Every paid spot is labeled in the app.</p>
       <button class="no" type="button">No thanks</button>
@@ -508,14 +508,14 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       const bad = [...f.querySelectorAll('input[required]')].find(i => !i.value.trim() || !i.checkValidity());
       if (bad) { err.textContent = bad.name === 'contact_email' ? 'Add an email I can reply to.' : 'Fill in all three lines, please.'; err.hidden = false; bad.focus(); return; }
       const o = opts.find(x => x[0] === f.spot.value);
-      const body = new URLSearchParams({ 'form-name': 'takeover', kind: 'january-50', when: `January 2027 · ${o[1]} · ${half(o[3])} ${o[4]} (50% off $${o[3]})`, name: f.name.value.trim(), contact_name: f.contact_name.value.trim(), contact_email: f.contact_email.value.trim(), pitch: 'January half-off offer, from the pop-up', agree: 'yes' });
+      const body = new URLSearchParams({ 'form-name': 'takeover', kind: 'january-50', when: `Rest of December 2026 · ${o[1]} · ${half(o[3])} ${o[4]} (50% off $${o[3]})`, name: f.name.value.trim(), contact_name: f.contact_name.value.trim(), contact_email: f.contact_email.value.trim(), pitch: 'Half off the rest of December, from the pop-up', agree: 'yes' });
       const go = f.querySelector('.go'); go.disabled = true; go.textContent = 'Sending…'; err.hidden = true;
       fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body }).then(r => {
         if (!r.ok) throw 0;
         try { localStorage.setItem(KEY, '1'); } catch (e) {}
-        f.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><div class="eb">You’re on the list</div><div class="big">January is <b>yours.</b></div><p class="lede">Thanks, ${esc(body.get('contact_name'))}. Your ${esc(o[1].toLowerCase())} is held at ${half(o[3])}. I’ll email you within a day to confirm and send the invoice.</p><button class="go" type="button">Done</button>`;
+        f.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><div class="eb">You’re on the list</div><div class="big">Your spot is <b>held.</b></div><p class="lede">Thanks, ${esc(body.get('contact_name'))}. Your ${esc(o[1].toLowerCase())} is held at ${half(o[3])}. I’ll email you within a day to confirm and send the invoice.</p><button class="go" type="button">Done</button>`;
         f.querySelectorAll('button').forEach(b => b.addEventListener('click', close));
-      }).catch(() => { go.disabled = false; go.textContent = 'Hold my January spot'; err.textContent = 'That didn’t send. Try again in a moment.'; err.hidden = false; });
+      }).catch(() => { go.disabled = false; go.textContent = 'Hold my spot'; err.textContent = 'That didn’t send. Try again in a moment.'; err.hidden = false; });
     });
   }
 })();
