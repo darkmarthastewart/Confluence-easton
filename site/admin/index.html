@@ -110,12 +110,23 @@ textarea{min-height:76px}
     const where = (d.address || '').toLowerCase();
     const venue = places.find(p => where.includes(p.name.toLowerCase().replace(/^the /, '').replace(/[.’']/g, '').slice(0, 14))) ||
       places.find(p => { const m = (p.addr || '').match(/^(\d+)\s+(\w+)/); return m && where.includes(m[1] + ' ' + m[2].toLowerCase()); });
-    const cost = (d.event_cost || '').trim();
-    return { kind: 'event', entry: { id: slug(d.name) + '-' + (d.event_date || ''), title: (d.name || '').trim(), date: d.event_date || '', start: d.event_start || '', end: d.event_end || '',
+    const cost = (d.event_cost || '').trim(), dates = eventDates(d);
+    return { kind: 'event', entry: { id: slug(d.name) + '-' + (d.event_date || ''), title: (d.name || '').trim(), date: d.event_date || '', dates: dates.length > 1 ? dates.join(', ') : '', start: d.event_start || '', end: d.event_end || '',
       place: venue ? venue.id : '', where: venue ? '' : (d.address || '').trim(), free: /^free$/i.test(cost), price: /^free$/i.test(cost) ? '' : cost,
       cats: [{ Music: 'music', Art: 'art', Family: 'family', 'Food & drink': 'food' }[d.event_category]].filter(Boolean), url: url(d.website), desc: (d.description || '').trim(), repeats: (d.event_repeat || '').trim() } };
   }
 
+  // every date an event happens: the list sent from the form, or each week on the picked days through the last date (at most 60)
+  const DAY_RE = /^\d{4}-\d{2}-\d{2}$/, WD = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  function eventDates(d) {
+    const first = DAY_RE.test(d.event_date || '') ? d.event_date : '';
+    const list = String(d.event_dates || '').split(',').map(x => x.trim()).filter(x => DAY_RE.test(x));
+    if (list.length) return [...new Set([first, ...list].filter(Boolean))].sort();
+    const wd = String(d.event_weekdays || '').split(',').map(x => x.trim()).filter(x => WD.includes(x)), until = DAY_RE.test(d.event_until || '') ? d.event_until : '';
+    if (!first || !wd.length || !until) return first ? [first] : [];
+    const out = []; for (let t = Date.parse(first + 'T12:00:00Z'); out.length < 60; t += 864e5) { const day = new Date(t).toISOString().slice(0, 10); if (day > until) break; if (wd.includes(WD[new Date(t).getUTCDay()])) out.push(day); }
+    return out.length ? out : [first];
+  }
   const field = (k, label, v, opts = {}) => `<div class="${opts.wide ? 'wide' : ''}"><label for="${k}">${label}</label>${opts.area ? `<textarea id="${k}" data-k="${opts.key || ''}">${esc(v)}</textarea>`
     : opts.select ? `<select id="${k}" data-k="${opts.key || ''}">${opts.select.map(([val, l]) => `<option value="${esc(val)}" ${String(val) === String(v ?? '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`
     : `<input id="${k}" data-k="${opts.key || ''}" type="${opts.type || 'text'}" value="${esc(v)}">`}</div>`;
@@ -221,7 +232,7 @@ textarea{min-height:76px}
       f += field(n + 'url', 'Website', e.url, { key: 'url' }) + field(n + 'see', 'Where to see the work', e.see, { key: 'see' }) + field(n + 'phone', 'Public phone', e.phone, { key: 'phone' });
       f += field(n + 'bio', 'About', e.bio, { key: 'bio', area: true, wide: true });
     } else {
-      f += field(n + 'title', 'Event', e.title, { key: 'title', wide: true }) + field(n + 'date', 'Date', e.date, { key: 'date', type: 'date' });
+      f += field(n + 'title', 'Event', e.title, { key: 'title', wide: true }) + field(n + 'date', 'Date', e.date, { key: 'date', type: 'date' }) + field(n + 'dates', 'All dates, if more than one (YYYY-MM-DD, commas)', e.dates || '', { key: 'dates', wide: true });
       f += field(n + 'start', 'Starts', e.start, { key: 'start', type: 'time' }) + field(n + 'end', 'Ends', e.end, { key: 'end', type: 'time' });
       f += field(n + 'place', 'Venue on the map', e.place, { key: 'place', select: [['', '(not listed: use the text below)'], ...places.slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => [p.id, p.name])] });
       f += field(n + 'where', 'Where, if not listed', e.where, { key: 'where' }) + field(n + 'price', 'Cost', e.free ? 'Free' : e.price, { key: 'price' });
@@ -233,7 +244,8 @@ textarea{min-height:76px}
     if (dr.kind === 'place' && e.lat == null) notes.push('The address couldn\'t be placed on the map. Fix the address, or fill in latitude and longitude.');
     if (dr.kind === 'artist' && e.featured_interest) notes.push('Asked to be considered for featured artist.');
     if (d.polaroid === 'yes' && dr.kind !== 'event') notes.push(s.logo ? 'Asked for a branded Polaroid frame. Once you publish, it waits for you under Polaroid frames.' : 'Asked for a branded Polaroid frame but sent no logo. Once you publish, it waits under Polaroid frames, where you can add a logo file.');
-    if (dr.kind === 'event' && e.repeats) notes.push('Repeats: ' + e.repeats + '. Publishing adds the first date; send me the rest.');
+    if (dr.kind === 'event' && e.dates) notes.push('Happens on ' + e.dates.split(',').length + ' dates. Check the All dates box.');
+    if (dr.kind === 'event' && e.repeats) notes.push('They added: “' + e.repeats + '”. If that means more dates, add them to All dates.');
     if (dr.kind === 'event' && e.start && e.start < '10:00') notes.push('Starts before 10 AM. Double-check it isn\'t meant to be PM.');
     const kindLabel = { place: d.listing_type === 'business' ? 'Business' : 'Place', artist: 'Creative', event: 'Event' }[dr.kind];
     return `<section class="card enamel" data-i="${i}">
@@ -514,7 +526,10 @@ textarea{min-height:76px}
         const existing = places.find(p => p.id === e.id); if (existing && existing.source) e.source = existing.source;
       }
       if (dr.kind === 'artist') { e.hire = e.hire === 'yes'; delete e.featured_interest; }
-      if (dr.kind === 'event') { e.cats = e.cats ? [e.cats] : []; if (/^free$/i.test(e.price)) { e.free = true; e.price = ''; } else e.free = false; if (!e.date || !e.start) throw new Error('An event needs a date and a start time.'); delete e.repeats; }
+      if (dr.kind === 'event') { e.cats = e.cats ? [e.cats] : []; if (/^free$/i.test(e.price)) { e.free = true; e.price = ''; } else e.free = false; if (!e.date || !e.start) throw new Error('An event needs a date and a start time.'); delete e.repeats;
+        const ds = String(e.dates || '').split(/[\s,]+/).filter(Boolean), badDay = ds.find(x => !DAY_RE.test(x));
+        if (badDay) throw new Error(`Date “${badDay}” should look like 2026-12-19.`);
+        const all = [...new Set([e.date, ...ds])].sort(); if (all.length > 1) { e.dates = all; e.date = all[0]; } else delete e.dates; }
       if (dr.kind !== 'event') { const base = e.id; let k = 2; const taken = dr.kind === 'artist' ? artists : []; const nk = n => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''); while (taken.some(a => a.id === e.id && nk(a.name) !== nk(e.name))) e.id = base + '-' + k++; }
       Object.keys(e).forEach(k => { if (e[k] === '' || e[k] == null) delete e[k]; });
       const sh = (u, png) => u ? shrink(u, png).catch(() => null) : null;

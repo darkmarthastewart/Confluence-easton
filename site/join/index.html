@@ -65,6 +65,20 @@ legend{font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.2e
 .private{font-size:15px;color:var(--soft);margin:-6px 0 0}
 .count{font-family:var(--block);font-size:16px;color:var(--muted);justify-self:end}
 .hp{position:absolute;left:-9999px}
+.types.often{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:560px){.types.often{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.often-box{display:grid;gap:8px;margin-top:6px;padding:12px;border:2px dashed var(--line)}
+.date-list{display:grid;gap:8px}
+.date-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px}
+.date-row button,.add-date{min-height:44px;background:transparent;border:2px solid var(--line);color:var(--soft);font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.add-date{justify-self:start;padding:0 16px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.days label{position:relative}.days input{position:absolute;opacity:0;inset:0}
+.days span{display:grid;place-items:center;min-height:44px;border:2px solid var(--line);font-family:var(--caps);font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.days input:checked+span{border-color:var(--yellow);color:var(--yellow)}
+.days input:focus-visible+span{outline:2px solid var(--yellow);outline-offset:2px}
+.err-often{color:#FF8A80;font-size:15px;margin:0}
+
 form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 
 .preview-wrap{position:sticky;top:max(20px, env(safe-area-inset-top, 0px))}
@@ -92,6 +106,10 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 .gets li,.preview,form,.kind{margin-top:10px}
 .gets b,.steps b,.faq summary{font-family:var(--head);font-weight:900;text-transform:none}
 :root .types input:checked+span{border-color:var(--wine);color:#F4E2CE;background:var(--wine);text-shadow:none;box-shadow:none}
+:root .days input:checked+span{border-color:var(--wine);color:#F4E2CE;background:var(--wine)}
+.days span{font-family:var(--head);font-weight:900;color:var(--paper-muted);border-color:rgba(30,26,24,.3)}
+.often-box{border-color:rgba(30,26,24,.25)}
+.date-row button,.add-date{font-family:var(--head);color:var(--paper-muted);border-color:rgba(30,26,24,.3)}
 .types span{font-family:var(--head);font-weight:900;color:var(--paper-muted);border-color:rgba(30,26,24,.3)}
 .field label,.field .lbl,legend{font-family:var(--head)}
 .pv-body .pv-name,.kind .name{font-family:var(--head);font-weight:900;font-size:30px}
@@ -195,9 +213,33 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
             </div>
           </div>
           <div class="field" data-for="event">
-            <label for="f-repeat">Does it repeat?</label>
-            <input type="text" id="f-repeat" name="event_repeat" maxlength="100" placeholder="Every Thursday through December">
-            <small>Leave empty for a one-time event.</small>
+            <span class="lbl" id="l-often">How often?</span>
+            <div class="types often" role="radiogroup" aria-labelledby="l-often">
+              <label><input type="radio" name="event_often" value="once" checked><span>One day</span></label>
+              <label><input type="radio" name="event_often" value="dates"><span>A few dates</span></label>
+              <label><input type="radio" name="event_often" value="weekly"><span>Every week</span></label>
+            </div>
+            <div class="often-box" id="more-dates" hidden>
+              <span class="lbl">More dates</span>
+              <small>The first date is the one above. Same times each day.</small>
+              <div id="date-list" class="date-list"></div>
+              <button type="button" class="add-date" id="add-date">+ Add a date</button>
+            </div>
+            <div class="often-box" id="weekly" hidden>
+              <span class="lbl" id="l-days">Which days?</span>
+              <div class="days" role="group" aria-labelledby="l-days">
+                <label><input type="checkbox" value="mon"><span>Mon</span></label><label><input type="checkbox" value="tue"><span>Tue</span></label><label><input type="checkbox" value="wed"><span>Wed</span></label><label><input type="checkbox" value="thu"><span>Thu</span></label><label><input type="checkbox" value="fri"><span>Fri</span></label><label><input type="checkbox" value="sat"><span>Sat</span></label><label><input type="checkbox" value="sun"><span>Sun</span></label>
+              </div>
+              <div class="field"><label for="f-until">Last date</label><input type="date" id="f-until" name="event_until"></div>
+              <small>Starts on the date above and repeats every week through the last date.</small>
+            </div>
+            <input type="hidden" name="event_dates" id="f-dates">
+            <input type="hidden" name="event_weekdays" id="f-weekdays">
+            <p class="err-often" id="err-often" hidden></p>
+          </div>
+          <div class="field" data-for="event">
+            <label for="f-repeat">Anything else about when? <span style="text-transform:none;letter-spacing:0">(optional)</span></label>
+            <input type="text" id="f-repeat" name="event_repeat" maxlength="100" placeholder="Closed Christmas Eve, doors at 6…">
           </div>
           <div class="field" data-for="business creative event">
             <label for="f-address" id="l-address">Street address</label>
@@ -337,8 +379,48 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     $('#l-desc').textContent = L.desc;
     if (L.addr) { $('#l-address').textContent = L.addr; $('#s-address').textContent = L.addrNote; }
     $('#pv-thumb').className = 'plaque ' + L.glow;
+    if (typeof applyOften === 'function' && $('#more-dates')) { $('#f-until').required = t === 'event' && often() === 'weekly'; }
     preview();
   }
+  // event dates: one day, a few dates, or every week. Sent as event_dates (YYYY-MM-DD list) and event_weekdays + event_until.
+  const often = () => (form.event_often && form.event_often.value) || 'once';
+  function addDateRow(val){
+    const list = $('#date-list'); if (list.children.length >= 20) return;
+    const row = document.createElement('div'); row.className = 'date-row';
+    row.innerHTML = '<input type="date" aria-label="Another date"><button type="button" aria-label="Remove this date">×</button>';
+    if (val) row.querySelector('input').value = val;
+    row.querySelector('button').addEventListener('click', () => { row.remove(); preview(); });
+    row.querySelector('input').addEventListener('input', preview);
+    list.appendChild(row); return row;
+  }
+  function applyOften(){
+    const o = often();
+    $('#more-dates').hidden = o !== 'dates'; $('#weekly').hidden = o !== 'weekly';
+    if (o === 'dates' && !$('#date-list').children.length) addDateRow();
+    $('#f-until').required = type() === 'event' && o === 'weekly';
+    preview();
+  }
+  const extraDates = () => [...document.querySelectorAll('#date-list input')].map(i => i.value).filter(Boolean);
+  const weekdays = () => [...document.querySelectorAll('#weekly .days input:checked')].map(i => i.value);
+  document.querySelectorAll('input[name=event_often]').forEach(r => r.addEventListener('change', applyOften));
+  document.querySelectorAll('#weekly input').forEach(i => i.addEventListener('change', preview));
+  $('#add-date').addEventListener('click', () => { const r = addDateRow(); r && r.querySelector('input').focus(); });
+  form.addEventListener('submit', e => {
+    const err = $('#err-often'); err.hidden = true;
+    $('#f-dates').value = ''; $('#f-weekdays').value = '';
+    if (type() !== 'event') return;
+    const first = form.event_date.value, o = often();
+    if (o === 'dates') {
+      const all = [...new Set([first, ...extraDates()].filter(Boolean))].sort();
+      if (all.length < 2) { e.preventDefault(); err.textContent = 'Add at least one more date, or pick One day.'; err.hidden = false; err.scrollIntoView({ block: 'center' }); return; }
+      $('#f-dates').value = all.join(',');
+    } else if (o === 'weekly') {
+      const w = weekdays();
+      if (!w.length) { e.preventDefault(); err.textContent = 'Pick the day (or days) it happens each week.'; err.hidden = false; err.scrollIntoView({ block: 'center' }); return; }
+      if (form.event_until.value && first && form.event_until.value < first) { e.preventDefault(); err.textContent = 'The last date is before the first date.'; err.hidden = false; err.scrollIntoView({ block: 'center' }); return; }
+      $('#f-weekdays').value = w.join(',');
+    }
+  });
   const initials = n => n.replace(/&/g,'').split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   function fmtTime(v){ if(!v) return ''; let [h,m]=v.split(':').map(Number); const ap=h>=12?'PM':'AM'; h=h%12||12; return m?`${h}:${String(m).padStart(2,'0')} ${ap}`:`${h} ${ap}`; }
@@ -357,7 +439,11 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       if (d){ const dt = new Date(d+'T12:00:00'); when = dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}); }
       if (v('event_start')) when += (when?' · ':'') + fmtTime(v('event_start')) + (v('event_end')?'–'+fmtTime(v('event_end')):'');
       sub = v('address') || 'Venue'; sign = v('event_cost') ? v('event_cost').toUpperCase() : '';
-      if (when) meta.push(['When', when]); if (v('event_repeat')) meta.push(['Repeats', v('event_repeat')]); if (v('address')) meta.push(['Where', v('address')]); }
+      const short = x => new Date(x+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+      const o = form.event_often ? form.event_often.value : 'once';
+      if (o === 'dates' && extraDates().length) when = [d, ...extraDates()].filter(Boolean).sort().map(short).join(', ');
+      if (o === 'weekly' && weekdays().length) when = 'Every ' + weekdays().map(w => w[0].toUpperCase() + w.slice(1)).join(', ') + (v('event_until') ? ' through ' + short(v('event_until')) : '');
+      if (when) meta.push(['When', when]); if (v('event_repeat')) meta.push(['Note', v('event_repeat')]); if (v('address')) meta.push(['Where', v('address')]); }
     if (v('website')) meta.push(['Web', v('website')]);
     if (v('public_phone') && (t==='business'||t==='creative')) meta.push(['Phone', v('public_phone')]);
     $('#pv-sub').textContent = sub;

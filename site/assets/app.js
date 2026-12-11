@@ -156,7 +156,8 @@
           const r = ev.repeat;
           hit = r.weekdays.includes(DAYS[dow]) && (!r.months || r.months.includes(month)) &&
             (!r.from || ymd >= r.from) && (!r.until || ymd <= r.until);
-        } else if (ev.date) hit = ev.date === ymd;
+        } else if (Array.isArray(ev.dates) && ev.dates.length) hit = ev.dates.includes(ymd); // an event on a few set dates
+        else if (ev.date) hit = ev.date === ymd;
         else if (typeof ev.inDays === 'number') hit = ev.inDays === i;
         if (!hit) continue;
         const start = ev.repeat ? ev.repeat.start : ev.start, end = ev.repeat ? ev.repeat.end : ev.end;
@@ -1635,6 +1636,13 @@
   }
   const closeSheet = () => { $('#sheetroot').innerHTML = ''; };
   const rivets = '<span class="rivet" style="left:12px;top:12px"></span><span class="rivet" style="right:12px;top:12px"></span><span class="rivet" style="left:12px;bottom:12px"></span><span class="rivet" style="right:12px;bottom:12px"></span>';
+  // the other days an event on a few set dates happens, still to come
+  function moreDates(o) {
+    const up = (Array.isArray(o.dates) ? o.dates : []).filter(d => d >= NOW.ymd);
+    if (up.length < 2) return '';
+    const short = d => { const x = ymdDate(d); return `${DAY_NAMES[x.getUTCDay()].slice(0, 3)} ${MONTHS[x.getUTCMonth()].slice(0, 3)} ${x.getUTCDate()}`; };
+    return `<dt>${esc(T('Dates'))}</dt><dd>${up.map(d => d === o.ymd ? `<b>${esc(short(d))}</b>` : esc(short(d))).join(' · ')}</dd>`;
+  }
   function evSheet(key) {
     const o = occurrences.find(x => x.key === key); if (!o) return;
     track({ k: 'event', id: o.id });
@@ -1644,6 +1652,7 @@
       ${o.photo ? `<img src="${esc(o.photo)}" alt="" style="display:block;width:100%;max-height:52vh;object-fit:contain;border:3px solid var(--rust-dark);margin:0 0 12px">` : ''}
       ${o.example ? '<span class="example">Example event</span>' : ''}
       <dl class="meta"><dt>When</dt><dd>${fmt(o.start)}${o.end ? '–' + fmt(o.end) : ''}</dd>
+      ${moreDates(o)}
       ${p ? `<dt>Where</dt><dd>${esc(p.name)}${p.addr ? ', ' + esc(shortAddr(p.addr)) : ''}</dd>` : o.where ? `<dt>Where</dt><dd>${esc(o.where)}</dd>` : ''}
       <dt>Cost</dt><dd>${o.free ? 'Free' : esc(o.price || 'See details')}</dd>
       ${o.url ? `<dt>More</dt><dd><a href="${esc(o.url)}" target="_blank" rel="noopener">${o.sourceName ? 'See it on ' + esc(o.sourceName) : esc(o.url.replace(/^https?:\/\//, ''))}</a></dd>` : ''}</dl>
