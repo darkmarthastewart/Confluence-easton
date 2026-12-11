@@ -405,9 +405,13 @@
     "lat": 40.690784,
     "lng": -75.208564,
     "phone": "610-253-9949",
-    "url": "http://www.pearlybakers.net",
+    "url": "https://www.pearlybakersalehouse.com",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/pearly-bakers-alehouse.png",
+    "hours": {
+      "default": "11:00-02:00"
+    }
   },
   {
     "id": "quadrant-book-mart-and-coffee-house",
@@ -446,7 +450,14 @@
     "phone": "610-392-2932",
     "url": "https://www.rivalseaston.com",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/rivals-sports-bar.png",
+    "hours": {
+      "default": "18:00-02:00",
+      "fri": "17:00-02:00",
+      "sat": "17:00-02:00",
+      "sun": "12:00-02:00"
+    }
   },
   {
     "id": "river-grille",
@@ -1014,7 +1025,16 @@
     "lng": -75.209271,
     "url": "https://www.gighospitalitygroup.com/zensociallounge",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/zen-social-lounge.png",
+    "hours": {
+      "default": "16:00-00:00",
+      "sun": "12:00-20:00",
+      "mon": "closed",
+      "tue": "closed"
+    },
+    "phone": "484-546-8470",
+    "instagram": "zen.easton"
   },
   {
     "id": "2nd-base-vintage",
