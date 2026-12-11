@@ -3,8 +3,10 @@
   "places": {
     "jimmy-s-hot-dogs-and-ciao-sandwich-shoppe": {
       "name": "Jimmy’s Hot Dogs & Ciao Sandwich Shoppe",
-      "addr": "9 N. Third St., Easton, PA 18042",
-      "url": "https://www.eatatciao.com/"
+      "addr": "12 N. 4th St., Easton, PA 18042",
+      "url": "https://www.eatatciao.com/",
+      "lat": 40.691428,
+      "lng": -75.211214
     },
     "porters-pub-and-resturant": {
       "hidden": true
@@ -25,7 +27,9 @@
         "2026-12-13",
         "2026-12-19",
         "2026-12-20"
-      ]
+      ],
+      "place": "",
+      "where": "59 S. Sitgreaves St., Easton, PA 18042"
     }
   },
   "moved": {
