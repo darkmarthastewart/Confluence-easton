@@ -405,7 +405,7 @@
     { k: 'employee', title: 'Easton employee of the month', ask: 'Who makes your day downtown? The server, the clerk, the bus driver who always waves.', who: 'Their name, and where they work', why: 'What makes them great?', ph: 'remembers my order, makes everyone laugh…' }];
   const honorOf = k => HONORS.find(h => h.k === k);
   function honorsBlock() {
-    const now = TO.honors || {};
+    const now = (TO.data && TO.data.honors) || TO.honors || {};
     const live = h => { const x = now[h.k]; return x && x.name && (!x.from || x.from <= NOW.ymd) && (!x.until || x.until >= NOW.ymd) ? x : null; };
     return `<div class="sec honors-sec">${esc(T('Easton honors'))}<span class="new-stamp">${esc(T('NEW!'))}</span></div>
       <p class="honors-line">${esc(T("Let's be good apples and plant the right seeds."))}</p>

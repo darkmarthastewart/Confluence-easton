@@ -272,5 +272,15 @@
       "2027-05-31": "https://buy.stripe.com/bJefZbb8R25nebh6YgcV20r"
     }
   },
-  "honors": {}
+  "honors": {
+    "story": {
+      "name": "Antwan’s keys come home",
+      "where": "Easton Area Public Library",
+      "blurb": "Antwan stopped by the library to replace a lost library card, and found out they had his keys. A stranger had found them back in April and dropped them off, and the library card on the ring led them home eight months later. “My faith in humanity is restored,” Antwan said. Thank you to the kind stranger. Put your library card on your key ring!",
+      "img": "/img/featured/story-antwan-keys.jpg",
+      "imgAlt": "Antwan smiling at the library, holding up his returned keys",
+      "from": "2026-12-11",
+      "until": "2026-12-18"
+    }
+  }
 }
