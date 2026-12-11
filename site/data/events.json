@@ -115,5 +115,62 @@
       "start": "12:00",
       "end": "17:00"
     }
+  },
+  {
+    "id": "winter-trolley-fri",
+    "title": "Downtown Holiday Trolley",
+    "place": "centre-square",
+    "cats": [
+      "family"
+    ],
+    "url": "https://eastonwintervillage.com",
+    "desc": "The Winter Village holiday trolley loops downtown. Stops include the Crayola Quad in Centre Square; Tapestry at Northampton St. & Larry Holmes Dr.; Spring Garden Courts at N. Third & Spring Garden; the Fourth St. Garage near the Easton Police Department; and the State Theatre on Northampton St. before Fifth.",
+    "repeat": {
+      "weekdays": [
+        "fri"
+      ],
+      "from": "2026-11-27",
+      "until": "2026-12-20",
+      "start": "16:00",
+      "end": "20:00"
+    }
+  },
+  {
+    "id": "winter-trolley-sat",
+    "title": "Downtown Holiday Trolley",
+    "place": "centre-square",
+    "cats": [
+      "family"
+    ],
+    "url": "https://eastonwintervillage.com",
+    "desc": "The Winter Village holiday trolley loops downtown. Stops include the Crayola Quad in Centre Square; Tapestry at Northampton St. & Larry Holmes Dr.; Spring Garden Courts at N. Third & Spring Garden; the Fourth St. Garage near the Easton Police Department; and the State Theatre on Northampton St. before Fifth.",
+    "repeat": {
+      "weekdays": [
+        "sat"
+      ],
+      "from": "2026-11-27",
+      "until": "2026-12-20",
+      "start": "15:00",
+      "end": "20:00"
+    }
+  },
+  {
+    "id": "winter-trolley-sun",
+    "title": "Downtown Holiday Trolley",
+    "place": "centre-square",
+    "cats": [
+      "family"
+    ],
+    "url": "https://eastonwintervillage.com",
+    "desc": "The Winter Village holiday trolley loops downtown. Stops include the Crayola Quad in Centre Square; Tapestry at Northampton St. & Larry Holmes Dr.; Spring Garden Courts at N. Third & Spring Garden; the Fourth St. Garage near the Easton Police Department; and the State Theatre on Northampton St. before Fifth.",
+    "repeat": {
+      "weekdays": [
+        "sun"
+      ],
+      "from": "2026-11-27",
+      "until": "2026-12-20",
+      "start": "13:00",
+      "end": "17:00"
+    }
   }
 ]
