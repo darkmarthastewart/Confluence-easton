@@ -107,9 +107,14 @@ textarea{min-height:76px}
         url: /instagram/i.test(web) && see ? see : web || see, see: ig(web) || ig(see) || '', phone: (d.public_phone || '').trim(), featured_interest: d.featured_interest === 'yes' } };
     }
     // event: match the venue to a listing when it can
+    // Same house number, same street and, when both give one, the same N/S/E/W. "59 S. Sitgreaves" never matches "9 N. Third".
+    const ORD = { first: '1st', second: '2nd', third: '3rd', fourth: '4th', fifth: '5th', sixth: '6th', seventh: '7th', eighth: '8th', ninth: '9th', tenth: '10th' };
+    const addrKey = a => { const m = String(a || '').toLowerCase().replace(/[.,#]/g, ' ').match(/(?:^|\s)(\d+)\s+(?:(n|s|e|w|north|south|east|west)\s+)?([a-z0-9]+)/);
+      return m ? { num: m[1], dir: (m[2] || '')[0] || '', street: ORD[m[3]] || m[3] } : null; };
+    const sameAddr = (a, b) => { const x = addrKey(a), y = addrKey(b); return !!(x && y && x.num === y.num && x.street === y.street && (!x.dir || !y.dir || x.dir === y.dir)); };
     const where = (d.address || '').toLowerCase();
     const venue = places.find(p => where.includes(p.name.toLowerCase().replace(/^the /, '').replace(/[.’']/g, '').slice(0, 14))) ||
-      places.find(p => { const m = (p.addr || '').match(/^(\d+)\s+(\w+)/); return m && where.includes(m[1] + ' ' + m[2].toLowerCase()); });
+      places.find(p => sameAddr(p.addr, d.address));
     const cost = (d.event_cost || '').trim(), dates = eventDates(d);
     return { kind: 'event', entry: { id: slug(d.name) + '-' + (d.event_date || ''), title: (d.name || '').trim(), date: d.event_date || '', dates: dates.length > 1 ? dates.join(', ') : '', start: d.event_start || '', end: d.event_end || '',
       place: venue ? venue.id : '', where: venue ? '' : (d.address || '').trim(), free: /^free$/i.test(cost), price: /^free$/i.test(cost) ? '' : cost,
@@ -245,6 +250,7 @@ textarea{min-height:76px}
     if (dr.kind === 'artist' && e.featured_interest) notes.push('Asked to be considered for featured artist.');
     if (d.polaroid === 'yes' && dr.kind !== 'event') notes.push(s.logo ? 'Asked for a branded Polaroid frame. Once you publish, it waits for you under Polaroid frames.' : 'Asked for a branded Polaroid frame but sent no logo. Once you publish, it waits under Polaroid frames, where you can add a logo file.');
     if (dr.kind === 'event' && e.dates) notes.push('Happens on ' + e.dates.split(',').length + ' dates. Check the All dates box.');
+    if (dr.kind === 'event' && e.place && (d.address || '').trim()) { const pl = places.find(p => p.id === e.place); if (pl) notes.push('They typed the address “' + d.address.trim() + '”. It’s tied to ' + pl.name + (pl.addr ? ' at ' + pl.addr : '') + '. If that’s not the same spot, set Venue on the map to “not listed” and put their address in Where.'); }
     if (dr.kind === 'event' && e.repeats) notes.push('They added: “' + e.repeats + '”. If that means more dates, add them to All dates.');
     if (dr.kind === 'event' && e.start && e.start < '10:00') notes.push('Starts before 10 AM. Double-check it isn\'t meant to be PM.');
     const kindLabel = { place: d.listing_type === 'business' ? 'Business' : 'Place', artist: 'Creative', event: 'Event' }[dr.kind];
