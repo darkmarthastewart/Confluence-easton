@@ -788,6 +788,30 @@
     "inMarket": true
   },
   {
+    "id": "porters-pub",
+    "name": "Porters' Pub",
+    "type": "food",
+    "sub": "Pub & restaurant",
+    "price": "$$",
+    "addr": "700 Northampton St., Easton, PA 18042",
+    "lat": 40.69078,
+    "lng": -75.21815,
+    "phone": "610-250-6561",
+    "url": "https://www.porterspubeaston.com",
+    "logo": "/img/biz/porters-pub.png",
+    "hours": {
+      "default": "12:00-00:00",
+      "sat": "11:00-00:00",
+      "sun": "11:00-00:00"
+    },
+    "listed": "2026-12-04",
+    "area": "downtown",
+    "blurb": "Porters’ Pub is a welcoming Irish-style pub and restaurant in Easton, PA, proudly serving great food, drinks, and good times since 1990. Whether you're joining us for a casual meal, happy hour, live music, or a night out with friends, there's always a seat waiting for you!",
+    "photos": [
+      "/img/biz/porters-pub-front.jpg"
+    ]
+  },
+  {
     "id": "vera-cafe",
     "name": "Vera Cafe",
     "type": "food",
