@@ -585,7 +585,7 @@
   }
   function keepsakePolaroid() {
     const now = occurrences.find(o => o.ymd === NOW.ymd && o.start && toMin(o.start) <= NOW.min + 30 && (!o.end || toMin(o.end) > NOW.min));
-    pickPhoto(now ? eventPolaroidSpec(now.key) : { id: 'downtown', title: T('Downtown Easton'), line: `Easton, PA · ${longDay(NOW.ymd)}` });
+    pickPhoto(now ? eventPolaroidSpec(now.key) : { id: 'downtown', title: T('Downtown Easton'), where: 'Easton, PA' });
   }
   async function postcardSheet(spec) {
     if (!spec) return;
@@ -639,9 +639,36 @@
     { src: '/img/polaroid/frame-11.png', win: [102, 153, 1015, 1075], cap: { x: 1005, y: 1170, w: 540, align: 'right' } },
   ];
   let frameIndex = Math.floor(Math.random() * FRAMES.length);
+  // The day a photo was taken, from the date the phone's camera saves inside it (EXIF DateTimeOriginal).
+  // null when the photo has none (a screenshot, an edited copy) or it makes no sense (in the future, before 2000).
+  async function photoDay(file) {
+    try {
+      const v = new DataView(await file.slice(0, 262144).arrayBuffer());
+      if (v.getUint16(0) !== 0xFFD8) return null;
+      let o = 2;
+      while (o + 4 < v.byteLength) {
+        const mark = v.getUint16(o), len = v.getUint16(o + 2);
+        if (mark === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) { // "Exif"
+          const t = o + 10, le = v.getUint16(t) === 0x4949, u16 = x => v.getUint16(x, le), u32 = x => v.getUint32(x, le);
+          const tags = ifd => { const out = {}, n = u16(t + ifd); for (let i = 0; i < n; i++) { const e = t + ifd + 2 + i * 12; out[u16(e)] = e; } return out; };
+          const text = e => { const cnt = u32(e + 4), at = cnt > 4 ? t + u32(e + 8) : e + 8; let str = ''; for (let i = 0; i < Math.min(cnt, 19); i++) str += String.fromCharCode(v.getUint8(at + i)); return str; };
+          const ifd0 = tags(u32(t + 4)), exif = ifd0[0x8769] ? tags(u32(ifd0[0x8769] + 8)) : {};
+          const e = exif[0x9003] || exif[0x9004] || ifd0[0x0132]; if (!e) return null;
+          const m = text(e).match(/^(\d{4}):(\d{2}):(\d{2})/); if (!m) return null;
+          const ymd = `${m[1]}-${m[2]}-${m[3]}`;
+          return ymd >= '2000-01-01' && ymd <= eastonNow().ymd ? ymd : null;
+        }
+        if ((mark & 0xFF00) !== 0xFF00 || mark === 0xFFDA) return null;
+        o += 2 + len;
+      }
+    } catch (e) {}
+    return null;
+  }
   async function drawPolaroid(spec, file) {
     await Promise.all(['900 40px Grandstander', '40px "Covered By Your Grace"'].map(f => document.fonts && document.fonts.load ? document.fonts.load(f) : null));
-    spec = { ...spec, line: T(spec.line) };
+    // the date is always worked out now: the day the photo was taken, or else today in Easton (never the day the app was opened)
+    const day = (await photoDay(file)) || eastonNow().ymd;
+    spec = { ...spec, line: T([spec.where || '', longDay(day)].filter(Boolean).join(' · ')) };
     // a branded frame comes first; "Another frame" then goes through Aerin's frames
     const fr = spec.brand ? [spec.brand, ...FRAMES][(spec.k || 0) % (FRAMES.length + 1)] : FRAMES[frameIndex % FRAMES.length];
     const url = URL.createObjectURL(file);
@@ -671,7 +698,7 @@
     g.drawImage(frame, 0, 0); g.shadowColor = 'transparent';
     // the caption, written on the frame in marker, clear of the stamp
     const cap = fr.cap;
-    if (cap.only === 'none') { g.restore(); return c; }
+    if (cap.only === 'none') { g.restore(); c.line = spec.line; return c; }
     if (cap.only === 'line') {
       // the frame already carries the name: just where and when, handwritten on its line
       g.save(); g.translate(cap.x, cap.y); g.textAlign = cap.align; g.fillStyle = '#111';
@@ -689,6 +716,7 @@
         g.fillText(spec.line, 0, 0);
       }
       g.restore(); g.restore();
+      c.line = spec.line;
       return c;
     }
     const sizeTo = (text, base, min, f) => { let px = base; g.font = f(px); while (g.measureText(text).width > cap.w && px > min) { px -= 2; g.font = f(px); } return px; };
@@ -708,6 +736,7 @@
     g.fillStyle = '#941818'; sizeTo(spec.line.toUpperCase(), 28, 18, px => `900 ${px}px Grandstander, sans-serif`); g.fillText(fit(spec.line.toUpperCase()), cap.align === 'right' ? 0 : 3, 52 + below);
     g.restore();
     g.restore();
+    c.line = spec.line;
     return c;
   }
   let polaroidPhoto = null;
@@ -731,7 +760,7 @@
       const canvas = await drawPolaroid(spec, file);
       const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
       const url = URL.createObjectURL(blob);
-      postcard = { blob, file: new File([blob], 'easton-polaroid.jpg', { type: 'image/jpeg' }), text: (window.I18N && I18N.lang === 'es') ? `${spec.title}, ${T(spec.line)}. Lo encontré en Little Apple Easton: https://littleappleeaston.com` : `${spec.title}, ${spec.line}. Found it on Little Apple Easton: https://littleappleeaston.com` };
+      postcard = { blob, file: new File([blob], 'easton-polaroid.jpg', { type: 'image/jpeg' }), text: (window.I18N && I18N.lang === 'es') ? `${spec.title}, ${canvas.line}. Lo encontré en Little Apple Easton: https://littleappleeaston.com` : `${spec.title}, ${canvas.line}. Found it on Little Apple Easton: https://littleappleeaston.com` };
       const img = $('#pc-img'); if (!img) return;
       img.src = url; img.hidden = false; $('#pc-loading').remove();
       const save = $('#pc-save'); save.href = url; save.hidden = false;
@@ -755,15 +784,15 @@
   function eventPolaroidSpec(key) {
     const o = occurrences.find(x => x.key === key); if (!o) return null;
     const p = P[o.place];
-    return { id: o.id, place: p ? p.id : '', title: o.title, line: [p ? p.name : o.where, longDay(o.ymd)].filter(Boolean).join(' · ') };
+    return { id: o.id, place: p ? p.id : '', title: o.title, where: p ? p.name : (o.where || '') };
   }
   function placePolaroidSpec(id) {
     const p = P[id]; if (!p) return null;
-    return { id, place: id, title: p.name, line: `Downtown Easton · ${longDay(NOW.ymd)}`, brand: BRANDED[id] };
+    return { id, place: id, title: p.name, where: 'Downtown Easton', brand: BRANDED[id] };
   }
   function artistPolaroidSpec(id) {
     const a = artists.find(x => x.id === id); if (!a) return null;
-    return { id, title: a.name, line: `Downtown Easton · ${longDay(NOW.ymd)}`, brand: BRANDED[id] };
+    return { id, title: a.name, where: 'Downtown Easton', brand: BRANDED[id] };
   }
   function sendPostcard() {
     if (!postcard || !navigator.share) return;
