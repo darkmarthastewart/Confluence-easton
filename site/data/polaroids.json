@@ -362,6 +362,25 @@
         "align": "left",
         "only": "line"
       }
+    },
+    {
+      "id": "houseplanted-company",
+      "kind": "place",
+      "name": "Houseplanted",
+      "src": "/img/polaroid/houseplanted-company.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1232,
+        "w": 506,
+        "align": "left",
+        "only": "line"
+      }
     }
   ]
 }
