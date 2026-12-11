@@ -278,19 +278,6 @@
     "inMarket": true
   },
   {
-    "id": "ciao-sandwich-shoppe",
-    "name": "Ciao Sandwich Shoppe",
-    "type": "food",
-    "sub": "Restaurant",
-    "addr": "9 N. Third St., Easton, PA 18042",
-    "lat": 40.692582,
-    "lng": -75.209368,
-    "phone": "610-510-0295",
-    "url": "https://www.eatatciao.com/",
-    "source": "shopdowntowneaston",
-    "area": "downtown"
-  },
-  {
     "id": "colonial-pizza-and-spaghetti-house",
     "name": "Colonial Pizza & Spaghetti House",
     "type": "food",
@@ -799,26 +786,6 @@
     "source": "shopdowntowneaston",
     "area": "downtown",
     "inMarket": true
-  },
-  {
-    "id": "porters-pub",
-    "name": "Porters' Pub",
-    "type": "food",
-    "sub": "Pub & restaurant",
-    "price": "$$",
-    "addr": "700 Northampton St., Easton, PA 18042",
-    "lat": 40.69078,
-    "lng": -75.21815,
-    "phone": "610-250-6561",
-    "url": "https://www.porterspubeaston.com",
-    "logo": "/img/biz/porters-pub.png",
-    "hours": {
-      "default": "12:00-00:00",
-      "sat": "11:00-00:00",
-      "sun": "11:00-00:00"
-    },
-    "listed": "2026-12-04",
-    "area": "downtown"
   },
   {
     "id": "vera-cafe",
@@ -2501,17 +2468,6 @@
     "addr": "27 N 3rd St., Easton, PA 18042",
     "lat": 40.692166,
     "lng": -75.20889,
-    "source": "shopdowntowneaston",
-    "area": "downtown"
-  },
-  {
-    "id": "jimmys-hot-dogs",
-    "name": "Jimmy’s Hot Dogs",
-    "type": "food",
-    "sub": "Restaurant",
-    "addr": "9 N 3rd St., Easton, PA 18042",
-    "lat": 40.692582,
-    "lng": -75.209368,
     "source": "shopdowntowneaston",
     "area": "downtown"
   },
