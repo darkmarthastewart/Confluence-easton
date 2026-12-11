@@ -994,7 +994,11 @@
     "lng": -75.206768,
     "url": "https://www.presleysbar.com/",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/presleys-cocktail-bar.png",
+    "photos": [
+      "/img/biz/presleys-patio.jpg"
+    ]
   },
   {
     "id": "sakade",
