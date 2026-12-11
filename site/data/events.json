@@ -172,5 +172,18 @@
       "start": "13:00",
       "end": "17:00"
     }
+  },
+  {
+    "id": "west-ward-tree-lighting-trolley-2026-12-12",
+    "title": "West Ward Tree Lighting Trolley",
+    "date": "2026-12-12",
+    "start": "15:00",
+    "end": "18:00",
+    "place": "",
+    "cats": [
+      "family"
+    ],
+    "desc": "A trolley loop for the West Ward Tree Lighting at Paxinosa Elementary, with stops at the Circle (front of Crayola) and the free Washington Street parking lot. Leaves the Circle at 3:00, 3:50, 4:25, 4:55 and 5:25 PM. Leaves Paxinosa at 3:30, 4:05, 4:35, 5:05 and 5:50 PM. Leaves the Washington St. lot at 3:10, 3:40, 4:15, 4:45, 5:15 and 6:00 PM.",
+    "where": "Starts at the Circle, in front of Crayola"
   }
 ]
