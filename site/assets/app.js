@@ -2117,7 +2117,10 @@
     BRANDED = Object.fromEntries([...((pol && pol.frames) || []), ...((pub && pub.polaroids) || [])].filter(f => f && f.id && f.src && f.win && f.cap).map(f => [f.id, f]));
     if (pub) { pl = mergeById(pl, pub.places); ar = mergeArtists(ar, pub.artists); ev = mergeById(ev, pub.events); ar = [...ar.filter(a => a.source !== 'ace'), ...ar.filter(a => a.source === 'ace')]; }
     // corrections to sign-ups (typos, a wrong time), kept in site/data/fixes.json, laid on top of what they sent
-    if (fixes) { const fix = (list, f) => f ? list.map(x => f[x.id] ? { ...x, ...f[x.id] } : x).filter(x => !x.hidden) : list; pl = fix(pl, fixes.places); ev = fix(ev, fixes.events); ar = fix(ar, fixes.artists); }
+    if (fixes) { const fix = (list, f) => f ? list.map(x => f[x.id] ? { ...x, ...f[x.id] } : x).filter(x => !x.hidden) : list; pl = fix(pl, fixes.places); ev = fix(ev, fixes.events); ar = fix(ar, fixes.artists);
+      // a listing that moved to a new id (a removed double): events, bites and notes still tagged with the old one follow it
+      const mv = fixes.moved || {}, follow = x => x && mv[x.place] ? { ...x, place: mv[x.place] } : x;
+      ev = ev.map(follow); if (pub) { pub.bites = (pub.bites || []).map(follow); pub.notes = (pub.notes || []).map(follow); } }
     heroPhoto = settings.heroPhoto && settings.heroPhoto.src ? settings.heroPhoto : null;
     const keep = x => settings.showExamples || !x.example;
     places = pl.filter(keep); P = Object.fromEntries(places.map(p => [p.id, p]));
