@@ -115,19 +115,5 @@
       "start": "12:00",
       "end": "17:00"
     }
-  },
-  {
-    "id": "jump-jive-liz-keough-2026",
-    "title": "Jumpin' Jive Christmas with the Liz Keough Orchestra",
-    "place": "book-and-puppet-co",
-    "date": "2026-12-12",
-    "start": "19:00",
-    "end": "22:00",
-    "cats": [
-      "music"
-    ],
-    "url": "https://www.eventbrite.com/e/jump-jive-christmas-with-the-liz-keough-orchestra-2026-tickets-2005301323239",
-    "desc": "A hot band! Free beer! A gender-queer wiseass! An exciting concert with a swinging horn section!",
-    "photo": "/img/listings/jump-jive-liz-keough.jpg"
   }
 ]

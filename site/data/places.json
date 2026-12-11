@@ -278,19 +278,6 @@
     "inMarket": true
   },
   {
-    "id": "ciao-sandwich-shoppe",
-    "name": "Ciao Sandwich Shoppe",
-    "type": "food",
-    "sub": "Restaurant",
-    "addr": "9 N. Third St., Easton, PA 18042",
-    "lat": 40.692582,
-    "lng": -75.209368,
-    "phone": "610-510-0295",
-    "url": "https://www.eatatciao.com/",
-    "source": "shopdowntowneaston",
-    "area": "downtown"
-  },
-  {
     "id": "colonial-pizza-and-spaghetti-house",
     "name": "Colonial Pizza & Spaghetti House",
     "type": "food",
@@ -818,7 +805,11 @@
       "sun": "11:00-00:00"
     },
     "listed": "2026-12-04",
-    "area": "downtown"
+    "area": "downtown",
+    "blurb": "Porters’ Pub is a welcoming Irish-style pub and restaurant in Easton, PA, proudly serving great food, drinks, and good times since 1990. Whether you're joining us for a casual meal, happy hour, live music, or a night out with friends, there's always a seat waiting for you!",
+    "photos": [
+      "/img/biz/porters-pub-front.jpg"
+    ]
   },
   {
     "id": "vera-cafe",
@@ -2501,17 +2492,6 @@
     "addr": "27 N 3rd St., Easton, PA 18042",
     "lat": 40.692166,
     "lng": -75.20889,
-    "source": "shopdowntowneaston",
-    "area": "downtown"
-  },
-  {
-    "id": "jimmys-hot-dogs",
-    "name": "Jimmy’s Hot Dogs",
-    "type": "food",
-    "sub": "Restaurant",
-    "addr": "9 N 3rd St., Easton, PA 18042",
-    "lat": 40.692582,
-    "lng": -75.209368,
     "source": "shopdowntowneaston",
     "area": "downtown"
   },

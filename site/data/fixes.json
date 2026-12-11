@@ -1,0 +1,23 @@
+{
+  "_about": "Corrections laid on top of listings sent through the sign-up forms (which live in Netlify, not in this repo). Key by listing id; only the fields given change. Use it for typos and obvious mistakes, and tell the business. \"hidden\": true keeps a sign-up out of the app (for a business already listed under another id).",
+  "places": {
+    "jimmy-s-hot-dogs-and-ciao-sandwich-shoppe": {
+      "name": "Jimmy’s Hot Dogs & Ciao Sandwich Shoppe",
+      "addr": "9 N. Third St., Easton, PA 18042",
+      "url": "https://www.eatatciao.com/"
+    },
+    "porters-pub-and-resturant": {
+      "hidden": true
+    }
+  },
+  "events": {
+    "jumpi-jive-christmas-with-the-liz-keough-orchestra-2026-12-12": {
+      "title": "Jumpin’ Jive Christmas with the Liz Keough Orchestra",
+      "start": "19:00",
+      "end": "22:00",
+      "cats": [
+        "music"
+      ]
+    }
+  }
+}

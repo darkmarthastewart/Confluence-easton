@@ -269,10 +269,10 @@
       }
     },
     {
-      "id": "porters-pub-and-resturant",
+      "id": "porters-pub",
       "kind": "place",
-      "name": "Porters’ Pub & Restaurant",
-      "src": "/img/polaroid/porters-pub-and-resturant.png",
+      "name": "Porters' Pub",
+      "src": "/img/polaroid/porters-pub.png",
       "win": [
         142,
         161,
