@@ -189,7 +189,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       <div class="name" style="color:var(--sc-red)">Vendor spot</div>
       <p id="season-text">During the holidays, the app gets its own Gifts tab, and every vendor gets a spot on it. We push Christmas in these parts.</p>
       <ul><li>Your own gift tag on the Gifts tab, with a photo</li><li>Up to five gift ideas, with prices</li><li>Your holiday offer, all season</li></ul>
-      <p class="free-deal"><b>Free for the first 4:</b> send 3 gift ideas with photos (under $25, $50 and $100) and your spot is free for the rest of December. <a href="#gifts" data-gifts>Send yours</a></p>
+      <p class="free-deal"><b>Vendor spots are free.</b> Send 3 gift ideas with photos (under $25, $50 and $100) and you're on the Gifts tab. <a href="#gifts" data-gifts>Send yours</a></p>
       <div class="price" id="price-vendor">Ask about pricing</div>
     </div>
     <div class="kind enamel" id="dayplan">
@@ -254,7 +254,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     </fieldset>
     <fieldset id="gift-ideas" hidden>
       <legend>Your 3 gift ideas</legend>
-      <p class="free-deal"><b>The first 4 vendors to send 3 gift ideas with photos get their spot free for the rest of December.</b> One gift under $25, one under $50 and one under $100.</p>
+      <p class="free-deal"><b>Vendor spots are free.</b> Send one gift under $25, one under $50 and one under $100, each with a photo.</p>
       <div class="gift-row"><div class="gift-tier">Under $25</div>
         <div class="field"><label for="g1">Gift</label><input id="g1" name="gift_1" type="text" maxlength="80" data-gift></div>
         <div class="field"><label for="g1p">Price</label><input id="g1p" name="gift_1_price" type="text" maxlength="12" inputmode="decimal" placeholder="$" data-gift></div>
@@ -330,7 +330,8 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     const P = Object.fromEntries(places.map(p=>[p.id,p])), A = Object.fromEntries(artists.map(a=>[a.id,a]));
     const pr = t.prices || {};
     if (pr.businessWeek != null) $('#price-week').innerHTML = `$${pr.businessWeek}<small> · per week</small>`;
-    if (pr.vendorSpot != null) {
+    if (pr.vendorSpot === 0) $('#price-vendor').innerHTML = `Free<small> · this season</small>`;
+    else if (pr.vendorSpot != null) {
       const early = pr.vendorEarly && today <= pr.vendorEarly.by ? pr.vendorEarly : null;
       $('#price-vendor').innerHTML = early ? `$${early.price}<small> · per season, if booked by ${label(early.by)} · then $${pr.vendorSpot}</small>` : `${pr.vendorWas ? `<s class="was">$${pr.vendorWas}</s> ` : ''}$${pr.vendorSpot}<small> · per season</small>`;
     }
@@ -463,14 +464,10 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const half = n => { const h = n / 2; return '$' + (Number.isInteger(h) ? h : h.toFixed(2)); };
   fetch('/data/takeovers.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({})).then(t => {
-    const pr = (t && t.prices) || {}, tiers = pr.sponsorTiers || {};
-    const live = ((t && t.sponsors) || []).filter(x => x && x.name && !x.example && (!x.until || x.until >= today));
-    const appleTaken = live.some(x => x.tier === 'apple'), slicesLeft = (pr.sponsorSlices || 5) - live.filter(x => x.tier === 'slice').length;
+    // half off is for week takeovers only: sponsors pay full price, vendor spots are free
+    const pr = (t && t.prices) || {};
     const opts = [
       pr.businessWeek != null && ['week', 'Week takeover', 'One week on Today this month', pr.businessWeek, 'per week'],
-      tiers.slice != null && slicesLeft > 0 && ['slice', 'Slice sponsor', `Your name under the sign · ${slicesLeft} left`, tiers.slice, 'through Dec 31'],
-      pr.dayPlanSpot != null && ['dayplan', 'Day plan spot', 'A stop in a day plan', pr.dayPlanSpot, 'through Dec 31'],
-      tiers.apple != null && !appleTaken && ['apple', 'Whole Apple', '“Presented by” you, alone', tiers.apple, 'through Dec 31'],
     ].filter(Boolean);
     if (!opts.length) return;
     setTimeout(() => show(opts), force ? 0 : 1200);
@@ -484,7 +481,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       <button class="x" type="button" aria-label="Close">×</button>
       <div class="eb">Founding offer · ends Dec 31</div>
       <div class="big" id="jan-h">Half off <b>the rest of December.</b></div>
-      <p class="lede">Book a spot for the rest of December and pay <b>half price</b>. Pick one:</p>
+      <p class="lede">Book a week takeover for the rest of December and pay <b>half price</b>.</p>
       <div class="opts">${opts.map(([v, n, d, p, per], i) => `<label class="opt"><input type="radio" name="spot" value="${v}"${i ? '' : ' checked'}><span class="dot" aria-hidden="true"></span><span class="w"><span class="n">${esc(n)}</span><span class="d" style="display:block">${esc(d)}</span></span><span class="p"><s>$${p}</s>${half(p)}<small>${per}</small></span></label>`).join('')}</div>
       <div class="f">
         <input name="name" placeholder="Business name" required maxlength="80" aria-label="Business name">
