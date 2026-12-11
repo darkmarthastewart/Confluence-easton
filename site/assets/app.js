@@ -420,12 +420,40 @@
   /* ---------- the bulletin board: notes from patrons, and Polaroids people pin and tag to a spot (so the spot can repost
      them, when the person said that's OK). Everything is checked on /admin/ before it goes up. ---------- */
   const NOTE_TINTS = ['#FFF6C9', '#FDE2E4', '#E2F0FB', '#E6F4DD', '#FFFDF6'];
+  // likes: everyone sees the same count (from /api/likes); this phone remembers which pins it liked
+  const LIKES = { counts: {}, mine: new Set() };
+  try { LIKES.mine = new Set(JSON.parse(localStorage.getItem('littleapple-likes') || '[]')); } catch (e) {}
+  const likeBtn = n => {
+    if (!n.id || n.example) return '';
+    const on = LIKES.mine.has(n.id), c = LIKES.counts[n.id] || 0;
+    return `<button class="slip-like${on ? ' on' : ''}" type="button" data-like="${esc(n.id)}" aria-pressed="${on}" aria-label="${esc(T(on ? 'Unlike' : 'Like'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.8 1.3 5.3 3.2 1.5-1.9 3.1-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="n">${c || ''}</span></button>`;
+  };
+  function paintLikes() {
+    document.querySelectorAll('[data-like]').forEach(b => {
+      const id = b.dataset.like, on = LIKES.mine.has(id), c = LIKES.counts[id] || 0;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', T(on ? 'Unlike' : 'Like'));
+      b.querySelector('.n').textContent = c || '';
+    });
+  }
+  function loadLikes() {
+    if (!notes.some(n => n.id && !n.example)) return;
+    fetch('/api/likes', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.counts) { LIKES.counts = d.counts; paintLikes(); } }).catch(() => {});
+  }
+  function toggleLike(id) {
+    const on = !LIKES.mine.has(id);
+    if (on) LIKES.mine.add(id); else LIKES.mine.delete(id);
+    LIKES.counts[id] = Math.max(0, (LIKES.counts[id] || 0) + (on ? 1 : -1));
+    try { localStorage.setItem('littleapple-likes', JSON.stringify([...LIKES.mine])); } catch (e) {}
+    paintLikes();
+    fetch('/api/likes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, on }) })
+      .then(r => r.ok ? r.json() : null).then(d => { if (d && typeof d.count === 'number') { LIKES.counts[id] = d.count; paintLikes(); } }).catch(() => {});
+  }
   function noteSlip(n, i) {
     const p = n.place && P[n.place], tilt = [-2.2, 1.6, -1, 2.4, -1.8, 1.1][i % 6];
     return `<figure class="slip${n.photo ? ' pol' : ''}" style="--tilt:${tilt}deg;--tint:${NOTE_TINTS[i % NOTE_TINTS.length]}"><i class="pin" aria-hidden="true"></i>
       ${n.photo ? `<img src="${esc(n.photo)}" alt="${esc(T('A Polaroid someone pinned') + (p ? ' · ' + p.name : ''))}" loading="lazy">` : ''}
       ${n.text ? `<blockquote>${esc(n.text)}</blockquote>` : ''}
-      <figcaption>${n.name ? `<span class="slip-by">— ${esc(n.name)}</span>` : ''}${p ? `<button class="slip-at" type="button" data-place="${esc(p.id)}">@ ${esc(p.name)}</button>` : ''}${n.example ? '<span class="example">Example</span>' : ''}</figcaption></figure>`;
+      <figcaption>${n.name ? `<span class="slip-by">— ${esc(n.name)}</span>` : ''}${p ? `<button class="slip-at" type="button" data-place="${esc(p.id)}">@ ${esc(p.name)}</button>` : ''}${n.example ? '<span class="example">Example</span>' : ''}${likeBtn(n)}</figcaption></figure>`;
   }
   function boardBlock() {
     const few = notes.slice(0, 6);
@@ -2008,6 +2036,7 @@
 
   /* ---------- interactions ---------- */
   document.addEventListener('click', e => {
+    const lk = e.target.closest('[data-like]'); if (lk) { toggleLike(lk.dataset.like); return; }
     const spEl = e.target.closest('[data-sp]');
     if (spEl) track({ k: 'sponsor', id: spEl.dataset.sp });
     const cl = e.target.closest('[data-call]'); if (cl) track({ k: 'call', id: cl.dataset.call });
@@ -2137,6 +2166,7 @@
     // the bulletin board: notes and Polaroids pinned from /admin/, newest first; the examples only while it's new
     const pinned = ((pub && pub.notes) || []).filter(n => n && n.id && (n.text || n.photo)).sort((a, b) => String(b.listed || '').localeCompare(String(a.listed || '')));
     notes = (pinned.length >= 3 ? pinned : [...pinned, ...((boardData && boardData.notes) || []).filter(keep)]).map(n => ({ ...n, place: P[n.place] ? n.place : '' }));
+    loadLikes();
     events = ev.filter(keep).filter(e => !e.place || P[e.place]);
     if (feed && Array.isArray(feed.events)) {
       const have = new Set(events.map(e => (e.title + '|' + (e.date || '')).toLowerCase()));

@@ -1067,6 +1067,11 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .slip figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:8px}
 .slip-by{font-family:var(--hand);font-size:17px;color:#4A3426}
 .slip-at{padding:2px 8px;border:0;border-radius:3px;background:#2A1A10;color:#FFF6EA;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.06em;cursor:pointer;text-align:left}
+.slip-like{margin-left:auto;display:inline-flex;align-items:center;gap:4px;min-width:44px;min-height:36px;padding:4px 6px;border:0;background:transparent;color:#7A5A45;cursor:pointer;font-family:var(--head);font-weight:900;font-size:14px}
+.slip-like svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .15s ease}
+.slip-like.on{color:#C42020}.slip-like.on svg{fill:currentColor}
+.slip-like:active svg{transform:scale(.88)}
+.slip-like:focus-visible{outline:2px solid #2A1A10;outline-offset:2px}
 .pb-more{display:block;margin:16px auto 0;padding:8px 14px;border:0;border-radius:999px;background:#FFFDF6;color:#941818;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.3)}
 .sheet .pb-more{margin:14px 0 0;background:none;box-shadow:none;padding:6px 0}
 .note-form{display:grid;gap:6px;margin-top:12px;color:var(--ink)}
