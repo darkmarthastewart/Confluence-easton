@@ -286,9 +286,15 @@
     "lat": 40.693245,
     "lng": -75.20656,
     "phone": "610-252-3033",
-    "url": "https://colonialpizzaeaston.com",
+    "url": "https://www.colonialpizzaeaston.com",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/colonial-pizza.png",
+    "hours": {
+      "default": "11:00-22:00",
+      "fri": "11:00-23:00",
+      "sat": "11:00-23:00"
+    }
   },
   {
     "id": "crepes-at-casa",
@@ -634,7 +640,7 @@
   },
   {
     "id": "thyme",
-    "name": "Thyme",
+    "name": "Thyme Rooftop Grille",
     "type": "food",
     "sub": "Restaurant",
     "addr": "100 Northampton St., Easton, PA 18042",
@@ -643,7 +649,15 @@
     "phone": "(610) 510-0309",
     "url": "https://www.thymeeaston.com/",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/thyme.png",
+    "hours": {
+      "default": "17:00-21:00",
+      "fri": "17:00-22:00",
+      "sat": "16:00-22:00",
+      "sun": "16:00-20:30",
+      "mon": "closed"
+    }
   },
   {
     "id": "tia-bs-street-tacos",
@@ -769,7 +783,13 @@
     "lng": -75.209116,
     "url": "https://thejointcoffee.com/",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/the-joint-coffee.png",
+    "hours": {
+      "default": "07:00-15:00"
+    },
+    "phone": "610-936-9776",
+    "instagram": "thejointcoffeeco"
   },
   {
     "id": "threebirds-coffee-house",
@@ -782,7 +802,8 @@
     "phone": "484-544-0737",
     "url": "https://threebirdscoffee.com",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/threebirds.png"
   },
   {
     "id": "threebirds-nest",
@@ -796,7 +817,8 @@
     "url": "https://threebirdscoffee.com/nest",
     "source": "shopdowntowneaston",
     "area": "downtown",
-    "inMarket": true
+    "inMarket": true,
+    "logo": "/img/biz/threebirds.png"
   },
   {
     "id": "porters-pub",
