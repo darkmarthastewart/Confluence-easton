@@ -41,11 +41,12 @@
   function setup() {
     cv = document.createElement("canvas");
     cv.setAttribute("aria-hidden", "true");
-    cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483646";
+    cv.style.cssText = "position:fixed;left:0;top:0;pointer-events:none;z-index:2147483646";
     document.body.appendChild(cv);
     ctx = cv.getContext("2d");
     size();
     window.addEventListener("resize", size);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", size); // Safari's toolbars coming and going
     // pointerrawupdate (where there is one) arrives sooner than pointermove, so the glow keeps up with the mouse
     // (both are listened for; the second report of the same spot is ignored)
     function onPointer(e) {
@@ -80,6 +81,9 @@
   function size() {
     DPR = Math.min(2, window.devicePixelRatio || 1);
     W = window.innerWidth; H = window.innerHeight;
+    // sized to exactly the visible window, in pixels: with 100vh, iPad and iPhone Safari stretched the canvas taller than
+    // the window (the toolbars' height), so the glow drew below the pointer, further off the lower it went
+    cv.style.width = W + "px"; cv.style.height = H + "px";
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
