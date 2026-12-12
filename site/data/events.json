@@ -206,5 +206,225 @@
       "start": "09:40",
       "end": "12:20"
     }
+  },
+  {
+    "id": "wv-2026-12-12-pbs",
+    "title": "PBS Winter Holiday Workshops",
+    "date": "2026-12-12",
+    "start": "09:00",
+    "end": "13:00",
+    "place": "",
+    "cats": [
+      "family"
+    ],
+    "where": "Crayola Experience and Book & Puppet Co.",
+    "desc": "Holiday workshops with PBS, part of Easton Winter Village weekend three.",
+    "url": "https://eastonwintervillage.com"
+  },
+  {
+    "id": "wv-2026-12-12-college-tailgate",
+    "title": "College Football Tailgate",
+    "date": "2026-12-12",
+    "start": "12:00",
+    "end": "20:00",
+    "place": "",
+    "cats": [
+      "family",
+      "food"
+    ],
+    "where": "Winter Garden at Easton Winter Village",
+    "desc": "Presented by St. Luke’s. The Winter Garden is presented by LeComte Realty.",
+    "url": "https://eastonwintervillage.com"
+  },
+  {
+    "id": "wv-2026-12-12-escape",
+    "title": "Off Center Holiday Escape Room",
+    "date": "2026-12-12",
+    "start": "12:00",
+    "end": "20:00",
+    "place": "crayola",
+    "cats": [
+      "family"
+    ],
+    "where": "Crayola Quad",
+    "desc": "A holiday escape room in the Crayola Quad.",
+    "url": "https://eastonwintervillage.com"
+  },
+  {
+    "id": "wv-2026-12-12-story-1",
+    "title": "Story Ship Holiday Hullabaloo",
+    "date": "2026-12-12",
+    "start": "12:00",
+    "end": "13:00",
+    "place": "",
+    "cats": [
+      "family"
+    ],
+    "where": "Easton Public Market",
+    "desc": "Holiday stories for kids. Two sessions: 12 to 1 PM and 2 to 3 PM.",
+    "url": "https://eastonwintervillage.com"
+  },
+  {
+    "id": "wv-2026-12-12-story-2",
+    "title": "Story Ship Holiday Hullabaloo (second session)",
+    "date": "2026-12-12",
+    "start": "14:00",
+    "end": "15:00",
+    "place": "",
+    "cats": [
+      "family"
+    ],
+    "where": "Easton Public Market",
+    "desc": "Holiday stories for kids. Two sessions: 12 to 1 PM and 2 to 3 PM.",
+    "url": "https://eastonwintervillage.com"
+  },
+  {
+    "id": "wv-2026-12-12-candy",
+    "title": "Candy Crawl",
+    "date": "2026-12-12",
+    "start": "12:00",
+    "end": "17:00",
+    "place": "centre-square",
+    "cats": [
+      "family"
+    ],
+    "desc": "A candy crawl around the Circle.",
+    "url": "https://eastonwintervillage.com"
+  },
+  {
+    "id": "wv-2026-12-12-hockey",
+    "title": "Street Hockey Rink by Relax Sports",
+    "date": "2026-12-12",
+    "start": "12:00",
+    "end": "20:00",
+    "place": "centre-square",
+    "cats": [
+      "family"
+    ],
+    "desc": "A street hockey rink at the Circle.",
+    "url": "https://eastonwintervillage.com"
+  },
+  {
+    "id": "wv-2026-12-12-mike-frank",
+    "title": "Mike Frank & Friends",
+    "date": "2026-12-12",
+    "start": "15:00",
+    "end": "17:00",
+    "place": "",
+    "cats": [
+      "music"
+    ],
+    "where": "Winter Garden at Easton Winter Village",
+    "desc": "Live music. Presented by St. Luke’s. The Winter Garden is presented by LeComte Realty.",
+    "url": "https://eastonwintervillage.com"
+  },
+  {
+    "id": "wv-2026-12-12-ww-tree",
+    "title": "Tree Lighting at Paxinosa Elementary (West Ward)",
+    "date": "2026-12-12",
+    "start": "15:00",
+    "end": "19:00",
+    "place": "",
+    "cats": [
+      "family"
+    ],
+    "where": "Paxinosa Elementary",
+    "desc": "The West Ward Tree Lighting. A free trolley runs from the Circle; see West Ward Tree Lighting Trolley.",
+    "url": "https://eastonwintervillage.com"
+  },
+  {
+    "id": "wv-2026-12-13-escape",
+    "title": "Off Center Holiday Escape Room",
+    "date": "2026-12-13",
+    "start": "12:00",
+    "end": "17:00",
+    "place": "crayola",
+    "cats": [
+      "family"
+    ],
+    "where": "Crayola Quad",
+    "desc": "A holiday escape room in the Crayola Quad.",
+    "url": "https://eastonwintervillage.com"
+  },
+  {
+    "id": "wv-2026-12-13-hockey",
+    "title": "Street Hockey Rink by Relax Sports",
+    "date": "2026-12-13",
+    "start": "12:00",
+    "end": "17:00",
+    "place": "centre-square",
+    "cats": [
+      "family"
+    ],
+    "desc": "A street hockey rink at the Circle.",
+    "url": "https://eastonwintervillage.com"
+  },
+  {
+    "id": "wv-2026-12-13-truck",
+    "title": "Touch-a-Truck",
+    "date": "2026-12-13",
+    "start": "12:00",
+    "end": "17:00",
+    "place": "centre-square",
+    "cats": [
+      "family"
+    ],
+    "desc": "Climb in and check out big trucks at the Circle.",
+    "url": "https://eastonwintervillage.com"
+  },
+  {
+    "id": "wv-2026-12-13-santa",
+    "title": "Singing Santa",
+    "date": "2026-12-13",
+    "start": "12:00",
+    "end": "14:00",
+    "place": "centre-square",
+    "cats": [
+      "family"
+    ],
+    "where": "Santa Hut, Centre Square",
+    "desc": "Santa sings at the Santa Hut.",
+    "url": "https://eastonwintervillage.com"
+  },
+  {
+    "id": "wv-2026-12-13-pro-tailgate",
+    "title": "Pro Football Tailgate",
+    "date": "2026-12-13",
+    "start": "12:00",
+    "end": "17:00",
+    "place": "",
+    "cats": [
+      "family",
+      "food"
+    ],
+    "where": "Winter Garden at Easton Winter Village",
+    "desc": "Presented by St. Luke’s. The Winter Garden is presented by LeComte Realty.",
+    "url": "https://eastonwintervillage.com"
+  },
+  {
+    "id": "wv-2026-12-13-movie-1",
+    "title": "Holiday Movie: Mickey’s Christmas Carol",
+    "date": "2026-12-13",
+    "start": "14:30",
+    "end": "15:30",
+    "place": "buck-hall-lafayette-williams-center-for-the-arts",
+    "cats": [
+      "family"
+    ],
+    "desc": "A holiday movie at Buck Hall, Lafayette College.",
+    "url": "https://eastonwintervillage.com"
+  },
+  {
+    "id": "wv-2026-12-13-movie-2",
+    "title": "Holiday Movie: The Santa Clause",
+    "date": "2026-12-13",
+    "start": "16:00",
+    "end": "18:00",
+    "place": "buck-hall-lafayette-williams-center-for-the-arts",
+    "cats": [
+      "family"
+    ],
+    "desc": "A holiday movie at Buck Hall, Lafayette College.",
+    "url": "https://eastonwintervillage.com"
   }
 ]
