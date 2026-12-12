@@ -381,6 +381,25 @@
         "align": "left",
         "only": "line"
       }
+    },
+    {
+      "id": "mister-lees-noodles",
+      "kind": "place",
+      "name": "Mister Lee’s Noodles",
+      "src": "/img/polaroid/mister-lees-noodles.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1232,
+        "w": 523,
+        "align": "left",
+        "only": "line"
+      }
     }
   ]
 }

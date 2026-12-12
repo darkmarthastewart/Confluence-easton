@@ -400,7 +400,8 @@
     "url": "https://www.misterleesnoodles.com",
     "source": "shopdowntowneaston",
     "area": "downtown",
-    "inMarket": true
+    "inMarket": true,
+    "logo": "/img/biz/mister-lees-noodles.png"
   },
   {
     "id": "pearly-bakers-alehouse",
