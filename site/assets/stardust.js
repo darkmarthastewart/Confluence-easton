@@ -46,7 +46,6 @@
     ctx = cv.getContext("2d");
     size();
     window.addEventListener("resize", size);
-    if (window.visualViewport) window.visualViewport.addEventListener("resize", size); // Safari's toolbars coming and going
     // pointerrawupdate (where there is one) arrives sooner than pointermove, so the glow keeps up with the mouse
     // (both are listened for; the second report of the same spot is ignored)
     function onPointer(e) {
@@ -79,8 +78,9 @@
     document.head.appendChild(css);
   }
   function size() {
-    DPR = Math.min(2, window.devicePixelRatio || 1);
-    W = window.innerWidth; H = window.innerHeight;
+    var dpr = Math.min(2, window.devicePixelRatio || 1), w = window.innerWidth, h = window.innerHeight;
+    if (w === W && h === H && dpr === DPR) return; // nothing changed: never touch the canvas (a resize can't set off another)
+    DPR = dpr; W = w; H = h;
     // sized to exactly the visible window, in pixels: with 100vh, iPad and iPhone Safari stretched the canvas taller than
     // the window (the toolbars' height), so the glow drew below the pointer, further off the lower it went
     cv.style.width = W + "px"; cv.style.height = H + "px";
