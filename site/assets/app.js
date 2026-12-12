@@ -672,7 +672,7 @@
     // a branded frame comes first; "Another frame" then goes through Aerin's frames
     const fr = spec.brand ? [spec.brand, ...FRAMES][(spec.k || 0) % (FRAMES.length + 1)] : FRAMES[frameIndex % FRAMES.length];
     const url = URL.createObjectURL(file);
-    const [photo, frame, brick] = await Promise.all([loadImg(url), loadImg(fr.src), fr.full ? null : loadImg('/img/brick.jpg')]);
+    const [photo, frame, brick, mkt] = await Promise.all([loadImg(url), loadImg(fr.src), fr.full ? null : loadImg('/img/brick.jpg'), spec.market ? loadImg('/img/biz/easton-public-market.png').catch(() => null) : null]);
     URL.revokeObjectURL(url);
     const W = fr.full ? frame.width : 1300, H = fr.full ? frame.height : 1580, c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
@@ -696,6 +696,14 @@
     // the frame on top, with a soft shadow on the wall
     if (!fr.full) { g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 28; g.shadowOffsetY = 10; }
     g.drawImage(frame, 0, 0); g.shadowColor = 'transparent';
+    // a market vendor: the Easton Public Market logo stuck on the photo's bottom-left corner, like a sticker
+    if (mkt) {
+      const sz = Math.round((x1 - x0) * 0.2), edge = Math.round(sz * 0.05);
+      g.save(); g.translate(x0 + sz * 0.42, y1 - sz * 0.42); g.rotate(-0.12);
+      g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 10; g.shadowOffsetY = 4;
+      g.fillStyle = '#F4ECDA'; g.fillRect(-sz / 2 - edge, -sz / 2 - edge, sz + edge * 2, sz + edge * 2); g.shadowColor = 'transparent';
+      g.drawImage(mkt, -sz / 2, -sz / 2, sz, sz); g.restore();
+    }
     // the caption, written on the frame in marker, clear of the stamp
     const cap = fr.cap;
     if (cap.only === 'none') { g.restore(); c.line = spec.line; return c; }
@@ -788,7 +796,9 @@
   }
   function placePolaroidSpec(id) {
     const p = P[id]; if (!p) return null;
-    return { id, place: id, title: p.name, where: 'Downtown Easton', brand: BRANDED[id] };
+    // inside the Easton Public Market: the market's logo goes on as a sticker instead of writing "Downtown Easton"
+    const market = !!(p.inMarket || id === 'market');
+    return { id, place: id, title: p.name, where: market ? '' : 'Downtown Easton', market, brand: BRANDED[id] };
   }
   function artistPolaroidSpec(id) {
     const a = artists.find(x => x.id === id); if (!a) return null;
