@@ -94,9 +94,13 @@
     var dk = el ? darkAt(el) : (head ? head.dk : darkAt(null));
     hoverTarget = el && el.closest && el.closest("a,button,[data-act],input,select,label") ? 1 : 0;
     if (head && Math.hypot(x - head.x, y - head.y) < 1.5) { if (el) { head.dk = dk; lastEl = el; } return; }
-    // no prediction from the browser: lead by the last movement, about one frame ahead
-    if (px == null && head) { var dt = Math.max(1, t - head.t), lead = Math.min(16, dt) / dt; px = x + (x - head.x) * lead; py = y + (y - head.y) * lead; }
-    head = { x: x, y: y, t: t, dk: dk, px: px == null ? x : px, py: py == null ? y : py };
+    // how fast the pointer is going (smoothed, in px per ms), so the glow can be drawn where the pointer will be
+    // by the time the screen shows it: the system cursor is drawn straight away, our canvas a frame or two later
+    var vx = 0, vy = 0;
+    if (head) { var dt = Math.max(1, t - head.t);
+      if (dt < 100) { vx = head.vx * 0.35 + ((x - head.x) / dt) * 0.65; vy = head.vy * 0.35 + ((y - head.y) / dt) * 0.65; } }
+    if (px == null) { px = x; py = y; }
+    head = { x: x, y: y, t: t, dk: dk, px: px, py: py, vx: vx, vy: vy };
     pts.push(head);
     kick();
   }
@@ -132,6 +136,18 @@
     }, GILD_MS + 50);
   }
 
+  // the tip of the stardust: where the pointer is now plus where it's heading over the screen's delay (LEAD_MS),
+  // so it sits under the system cursor instead of chasing it; once the pointer stops, it settles right on it
+  var LEAD_MS = 34, MAX_LEAD = 60;
+  function tipAt(now) {
+    var age = now - head.t, f = Math.max(0, 1 - age / 90);
+    if (!f) return [head.x, head.y];
+    var ahead = (age + LEAD_MS) * f, dx = head.vx * ahead, dy = head.vy * ahead, d = Math.hypot(dx, dy);
+    if (d > MAX_LEAD) { dx *= MAX_LEAD / d; dy *= MAX_LEAD / d; }
+    // the browser's own guess, when it gives one, is closer than ours for the first moments
+    if (head.px !== head.x || head.py !== head.y) { var w = Math.max(0, 1 - age / 30); dx = dx * (1 - w) + (head.px - head.x) * w; dy = dy * (1 - w) + (head.py - head.y) * w; }
+    return [head.x + dx, head.y + dy];
+  }
   function glowDot(x, y, r, P, a, hot) {
     var g = ctx.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, rgba(hot ? P.h : P.g, a));
@@ -166,7 +182,7 @@
       var pa = pts[n - 2], pb = pts[n - 1], P2 = pal(pb.dk), kk = Math.max(0, 1 - (now - pb.t) / TAIL_MS);
       ctx.strokeStyle = rgba(P2.h, 0.8 * kk); ctx.lineWidth = 0.4 + 3.6 * kk;
       ctx.beginPath(); ctx.moveTo((pa.x + pb.x) / 2, (pa.y + pb.y) / 2); ctx.lineTo(pb.x, pb.y);
-      if (now - pb.t < 60) ctx.lineTo(pb.px + (pb.x - pb.px) * ((now - pb.t) / 60), pb.py + (pb.y - pb.py) * ((now - pb.t) / 60));
+      if (pb === head) { var tp = tipAt(now); ctx.lineTo(tp[0], tp[1]); }
       ctx.stroke();
     }
 
@@ -175,7 +191,7 @@
     if (rest > 0) {
       rest = rest * rest * (3 - 2 * rest);
       // the glow sits where the pointer is heading; once it stops, it settles on the pointer itself
-      var still = Math.min(1, (now - head.t) / 60), x = head.px + (head.x - head.px) * still, y = head.py + (head.y - head.py) * still;
+      var tip = tipAt(now), x = tip[0], y = tip[1];
       var T = pal(head.dk), grow = 1 + 0.3 * hover;
       ctx.globalCompositeOperation = T.op;
       glowDot(x, y, 16 * grow, T, (head.dk ? 0.42 : 0.34) * T.m * rest, false);
