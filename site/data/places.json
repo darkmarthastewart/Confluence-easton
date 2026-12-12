@@ -401,7 +401,16 @@
     "source": "shopdowntowneaston",
     "area": "downtown",
     "inMarket": true,
-    "logo": "/img/biz/mister-lees-noodles.png"
+    "logo": "/img/biz/mister-lees-noodles.png",
+    "hours": {
+      "default": "11:00-19:00",
+      "fri": "11:00-20:00",
+      "sat": "11:00-20:00",
+      "sun": "11:00-17:00",
+      "mon": "closed",
+      "tue": "closed"
+    },
+    "blurb": "Japanese-inspired ramen from Chef Lee Chizmar and Erin Shea, inside the Easton Public Market."
   },
   {
     "id": "pearly-bakers-alehouse",
