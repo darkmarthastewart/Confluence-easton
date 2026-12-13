@@ -1275,12 +1275,12 @@
     const full = list.length >= ((TO.data && TO.data.businessesPerWeek) || 4);
     if (list.length > 1) return `<div class="sec sec-tagged"><span class="to-head glow-pink">${esc(T("This week's takeovers"))}</span><a class="sec-pill" href="/takeovers/">${esc(T(full ? 'All 4 spots taken this week. Book yours for an upcoming week.' : '4 spots available a week. Get listed today.'))}</a></div><div class="to-grid">${list.map(b => {
       const p = P[b.place], o = openState(p);
-      return `<button class="takeover enamel small${p.logo || p.cardPhoto ? ' has-logo' : ''}" type="button" data-place="${esc(p.id)}">${toName(p)}
+      return `<button class="takeover enamel small${p.logo || p.cardPhoto ? ' has-logo' : ''}" type="button" data-place="${esc(p.id)}" data-to="${esc(p.id)}">${toName(p)}
         <span class="kind">${esc(toKind(p, b))}</span>${b.offer ? `<span class="offer">${esc(b.offer)}</span>` : ''}
         <span class="foot">${o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : ''}${p.example ? '<span class="example">Example</span>' : ''}</span></button>`; }).join('')}</div>`;
     const b = list[0], p = P[b.place], o = openState(p);
     return `<div class="sec sec-tagged"><span class="to-head glow-pink">${esc(T("This week's takeover"))}</span><a class="sec-pill" href="/takeovers/">${esc(T('4 spots available a week. Get listed today.'))}</a></div>
-      <button class="takeover enamel" type="button" data-place="${esc(p.id)}">${rivets}
+      <button class="takeover enamel" type="button" data-place="${esc(p.id)}" data-to="${esc(p.id)}">${rivets}
         ${toName(p)}
         <span class="kind">${esc(toKind(p, b))}</span>
         ${b.offer ? `<span class="offer">${esc(b.offer)}</span>` : ''}
@@ -1399,6 +1399,7 @@
     <div class="radio-row">${radioButton()}</div>
     <div class="today-cols" data-balance>
     <div class="tcol">
+    <div class="tb">${businessBlock()}</div>
     <div class="tb">${skyBox()}</div>
     <div class="tb">${riversBox()}</div>
     <div class="tb">${seasonBlock()}</div>
@@ -1409,7 +1410,6 @@
       ${upcoming.length ? boardDays.map(d => `<div class="board-day">${esc(dayLabel(d))}</div>${upcoming.filter(o => o.ymd === d).map(evRow).join('')}`).join('') : '<p class="empty">Quiet week on the calendar so far. Wander anyway; downtown has a way of surprising you.</p>'}
     </div>
     <p style="text-align:right;margin:8px 0 0"><a href="#events" class="tag" style="text-decoration:none">See everything →</a></p></div>
-    <div class="tb">${businessBlock()}</div>
     <div class="tb"><div class="notice">We're just getting started, so you'll see a few <span class="example">Example</span> listings while the real ones come in. Run a business, make things or put on events? <a href="/join/">Get on the map, free</a>.</div></div>
     </div>
     <div class="tcol"></div>
@@ -2100,6 +2100,7 @@
     const lk = e.target.closest('[data-like]'); if (lk) { toggleLike(lk.dataset.like); return; }
     const spEl = e.target.closest('[data-sp]');
     if (spEl) track({ k: 'sponsor', id: spEl.dataset.sp });
+    const toEl = e.target.closest('[data-to]'); if (toEl) track({ k: 'to', id: toEl.dataset.to }); // a tap on a takeover spot itself, for that business's report
     const cl = e.target.closest('[data-call]'); if (cl) track({ k: 'call', id: cl.dataset.call });
     const ca = e.target.closest('[data-cal]'); if (ca) track({ k: 'cal', id: ca.dataset.cal });
     const pk = e.target.closest('[data-pk]'); if (pk) track({ k: pk.dataset.pk, id: pk.dataset.pl }); // a business's own website/Instagram or directions, for its report

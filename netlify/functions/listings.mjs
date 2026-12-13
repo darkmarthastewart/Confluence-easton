@@ -53,7 +53,7 @@ export async function biteStats(entry, visits, days = 90) {
 // A paid spot's report: what the app counted for one business over its spot, day by day.
 // Every count comes from the same private counter as /stats/ (no one's identity is kept).
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-export const REPORT_ROWS = ['opens', 'calls', 'dir', 'web', 'plans', 'polaroids', 'bites', 'sponsor'];
+export const REPORT_ROWS = ['opens', 'takeover', 'calls', 'dir', 'web', 'plans', 'polaroids', 'bites', 'sponsor'];
 export async function reportStats(rep, visits, now = new Date()) {
   const today = eastonDay(now);
   const end = rep.until && rep.until < today ? rep.until : today;
@@ -65,7 +65,7 @@ export async function reportStats(rep, visits, now = new Date()) {
   const daily = keys.map((day, i) => {
     const t = (docs[i] && docs[i].things) || {}, n = k => t[k] || 0;
     let bites = 0; for (const [k, v] of Object.entries(t)) if (k.startsWith('bite:' + id + '-')) bites += v;
-    return { day, opens: n('place:' + id), calls: n('call:' + id), dir: n('dir:' + id), web: n('web:' + id), plans: n('stop:' + id), polaroids: n('polaroid:' + id), bites, sponsor: rep.sp ? n('sponsor:' + sp) : 0 };
+    return { day, opens: n('place:' + id), takeover: n('to:' + id), calls: n('call:' + id), dir: n('dir:' + id), web: n('web:' + id), plans: n('stop:' + id), polaroids: n('polaroid:' + id), bites, sponsor: rep.sp ? n('sponsor:' + sp) : 0 };
   });
   const totals = {}; REPORT_ROWS.forEach(r => { totals[r] = daily.reduce((a, d) => a + d[r], 0); });
   return { place: id, name: rep.name, spot: rep.spot || '', from: keys[0] || start, until: rep.until || null, through: end, sponsor: !!rep.sp, totals, daily };

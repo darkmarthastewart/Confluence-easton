@@ -85,6 +85,7 @@ td:not(:first-child),th:not(:first-child){text-align:right}
   const day = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', o || { month: 'short', day: 'numeric' });
   const ROWS = [
     ['opens', 'PAGE OPENS', 'times your page was opened', 'OPENS'],
+    ['takeover', 'TAKEOVER TAPS', 'taps on your takeover spot', 'TAKEOVER'],
     ['dir', 'DIRECTIONS TAPS', 'Directions & Apple Maps', 'DIRECTIONS'],
     ['calls', 'CALLS', 'taps on Call', 'CALLS'],
     ['web', 'WEBSITE & INSTAGRAM', 'taps out to your links', 'WEB'],
