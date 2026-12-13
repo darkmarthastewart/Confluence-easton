@@ -2769,12 +2769,21 @@
     "name": "Tomatillo Social",
     "type": "pro",
     "sub": "Social media management",
-    "url": "https://tomatillosocial.com",
+    "url": "https://www.tomatillosocial.com",
     "logo": "/img/biz/tomatillo-social.png",
     "photo": "/img/biz/thomas-odonnell.jpg",
-    "blurb": "Thomas O'Donnell is Easton's go-to social media guru, helping local businesses thrive in a digital world. He also named this app, and he hosts Chess Night Social, a beginner-friendly chess night at Quadrant Book Mart.",
-    "area": "downtown",
-    "top": 1
+    "blurb": "A creative social media management studio in Easton run by Thomas O'Donnell, who also named this app. Content, strategy, Reels, brand photography and websites for local businesses, plus one-on-one classes. Thomas hosts Chess Night Social at Quadrant Book Mart too.",
+    "top": 1,
+    "phone": "610-428-3723",
+    "instagram": "tomatillo_social",
+    "tags": [
+      "Social media management",
+      "Content creation",
+      "Photo & video",
+      "Website design",
+      "One-on-one social media classes"
+    ],
+    "area": "downtown"
   },
   {
     "id": "college-hill-cafe",
