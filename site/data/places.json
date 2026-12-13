@@ -413,6 +413,28 @@
     "blurb": "Japanese-inspired ramen from Chef Lee Chizmar and Erin Shea, inside the Easton Public Market."
   },
   {
+    "id": "tortuga-club",
+    "name": "Tortuga Club",
+    "type": "food",
+    "sub": "Restaurant",
+    "addr": "325 Northampton St., Easton, PA 18042",
+    "lat": 40.691545,
+    "lng": -75.210483,
+    "url": "https://www.thetortugaclub.com/",
+    "area": "downtown",
+    "inMarket": true,
+    "hours": {
+      "default": "09:00-19:00",
+      "fri": "09:00-20:00",
+      "sat": "09:00-20:00",
+      "sun": "09:00-17:00",
+      "mon": "closed",
+      "tue": "closed"
+    },
+    "blurb": "Mexi-Cali tacos and margaritas, inside the Easton Public Market.",
+    "instagram": "tortugaclubtacos"
+  },
+  {
     "id": "pearly-bakers-alehouse",
     "name": "Pearly Baker’s Alehouse",
     "type": "food",
