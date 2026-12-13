@@ -695,6 +695,17 @@ html[data-season="christmas"] .winner-sec{margin-top:62px}
 .takeover .to-logo{display:block;width:auto;height:150px;max-width:80%;object-fit:contain;border-radius:8px}
 .takeover.small .to-logo{height:96px;max-width:90%}
 .takeover .to-photo{aspect-ratio:1;object-fit:cover}
+/* takeover photo cards */
+.takeover.small.has-pic{padding:10px 10px 12px;gap:4px}
+.to-pic{position:relative;display:block;width:100%;aspect-ratio:4/3;margin-bottom:22px;border-radius:8px;background:#FFF6E8}
+.to-pic .to-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:8px}
+.to-pic.no-ph{margin-bottom:6px}
+.to-pic-logo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px}
+.to-pic-logo img{max-width:88%;max-height:88%;object-fit:contain;border-radius:6px}
+.to-badge{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;object-fit:contain;background:#fff;border:3px solid #F4E2CE;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.to-nm{font-family:var(--head);font-weight:900;font-size:17px;line-height:1.1;color:var(--ink);overflow-wrap:anywhere}
+.to-wide .to-grid{gap:14px}
+@media (min-width:640px){.to-wide .to-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.to-badge{width:64px;height:64px;bottom:-24px}.to-pic{margin-bottom:26px}}
 .bc-example{background:#2A1A10;color:#F4E2CE;font-size:14px;line-height:1.35;padding:8px 10px;margin:0 -6px 10px;border-radius:8px}
 .bc-example a{color:#F6D86B}
 .bite-ticket .bt-name .example{vertical-align:2px;margin-left:4px}
