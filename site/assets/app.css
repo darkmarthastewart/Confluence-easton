@@ -1035,6 +1035,7 @@ html[data-tab="gifts"] #screen{overflow-x:hidden}
 .mkt-head{margin:4px 0 6px}
 .mkt-head .row{width:100%}
 .mkt-hours{margin:6px 2px 0;font-size:15px;line-height:1.4;color:var(--muted)}
+.mkt-pol{margin-top:12px}
 .mkt-link{display:flex;align-items:center;gap:8px;width:100%;margin:12px 0 0;padding:10px 12px;background:transparent;border:2px dashed var(--line);color:var(--ink);font:inherit;font-size:16px;text-align:left;cursor:pointer}
 .mkt-link .mkt-tag{flex:none}
 

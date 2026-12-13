@@ -801,7 +801,8 @@
   function placePolaroidSpec(id) {
     const p = P[id]; if (!p) return null;
     // inside the Easton Public Market: the market's logo goes on as a sticker instead of writing "Downtown Easton"
-    const market = !!(p.inMarket || id === 'market');
+    // (the market's own frame already prints its logo, so no sticker on that one)
+    const market = !!(p.inMarket || (id === 'market' && !BRANDED.market));
     return { id, place: id, title: p.name, where: market ? '' : 'Downtown Easton', market, brand: BRANDED[id] };
   }
   function artistPolaroidSpec(id) {
@@ -1474,7 +1475,7 @@
     } else if (S.seg === 'market') {
       // the Easton Public Market: the market itself up top, then everyone inside it
       const m = P.market, list = marketVendors().filter(p => match(p.name, p.sub, p.blurb));
-      body = `${m ? `<div class="mkt-head"><img class="mkt-logo" src="/img/biz/easton-public-market.png" alt="${esc(T('Easton Public Market logo'))}">${placeRow(m)}${m.hours ? `<p class="mkt-hours">${hoursText(m)}</p>` : ''}</div>` : ''}
+      body = `${m ? `<div class="mkt-head"><img class="mkt-logo" src="/img/biz/easton-public-market.png" alt="${esc(T('Easton Public Market logo'))}">${placeRow(m)}${m.hours ? `<p class="mkt-hours">${hoursText(m)}</p>` : ''}<div class="btns mkt-pol"><button class="tube-btn${BRANDED.market ? '' : ' off'}" type="button" data-polaroid-place="market">${BRANDED.market ? esc(T('Make a Polaroid in their frame')) : 'Make a Polaroid'}</button></div></div>` : ''}
         <div class="sec">${esc(T('Inside the market'))}</div>
         <div class="list cols2">${list.length ? list.map(placeRow).join('') : none}</div>
         <p class="empty area-invite">${esc(T('Have a stand in the market?'))} <a href="/join/#business">${esc(T('Get listed, free'))}&nbsp;→</a></p>`;

@@ -612,6 +612,25 @@
         "align": "left",
         "only": "line"
       }
+    },
+    {
+      "id": "market",
+      "kind": "place",
+      "name": "Easton Public Market",
+      "src": "/img/polaroid/market.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1232,
+        "w": 545,
+        "align": "left",
+        "only": "line"
+      }
     }
   ]
 }
