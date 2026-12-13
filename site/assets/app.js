@@ -794,7 +794,8 @@
   function eventPolaroidSpec(key) {
     const o = occurrences.find(x => x.key === key); if (!o) return null;
     const p = P[o.place];
-    return { id: o.id, place: p ? p.id : '', title: o.title, where: p ? p.name : (o.where || '') };
+    // an organizer's own frame, named on the event (frame: an id in polaroids.json)
+    return { id: o.id, place: p ? p.id : '', title: o.title, where: p ? p.name : (o.where || ''), brand: o.frame ? BRANDED[o.frame] : undefined };
   }
   function placePolaroidSpec(id) {
     const p = P[id]; if (!p) return null;
@@ -1729,7 +1730,7 @@
       <div class="btns"><button class="tube-btn wide" type="button" data-save="${esc(key)}">${on ? 'Take off my plan' : 'Add to my plan'}</button>
       <a class="tube-btn off" href="${esc(calLink(o))}" data-cal="${esc(o.id)}"${/^https/.test(calLink(o)) ? ' target="_blank" rel="noopener"' : ''}>${esc(T('Add to calendar'))}</a>
       ${p && p.lat != null ? `<button class="tube-btn off" type="button" data-showmap="${esc(p.id)}">On the map</button>` : ''}
-      <button class="tube-btn off" type="button" data-polaroid-ev="${esc(key)}">Make a Polaroid</button></div>`);
+      <button class="tube-btn${o.frame && BRANDED[o.frame] ? '' : ' off'}" type="button" data-polaroid-ev="${esc(key)}">${o.frame && BRANDED[o.frame] ? esc(T('Make a Polaroid in their frame')) : 'Make a Polaroid'}</button></div>`);
   }
   function placeSheet(id, adding = false) {
     const p = P[id]; if (!p) return;

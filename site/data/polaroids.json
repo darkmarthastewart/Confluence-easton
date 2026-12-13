@@ -593,6 +593,25 @@
         "align": "left",
         "only": "line"
       }
+    },
+    {
+      "id": "tomatillo-social",
+      "kind": "event",
+      "name": "Tomatillo Social",
+      "src": "/img/polaroid/tomatillo-social.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1232,
+        "w": 525,
+        "align": "left",
+        "only": "line"
+      }
     }
   ]
 }
