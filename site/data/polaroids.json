@@ -403,6 +403,196 @@
         "align": "left",
         "only": "line"
       }
+    },
+    {
+      "id": "bincho-don",
+      "kind": "place",
+      "name": "Bincho Don",
+      "src": "/img/polaroid/bincho-don.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1232,
+        "w": 526,
+        "align": "left",
+        "only": "line"
+      }
+    },
+    {
+      "id": "centre-square-cheese",
+      "kind": "place",
+      "name": "Centre Square Cheese",
+      "src": "/img/polaroid/centre-square-cheese.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1232,
+        "w": 518,
+        "align": "left",
+        "only": "line"
+      }
+    },
+    {
+      "id": "chocodiem",
+      "kind": "place",
+      "name": "Chocodiem",
+      "src": "/img/polaroid/chocodiem.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1232,
+        "w": 446,
+        "align": "left",
+        "only": "line"
+      }
+    },
+    {
+      "id": "crepes-at-casa",
+      "kind": "place",
+      "name": "Crêpes at Casa",
+      "src": "/img/polaroid/crepes-at-casa.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1232,
+        "w": 392,
+        "align": "left",
+        "only": "line"
+      }
+    },
+    {
+      "id": "highmark-farmstand",
+      "kind": "place",
+      "name": "Highmark Farmstand",
+      "src": "/img/polaroid/highmark-farmstand.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1232,
+        "w": 385,
+        "align": "left",
+        "only": "line"
+      }
+    },
+    {
+      "id": "green-vida-co",
+      "kind": "place",
+      "name": "Green Vida Co.",
+      "src": "/img/polaroid/green-vida-co.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1232,
+        "w": 528,
+        "align": "left",
+        "only": "line"
+      }
+    },
+    {
+      "id": "luca-and-sons",
+      "kind": "place",
+      "name": "Luca and Sons",
+      "src": "/img/polaroid/luca-and-sons.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1232,
+        "w": 528,
+        "align": "left",
+        "only": "line"
+      }
+    },
+    {
+      "id": "modern-crumb",
+      "kind": "place",
+      "name": "Modern Crumb Bakeshop",
+      "src": "/img/polaroid/modern-crumb.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1232,
+        "w": 528,
+        "align": "left",
+        "only": "line"
+      }
+    },
+    {
+      "id": "scratch",
+      "kind": "place",
+      "name": "Scratch",
+      "src": "/img/polaroid/scratch.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1232,
+        "w": 513,
+        "align": "left",
+        "only": "line"
+      }
+    },
+    {
+      "id": "threebirds-nest",
+      "kind": "place",
+      "name": "ThreeBirds Nest",
+      "src": "/img/polaroid/threebirds-nest.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1232,
+        "w": 508,
+        "align": "left",
+        "only": "line"
+      }
     }
   ]
 }

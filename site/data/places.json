@@ -236,7 +236,17 @@
     "url": "https://www.binchodon.com/",
     "source": "shopdowntowneaston",
     "area": "downtown",
-    "inMarket": true
+    "inMarket": true,
+    "hours": {
+      "default": "11:00-19:00",
+      "fri": "11:00-20:00",
+      "sat": "11:00-20:00",
+      "sun": "09:00-15:00",
+      "mon": "closed",
+      "tue": "closed"
+    },
+    "blurb": "Island cooking rooted in Caribbean tradition: rice plates, jerk and curry chicken, oxtail and scratch-made sides, inside the Easton Public Market.",
+    "logo": "/img/biz/bincho-don.png"
   },
   {
     "id": "bun-busterz",
@@ -275,7 +285,18 @@
     "url": "https://www.centresquarecheese.com/",
     "source": "shopdowntowneaston",
     "area": "downtown",
-    "inMarket": true
+    "inMarket": true,
+    "hours": {
+      "default": "09:00-19:00",
+      "fri": "09:00-19:00",
+      "sat": "09:00-19:00",
+      "sun": "09:00-17:00",
+      "mon": "closed",
+      "tue": "closed"
+    },
+    "instagram": "centresquarecheese",
+    "blurb": "Artisanal cheeses, charcuterie, olive oils and specialty foods from owners Ron and Jennifer Rittenhouse, inside the Easton Public Market.",
+    "logo": "/img/biz/centre-square-cheese.png"
   },
   {
     "id": "colonial-pizza-and-spaghetti-house",
@@ -307,7 +328,19 @@
     "url": "https://www.crepesatcasa.com/",
     "source": "shopdowntowneaston",
     "area": "downtown",
-    "inMarket": true
+    "inMarket": true,
+    "hours": {
+      "default": "09:00-19:00",
+      "fri": "09:00-19:00",
+      "sat": "09:00-19:00",
+      "sun": "09:00-17:00",
+      "mon": "closed",
+      "tue": "closed"
+    },
+    "phone": "484-373-9488",
+    "instagram": "crepesatcasa",
+    "blurb": "Sweet and savory French crêpes with global and Latin American flavors, inside the Easton Public Market.",
+    "logo": "/img/biz/crepes-at-casa.png"
   },
   {
     "id": "don-juan-mex-grill",
@@ -334,7 +367,18 @@
     "url": "http://greenvidacompany.com",
     "source": "shopdowntowneaston",
     "area": "downtown",
-    "inMarket": true
+    "inMarket": true,
+    "hours": {
+      "default": "09:00-18:00",
+      "fri": "09:00-18:00",
+      "sat": "09:00-18:00",
+      "sun": "09:00-16:00",
+      "mon": "closed",
+      "tue": "closed"
+    },
+    "instagram": "greenvidaco",
+    "blurb": "Organic cold-pressed juices, smoothie bowls, salads and avocado toast, with vegan and gluten-free options, inside the Easton Public Market.",
+    "logo": "/img/biz/green-vida-co.png"
   },
   {
     "id": "josies-new-york-deli",
@@ -519,10 +563,20 @@
     "lat": 40.691545,
     "lng": -75.210483,
     "phone": "(484) 548-1646",
-    "url": "https://www.facebook.com/Rods-Dogs-108970444822379",
+    "url": "https://www.rodsdogseaston.com/",
     "source": "shopdowntowneaston",
     "area": "downtown",
-    "inMarket": true
+    "inMarket": true,
+    "hours": {
+      "default": "11:00-19:00",
+      "fri": "11:00-20:00",
+      "sat": "11:00-20:00",
+      "sun": "11:00-17:00",
+      "mon": "closed",
+      "tue": "closed"
+    },
+    "instagram": "rods_dogs_easton",
+    "blurb": "Jersey-style fried “rippers,” hand-pressed burgers, waffle fries and milkshakes, inside the Easton Public Market."
   },
   {
     "id": "scratch",
@@ -536,7 +590,17 @@
     "url": "http://scratcheaston.com",
     "source": "shopdowntowneaston",
     "area": "downtown",
-    "inMarket": true
+    "inMarket": true,
+    "hours": {
+      "default": "11:00-19:00",
+      "fri": "11:00-19:00",
+      "sat": "11:00-19:00",
+      "sun": "11:00-17:00",
+      "mon": "closed",
+      "tue": "closed"
+    },
+    "blurb": "Beer, bread and pizza from the ground up, from ShawneeCraft Brewery and Apple Ridge Farm, inside the Easton Public Market.",
+    "logo": "/img/biz/scratch.png"
   },
   {
     "id": "sette-luna",
@@ -850,7 +914,14 @@
     "source": "shopdowntowneaston",
     "area": "downtown",
     "inMarket": true,
-    "logo": "/img/biz/threebirds.png"
+    "logo": "/img/biz/threebirds-nest.png",
+    "hours": {
+      "default": "09:00-17:00",
+      "mon": "closed",
+      "tue": "closed"
+    },
+    "instagram": "threebirdscoffee",
+    "blurb": "Coffee ground to order, Italian-style espresso, and cold brew, kombucha and lemonade on tap, from the ThreeBirds Coffee House team, inside the Easton Public Market."
   },
   {
     "id": "porters-pub",
@@ -944,11 +1015,21 @@
     "addr": "325 Northampton St., Easton, PA 18042",
     "lat": 40.691545,
     "lng": -75.210483,
-    "phone": "610-829-2722",
+    "phone": "973-518-2789",
     "url": "https://chocodiem-us.com",
     "source": "shopdowntowneaston",
     "area": "downtown",
-    "inMarket": true
+    "inMarket": true,
+    "hours": {
+      "default": "09:00-19:00",
+      "fri": "09:00-20:00",
+      "sat": "09:00-20:00",
+      "sun": "09:00-17:00",
+      "mon": "closed",
+      "tue": "closed"
+    },
+    "blurb": "Belgian artisan chocolates from Master Chocolatier Jean-Paul Hepp, inside the Easton Public Market.",
+    "logo": "/img/biz/chocodiem.png"
   },
   {
     "id": "duchess-cookies",
@@ -991,7 +1072,7 @@
   },
   {
     "id": "modern-crumb",
-    "name": "Modern Crumb",
+    "name": "Modern Crumb Bakeshop",
     "type": "food",
     "sub": "Sweet treats",
     "addr": "325 Northampton St., Easton, PA 18042",
@@ -999,7 +1080,16 @@
     "lng": -75.21041,
     "source": "shopdowntowneaston",
     "area": "downtown",
-    "inMarket": true
+    "inMarket": true,
+    "url": "https://themoderncrumbbakeshop.com",
+    "phone": "610-333-8640",
+    "hours": {
+      "default": "09:00-17:00",
+      "mon": "closed",
+      "tue": "closed"
+    },
+    "blurb": "Baguettes, focaccia, brioche and scones from pastry chef Kathryn Gaffney, inside the Easton Public Market.",
+    "logo": "/img/biz/modern-crumb.png"
   },
   {
     "id": "sweet-girlz-bakery",
@@ -1368,11 +1458,22 @@
     "url": "https://www.store.eastonpublicmarket.com",
     "source": "shopdowntowneaston",
     "area": "downtown",
-    "inMarket": true
+    "inMarket": true,
+    "hours": {
+      "default": "09:00-19:00",
+      "fri": "09:00-19:00",
+      "sat": "09:00-19:00",
+      "sun": "09:00-17:00",
+      "mon": "closed",
+      "tue": "closed"
+    },
+    "instagram": "highmarkfarmstand",
+    "blurb": "Local fruits, vegetables, dairy, eggs, honey and meats. SNAP and Double SNAP accepted. Inside the Easton Public Market.",
+    "logo": "/img/biz/highmark-farmstand.png"
   },
   {
     "id": "luca-and-sons",
-    "name": "Luca & Son’s",
+    "name": "Luca and Sons",
     "type": "shop",
     "sub": "Specialty shop",
     "addr": "325 Northampton, Easton, PA 18042",
@@ -1380,7 +1481,18 @@
     "lng": -75.210286,
     "source": "shopdowntowneaston",
     "area": "downtown",
-    "inMarket": true
+    "inMarket": true,
+    "url": "https://www.lucaandsons.com",
+    "hours": {
+      "default": "09:00-19:00",
+      "fri": "09:00-19:00",
+      "sat": "09:00-19:00",
+      "sun": "09:00-17:00",
+      "mon": "closed",
+      "tue": "closed"
+    },
+    "blurb": "Sandwich and butcher shop from MasterChef winner Luca Manfè: panini, pasta, Italian deli meats and cheeses, inside the Easton Public Market.",
+    "logo": "/img/biz/luca-and-sons.png"
   },
   {
     "id": "project-paw",
