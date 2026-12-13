@@ -390,7 +390,7 @@ textarea{min-height:76px}
     if (studio) drawStudio();
   }
   function openStudio(id, kind, name) {
-    studio = { id, kind, name, base: 1, corner: 'right', size: 80, dx: 0, dy: 0, tilt: -2, printed: true, logoSrc: logoFor(id), logo: null };
+    studio = { id, kind, name, base: 1, corner: 'right', size: 80, dx: 0, dy: 0, tilt: -2, printed: true, logoSrc: logoFor(id), logo: null, named: !!((((data.polaroids || []).find(m => m.id === id) || {}).cap || {}).named) };
     renderPol();
     const el = $('#studio'); el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -403,6 +403,7 @@ textarea{min-height:76px}
         <div class="wide"><label>Frame</label><div class="bases">${Object.keys(BASES).map(n => `<button type="button" data-st-base="${n}" aria-pressed="${+n === st.base}"><img src="/img/polaroid/frame-${n}.png" alt="Frame ${n}"></button>`).join('')}</div></div>
         <div><label for="st-corner">Logo goes</label><select id="st-corner" data-st="corner"><option value="right" ${st.corner === 'right' ? 'selected' : ''}>Bottom right</option><option value="left" ${st.corner === 'left' ? 'selected' : ''}>Bottom left</option><option value="center" ${st.corner === 'center' ? 'selected' : ''}>Bottom middle (no caption)</option></select></div>
         <div><label for="st-printed">Look</label><select id="st-printed" data-st="printed"><option value="1" ${st.printed ? 'selected' : ''}>Printed on the paper</option><option value="" ${st.printed ? '' : 'selected'}>Sticker (as is)</option></select></div>
+        ${st.kind === 'artist' ? `<div class="wide"><label for="st-named">Their name</label><select id="st-named" data-st="named"><option value="" ${st.named ? '' : 'selected'}>Write it next to the art</option><option value="1" ${st.named ? 'selected' : ''}>The logo already shows it</option></select></div>` : ''}
         <div><label for="st-size">Size</label><input type="range" id="st-size" data-st="size" min="30" max="100" value="${st.size}"></div>
         <div><label for="st-tilt">Tilt</label><input type="range" id="st-tilt" data-st="tilt" min="-10" max="10" value="${st.tilt}"></div>
         <div><label for="st-dx">Left / right</label><input type="range" id="st-dx" data-st="dx" min="-120" max="120" value="${st.dx}"></div>
@@ -449,17 +450,24 @@ textarea{min-height:76px}
       g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 28; g.shadowOffsetY = 10; g.drawImage(c, 0, 0); g.shadowColor = 'transparent';
       if (!cap.none) {
         // same as the app draws it: the date line, handwritten
-        const line = 'Downtown Easton · ' + new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        // an artist's name goes beside their art, unless their logo already says it (the app does the same)
+        const where = studio.kind === 'artist' && !studio.named ? studio.name : 'Downtown Easton';
+        const when = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }), line = where + ' · ' + when;
         g.save(); g.translate(cap.x, cap.y); g.fillStyle = '#111';
-        let px = 52; const f = p => `${p}px "Covered By Your Grace", cursive`; g.font = f(px); while (g.measureText(line).width > cap.w && px > 28) g.font = f(px -= 2);
-        g.fillText(line, 0, 0); g.restore(); err.hidden = true;
+        let px = 52; const f = p => `${p}px "Covered By Your Grace", cursive`; g.font = f(px); while (g.measureText(line).width > cap.w && px > 44) g.font = f(px -= 2);
+        if (g.measureText(line).width > cap.w) {
+          // too long for one line: where on top, when underneath, like the app
+          px = 52; g.font = f(px); while (Math.max(g.measureText(where).width, g.measureText(when).width) > cap.w && px > 28) g.font = f(px -= 2);
+          g.fillText(where, 0, -px * 0.5); g.fillText(when, 0, px * 0.5);
+        } else g.fillText(line, 0, 0);
+        g.restore(); err.hidden = true;
       }
       cv.getContext('2d').drawImage(out, 0, 0, cv.width, cv.height);
     } catch (e) { err.textContent = e.message; err.hidden = false; }
   }
   document.addEventListener('input', ev => {
     const k = ev.target.dataset && ev.target.dataset.st; if (!k || !studio) return;
-    studio[k] = k === 'corner' ? ev.target.value : k === 'printed' ? !!ev.target.value : +ev.target.value; paint();
+    studio[k] = k === 'corner' ? ev.target.value : (k === 'printed' || k === 'named') ? !!ev.target.value : +ev.target.value; paint();
   });
   document.addEventListener('change', ev => {
     if (ev.target.id !== 'st-file' || !studio) return;
@@ -478,7 +486,7 @@ textarea{min-height:76px}
       if (t.id === 'st-approve') {
         t.disabled = true; t.textContent = 'Saving…';
         const { c, cap, win } = await compose();
-        const r = await api('/api/admin/polaroid', { id: studio.id, kind: studio.kind, name: studio.name, frame: c.toDataURL('image/png'), win, cap: cap.none ? { x: 155, y: 1195, w: 810, align: 'left', only: 'none' } : { x: cap.x, y: cap.y, w: cap.w, align: cap.align, only: 'line' } });
+        const r = await api('/api/admin/polaroid', { id: studio.id, kind: studio.kind, name: studio.name, frame: c.toDataURL('image/png'), win, cap: cap.none ? { x: 155, y: 1195, w: 810, align: 'left', only: 'none' } : { x: cap.x, y: cap.y, w: cap.w, align: cap.align, only: 'line', named: !!studio.named } });
         data.polaroids = [...(data.polaroids || []).filter(a => a.id !== studio.id), r.polaroid]; data.asks = (data.asks || []).filter(a => a.id !== studio.id);
         studio = null; renderPol();
         const box = $('#pol'); box.insertAdjacentHTML('afterbegin', '<p class="note" style="margin-top:0;color:#2A6A10"><b>Approved.</b> It\'s live in the app now.</p>');

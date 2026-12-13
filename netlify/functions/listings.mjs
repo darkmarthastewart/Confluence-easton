@@ -155,7 +155,7 @@ export default async (req, context, store = getStore({ name: 'listings', consist
     await store.set(`photos/live/${id}-polaroid`, Buffer.from(m[1], 'base64'), { metadata: { type: 'image/png' } });
     const made = new Date().toISOString();
     const rec = { id, kind, name: String(name || '').slice(0, 120), src: `/api/photo/live/${id}-polaroid?v=${Date.parse(made)}`, win, made,
-      cap: { x: cap.x, y: cap.y, w: cap.w, align: cap.align === 'right' ? 'right' : 'left', only: ['line', 'none'].includes(cap.only) ? cap.only : undefined } };
+      cap: { x: cap.x, y: cap.y, w: cap.w, align: cap.align === 'right' ? 'right' : 'left', only: ['line', 'none'].includes(cap.only) ? cap.only : undefined, named: cap.named === true ? true : undefined } };
     if (full) rec.full = true;
     await store.setJSON(`polaroid/${id}`, rec);
     await store.delete(`polaroid-ask/${id}`);

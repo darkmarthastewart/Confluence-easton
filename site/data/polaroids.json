@@ -18,7 +18,8 @@
         "y": 1340,
         "w": 600,
         "align": "left",
-        "only": "line"
+        "only": "line",
+        "named": true
       }
     },
     {
@@ -322,7 +323,8 @@
         "y": 1232,
         "w": 395,
         "align": "left",
-        "only": "line"
+        "only": "line",
+        "named": true
       }
     },
     {
@@ -341,7 +343,8 @@
         "y": 1232,
         "w": 395,
         "align": "left",
-        "only": "line"
+        "only": "line",
+        "named": true
       }
     },
     {

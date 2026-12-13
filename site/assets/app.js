@@ -668,9 +668,11 @@
     await Promise.all(['900 40px Grandstander', '40px "Covered By Your Grace"'].map(f => document.fonts && document.fonts.load ? document.fonts.load(f) : null));
     // the date is always worked out now: the day the photo was taken, or else today in Easton (never the day the app was opened)
     const day = (await photoDay(file)) || eastonNow().ymd;
-    spec = { ...spec, line: T([spec.where || '', longDay(day)].filter(Boolean).join(' · ')) };
     // a branded frame comes first; "Another frame" then goes through Aerin's frames
     const fr = spec.brand ? [spec.brand, ...FRAMES][(spec.k || 0) % (FRAMES.length + 1)] : FRAMES[frameIndex % FRAMES.length];
+    // an artist's own frame carries their art; their name is written beside it, unless the frame already says it (cap.named)
+    const named = spec.artist && fr === spec.brand && fr.cap && fr.cap.only === 'line' && !fr.cap.named;
+    spec = { ...spec, line: T([named ? spec.title : (spec.where || ''), longDay(day)].filter(Boolean).join(' · ')) };
     const url = URL.createObjectURL(file);
     const [photo, frame, brick, mkt] = await Promise.all([loadImg(url), loadImg(fr.src), fr.full ? null : loadImg('/img/brick.jpg'), spec.market ? loadImg('/img/biz/easton-public-market.png').catch(() => null) : null]);
     URL.revokeObjectURL(url);
@@ -802,7 +804,7 @@
   }
   function artistPolaroidSpec(id) {
     const a = artists.find(x => x.id === id); if (!a) return null;
-    return { id, title: a.name, where: 'Downtown Easton', brand: BRANDED[id] };
+    return { id, title: a.name, where: 'Downtown Easton', artist: true, brand: BRANDED[id] };
   }
   function sendPostcard() {
     if (!postcard || !navigator.share) return;
