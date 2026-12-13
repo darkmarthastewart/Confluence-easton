@@ -328,6 +328,16 @@
       "imgAlt": "Antwan smiling at the library, holding up his returned keys",
       "from": "2026-12-11",
       "until": "2026-12-18"
+    },
+    "musician": {
+      "name": "Keith Packard",
+      "tag": "Nominated",
+      "img": "/img/featured/keith-packard.png",
+      "imgFit": "contain",
+      "imgAlt": "Keith Packard logo, with a guitar",
+      "url": "https://www.keithpackardmusic.com",
+      "from": "2026-12-13",
+      "until": "2026-12-31"
     }
   }
 }

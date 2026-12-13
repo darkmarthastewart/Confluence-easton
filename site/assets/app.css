@@ -1063,6 +1063,9 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .honor-name{margin-top:8px;font-family:var(--head);font-weight:900;font-size:24px;line-height:1.1;color:#941818}
 .honor-where{font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#B5764A;margin-top:2px}
 .honor-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-top:10px;border-radius:3px}
+.honor-img.honor-logo{object-fit:contain;background:#fff;padding:12px}
+.honor-tag{display:inline-block;margin-top:10px;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:#941818;border-radius:3px;padding:3px 8px}
+.honor-link{display:inline-block;margin-top:8px;font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.06em;color:#941818}
 .honor-go{margin-top:10px;padding:8px 0 0;background:none;border:0;cursor:pointer;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#941818;text-align:left}
 .honor-go:hover,.honor-go:focus-visible{text-decoration:underline}
 .cb-for{flex-direction:column;gap:2px}

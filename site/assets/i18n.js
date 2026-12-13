@@ -331,7 +331,7 @@
     'Easton Public Market logo': 'Logo del Easton Public Market', 'NEW!': '¡NUEVO!', "Let's be good apples and plant the right seeds.": 'Seamos buenas manzanas y sembremos las semillas correctas.', 'Hours and every vendor inside': 'Su horario y todos los puestos de adentro',
     'Easton Public Market': 'Easton Public Market',
     'Easton honors': 'Honores de Easton', 'Feel-good story of the week': 'La buena noticia de la semana', 'Musician of the month': 'Músico del mes', 'Easton employee of the month': 'Empleado de Easton del mes',
-    'Nominate on a comment card': 'Nomina en una tarjeta de comentarios', 'Nominate the next one': 'Nomina al siguiente', 'This card is for': 'Esta tarjeta es para', 'A comment': 'Un comentario',
+    'Nominate on a comment card': 'Nomina en una tarjeta de comentarios', 'Nominate the next one': 'Nomina al siguiente', 'Nominated': 'Nominado', 'This card is for': 'Esta tarjeta es para', 'A comment': 'Un comentario',
     'Seen something good happen in Easton? A kindness, a comeback, a neighbor who showed up?': '¿Viste algo bueno en Easton? Un gesto amable, alguien que salió adelante, un vecino que estuvo ahí?',
     'Who’s the Easton musician everyone should hear? Bands, buskers, choirs, solo acts, anyone with a song.': '¿Qué músico de Easton todos deberían escuchar? Bandas, músicos callejeros, coros, solistas, cualquiera con una canción.',
     'Who makes your day downtown? The server, the clerk, the bus driver who always waves.': '¿Quién te alegra el día en el centro? El mesero, la cajera, el chofer del autobús que siempre saluda.',

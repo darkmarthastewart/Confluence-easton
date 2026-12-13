@@ -413,7 +413,7 @@
       <div class="honors">${HONORS.map(h => { const x = live(h);
         return `<div class="honor enamel${x ? ' has' : ''}">
           <div class="honor-k">${esc(T(h.title))}</div>
-          ${x ? `${x.img ? `<img class="honor-img" src="${esc(x.img)}" alt="${esc(x.imgAlt || x.name)}" loading="lazy">` : ''}<div class="honor-name">${esc(x.name)}</div>${x.where ? `<div class="honor-where">${esc(x.where)}</div>` : ''}${x.blurb ? `<p>${esc(x.blurb)}</p>` : ''}`
+          ${x ? `${x.img ? `<img class="honor-img${x.imgFit === 'contain' ? ' honor-logo' : ''}" src="${esc(x.img)}" alt="${esc(x.imgAlt || x.name)}" loading="lazy">` : ''}${x.tag ? `<span class="honor-tag">${esc(T(x.tag))}</span>` : ''}<div class="honor-name">${esc(x.name)}</div>${x.where ? `<div class="honor-where">${esc(x.where)}</div>` : ''}${x.blurb ? `<p>${esc(x.blurb)}</p>` : ''}${x.url ? `<a class="honor-link" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.urlText || x.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}&nbsp;→</a>` : ''}`
             : `<p>${esc(T(h.ask))}</p>`}
           <button class="honor-go" type="button" data-cbox="${h.k}">${esc(T(x ? 'Nominate the next one' : 'Nominate on a comment card'))} →</button>
         </div>`; }).join('')}</div>`;
