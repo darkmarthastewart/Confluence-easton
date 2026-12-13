@@ -163,7 +163,26 @@
       "place": "ceces-house",
       "from": "2026-12-14",
       "title": "Business of the week",
-      "posts": [],
+      "posts": [
+        {
+          "img": "/img/featured/ceces-cookies.jpg",
+          "url": "https://www.instagram.com/ceceshouse.co/",
+          "caption": "Mornings at CeCe's",
+          "alt": "Chocolate, chocolate chip and holiday cookies in CeCe's House bakery case"
+        },
+        {
+          "img": "/img/featured/ceces-confetti.jpg",
+          "url": "https://www.instagram.com/ceceshouse.co/",
+          "caption": "A warm Golden Confetti cookie with house-made vanilla bean whipped cream",
+          "alt": "A confetti cookie with a scoop of whipped cream in a CeCe's House tray, rainbow sprinkles behind"
+        },
+        {
+          "img": "/img/featured/ceces-market.jpg",
+          "url": "https://www.instagram.com/ceceshouse.co/",
+          "caption": "Christmas gifts and cookies for Santa, all in one space",
+          "alt": "Shelves of serving boards, candles, pillows and gifts in CeCe's House market"
+        }
+      ],
       "instagram": "ceceshouse.co",
       "note": "A brand-new bakeshop and curated market, opening its doors one weekend at a time."
     },

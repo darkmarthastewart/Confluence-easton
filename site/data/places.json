@@ -1014,6 +1014,8 @@
     "url": "https://ceceshouse.com",
     "instagram": "ceceshouse.co",
     "logo": "/img/biz/ceces-house.png",
+    "photo": "/img/featured/ceces-cookies.jpg",
+    "photos": ["/img/featured/ceces-confetti.jpg", "/img/featured/ceces-market.jpg"],
     "hours": {"default": "closed", "fri": "10:00-19:00", "sat": "10:00-19:00", "sun": "10:00-17:00"},
     "blurb": "A bakeshop and curated market on North Third Street, now in its soft opening. Open weekends for now, and hours may change week to week.",
     "source": "shopdowntowneaston",
