@@ -14,7 +14,8 @@
     shop: { label: 'Shops', glow: 'yellow', pin: '#FFC93C' },
     creative: { label: 'Creative', glow: 'teal', pin: '#3FE0CF' },
     outdoors: { label: 'Outdoors', glow: 'teal', pin: '#7FF5E6' },
-    service: { label: 'Services', glow: 'teal', pin: '#9FB4FF' }
+    service: { label: 'Services', glow: 'teal', pin: '#9FB4FF' },
+    pro: { label: 'Independent services', glow: 'pink', pin: '#F49AC1' }
   };
   const TABS = { today: 'Today', events: 'Events', map: 'Map', directory: 'Town', guides: 'Day/Night' };
 
@@ -1016,7 +1017,7 @@
 
   function placeRow(p, offer) {
     const o = openState(p);
-    const sub = (typeof offer === 'string' && offer) || (p.type === 'creative' && p.tags ? p.tags.join(' · ') : p.sub + (p.price ? ' · ' + p.price : ''));
+    const sub = (typeof offer === 'string' && offer) || (p.type === 'creative' && p.tags ? p.tags.join(' · ') : p.type === 'pro' && p.serves ? p.sub + ' · ' + T(p.serves) : p.sub + (p.price ? ' · ' + p.price : ''));
     const lit = !o || o.open;
     const sign = o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : '';
     return `<button class="row place" type="button" data-place="${esc(p.id)}">${plaque(p, lit)}
@@ -1454,10 +1455,10 @@
   }
 
   function directory() {
-    const segs = [['businesses', 'Businesses'], ['market', 'Market'], ['creatives', 'Creatives']];
+    const segs = [['businesses', 'Businesses'], ['market', 'Market'], ['creatives', 'Creatives'], ['services', 'Services']];
     const q = S.q.trim().toLowerCase();
     const match = (...f) => !q || f.join(' ').toLowerCase().includes(q);
-    const ph = { businesses: 'Search shops, food, coffee', market: 'Search the market', creatives: 'Search names or what they do, like portraits' }[S.seg];
+    const ph = { businesses: 'Search shops, food, coffee', market: 'Search the market', creatives: 'Search names or what they do, like portraits', services: 'Search what you need, like nails or a DJ' }[S.seg];
     const none = '<p class="empty">Nobody by that name yet. Try another word.</p>';
     let body = '';
     if (S.seg === 'businesses') {
@@ -1477,6 +1478,22 @@
         <div class="sec">${esc(T('Inside the market'))}</div>
         <div class="list cols2">${list.length ? list.map(placeRow).join('') : none}</div>
         <p class="empty area-invite">${esc(T('Have a stand in the market?'))} <a href="/join/#business">${esc(T('Get listed, free'))}&nbsp;→</a></p>`;
+    } else if (S.seg === 'services') {
+      // Services: independents with no storefront of their own (or a small studio): hair, nails, cleaning, web, social media, legal, DJs.
+      // They're places with type 'pro'; the kind of work is in sub, and serves says whether they come to you.
+      const cats = [['all', 'All'], ['beauty', 'Hair & beauty'], ['events', 'Events & DJs'], ['business', 'Web, social & legal'], ['home', 'Home & pets'], ['wellness', 'Wellness']];
+      const svcFits = (p, c) => { const m = ((p.sub || '') + ' ' + (p.tags || []).join(' ')).toLowerCase();
+        return c === 'all' || (c === 'beauty' ? /hair|nail|barber|braid|lash|brow|makeup|make-up|esthetic|skin|wax|beauty|stylist/.test(m)
+          : c === 'events' ? /dj|music|band|photo|video|event|wedding|party|cater|planner|bartend/.test(m)
+          : c === 'business' ? /web|design|social|market|brand|legal|law|attorney|notary|account|tax|bookkeep|consult|writ|copy|print/.test(m)
+          : c === 'home' ? /clean|home|house|handy|repair|organiz|pet|dog|groom|walk|garden|landscap|mov/.test(m)
+          : /fitness|train|yoga|massage|wellness|therap|coach|doula|nutrition|reiki|meditat/.test(m)); };
+      const list = places.filter(p => p.type === 'pro' && svcFits(p, S.dirCat) && match(p.name, p.sub, p.blurb, p.serves, (p.tags || []).join(' '))).sort((a, b) => a.name.localeCompare(b.name));
+      body = `<div class="chips">${cats.map(([k, l]) => `<button class="chip" type="button" data-dircat="${k}" aria-pressed="${S.dirCat === k}">${l}</button>`).join('')}</div>
+        <p class="lede svc-lede">${esc(T('Independent pros who work around town: stylists, nail techs, cleaners, web designers, social media help, lawyers, DJs and more.'))}</p>
+        ${list.length ? `<div class="list cols2">${list.map(placeRow).join('')}</div>` : places.some(p => p.type === 'pro') ? none
+          : `<div class="svc-empty enamel"><b>${esc(T('Nobody listed here yet. Be the first.'))}</b><span>${esc(T('Do you cut hair, do nails, clean houses, build websites, run social media, practice law or spin records? List your service, free.'))}</span><a class="tube-btn" href="/join/#service">${esc(T('List your service'))}</a></div>`}
+        <p class="empty" style="font-size:15px">${esc(T('Salons, barbers and shops with a storefront are under Businesses.'))} <a href="/join/#service">${esc(T('List your service, free'))}&nbsp;→</a></p>`;
     } else {
       // Creatives: artists and creative services in one place, filtered by what they do or whether they take paid work
       const cats = [['all', 'All'], ['paint', 'Painters'], ['photo', 'Photographers'], ['make', 'Makers'], ['mixed', 'Mixed media'], ['hire', 'Available for hire']];
@@ -1495,7 +1512,7 @@
         ${artists.some(a => a.source === 'ace') ? '<p class="empty" style="font-size:15px">Creatives marked ACE are members of the <a href="https://www.eastonart.org/ace-artists" target="_blank" rel="noopener">Arts Community of Easton</a>. On the list? <a href="/join/#creative">Send your photos, links and a few words</a> to fill in your page.</p>' : ''}`;
     }
     return `<h2 class="title glow-pink">${wear('Around town')}</h2>
-      <div class="seg" role="group" aria-label="Directory section">${segs.map(([k, l]) => `<button class="enamel" type="button" data-seg="${k}" aria-pressed="${S.seg === k}">${l.toUpperCase()}</button>`).join('')}</div>
+      <div class="seg seg4" role="group" aria-label="Directory section">${segs.map(([k, l]) => `<button class="enamel" type="button" data-seg="${k}" aria-pressed="${S.seg === k}">${l.toUpperCase()}</button>`).join('')}</div>
       <input class="search" id="dirsearch" type="search" placeholder="${ph}" value="${esc(S.q)}" aria-label="${ph}">
       ${body}
       ${S.seg === 'businesses' ? '<p class="empty" style="font-size:15px">Downtown business listings come from the Easton Main Street Initiative\'s <a href="https://www.shopdowntowneaston.com/" target="_blank" rel="noopener">Shop Downtown Easton</a> directory.</p>' : ''}
@@ -1597,7 +1614,7 @@
       }).on('click', () => { S.sel = p.id; renderMap(); }).addTo(layer));
       if (fit && pts.length) map.fitBounds(ll, { padding: [50, 50], maxZoom: 17 });
     } else {
-      const shown = places.filter(p => p.lat != null && inArea(p) && (S.mapCat === 'all' || p.type === S.mapCat));
+      const shown = places.filter(p => p.lat != null && inArea(p) && (S.mapCat === 'all' || p.type === S.mapCat || (S.mapCat === 'service' && p.type === 'pro')));
       if (S.fitArea && shown.length) { S.fitArea = false; map.fitBounds(shown.map(p => [p.lat, p.lng]), { padding: [40, 40], maxZoom: 17 }); }
       shown.forEach(p => {
         const on = S.sel === p.id;
@@ -1744,13 +1761,13 @@
       ${walkTxt(p) ? `<p class="walk-line"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.5 1.5 1.8 6.9l5.3 1.9 1.9 5.3z" fill="currentColor"/></svg>${esc(walkTxt(p))} ${esc(T('from you'))}</p>` : ''}
       ${p.example ? '<p style="margin:12px 0 0"><span class="example">Example listing</span></p>' : ''}
       ${isVerified(p) ? `<p class="v-line">${vBadge()}<span><b>${esc(T('Verified'))}</b> · ${esc(T('details from the business itself'))}${vWhen(p) ? ' · ' + esc(vWhen(p)) : ''}</span></p>`
-        : p.example ? '' : `<p class="v-line off">${esc(T('Is this your business?'))} <a href="${esc(claimLink(p, 'business'))}">${esc(T('Get verified'))}</a>. ${esc(T('Add your hours, photos and logo. It’s free.'))}</p>`}
+        : p.example ? '' : `<p class="v-line off">${esc(T(p.type === 'pro' ? 'Is this you?' : 'Is this your business?'))} <a href="${esc(claimLink(p, p.type === 'pro' ? 'service' : 'business'))}">${esc(T('Get verified'))}</a>. ${esc(T(p.type === 'pro' ? 'Add your photos, links and rates. It’s free.' : 'Add your hours, photos and logo. It’s free.'))}</p>`}
       ${p.inMarket && P.market ? `<button class="mkt-link" type="button" data-place="market">${marketTag}<span>${esc(T('Inside the Easton Public Market'))}&nbsp;→</span></button>` : ''}
       ${bitesFor(id).length ? `<div class="sec bites-sec" style="margin-top:18px">${esc(T('Small Bites'))}</div><div class="bites">${bitesFor(id).map(b => biteTicket(b, false)).join('')}</div>` : ''}
       ${p.blurb ? `<p class="blurb">${esc(p.blurb)}</p>` : ''}
       ${notes.some(n => n.place === id) ? `<div class="sec" style="margin-top:18px">${esc(T('On the bulletin board'))}</div><div class="pinboard in-sheet"><div class="slips">${notes.filter(n => n.place === id).map(noteSlip).join('')}</div></div>` : ''}
       ${p.example ? '' : `<button class="pb-more" type="button" data-note="${esc(id)}">${esc(T('Pin a note about this spot'))} →</button>`}
-      <dl class="meta">${p.addr ? `<dt>Address</dt><dd>${esc(shortAddr(p.addr))}</dd>` : ''}
+      <dl class="meta">${p.serves ? `<dt>${esc(T('Works'))}</dt><dd>${esc(T(p.serves))}</dd>` : ''}${p.addr ? `<dt>Address</dt><dd>${esc(shortAddr(p.addr))}</dd>` : ''}
         ${p.hours ? `<dt>Hours</dt><dd>${hoursText(p)}</dd>` : ''}
         ${p.tags ? `<dt>Offers</dt><dd>${esc(p.tags.join(', '))}</dd>` : ''}
         ${p.rate ? `<dt>Rates</dt><dd>${esc(p.rate)}</dd>` : ''}
@@ -2070,6 +2087,7 @@
     if (h === 'pick') return go('map', { pick: true, route: null, sel: null });
     if (h === 'directory-creatives') return go('directory', { seg: 'creatives', q: '' });
     if (h === 'directory-artists') return go('directory', { seg: 'creatives', q: '' });
+    if (h === 'directory-services' || h === 'services') return go('directory', { seg: 'services', q: '', dirCat: 'all' });
     if (h === 'directory') return go('directory', { seg: 'businesses' });
     if (h === 'guides') return go('guides', { guide: null });
     if (h === 'gifts') return go(giftsOn() ? 'gifts' : 'today');

@@ -106,6 +106,14 @@ textarea{min-height:76px}
       return { kind: 'artist', entry: { id: slug(d.name), name: (d.name || '').trim(), medium: (d.medium || '').trim(), hire: d.for_hire === 'yes', rate: (d.rate || '').trim(), bio: (d.description || '').trim(),
         url: /instagram/i.test(web) && see ? see : web || see, see: ig(web) || ig(see) || '', phone: (d.public_phone || '').trim(), featured_interest: d.featured_interest === 'yes' } };
     }
+    if (t === 'service') {
+      // an independent pro: a place with type 'pro', on the map only when they gave an address
+      const existing = places.find(p => slug(p.name) === slug(d.name));
+      return { kind: 'place', updates: existing ? existing.name : '', entry: { id: existing ? existing.id : slug(d.name), name: (d.name || '').trim(), type: 'pro', sub: (d.service_kind && d.service_kind !== 'Other' ? d.service_kind : d.specialty || 'Service').trim(),
+        serves: (d.works || '').trim(), tags: d.specialty && d.service_kind && d.service_kind !== 'Other' ? [d.specialty.trim()] : undefined,
+        addr: (d.address || '').trim(), lat: s.geo ? s.geo.lat : existing && existing.lat, lng: s.geo ? s.geo.lng : existing && existing.lng, phone: (d.public_phone || '').trim(), url: url(d.website),
+        rate: (d.service_rate || '').trim(), blurb: (d.description || '').trim(), source: 'get-listed' } };
+    }
     // event: match the venue to a listing when it can
     // Same house number, same street and, when both give one, the same N/S/E/W. "59 S. Sitgreaves" never matches "9 N. Third".
     const ORD = { first: '1st', second: '2nd', third: '3rd', fourth: '4th', fifth: '5th', sixth: '6th', seventh: '7th', eighth: '8th', ninth: '9th', tenth: '10th' };
@@ -225,11 +233,15 @@ textarea{min-height:76px}
     let f = '';
     if (dr.kind === 'place') {
       f += field(n + 'name', 'Name', e.name, { key: 'name' }) + field(n + 'sub', 'Kind of place', e.sub, { key: 'sub', select: [...new Set([e.sub, ...SUBS])].map(x => [x, x]) });
-      f += field(n + 'type', 'Map group', e.type, { key: 'type', select: [['food','Food & drink'],['shop','Shops'],['service','Services'],['landmark','Landmarks'],['outdoors','Outdoors']] });
+      f += field(n + 'type', 'Map group', e.type, { key: 'type', select: [['food','Food & drink'],['shop','Shops'],['service','Services'],['landmark','Landmarks'],['outdoors','Outdoors'],['pro','Independent service (Town › Services)']] });
       f += field(n + 'price', 'Price', e.price, { key: 'price', select: [['',"Doesn't apply"],['$','$'],['$$','$$'],['$$$','$$$'],['$$$$','$$$$']] });
       f += field(n + 'addr', 'Address', e.addr, { key: 'addr', wide: true });
       f += field(n + 'lat', 'Latitude', e.lat ?? '', { key: 'lat' }) + field(n + 'lng', 'Longitude', e.lng ?? '', { key: 'lng' });
       f += `<div class="wide"><label>Hours (like 09:00-17:00, or closed)</label><div class="days">${DAYS.map((dy, k) => `<div><span>${DAY_L[k]}</span><input data-day="${dy}" value="${esc(e.hours ? (e.hours[dy] || e.hours.default || '') : '')}"></div>`).join('')}</div></div>`;
+      if (d.listing_type === 'service' || e.type === 'pro') {
+        f += field(n + 'serves', 'Where they work', e.serves || '', { key: 'serves', select: [['', '(not given)'], ...['Comes to you', 'Clients come to them', 'Online', 'In person and online'].map(x => [x, x])] });
+        f += field(n + 'tags', 'Specialty', (e.tags || []).join(', '), { key: 'tags' }) + field(n + 'rate', 'Rates', e.rate || '', { key: 'rate', wide: true });
+      }
       f += field(n + 'phone', 'Phone', e.phone, { key: 'phone' }) + field(n + 'url', 'Website', e.url, { key: 'url' }) + field(n + 'blurb', 'Description', e.blurb, { key: 'blurb', area: true, wide: true });
     } else if (dr.kind === 'artist') {
       f += field(n + 'name', 'Name', e.name, { key: 'name' }) + field(n + 'medium', 'What they make or do', e.medium, { key: 'medium' });
@@ -246,14 +258,14 @@ textarea{min-height:76px}
     }
     const notes = [];
     if (dr.updates) notes.push(`Already in the app as “${dr.updates}”: publishing updates that listing.`);
-    if (dr.kind === 'place' && e.lat == null) notes.push('The address couldn\'t be placed on the map. Fix the address, or fill in latitude and longitude.');
+    if (dr.kind === 'place' && e.lat == null && !(d.listing_type === 'service' && !e.addr)) notes.push('The address couldn\'t be placed on the map. Fix the address, or fill in latitude and longitude.');
     if (dr.kind === 'artist' && e.featured_interest) notes.push('Asked to be considered for featured artist.');
     if (d.polaroid === 'yes' && dr.kind !== 'event') notes.push(s.logo ? 'Asked for a branded Polaroid frame. Once you publish, it waits for you under Polaroid frames.' : 'Asked for a branded Polaroid frame but sent no logo. Once you publish, it waits under Polaroid frames, where you can add a logo file.');
     if (dr.kind === 'event' && e.dates) notes.push('Happens on ' + e.dates.split(',').length + ' dates. Check the All dates box.');
     if (dr.kind === 'event' && e.place && (d.address || '').trim()) { const pl = places.find(p => p.id === e.place); if (pl) notes.push('They typed the address “' + d.address.trim() + '”. It’s tied to ' + pl.name + (pl.addr ? ' at ' + pl.addr : '') + '. If that’s not the same spot, set Venue on the map to “not listed” and put their address in Where.'); }
     if (dr.kind === 'event' && e.repeats) notes.push('They added: “' + e.repeats + '”. If that means more dates, add them to All dates.');
     if (dr.kind === 'event' && e.start && e.start < '10:00') notes.push('Starts before 10 AM. Double-check it isn\'t meant to be PM.');
-    const kindLabel = { place: d.listing_type === 'business' ? 'Business' : 'Place', artist: 'Creative', event: 'Event' }[dr.kind];
+    const kindLabel = { place: d.listing_type === 'business' ? 'Business' : d.listing_type === 'service' ? 'Service' : 'Place', artist: 'Creative', event: 'Event' }[dr.kind];
     return `<section class="card enamel" data-i="${i}">
       <div class="kind">${kindLabel}</div><h2>${esc(d.name || '(no name)')}</h2><div class="when">Sent ${esc(received)} by ${esc(d.contact_name || '')} · ${esc(d.contact_email || '')}${d.contact_phone ? ' · ' + esc(d.contact_phone) : ''}</div>
       ${s.photo || s.logo || (s.photos || []).length ? `<div class="pics">${s.logo ? `<figure><img class="photo" src="${esc(s.logo)}" alt=""><figcaption>Logo</figcaption></figure>` : ''}${[s.photo, ...(s.photos || [])].filter(Boolean).map((u, j) => `<figure><img class="photo" src="${esc(u)}" alt=""><figcaption>Photo ${j + 1}</figcaption></figure>`).join('')}</div>` : ''}
@@ -536,7 +548,9 @@ textarea{min-height:76px}
         const vals = Object.values(byDay); e.hours = null;
         if (vals.length) { const cnt = {}; vals.forEach(v => cnt[v] = (cnt[v] || 0) + 1); const def = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0]; e.hours = { default: def }; DAYS.forEach(dy => { const v = byDay[dy] || 'closed'; if (v !== def) e.hours[dy] = v; }); }
         e.lat = e.lat === '' ? null : +e.lat; e.lng = e.lng === '' ? null : +e.lng;
-        if (e.lat == null || isNaN(e.lat) || e.lng == null || isNaN(e.lng)) throw new Error('This needs a spot on the map: fix the address or fill in latitude and longitude.');
+        if (typeof e.tags === 'string') e.tags = e.tags ? e.tags.split(/\s*,\s*/).filter(Boolean) : null;
+        if (e.type === 'pro' && !e.addr) { e.lat = null; e.lng = null; } // an independent who travels or works online: no spot on the map
+        else if (e.lat == null || isNaN(e.lat) || e.lng == null || isNaN(e.lng)) throw new Error('This needs a spot on the map: fix the address or fill in latitude and longitude.');
         const existing = places.find(p => p.id === e.id); if (existing && existing.source) e.source = existing.source;
       }
       if (dr.kind === 'artist') { e.hire = e.hire === 'yes'; delete e.featured_interest; }

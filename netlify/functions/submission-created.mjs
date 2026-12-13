@@ -65,7 +65,7 @@ export async function save(body, store) {
   if (form === 'listing') {
     entry.hours = d.hours ? parseHours(d.hours) : null;
     const where = d.address || '';
-    if (where && (d.listing_type === 'business' || d.listing_type === 'event' || d.listing_type === 'creative')) entry.geo = await geocode(where);
+    if (where && (d.listing_type === 'business' || d.listing_type === 'event' || d.listing_type === 'creative' || d.listing_type === 'service')) entry.geo = await geocode(where);
   }
   await store.setJSON(`pending/${id}`, entry);
   return { statusCode: 200, body: 'saved' };

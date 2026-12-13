@@ -145,6 +145,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
         <li class="enamel"><b>Your events on the calendar</b><span>Shows, sales, classes, open studios. People save them to their plan and show up.</span></li>
         <li class="enamel"><b>A spot in Day &amp; Night guides</b><span>Date nights, kids' days and art walks send people from one stop to the next. Yours could be one of them.</span></li>
         <li class="enamel"><b>Creatives get hired</b><span>Photographers, designers, printers and musicians, listed right where local businesses go looking.</span></li>
+        <li class="enamel"><b>Service pros get booked</b><span>No storefront? Stylists, nail techs, cleaners, web designers, lawyers and DJs get their own Services section in Town.</span></li>
         <li class="enamel"><b>Small Bites</b><span>Offer a little deal for people who show the app at the counter. <a href="/bites/">Add yours</a>.</span></li>
         <li class="enamel"><b>Artists get featured</b><span>Each month an artist gets the home screen, along with where to see or buy the work.</span></li>
       </ul>
@@ -161,6 +162,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
         <nav aria-label="Sign up for">
           <a href="/join/#business" data-st="business" aria-current="page"><b>Business listing</b><span>free</span></a>
           <a href="/join/#creative" data-st="creative"><b>Creative or artist</b><span>free</span></a>
+          <a href="/join/#service" data-st="service"><b>Service pro</b><span>free</span></a>
           <a href="/join/#event" data-st="event"><b>Event</b><span>free</span></a>
           <a href="/bites/" data-st="bite"><b>Small Bite deal</b><span>free</span></a>
           <a href="/takeovers/" data-st="takeover"><b>Takeover or sponsor</b><span>paid spots</span></a>
@@ -176,6 +178,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
           <div class="types">
             <label><input type="radio" name="listing_type" value="business" id="t-business" checked><span>Business</span></label>
             <label><input type="radio" name="listing_type" value="creative" id="t-creative"><span>Creative</span></label>
+            <label><input type="radio" name="listing_type" value="service" id="t-service"><span>Service</span></label>
             <label><input type="radio" name="listing_type" value="event" id="t-event"><span>Event</span></label>
           </div>
         </fieldset>
@@ -197,6 +200,28 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
           <div class="field" data-for="creative">
             <label for="f-medium">What do you make or do?</label>
             <input type="text" id="f-medium" name="medium" maxlength="80" placeholder="Painting, portraits, printmaking, jazz guitar…">
+          </div>
+          <div class="field" data-for="service">
+            <label for="f-service">What kind of service?</label>
+            <select id="f-service" name="service_kind">
+              <option value="">Choose one</option>
+              <option>Hair stylist</option><option>Barber</option><option>Nails</option><option>Lashes, brows or makeup</option><option>Skin care or waxing</option>
+              <option>Cleaning</option><option>Handyman or home repair</option><option>Pet care</option>
+              <option>Web design</option><option>Social media or marketing</option><option>Graphic design</option><option>Legal</option><option>Accounting or taxes</option>
+              <option>DJ</option><option>Photo or video</option><option>Event planning or catering</option>
+              <option>Personal training or fitness</option><option>Massage or wellness</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field" data-for="service">
+            <label for="f-specialty">Your specialty <span style="text-transform:none;letter-spacing:0">(optional)</span></label>
+            <input type="text" id="f-specialty" name="specialty" maxlength="80" placeholder="Curly cuts, wedding DJ, small-business websites…">
+          </div>
+          <div class="field" data-for="service">
+            <label for="f-works">Where do you work?</label>
+            <select id="f-works" name="works">
+              <option value="">Choose one</option>
+              <option>Comes to you</option><option>Clients come to them</option><option>Online</option><option>In person and online</option>
+            </select>
           </div>
           <div class="field" data-for="event">
             <div class="three">
@@ -241,10 +266,14 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
             <label for="f-repeat">Anything else about when? <span style="text-transform:none;letter-spacing:0">(optional)</span></label>
             <input type="text" id="f-repeat" name="event_repeat" maxlength="100" placeholder="Closed Christmas Eve, doors at 6…">
           </div>
-          <div class="field" data-for="business creative event">
+          <div class="field" data-for="business creative service event">
             <label for="f-address" id="l-address">Street address</label>
             <input type="text" id="f-address" name="address" maxlength="120" placeholder="325 Northampton St" autocomplete="street-address">
             <small id="s-address">Puts you on the map.</small>
+          </div>
+          <div class="field" data-for="service">
+            <label for="f-svcrate">What you offer and starting rates <span style="text-transform:none;letter-spacing:0">(optional)</span></label>
+            <input type="text" id="f-svcrate" name="service_rate" maxlength="120" placeholder="Cuts from $40 · Weddings from $800">
           </div>
           <div class="field" data-for="business">
             <label for="f-hours">Hours</label>
@@ -273,7 +302,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
           </div>
           <div class="two">
             <div class="field"><label for="f-web">Website or Instagram</label><input type="text" id="f-web" name="website" maxlength="200" placeholder="instagram.com/yourname"></div>
-            <div class="field" data-for="business creative"><label for="f-pphone">Public phone</label><input type="tel" id="f-pphone" name="public_phone" maxlength="30" autocomplete="tel"></div>
+            <div class="field" data-for="business creative service"><label for="f-pphone">Public phone</label><input type="tel" id="f-pphone" name="public_phone" maxlength="30" autocomplete="tel"></div>
           </div>
           <div class="field">
             <label for="f-logo">Logo</label>
@@ -362,10 +391,11 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
   const labels = {
     business:{title:'Your business listing', name:'Business name', ph:'Your business', addr:'Street address', addrNote:'Puts you on the map.', desc:'Describe your business in a sentence or two', glow:'glow-pink'},
     creative:{title:'Your creative or artist listing', name:'Your name or studio name', ph:'Your name', addr:'Studio address', addrNote:'Optional. Only if people can visit you.', desc:'Tell people about your work in a sentence or two', glow:'glow-yellow'},
+    service:{title:'Your service listing', name:'Your name or business name', ph:'Your name', addr:'Where clients come to you', addrNote:'Optional. Leave it blank if you travel to clients or work online.', desc:'Tell people what you do in a sentence or two', glow:'glow-pink'},
     event:{title:'Your event', name:'Event name', ph:'Your event', addr:'Where is it?', addrNote:'Venue name and street address.', desc:'Describe the event in a sentence or two', glow:'glow-red'}
   };
   // which fields are required for each type
-  const required = {business:['f-category','f-address'], creative:['f-medium'], event:['f-date','f-start','f-address']};
+  const required = {business:['f-category','f-address'], creative:['f-medium'], service:['f-service','f-works'], event:['f-date','f-start','f-address']};
   const allReq = [...new Set(Object.values(required).flat())];
   const type = () => form.listing_type.value;
 
@@ -435,6 +465,8 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     if (t==='creative'){ sub = v('medium') || 'What you make or do'; const hire = form.for_hire.checked; sign = hire ? 'FOR HIRE' : '';
       $('#rate-field').hidden = !hire;
       if (v('see_work')) meta.push(['See the work', v('see_work')]); if (hire && v('rate')) meta.push(['Rates', v('rate')]); if (v('address')) meta.push(['Studio', v('address')]); }
+    if (t==='service'){ sub = [v('specialty') || v('service_kind') || 'What you do', v('works')].filter(Boolean).join(' · '); sign = 'BOOK';
+      if (v('service_rate')) meta.push(['Rates', v('service_rate')]); if (v('address')) meta.push(['Address', v('address')]); }
     if (t==='event'){ const d = v('event_date'); let when = '';
       if (d){ const dt = new Date(d+'T12:00:00'); when = dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}); }
       if (v('event_start')) when += (when?' · ':'') + fmtTime(v('event_start')) + (v('event_end')?'–'+fmtTime(v('event_end')):'');
@@ -445,7 +477,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
       if (o === 'weekly' && weekdays().length) when = 'Every ' + weekdays().map(w => w[0].toUpperCase() + w.slice(1)).join(', ') + (v('event_until') ? ' through ' + short(v('event_until')) : '');
       if (when) meta.push(['When', when]); if (v('event_repeat')) meta.push(['Note', v('event_repeat')]); if (v('address')) meta.push(['Where', v('address')]); }
     if (v('website')) meta.push(['Web', v('website')]);
-    if (v('public_phone') && (t==='business'||t==='creative')) meta.push(['Phone', v('public_phone')]);
+    if (v('public_phone') && (t==='business'||t==='creative'||t==='service')) meta.push(['Phone', v('public_phone')]);
     $('#pv-sub').textContent = sub;
     const pill = $('#pv-pill'); pill.textContent = sign; pill.hidden = !sign;
     $('#pv-desc').textContent = v('description') || 'Your description appears here.';
