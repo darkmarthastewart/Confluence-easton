@@ -2746,7 +2746,7 @@
   {
     "id": "dark-martha-stewart",
     "name": "Dark Martha Stewart",
-    "type": "creative",
+    "type": "pro",
     "sub": "Creative studio",
     "url": "https://darkmarthastewart.com",
     "photo": "/img/dark-martha-stewart.png",
@@ -2761,7 +2761,20 @@
     ],
     "blurb": "The studio of artist, designer and creative director Aerin Soroka. Brand identities, websites, menus, murals, beverage programs, guest experiences and workshops, plus anything bold that doesn't fit neatly into a category.",
     "listed": "2026-12-07",
-    "area": "downtown"
+    "area": "downtown",
+    "serves": "In person and online"
+  },
+  {
+    "id": "tomatillo-social",
+    "name": "Tomatillo Social",
+    "type": "pro",
+    "sub": "Social media management",
+    "url": "https://tomatillosocial.com",
+    "logo": "/img/biz/tomatillo-social.png",
+    "photo": "/img/biz/thomas-odonnell.jpg",
+    "blurb": "Thomas O'Donnell is Easton's go-to social media guru, helping local businesses thrive in a digital world. He also named this app, and he hosts Chess Night Social, a beginner-friendly chess night at Quadrant Book Mart.",
+    "area": "downtown",
+    "top": 1
   },
   {
     "id": "college-hill-cafe",

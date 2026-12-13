@@ -1488,7 +1488,7 @@
           : c === 'business' ? /web|design|social|market|brand|legal|law|attorney|notary|account|tax|bookkeep|consult|writ|copy|print/.test(m)
           : c === 'home' ? /clean|home|house|handy|repair|organiz|pet|dog|groom|walk|garden|landscap|mov/.test(m)
           : /fitness|train|yoga|massage|wellness|therap|coach|doula|nutrition|reiki|meditat/.test(m)); };
-      const list = places.filter(p => p.type === 'pro' && svcFits(p, S.dirCat) && match(p.name, p.sub, p.blurb, p.serves, (p.tags || []).join(' '))).sort((a, b) => a.name.localeCompare(b.name));
+      const list = places.filter(p => p.type === 'pro' && svcFits(p, S.dirCat) && match(p.name, p.sub, p.blurb, p.serves, (p.tags || []).join(' '))).sort((a, b) => (b.top || 0) - (a.top || 0) || a.name.localeCompare(b.name)); // top: pinned first
       body = `<div class="chips">${cats.map(([k, l]) => `<button class="chip" type="button" data-dircat="${k}" aria-pressed="${S.dirCat === k}">${l}</button>`).join('')}</div>
         <p class="lede svc-lede">${esc(T('Independent pros who work around town: stylists, nail techs, cleaners, web designers, social media help, lawyers, DJs and more.'))}</p>
         ${list.length ? `<div class="list cols2">${list.map(placeRow).join('')}</div>` : places.some(p => p.type === 'pro') ? none
