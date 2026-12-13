@@ -160,6 +160,12 @@
   ],
   "featuredBusinesses": [
     {
+      "place": "ceces-house",
+      "from": "2026-12-14",
+      "title": "Business of the week",
+      "posts": []
+    },
+    {
       "place": "tolino-vineyards",
       "from": "2026-12-08",
       "title": "Business of the week",
