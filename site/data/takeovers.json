@@ -136,6 +136,26 @@
       "weekOf": "2026-12-07",
       "place": "stoke-coal-fire-pizza-and-bar",
       "until": "2026-12-13"
+    },
+    {
+      "weekOf": "2026-12-14",
+      "place": "three-oak-steakhouse",
+      "until": "2026-12-20"
+    },
+    {
+      "weekOf": "2026-12-14",
+      "place": "rods-dogs",
+      "until": "2026-12-20"
+    },
+    {
+      "weekOf": "2026-12-14",
+      "place": "angels-house-of-design-co",
+      "until": "2026-12-20"
+    },
+    {
+      "weekOf": "2026-12-14",
+      "place": "polliwogs-and-petunias",
+      "until": "2026-12-20"
     }
   ],
   "featuredBusinesses": [

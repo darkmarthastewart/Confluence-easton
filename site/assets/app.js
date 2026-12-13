@@ -1276,7 +1276,7 @@
       : p.logo ? `<span class="to-pic-logo"><img src="${esc(p.logo)}" alt="" loading="lazy"></span>` : `<span class="to-pic-logo"><span class="name glow-lime">${wear(p.name)}</span></span>`;
     return `<button class="takeover enamel small has-pic" type="button" data-place="${esc(p.id)}" data-to="${esc(p.id)}">
       <span class="to-pic${ph ? '' : ' no-ph'}">${pic}</span>
-      <span class="to-nm">${esc(p.name)}</span>
+      ${ph || p.logo ? `<span class="to-nm">${esc(p.name)}</span>` : ''}
       <span class="kind">${esc(b.headline || p.sub || '')}</span>${b.offer ? `<span class="offer">${esc(b.offer)}</span>` : ''}
       <span class="foot">${o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : ''}${p.example ? '<span class="example">Example</span>' : ''}</span></button>`;
   }
