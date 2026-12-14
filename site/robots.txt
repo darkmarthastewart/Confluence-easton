@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /stats/
+Disallow: /report/
+Disallow: /email/
+Disallow: /thanks/
+Disallow: /nominate/thanks/
+Disallow: /bites/track/
+Disallow: /api/
+Allow: /api/photo/
+
+Sitemap: https://littleappleeaston.com/sitemap.xml

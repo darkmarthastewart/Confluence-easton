@@ -2115,6 +2115,8 @@
     if (h === 'comments') { history.replaceState(null, '', '#today'); go('today'); return setTimeout(commentBox, 300); }
     if (h === 'tour') { history.replaceState(null, '', '#today'); go('today'); return setTimeout(startTour, 450); }
     if (h === 'safety') { history.replaceState(null, '', '#' + S.tab); return safetySheet(); }
+    // a place's own page on the web (/places/<id>/) links here: open that place's card over Today
+    if (h.startsWith('place-')) { const id = h.slice(6); history.replaceState(null, '', '#today'); go('today'); if (P[id]) setTimeout(() => placeSheet(id), 300); return; }
     if (h === 'pick') return go('map', { pick: true, route: null, sel: null });
     if (h === 'directory-creatives') return go('directory', { seg: 'creatives', q: '' });
     if (h === 'directory-artists') return go('directory', { seg: 'creatives', q: '' });
