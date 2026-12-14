@@ -26,7 +26,69 @@
         "y": 1441,
         "align": "left",
         "color": "rgba(244,226,206,.85)"
-      }
+      },
+      "more": [
+        {
+          "src": "/img/polaroid/dms-network.png",
+          "full": true,
+          "site": {
+            "x": 144,
+            "y": 1441,
+            "align": "left",
+            "color": "rgba(17,17,17,.6)"
+          }
+        },
+        {
+          "src": "/img/polaroid/dms-coffee.png",
+          "full": true,
+          "site": {
+            "x": 144,
+            "y": 1441,
+            "align": "left",
+            "color": "rgba(58,36,24,.7)"
+          }
+        },
+        {
+          "src": "/img/polaroid/dms-exhibit.png",
+          "full": true,
+          "site": {
+            "x": 144,
+            "y": 1441,
+            "align": "left",
+            "color": "rgba(244,226,206,.85)"
+          }
+        },
+        {
+          "src": "/img/polaroid/dms-fieldnotes.png",
+          "full": true,
+          "site": {
+            "x": 144,
+            "y": 1441,
+            "align": "left",
+            "color": "rgba(17,17,17,.6)"
+          }
+        },
+        {
+          "src": "/img/polaroid/dms-after-dark.png",
+          "full": true,
+          "site": {
+            "x": 144,
+            "y": 1441,
+            "align": "left",
+            "color": "rgba(240,240,240,.7)"
+          }
+        },
+        {
+          "src": "/img/polaroid/dms-notebook.png",
+          "full": true,
+          "site": {
+            "x": 144,
+            "y": 1441,
+            "align": "left",
+            "color": "rgba(244,226,206,.85)"
+          }
+        }
+      ]
     },
     {
       "id": "terra-cafe",

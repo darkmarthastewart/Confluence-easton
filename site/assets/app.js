@@ -629,7 +629,7 @@
   let BRANDED = {};
   function pickPhoto(spec) {
     if (!spec) return;
-    polaroidFor = spec; spec.k = 0;
+    polaroidFor = spec; spec.k = Math.floor(Math.random() * Math.max(1, ownFrames(spec.brand).length));
     let input = $('#polaroid-input');
     if (!input) {
       input = document.createElement('input');
@@ -641,7 +641,7 @@
   }
   // Aerin's Polaroid frames (site/img/polaroid). For each: the photo window, and where the caption goes so it
   // stays clear of the frame's stamp (x is the left edge, or the right edge when align is 'right').
-  const FRAMES = [   // Little Apple frames. Stamps on top: 1, 2, 5, 6, 8, 12, 16. Bottom-left: 3, 9 (and faint ones on 7, 11). Bottom-right: 4, 10, 12, 13, 15, 16, 17. Lines: 14.
+  const FRAMES = [   // Little Apple frames. Stamps on top: 1, 2, 5, 6, 8. Bottom-left: 3, 9 (and faint ones on 7, 11). Bottom-right: 4, 10.
     { src: '/img/polaroid/frame-1.png', win: [142, 161, 979, 1071], cap: { x: 155, y: 1170, w: 810, align: 'left' } },
     { src: '/img/polaroid/frame-2.png', win: [169, 181, 950, 1099], cap: { x: 180, y: 1195, w: 760, align: 'left' } },
     { src: '/img/polaroid/frame-3.png', win: [152, 137, 966, 1101], cap: { x: 960, y: 1185, w: 440, align: 'right' } },
@@ -653,15 +653,11 @@
     { src: '/img/polaroid/frame-9.png', win: [101, 152, 1017, 1073], cap: { x: 1005, y: 1165, w: 460, align: 'right' } },
     { src: '/img/polaroid/frame-10.png', win: [100, 149, 1014, 1074], cap: { x: 115, y: 1160, w: 450, align: 'left' }, site: { align: 'left' } },
     { src: '/img/polaroid/frame-11.png', win: [102, 153, 1015, 1075], cap: { x: 1005, y: 1170, w: 540, align: 'right' } },
-    // 12-17 came from the Martha session. Art sits bottom-right on most, so the site name goes bottom-left on all six.
-    // 12 is Christmas in Easton: offered only from Nov 27 to Jan 1.
-    { src: '/img/polaroid/frame-12.png', win: [100, 152, 1013, 1082], cap: { x: 115, y: 1185, w: 740, align: 'left' }, site: { align: 'left' }, season: ['11-27', '01-01'] },
-    { src: '/img/polaroid/frame-13.png', win: [100, 152, 1013, 1082], cap: { x: 115, y: 1160, w: 460, align: 'left' }, site: { align: 'left' } },   // Dark Martha Stewart stamp
-    { src: '/img/polaroid/frame-14.png', win: [100, 152, 1013, 1082], cap: { x: 115, y: 1185, w: 890, align: 'left' }, site: { align: 'left' } },   // Martha Thinks Too Much notebook
-    { src: '/img/polaroid/frame-15.png', win: [100, 152, 1013, 1082], cap: { x: 115, y: 1165, w: 470, align: 'left' }, site: { align: 'left' } },   // two rivers
-    { src: '/img/polaroid/frame-16.png', win: [100, 152, 1013, 1082], cap: { x: 115, y: 1185, w: 650, align: 'left' }, site: { align: 'left' } },   // Little Apple stamp + wine ring
-    { src: '/img/polaroid/frame-17.png', win: [100, 152, 1013, 1082], cap: { x: 115, y: 1165, w: 480, align: 'left' }, site: { align: 'left' } },   // Easton Supper Club
-  ].filter(f => { if (!f.season) return true; const md = eastonNow().ymd.slice(5), [a, b] = f.season; return a <= b ? md >= a && md <= b : md >= a || md <= b; });
+  ];
+  // a frame with a season (['11-27', '01-01']) is only offered between those days, in Easton
+  const inSeason = f => { if (!f || !f.season) return true; const md = eastonNow().ymd.slice(5), [a, b] = f.season; return a <= b ? md >= a && md <= b : md >= a || md <= b; };
+  // a brand's own frames: its main one, then any more it has (more: [...]), out of season ones left out
+  const ownFrames = b => b ? [b, ...(b.more || []).map(m => ({ ...b, full: false, site: undefined, ...m, more: undefined }))].filter(inSeason) : [];
   let frameIndex = Math.floor(Math.random() * FRAMES.length);
   // The day a photo was taken, from the date the phone's camera saves inside it (EXIF DateTimeOriginal).
   // null when the photo has none (a screenshot, an edited copy) or it makes no sense (in the future, before 2000).
@@ -692,10 +688,12 @@
     await Promise.all(['900 40px Grandstander', '700 22px Grandstander', '40px "Covered By Your Grace"'].map(f => document.fonts && document.fonts.load ? document.fonts.load(f) : null));
     // the date is always worked out now: the day the photo was taken, or else today in Easton (never the day the app was opened)
     const day = (await photoDay(file)) || eastonNow().ymd;
-    // a branded frame comes first; "Another frame" then goes through Aerin's frames
-    const fr = spec.brand ? [spec.brand, ...FRAMES][(spec.k || 0) % (FRAMES.length + 1)] : FRAMES[frameIndex % FRAMES.length];
+    // a brand's own frames come first (starting on a random one when it has several); "Another frame" goes through
+    // the rest of them, then Aerin's frames
+    const own = ownFrames(spec.brand), all = [...own, ...FRAMES];
+    const fr = own.length ? all[(spec.k || 0) % all.length] : FRAMES[frameIndex % FRAMES.length];
     // an artist's own frame carries their art; their name is written beside it, unless the frame already says it (cap.named)
-    const named = spec.artist && fr === spec.brand && fr.cap && fr.cap.only === 'line' && !fr.cap.named;
+    const named = spec.artist && own.includes(fr) && fr.cap && fr.cap.only === 'line' && !fr.cap.named;
     spec = { ...spec, line: T([named ? spec.title : (spec.where || ''), longDay(day)].filter(Boolean).join(' · ')) };
     const url = URL.createObjectURL(file);
     const [photo, frame, brick, mkt] = await Promise.all([loadImg(url), loadImg(fr.src), fr.full ? null : loadImg('/img/brick.jpg'), spec.market ? loadImg('/img/biz/easton-public-market.png').catch(() => null) : null]);
