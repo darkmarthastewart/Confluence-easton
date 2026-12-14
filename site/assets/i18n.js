@@ -94,7 +94,7 @@
     'On the map': 'En el mapa', 'Make a Polaroid': 'Hacer una Polaroid', 'Make a Polaroid in their frame': 'Haz una Polaroid con su marco', 'Coming up here': 'Próximamente aquí',
     // places
     'Address': 'Dirección', 'Hours': 'Horario', 'Phone': 'Teléfono', 'Web': 'Web', 'Directions': 'Cómo llegar', 'Apple Maps': 'Apple Maps', 'Offers': 'Ofrece', 'Rates': 'Tarifas', 'Details': 'Detalles',
-    'Restaurant': 'Restaurante', 'Shop': 'Tienda', 'Service': 'Servicio', 'Health & well-being': 'Salud y bienestar', 'Apparel & footwear': 'Ropa y calzado', 'Coffee': 'Café', 'Sweet treats': 'Dulces',
+    'Restaurant': 'Restaurante', 'European taverna': 'Taberna europea', 'Shop': 'Tienda', 'Service': 'Servicio', 'Health & well-being': 'Salud y bienestar', 'Apparel & footwear': 'Ropa y calzado', 'Coffee': 'Café', 'Sweet treats': 'Dulces',
     'Specialty shop': 'Tienda especializada', 'Museum & attraction': 'Museo y atracción', 'Antiques & collectibles': 'Antigüedades y coleccionables', 'Education': 'Educación', 'Bar & nightlife': 'Bar y vida nocturna',
     'Personal care': 'Cuidado personal', 'Gallery & studio': 'Galería y estudio', 'Lodging': 'Hospedaje', 'Realty': 'Bienes raíces', 'Bank': 'Banco', 'Public square': 'Plaza pública', 'Food hall': 'Mercado de comida',
     'Family attraction': 'Atracción familiar', 'Performing arts': 'Artes escénicas', 'History museum': 'Museo de historia', 'Library': 'Biblioteca', 'Riverfront park': 'Parque junto al río', 'Walkable bridge': 'Puente peatonal',

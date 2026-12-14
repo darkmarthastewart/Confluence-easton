@@ -410,14 +410,25 @@
     "id": "meli",
     "name": "Meli",
     "type": "food",
-    "sub": "Restaurant",
+    "sub": "European taverna",
     "addr": "322 Northampton St., Easton, PA 18042",
     "lat": 40.691071,
     "lng": -75.210224,
     "phone": "610-672-4730",
     "url": "https://melieaston.com/",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "hours": {
+      "default": "16:00-21:30",
+      "fri": "16:00-23:00",
+      "sat": "16:00-23:00",
+      "sun": "15:00-21:00",
+      "mon": "closed"
+    },
+    "instagram": "melirestauranteaston",
+    "logo": "/img/biz/meli.png",
+    "photo": "/img/featured/employee-james-hansen.jpg",
+    "blurb": "Easton’s European taverna, bringing Mediterranean service and cuisine to Northampton Street."
   },
   {
     "id": "mesa-modern-mexican",
