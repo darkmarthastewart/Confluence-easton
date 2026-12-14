@@ -206,3 +206,6 @@ html[data-phase="day"] .wordmark-logo{filter:drop-shadow(2px 3px 0 rgba(0,0,0,.3
 .signup-tabs a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 /* section headings inside the cream forms: dark red, readable (the yellow glow only works on the dark wall) */
 :root :is(.enamel,.tin,.shoppe) legend{color:var(--sc-red);text-shadow:none}
+
+/* text for screen readers and search engines, not drawn (the page title behind the sign logo) */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
