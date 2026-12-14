@@ -742,7 +742,9 @@
     "phone": "610-559-5510",
     "url": "https://www.threeoaksteakhouse.com",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/three-oak-steakhouse.png",
+    "photo": "/img/featured/three-oak-bar.jpg"
   },
   {
     "id": "thyme",
