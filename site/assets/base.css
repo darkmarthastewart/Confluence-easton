@@ -90,6 +90,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .open-sign,.closed-sign{display:inline-block;border:2px solid;border-radius:8px;padding:3px 7px;font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.14em;white-space:nowrap;line-height:1.2}
 .open-sign{border-color:#F4E2CE;color:#FBEFE2;text-shadow:0 0 6px var(--red-glow);box-shadow:0 0 6px var(--red-glow),inset 0 0 6px var(--red-glow)}
 .closed-sign{border-color:var(--dead-line);color:var(--dead)}
+.opens-sign{text-align:center;letter-spacing:.1em;padding:3px 9px 4px}
+.opens-sign small{display:block;font-size:9px;letter-spacing:.22em;opacity:.8}
 .tube-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 24px;background:none;border:2.5px solid var(--pink-tube);border-radius:28px;box-shadow:0 0 8px var(--pink-glow),inset 0 0 8px var(--pink-glow);color:var(--pink);text-shadow:0 0 6px #D93A30;font-family:var(--caps);font-weight:800;font-size:14px;letter-spacing:.18em;text-decoration:none;cursor:pointer;text-transform:uppercase}
 .tube-btn.off{border-color:var(--dead-line);box-shadow:none;color:var(--soft);text-shadow:none}
 .tube-btn[disabled]{opacity:.5;cursor:not-allowed}

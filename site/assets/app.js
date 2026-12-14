@@ -109,6 +109,21 @@
     if (next) return { open: false, txt: 'Opens ' + fmt(next[0]) };
     return { open: false, txt: today.length ? 'Closed for the day' : 'Closed today' };
   }
+  // when a closed spot opens next: "5 PM" (later today), "Tomorrow · 4 PM", or "Tue 5 PM"
+  function nextOpenWhen(p) {
+    for (let d = 0; d < 8; d++) {
+      const hit = (rangesFor(p, (NOW.dow + d) % 7) || []).find(([o]) => d > 0 || o > NOW.min);
+      if (hit) return d === 0 ? fmt(hit[0]) : d === 1 ? 'Tomorrow · ' + fmt(hit[0]) : `${DAY_NAMES[(NOW.dow + d) % 7]} ${fmt(hit[0])}`;
+    }
+    return '';
+  }
+  // the sign on takeover and business-of-the-week cards: OPEN when open, otherwise when they open next
+  const spotSign = (p, o) => {
+    if (!o) return '';
+    if (o.open) return '<span class="open-sign">OPEN</span>';
+    const w = nextOpenWhen(p);
+    return w ? `<span class="closed-sign opens-sign"><small>${esc(T('Opens').toUpperCase())}</small>${esc(T(w).toUpperCase())}</span>` : '<span class="closed-sign">CLOSED</span>';
+  };
   function hoursText(p) {
     if (!p.hours) return '';
     const order = [1, 2, 3, 4, 5, 6, 0], lines = [];
@@ -1278,7 +1293,7 @@
       <span class="to-pic${ph ? '' : ' no-ph'}">${pic}</span>
       ${ph || p.logo ? `<span class="to-nm">${esc(p.name)}</span>` : ''}
       <span class="kind">${esc(b.headline || p.sub || '')}</span>${b.offer ? `<span class="offer">${esc(b.offer)}</span>` : ''}
-      <span class="foot">${o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : ''}${p.example ? '<span class="example">Example</span>' : ''}</span></button>`;
+      <span class="foot">${spotSign(p, o)}${p.example ? '<span class="example">Example</span>' : ''}</span></button>`;
   }
   function businessBlock() {
     const list = TO.businesses, ex = TO.data && TO.data.exampleTakeover;
@@ -1294,7 +1309,7 @@
         ${toName(p)}
         <span class="kind">${esc(toKind(p, b))}</span>
         ${b.offer ? `<span class="offer">${esc(b.offer)}</span>` : ''}
-        <span class="foot">${o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : ''}${p.example ? '<span class="example">Example</span>' : ''}</span>
+        <span class="foot">${spotSign(p, o)}${p.example ? '<span class="example">Example</span>' : ''}</span>
       </button>`;
   }
   // the presenting sponsor, under the sign on Today. Until someone takes it, the open spot links to sponsoring.
@@ -1343,7 +1358,7 @@
         <div style="min-width:0"><span class="botw-tag">${esc(T(f.tag || 'Business of the week'))}</span><div class="who glow-pink">${wear(p.name)}</div>
           <div class="med">${esc(p.sub)}${p.addr ? ' · ' + esc(shortAddr(p.addr)) : ''}</div>
           ${f.note ? `<p>${esc(f.note)}</p>` : ''}
-          <div class="bf-actions">${o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : ''}
+          <div class="bf-actions">${spotSign(p, o)}
             <button class="bf-link" type="button" data-place="${esc(p.id)}">See the listing →</button></div></div>
       </div>`;
     const strip = posts.length ? `<div class="bf-posts" role="region" aria-label="${esc(T('Latest from') + ' ' + (handle ? '@' + handle : p.name))}" tabindex="0">
