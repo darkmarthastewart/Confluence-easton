@@ -633,9 +633,13 @@
       "cap": {
         "x": 155,
         "y": 1232,
-        "w": 545,
+        "w": 648,
         "align": "left",
         "only": "line"
+      },
+      "site": {
+        "align": "left",
+        "color": "rgba(40,42,26,.7)"
       }
     }
   ]
