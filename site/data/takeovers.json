@@ -321,20 +321,22 @@
   },
   "honors": {
     "story": {
-      "name": "Antwan’s keys come home",
-      "where": "Easton Area Public Library",
-      "blurb": "Antwan stopped by the library to replace a lost library card, and found out they had his keys. A stranger had found them back in April and dropped them off, and the library card on the ring led them home eight months later. “My faith in humanity is restored,” Antwan said. Thank you to the kind stranger. Put your library card on your key ring!",
-      "img": "/img/featured/story-antwan-keys.jpg",
-      "imgAlt": "Antwan smiling at the library, holding up his returned keys",
-      "from": "2026-12-11",
-      "until": "2026-12-18"
+      "name": "A salvaged doll house brightens Easton",
+      "where": "Bonnie Winfield’s art studio, downtown Easton",
+      "blurb": "To most people, the discarded dollhouse was just garbage. Bonnie Winfield rescued it this summer, with no plan, just a feeling she could give it new life. Now it’s a tiny replica of the neighborhood’s businesses, in the front window of her art studio. When you come downtown to see the Peace Candle, go find it.",
+      "img": "/img/featured/story-doll-house.jpg",
+      "imgAlt": "A doll house in a shop window, its rooms filled with tiny versions of Easton businesses, with paper snowflakes all around",
+      "url": "https://www.lehighvalleylive.com/easton/2026/12/salvaged-doll-house-brightens-easton-neighborhood-delights-the-girl-who-threw-it-away.html",
+      "urlText": "Read the story on lehighvalleylive.com",
+      "from": "2026-12-14",
+      "until": "2026-12-20"
     },
     "musician": {
       "name": "Keith Packard",
       "tag": "Nominated",
-      "img": "/img/featured/keith-packard.png",
-      "imgFit": "contain",
-      "imgAlt": "Keith Packard logo, with a guitar",
+      "img": "/img/featured/keith-packard-guitar.jpg",
+      "imgAlt": "Keith Packard playing a red hollow-body guitar",
+      "blurb": "Easton guitarist playing original music and jazz, from intimate jazz trios to full party bands for weddings and events. He also teaches guitar online and in person at his studio on Bank Street, steps from the Easton Public Market.",
       "url": "https://www.keithpackardmusic.com",
       "from": "2026-12-13",
       "until": "2026-12-31"
