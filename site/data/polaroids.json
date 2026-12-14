@@ -20,6 +20,12 @@
         "align": "left",
         "only": "line",
         "named": true
+      },
+      "site": {
+        "x": 144,
+        "y": 1441,
+        "align": "left",
+        "color": "rgba(244,226,206,.85)"
       }
     },
     {

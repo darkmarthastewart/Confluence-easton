@@ -645,13 +645,13 @@
     { src: '/img/polaroid/frame-1.png', win: [142, 161, 979, 1071], cap: { x: 155, y: 1170, w: 810, align: 'left' } },
     { src: '/img/polaroid/frame-2.png', win: [169, 181, 950, 1099], cap: { x: 180, y: 1195, w: 760, align: 'left' } },
     { src: '/img/polaroid/frame-3.png', win: [152, 137, 966, 1101], cap: { x: 960, y: 1185, w: 440, align: 'right' } },
-    { src: '/img/polaroid/frame-4.png', win: [149, 115, 972, 1078], cap: { x: 160, y: 1160, w: 400, align: 'left' } },
+    { src: '/img/polaroid/frame-4.png', win: [149, 115, 972, 1078], cap: { x: 160, y: 1160, w: 400, align: 'left' }, site: { align: 'left' } },
     { src: '/img/polaroid/frame-5.png', win: [160, 176, 961, 1102], cap: { x: 175, y: 1200, w: 780, align: 'left' } },
     { src: '/img/polaroid/frame-6.png', win: [132, 171, 982, 1074], cap: { x: 150, y: 1175, w: 820, align: 'left' } },
     { src: '/img/polaroid/frame-7.png', win: [155, 166, 964, 1103], cap: { x: 960, y: 1185, w: 520, align: 'right' } },
     { src: '/img/polaroid/frame-8.png', win: [100, 152, 1013, 1082], cap: { x: 115, y: 1185, w: 890, align: 'left' } },
     { src: '/img/polaroid/frame-9.png', win: [101, 152, 1017, 1073], cap: { x: 1005, y: 1165, w: 460, align: 'right' } },
-    { src: '/img/polaroid/frame-10.png', win: [100, 149, 1014, 1074], cap: { x: 115, y: 1160, w: 450, align: 'left' } },
+    { src: '/img/polaroid/frame-10.png', win: [100, 149, 1014, 1074], cap: { x: 115, y: 1160, w: 450, align: 'left' }, site: { align: 'left' } },
     { src: '/img/polaroid/frame-11.png', win: [102, 153, 1015, 1075], cap: { x: 1005, y: 1170, w: 540, align: 'right' } },
   ];
   let frameIndex = Math.floor(Math.random() * FRAMES.length);
@@ -681,7 +681,7 @@
     return null;
   }
   async function drawPolaroid(spec, file) {
-    await Promise.all(['900 40px Grandstander', '40px "Covered By Your Grace"'].map(f => document.fonts && document.fonts.load ? document.fonts.load(f) : null));
+    await Promise.all(['900 40px Grandstander', '700 22px Grandstander', '40px "Covered By Your Grace"'].map(f => document.fonts && document.fonts.load ? document.fonts.load(f) : null));
     // the date is always worked out now: the day the photo was taken, or else today in Easton (never the day the app was opened)
     const day = (await photoDay(file)) || eastonNow().ymd;
     // a branded frame comes first; "Another frame" then goes through Aerin's frames
@@ -722,6 +722,11 @@
       g.fillStyle = '#F4ECDA'; g.fillRect(-sz / 2 - edge, -sz / 2 - edge, sz + edge * 2, sz + edge * 2); g.shadowColor = 'transparent';
       g.drawImage(mkt, -sz / 2, -sz / 2, sz, sz); g.restore();
     }
+    // the app's address, small, along the bottom of every Polaroid: under the caption on Aerin's frames (left on the two
+    // with a stamp bottom-right), bottom-left on branded frames (their logo is on the right), or where the frame says (site)
+    const st = fr.site || (FRAMES.includes(fr) ? {} : { align: 'left' });
+    g.save(); g.font = '700 22px Grandstander, sans-serif'; g.textAlign = st.align || 'right'; g.fillStyle = st.color || 'rgba(70,52,40,.62)';
+    g.fillText('littleappleeaston.com', st.x ?? (st.align === 'left' ? x0 : x1), st.y ?? frame.height - 54); g.restore();
     // the caption, written on the frame in marker, clear of the stamp
     const cap = fr.cap;
     if (cap.only === 'none') { g.restore(); c.line = spec.line; return c; }
