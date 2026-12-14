@@ -427,7 +427,8 @@
     },
     "instagram": "melirestauranteaston",
     "logo": "/img/biz/meli.png",
-    "photo": "/img/featured/employee-james-hansen.jpg",
+    "photo": "/img/featured/meli-front.jpg",
+    "photos": ["/img/featured/meli-chef.jpg", "/img/featured/meli-cocktail.jpg"],
     "blurb": "Easton’s European taverna, bringing Mediterranean service and cuisine to Northampton Street."
   },
   {
