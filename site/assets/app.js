@@ -1046,10 +1046,16 @@
   function walkableFromEaston(p) { return !acrossDelaware(p) || metres(PBURG_END, { lat: +p.lat, lng: +p.lng }) <= PBURG_WALK; }
   // where the map goes for a neighborhood with nothing listed yet: the Free Bridge, both banks
   const AREA_CENTER = { pburg: [40.6914, -75.2032] };
+  // the walk across: Centre Square, down Northampton St to Front St, over the Free Bridge to Union Square on the Jersey side
+  const BRIDGE_WALK = [[40.6912, -75.2091], [40.6913, -75.2050], [40.6917, -75.2022]];
+  const bridgeMin = () => Math.round(BRIDGE_WALK.slice(1).reduce((m, q, i) => m + metres({ lat: BRIDGE_WALK[i][0], lng: BRIDGE_WALK[i][1] }, { lat: q[0], lng: q[1] }), 0) * 1.2 / 80);
+  const walkLine = () => `<p class="walk-note">${esc(T('Centre Square to Union Square, across the Free Bridge: about {n} minutes on foot.').replace('{n}', bridgeMin()))}</p>`;
+  // Town > Businesses: one button that takes visitors across the river, on the map
+  const bridgeButton = () => `<button class="mkt-btn bridge-btn" type="button" data-bridgewalk="1"><svg class="mb-logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 30h40M8 30V22M40 30V22M8 22q16-14 32 0M16 30v-9M24 30v-11M32 30v-9M4 36q5-3 10 0t10 0 10 0 10 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="mb-txt"><span class="mb-k">${esc(T('Cross the Free Bridge'))}</span><span class="mb-t">${esc(T('Downtown P’burg is a {n}-minute walk').replace('{n}', bridgeMin()))}&nbsp;→</span></span></button>`;
   const inArea = p => S.area === 'all' || areaOf(p) === S.area;
   const areaChips = attr => `<div class="chips chips-wrap area-chips" role="group" aria-label="${esc(T('Neighborhood'))}">${AREAS.map(([k, l]) => `<button class="chip area-chip" type="button" ${attr}="${k}" aria-pressed="${S.area === k}">${esc(T(l))}</button>`).join('')}</div>`;
   const areaInvite = () => S.area !== 'all' && S.area !== 'downtown'
-    ? `<p class="empty area-invite">${esc(T(AREA_NAME[S.area] + ' is new on Little Apple.'))} <a href="/join/#business">${esc(T('Own a business here? Get listed, free'))}&nbsp;→</a></p>` : '';
+    ? `<p class="empty area-invite">${esc(T(AREA_NAME[S.area] + ' is new on Little Apple.'))} <a href="/join/#business">${esc(T('Own a business here? Get listed, free'))}&nbsp;→</a></p>${S.area === 'pburg' ? `${walkLine()}<div class="btns"><button class="tube-btn off" type="button" data-bridgewalk="1">${esc(T('See the walk on the map'))}</button></div>` : ''}` : '';
 
   function placeRow(p, offer) {
     const o = openState(p);
@@ -1515,6 +1521,7 @@
         match(p.name, p.sub, p.blurb)).sort(near ? (a, b) => (a.lat == null) - (b.lat == null) || metres(ME.at, a) - metres(ME.at, b) || 0 : (a, b) => a.name.localeCompare(b.name));
       body = `${areaChips('data-area')}<div class="chips">${cats.map(([k, l]) => `<button class="chip${k === 'near' ? ' chip-near' : ''}" type="button" data-dircat="${k}" aria-pressed="${S.dirCat === k}">${k === 'near' ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.5 1.5 1.8 6.9l5.3 1.9 1.9 5.3z" fill="currentColor"/></svg>' : ''}${l}</button>`).join('')}</div>
         ${S.dirCat === 'near' ? nearNote() : ''}
+        ${S.area === 'all' && S.dirCat === 'all' && !q ? bridgeButton() : ''}
         ${near && list[0] && walkMin(list[0]) == null ? `<p class="empty">${esc(T("You're a ways from downtown, so these are sorted by distance without walking times."))}</p>` : ''}
         ${list.length || q || S.area === 'all' || S.dirCat !== 'all' ? `<div class="list cols2">${list.length ? list.map(placeRow).join('') : none}</div>` : ''}${areaInvite()}`;
     } else if (S.seg === 'market') {
@@ -1637,7 +1644,7 @@
     const filters = [['all', 'All'], ['food', 'Food'], ['shop', 'Shops'], ['service', 'Services'], ['landmark', 'Landmarks'], ['creative', 'Creative'], ['outdoors', 'Outdoors']];
     $('#mapbar').innerHTML = route
       ? `<div class="routebar"><b class="glow-pink">${wear(route.title)}</b><button class="tube-btn off" style="min-height:38px;padding:0 14px;font-size:11px" type="button" id="clearroute">Clear route</button></div>`
-      : `${areaChips('data-maparea')}<div class="chips">${filters.map(([k, l]) => `<button class="chip" type="button" data-mapcat="${k}" aria-pressed="${S.mapCat === k}">${l}</button>`).join('')}</div>`;
+      : `${areaChips('data-maparea')}<div class="chips">${filters.map(([k, l]) => `<button class="chip" type="button" data-mapcat="${k}" aria-pressed="${S.mapCat === k}">${l}</button>`).join('')}</div>${S.area === 'pburg' ? walkLine() : ''}`;
     const card = $('#mapcard'), sel = S.sel && P[S.sel];
     if (sel) {
       const o = openState(sel);
@@ -1661,6 +1668,14 @@
       if (fit && pts.length) map.fitBounds(ll, { padding: [50, 50], maxZoom: 17 });
     } else {
       const shown = places.filter(p => p.lat != null && inArea(p) && (S.mapCat === 'all' || p.type === S.mapCat || (S.mapCat === 'service' && p.type === 'pro')));
+      if (S.area === 'pburg') {   // the walk over from Centre Square, drawn like a guide's route, with both ends marked
+        L.polyline(BRIDGE_WALK, { color: '#C42020', weight: 9, opacity: .3, interactive: false }).addTo(layer);
+        L.polyline(BRIDGE_WALK, { color: '#F4E2CE', weight: 3, dashArray: '2 8', lineCap: 'round', className: 'neon-route', interactive: false }).addTo(layer);
+        [[BRIDGE_WALK[0], T('Centre Square')], [BRIDGE_WALK[2], T('Union Square · P’burg')]].forEach(([ll, name], i) => L.marker(ll, {
+          icon: L.divIcon({ className: '', html: `<div class="walk-end${i ? ' far' : ''}"><i></i><span>${esc(name)}</span></div>`, iconSize: [16, 16], iconAnchor: [8, 8] }), interactive: false, keyboard: false
+        }).addTo(layer));
+        if (S.fitArea) { S.fitArea = false; map.fitBounds([...BRIDGE_WALK, ...shown.map(p => [p.lat, p.lng])], { padding: [60, 60], maxZoom: 17 }); }
+      }
       if (S.fitArea && shown.length) { S.fitArea = false; map.fitBounds(shown.map(p => [p.lat, p.lng]), { padding: [40, 40], maxZoom: 17 }); }
       else if (S.fitArea && AREA_CENTER[S.area]) { S.fitArea = false; map.setView(AREA_CENTER[S.area], 16); }   // nobody listed there yet: still go look
       shown.forEach(p => {
@@ -2178,6 +2193,7 @@
     if (d.seg) { S.seg = d.seg; S.q = ''; S.dirCat = 'all'; return go('directory'); }
     if (d.dircat) { S.dirCat = d.dircat; if (d.dircat === 'near' && !ME.at) locate(() => { if (S.tab === 'directory') render(true); }); return render(true); }
     if (d.mapcat) { S.mapCat = d.mapcat; S.sel = null; return renderMap(); }
+    if (d.bridgewalk) { track({ k: 'area', id: 'pburg-walk' }); return go('map', { route: null, sel: null, area: 'pburg', mapCat: 'all', pick: false, fitArea: true }); }
     if (d.maparea) { S.area = d.maparea; S.sel = null; S.fitArea = true; track({ k: 'area', id: d.maparea }); return renderMap(); }
     if (d.area) { S.area = d.area; track({ k: 'area', id: d.area }); return render(true); }
     if (t.id === 'clearroute') { S.route = null; return renderMap(); }
