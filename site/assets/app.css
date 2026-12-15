@@ -1040,6 +1040,10 @@ html[data-tab="gifts"] #screen{overflow-x:hidden}
 .area-chip[aria-pressed="true"]{border-style:solid}
 .area-tag{font-family:var(--caps);font-weight:800;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#941818}
 .area-invite{margin-top:14px}
+.walk-note{margin:8px 2px 0;font-size:14px;color:var(--soft);line-height:1.35}
+.walk-end{position:relative;width:16px;height:16px}.walk-end i{position:absolute;inset:2px;border-radius:50%;background:#F4E2CE;border:2px solid #C42020;box-shadow:0 0 8px #C42020}
+.walk-end span{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);white-space:nowrap;font-family:var(--caps);font-weight:800;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#F4E2CE;background:rgba(20,10,8,.82);padding:3px 7px;border-radius:8px}
+.walk-end.far span{bottom:auto;top:20px}
 
 /* Easton Public Market: the little tag on vendors inside it, the Market tab in Town, and the link on a vendor's page */
 .mkt-tag{display:inline-block;font-family:var(--caps);font-weight:800;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#1d1d1b;background:#C8D62E;padding:2px 6px;border-radius:2px;white-space:nowrap}
@@ -1109,6 +1113,7 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .mkt-btn{display:flex;flex-direction:row;align-items:center;gap:16px;width:100%;margin:4px 0 6px;padding:16px 20px;border:0;border-radius:14px;background:#2F6B3A;color:#FFF6EA;text-align:left;cursor:pointer;font:inherit;box-shadow:0 0 0 3px #F4E2CE,0 8px 20px rgba(0,0,0,.35)}
 .mkt-btn .mb-k{font-family:var(--head);font-weight:900;font-size:22px;letter-spacing:.02em}
 .mkt-btn .mb-t{font-family:var(--hand, inherit);font-size:17px;opacity:.92}
+.mkt-btn.bridge-btn{margin:4px 0 14px;background:#1E3B5C}.bridge-btn svg.mb-logo{color:#F4E2CE;background:rgba(255,255,255,.08);padding:8px;box-sizing:border-box}
 .mkt-btn:focus-visible{outline:3px solid #F6D86B;outline-offset:3px}
 /* Easton honors: a NEW! stamp and the line under the heading */
 .honors-sec{display:flex;align-items:center;justify-content:flex-start;gap:14px}
