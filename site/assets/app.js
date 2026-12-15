@@ -1508,6 +1508,10 @@
     <p class="empty">Putting something on? <a href="/join/#event">Add your event, free</a>.</p>`;
   }
 
+  // A quiet "chip in" line at the very bottom of Town. Nothing shows until CHIP_IN holds a Stripe Payment Link
+  // (one where visitors choose the amount). No pop-ups, nothing on the home screen.
+  const CHIP_IN = '';
+  const chipIn = () => CHIP_IN ? `<p class="chip-in">${esc(T('Little Apple is free and made by one person in Easton. If it’s helped your night out, you can chip in to keep it going.'))} <a href="${esc(CHIP_IN)}" target="_blank" rel="noopener">${esc(T('Chip in'))}&nbsp;→</a><span>${esc(T('No pressure, ever.'))}</span></p>` : '';
   function directory() {
     const segs = [['businesses', 'Businesses'], ['market', 'Market'], ['creatives', 'Creatives'], ['services', 'Services']];
     const q = S.q.trim().toLowerCase();
@@ -1571,7 +1575,8 @@
       <input class="search" id="dirsearch" type="search" placeholder="${ph}" value="${esc(S.q)}" aria-label="${ph}">
       ${body}
       ${S.seg === 'businesses' ? '<p class="empty" style="font-size:15px">Downtown business listings come from the Easton Main Street Initiative\'s <a href="https://www.shopdowntowneaston.com/" target="_blank" rel="noopener">Shop Downtown Easton</a> directory.</p>' : ''}
-      <p class="empty">Someone missing? <a href="/join/">Add a listing, free</a>, or send them the link.</p>`;
+      <p class="empty">Someone missing? <a href="/join/">Add a listing, free</a>, or send them the link.</p>
+      ${chipIn()}`;
   }
 
   function guidesScreen() {
