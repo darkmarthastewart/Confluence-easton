@@ -1033,11 +1033,17 @@
   function areaOf(p) {
     if (p.area) return p.area;
     if (p.lat == null || p.lng == null) return 'downtown';
-    if (p.lng > -75.2) return 'pburg';   // across the Delaware, over the Free Bridge, in Phillipsburg, NJ
+    if (acrossDelaware(p)) return 'pburg';   // over the Free Bridge, in downtown Phillipsburg, NJ
     if (p.lat < riverLat(p.lng)) return 'southside';
     if (p.lat > creekLat(p.lng)) return p.lng > -75.235 ? 'college-hill' : 'downtown';
     return p.lng > -75.2178 ? 'downtown' : p.lng > -75.245 ? 'west-ward' : 'downtown';
   }
+  // The P’burg side is downtown Phillipsburg only: a short, safe walk over the Free Bridge. A listing across the
+  // Delaware has to be within PBURG_WALK metres (about 7 minutes on foot) of the bridge's Jersey end, at Main St.,
+  // or it isn't shown at all. Everything in Easton is west of the river, so the line at -75.203 is safely in the water.
+  const PBURG_END = { lat: 40.6917, lng: -75.2022 }, PBURG_WALK = 600;
+  function acrossDelaware(p) { return p.lng != null && +p.lng > -75.203; }
+  function walkableFromEaston(p) { return !acrossDelaware(p) || metres(PBURG_END, { lat: +p.lat, lng: +p.lng }) <= PBURG_WALK; }
   // where the map goes for a neighborhood with nothing listed yet: the Free Bridge, both banks
   const AREA_CENTER = { pburg: [40.6914, -75.2032] };
   const inArea = p => S.area === 'all' || areaOf(p) === S.area;
@@ -2265,7 +2271,7 @@
       ev = ev.map(follow); if (pub) { pub.bites = (pub.bites || []).map(follow); pub.notes = (pub.notes || []).map(follow); } }
     heroPhoto = settings.heroPhoto && settings.heroPhoto.src ? settings.heroPhoto : null;
     const keep = x => settings.showExamples || !x.example;
-    places = pl.filter(keep); P = Object.fromEntries(places.map(p => [p.id, p]));
+    places = pl.filter(keep).filter(walkableFromEaston); P = Object.fromEntries(places.map(p => [p.id, p]));
     bites = mergeById((biteData && biteData.bites) || [], pub && pub.bites).filter(keep).filter(b => b.id && b.offer && (b.example ? b.name : P[b.place]) && !(b.end && b.end < NOW.ymd));
     // the bulletin board: notes and Polaroids pinned from /admin/, newest first; the examples only while it's new
     const pinned = ((pub && pub.notes) || []).filter(n => n && n.id && (n.text || n.photo)).sort((a, b) => String(b.listed || '').localeCompare(String(a.listed || '')));
