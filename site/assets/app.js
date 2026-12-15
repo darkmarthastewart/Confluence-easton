@@ -1012,11 +1012,11 @@
     if (p.photo || p.logo) return `<div class="plaque${p.logo ? ' has-logo' : ''}"><img src="${esc(p.photo || p.logo)}" alt=""></div>`;
     return `<div class="plaque ${lit ? 'glow-' + TYPES[p.type].glow : 'dead'}">${esc(initials(p.name))}</div>`;
   }
-  /* ---------- neighborhoods: Downtown, West Ward, College Hill, South Side ----------
+  /* ---------- neighborhoods: Downtown, West Ward, College Hill, South Side, and the P’burg side ----------
      A place's "area" comes from places.json. Listings published later without one get it from their pin:
      Bushkill Creek splits College Hill from the rest, 7th St. splits Downtown from the West Ward, the Lehigh splits off the South Side. */
-  const AREAS = [['all', 'All Easton'], ['downtown', 'Downtown'], ['west-ward', 'West Ward'], ['college-hill', 'College Hill'], ['southside', 'South Side']];
-  const AREA_NAME = { downtown: 'Downtown', 'west-ward': 'West Ward', 'college-hill': 'College Hill', southside: 'South Side' };
+  const AREAS = [['all', 'All Easton'], ['downtown', 'Downtown'], ['west-ward', 'West Ward'], ['college-hill', 'College Hill'], ['southside', 'South Side'], ['pburg', 'Free Bridge · P’burg side']];
+  const AREA_NAME = { downtown: 'Downtown', 'west-ward': 'West Ward', 'college-hill': 'College Hill', southside: 'South Side', pburg: 'The P’burg side' };
   const CREEK = [[-75.200, 40.6960], [-75.2095, 40.6955], [-75.2152, 40.6952], [-75.2214, 40.7005], [-75.2400, 40.7040]];
   function creekLat(lng) {
     if (lng >= CREEK[0][0]) return CREEK[0][1];
@@ -1033,10 +1033,13 @@
   function areaOf(p) {
     if (p.area) return p.area;
     if (p.lat == null || p.lng == null) return 'downtown';
+    if (p.lng > -75.2) return 'pburg';   // across the Delaware, over the Free Bridge, in Phillipsburg, NJ
     if (p.lat < riverLat(p.lng)) return 'southside';
     if (p.lat > creekLat(p.lng)) return p.lng > -75.235 ? 'college-hill' : 'downtown';
     return p.lng > -75.2178 ? 'downtown' : p.lng > -75.245 ? 'west-ward' : 'downtown';
   }
+  // where the map goes for a neighborhood with nothing listed yet: the Free Bridge, both banks
+  const AREA_CENTER = { pburg: [40.6914, -75.2032] };
   const inArea = p => S.area === 'all' || areaOf(p) === S.area;
   const areaChips = attr => `<div class="chips chips-wrap area-chips" role="group" aria-label="${esc(T('Neighborhood'))}">${AREAS.map(([k, l]) => `<button class="chip area-chip" type="button" ${attr}="${k}" aria-pressed="${S.area === k}">${esc(T(l))}</button>`).join('')}</div>`;
   const areaInvite = () => S.area !== 'all' && S.area !== 'downtown'
@@ -1507,7 +1510,7 @@
       body = `${areaChips('data-area')}<div class="chips">${cats.map(([k, l]) => `<button class="chip${k === 'near' ? ' chip-near' : ''}" type="button" data-dircat="${k}" aria-pressed="${S.dirCat === k}">${k === 'near' ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.5 1.5 1.8 6.9l5.3 1.9 1.9 5.3z" fill="currentColor"/></svg>' : ''}${l}</button>`).join('')}</div>
         ${S.dirCat === 'near' ? nearNote() : ''}
         ${near && list[0] && walkMin(list[0]) == null ? `<p class="empty">${esc(T("You're a ways from downtown, so these are sorted by distance without walking times."))}</p>` : ''}
-        <div class="list cols2">${list.length ? list.map(placeRow).join('') : none}</div>${areaInvite()}`;
+        ${list.length || q || S.area === 'all' || S.dirCat !== 'all' ? `<div class="list cols2">${list.length ? list.map(placeRow).join('') : none}</div>` : ''}${areaInvite()}`;
     } else if (S.seg === 'market') {
       // the Easton Public Market: the market itself up top, then everyone inside it
       const m = P.market, list = marketVendors().filter(p => match(p.name, p.sub, p.blurb));
@@ -1653,6 +1656,7 @@
     } else {
       const shown = places.filter(p => p.lat != null && inArea(p) && (S.mapCat === 'all' || p.type === S.mapCat || (S.mapCat === 'service' && p.type === 'pro')));
       if (S.fitArea && shown.length) { S.fitArea = false; map.fitBounds(shown.map(p => [p.lat, p.lng]), { padding: [40, 40], maxZoom: 17 }); }
+      else if (S.fitArea && AREA_CENTER[S.area]) { S.fitArea = false; map.setView(AREA_CENTER[S.area], 16); }   // nobody listed there yet: still go look
       shown.forEach(p => {
         const on = S.sel === p.id;
         // the featured business gets a bigger pin with its logo, a gold ring and a "Featured" ribbon, drawn on top
