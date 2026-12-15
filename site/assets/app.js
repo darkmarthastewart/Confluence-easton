@@ -614,10 +614,10 @@
       const canvas = await drawPostcard(spec);
       const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
       const url = URL.createObjectURL(blob);
-      postcard = { blob, file: new File([blob], 'easton-postcard.jpg', { type: 'image/jpeg' }), text: null };
+      postcard = { blob, file: new File([blob], keepName('postcard'), { type: 'image/jpeg' }), text: null };
       const img = $('#pc-img'); if (!img) return;
       img.src = url; img.hidden = false; $('#pc-loading').remove();
-      const save = $('#pc-save'); save.href = url; save.hidden = false;
+      const save = $('#pc-save'); save.href = url; save.download = postcard.file.name; save.hidden = false;
       if (navigator.canShare && navigator.canShare({ files: [postcard.file] })) $('#pc-send').hidden = false;
     } catch (e) { const l = $('#pc-loading'); if (l) l.textContent = "The postcard didn't come out. Try again in a moment."; }
   }
@@ -797,10 +797,10 @@
       const canvas = await drawPolaroid(spec, file);
       const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
       const url = URL.createObjectURL(blob);
-      postcard = { blob, file: new File([blob], 'easton-polaroid.jpg', { type: 'image/jpeg' }), text: (window.I18N && I18N.lang === 'es') ? `${spec.title}, ${canvas.line}. Lo encontré en Little Apple Easton: https://littleappleeaston.com` : `${spec.title}, ${canvas.line}. Found it on Little Apple Easton: https://littleappleeaston.com` };
+      postcard = { blob, file: new File([blob], keepName('polaroid'), { type: 'image/jpeg' }), text: (window.I18N && I18N.lang === 'es') ? `${spec.title}, ${canvas.line}. Lo encontré en Little Apple Easton: https://littleappleeaston.com` : `${spec.title}, ${canvas.line}. Found it on Little Apple Easton: https://littleappleeaston.com` };
       const img = $('#pc-img'); if (!img) return;
       img.src = url; img.hidden = false; $('#pc-loading').remove();
-      const save = $('#pc-save'); save.href = url; save.hidden = false;
+      const save = $('#pc-save'); save.href = url; save.download = postcard.file.name; save.hidden = false;
       if (navigator.canShare && navigator.canShare({ files: [postcard.file] })) $('#pc-send').hidden = false;
       // pin it to the board: the Polaroid is sent (only now) to be checked, tagged to a spot so that spot can repost it
       const pin = $('#pc-pin'), pf = $('#pinform'); pin.hidden = false;
@@ -817,6 +817,8 @@
       };
     } catch (e) { const l = $('#pc-loading'); if (l) l.textContent = "That photo didn't take. Try another one."; }
   }
+  // easton-polaroid-2026-12-14-1942.jpg: the day and time it was made, in Easton
+  const keepName = kind => { const n = eastonNow(), m = n.min ?? 0; return `easton-${kind}-${n.ymd}-${String(Math.floor(m / 60)).padStart(2, '0')}${String(m % 60).padStart(2, '0')}.jpg`; };
   const longDay = ymd => { const d = ymdDate(ymd); return `${DAY_NAMES[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
   function eventPolaroidSpec(key) {
     const o = occurrences.find(x => x.key === key); if (!o) return null;
@@ -2150,6 +2152,9 @@
     if (t.id === 'comein') return closeWelcome();
     const href = t.tagName === 'A' ? t.getAttribute('href') : null;
     if (href && href.startsWith('#')) { e.preventDefault(); location.hash === href ? fromHash() : (location.hash = href); return; }
+    // "Save it": on a phone that can share files (iPhone, iPad, Android), open the share sheet with just the picture,
+    // so "Save Image" puts it in Photos. A download link there only drops it in Files → Downloads, where nobody looks.
+    if (t.id === 'pc-save' && postcard && navigator.canShare && navigator.canShare({ files: [postcard.file] })) { e.preventDefault(); navigator.share({ files: [postcard.file] }).catch(() => {}); return; }
     if (t.tagName === 'A') return;
     const d = t.dataset;
     if (d.tab) { if (d.tab === 'guides') S.guide = null; if (d.tab === 'map') S.sel = null; go(d.tab); return; }
