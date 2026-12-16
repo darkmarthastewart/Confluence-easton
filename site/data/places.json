@@ -3868,5 +3868,126 @@
       "/img/biz/snkr-box-tee.jpg",
       "/img/biz/snkr-box-beanies.jpg"
     ]
+  },
+  {
+    "id": "jimmys-doggie-stand",
+    "name": "Jimmy's Doggie Stand",
+    "type": "food",
+    "sub": "Hot dogs & ice cream",
+    "addr": "7 Union Square, Phillipsburg, NJ 08865",
+    "lat": 40.69175,
+    "lng": -75.20175,
+    "area": "pburg",
+    "blurb": "Hot dogs and ice cream on Union Square, right at the foot of the Free Bridge."
+  },
+  {
+    "id": "free-bridge-wine-spirits",
+    "name": "Free Bridge Wine & Spirits",
+    "type": "shop",
+    "sub": "Bottle shop & bar",
+    "addr": "9 Union Square, Phillipsburg, NJ 08865",
+    "lat": 40.69172,
+    "lng": -75.20168,
+    "area": "pburg",
+    "blurb": "Bottle shop and bar on Union Square, one minute over the Free Bridge."
+  },
+  {
+    "id": "rapaen-cuisine",
+    "name": "Rapaen Cuisine",
+    "type": "food",
+    "sub": "Ecuadorian",
+    "addr": "62 S. Main St., Phillipsburg, NJ 08865",
+    "lat": 40.690218,
+    "lng": -75.20166,
+    "area": "pburg",
+    "blurb": "Ecuadorian cooking on South Main, a few minutes' walk over the Free Bridge."
+  },
+  {
+    "id": "joemar-market",
+    "name": "Joemar Market",
+    "type": "shop",
+    "sub": "Neighborhood market",
+    "addr": "74 S. Main St., Phillipsburg, NJ 08865",
+    "lat": 40.690141,
+    "lng": -75.201594,
+    "area": "pburg",
+    "blurb": "Neighborhood market on South Main, a few minutes' walk over the Free Bridge."
+  },
+  {
+    "id": "pburgers",
+    "name": "Pburgers",
+    "type": "food",
+    "sub": "Burgers & takeout",
+    "addr": "163 S. Main St., Phillipsburg, NJ 08865",
+    "lat": 40.688763,
+    "lng": -75.199215,
+    "area": "pburg",
+    "blurb": "Casual takeout on South Main, about a five-minute walk over the Free Bridge."
+  },
+  {
+    "id": "5th-layer",
+    "name": "5th Layer",
+    "type": "service",
+    "sub": "Tattoos, piercing & art",
+    "addr": "7 Union Square, Fl. 2 & 3, Phillipsburg, NJ 08865",
+    "lat": 40.69176,
+    "lng": -75.20172,
+    "area": "pburg",
+    "blurb": "Tattoos, piercing and art upstairs on Union Square, right over the Free Bridge."
+  },
+  {
+    "id": "office-at-main",
+    "name": "Office at Main",
+    "type": "service",
+    "sub": "Coworking space",
+    "addr": "39-41 S. Main St., Phillipsburg, NJ 08865",
+    "lat": 40.690986,
+    "lng": -75.201975,
+    "area": "pburg",
+    "blurb": "Coworking space on South Main, two minutes over the Free Bridge."
+  },
+  {
+    "id": "applicationx",
+    "name": "ApplicationX",
+    "type": "pro",
+    "sub": "Web design & technology",
+    "addr": "115 S. Main St., Phillipsburg, NJ 08865",
+    "lat": 40.689403,
+    "lng": -75.200503,
+    "area": "pburg",
+    "blurb": "Web design and technology studio on South Main in Phillipsburg."
+  },
+  {
+    "id": "helens-floral-shoppe",
+    "name": "Helen's Floral Shoppe",
+    "type": "shop",
+    "sub": "Flowers, plants & gifts",
+    "addr": "146 S. Main St., Phillipsburg, NJ 08865",
+    "lat": 40.68895,
+    "lng": -75.199876,
+    "area": "pburg",
+    "blurb": "Flowers, plants and gifts on South Main, about a five-minute walk over the Free Bridge."
+  },
+  {
+    "id": "delaware-river-railroad-excursions",
+    "name": "Delaware River Railroad Excursions",
+    "type": "landmark",
+    "sub": "Scenic train rides",
+    "addr": "38 Market St., Phillipsburg, NJ 08865",
+    "lat": 40.68883,
+    "lng": -75.200168,
+    "area": "pburg",
+    "blurb": "Scenic train rides along the Delaware, leaving from Phillipsburg. Check their schedule before you walk over."
+  },
+  {
+    "id": "phillipsburg-union-station",
+    "name": "Phillipsburg Union Station",
+    "type": "landmark",
+    "sub": "Historic railroad station",
+    "addr": "178 S. Main St., Phillipsburg, NJ 08865",
+    "lat": 40.688516,
+    "lng": -75.198992,
+    "area": "pburg",
+    "blurb": "Phillipsburg's historic Union Station on South Main, about a six-minute walk over the Free Bridge."
   }
 ]
