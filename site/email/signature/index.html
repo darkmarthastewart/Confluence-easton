@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Email signature · Little Apple Easton</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&family=Grandstander:wght@900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#2A1A14;font-family:'Trebuchet MS',Arial,sans-serif;color:#F4E2CE}
+.howto{max-width:560px;margin:0 auto;padding:28px 16px 10px}
+.howto h1{font-family:Grandstander,'Arial Rounded MT Bold',Arial,sans-serif;font-weight:900;font-size:24px;margin:0 0 8px}
+.howto p{font-size:15px;line-height:1.5;color:#D9C8B6;margin:0 0 6px}
+.paper{max-width:528px;margin:14px auto 0;width:calc(100% - 32px);box-sizing:border-box;background:#fff;border-radius:10px;padding:22px 18px}
+</style>
+</head>
+<body>
+<div class="howto">
+  <h1>Your email signature</h1>
+  <p>Tap the red button, then paste it where your email app keeps your signature. Steps are under the button.</p>
+</div>
+<div class="paper">
+<table id="sig" role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:'Trebuchet MS',Arial,sans-serif;color:#2A1A10;">
+  <tr>
+    <td valign="top" style="padding:0 14px 0 0;"><img src="https://littleappleeaston.com/email/aerin.jpg" width="76" height="76" alt="Aerin Soroka" style="display:block;width:76px;height:76px;border:0;border-radius:38px;"></td>
+    <td valign="top" style="border-left:3px solid #941818;padding:0 0 0 14px;">
+      <div style="font-family:Grandstander,'Arial Rounded MT Bold','Trebuchet MS',Arial,sans-serif;font-weight:900;font-size:18px;line-height:1.2;color:#2A1A10;">Aerin Soroka</div>
+      <div style="font-family:'Covered By Your Grace','Marker Felt','Trebuchet MS',Arial,sans-serif;font-size:22px;line-height:1.1;color:#941818;">Dark Martha Stewart</div>
+      <div style="font-size:13px;line-height:1.5;color:#5E554E;padding-top:2px;">Creator, Little Apple Easton &middot; Downtown Easton, PA</div>
+      <div style="font-size:13px;line-height:1.6;padding-top:4px;">
+        <a href="https://littleappleeaston.com/?from=signature" style="color:#941818;font-weight:bold;text-decoration:none;">littleappleeaston.com</a>
+        <span style="color:#B8AA9C;">&nbsp;|&nbsp;</span>
+        <a href="https://www.darkmarthastewart.com/?from=signature" style="color:#941818;text-decoration:none;">darkmarthastewart.com</a>
+        <span style="color:#B8AA9C;">&nbsp;|&nbsp;</span>
+        <a href="https://instagram.com/darkmarthastewart" style="color:#941818;text-decoration:none;">@darkmarthastewart</a>
+      </div>
+      <div style="padding-top:8px;"><a href="https://littleappleeaston.com/?from=signature" style="text-decoration:none;"><img src="https://littleappleeaston.com/img/logo-small.png" width="120" alt="Little Apple Easton" style="display:block;width:120px;height:auto;border:0;"></a></div>
+    </td>
+  </tr>
+</table>
+</div>
+<div class="howto" style="padding-bottom:140px">
+  <p><b>iPhone or iPad Mail:</b> Settings → Apps → Mail → Signature. Tap in the box and paste. Mail may keep the text and links but drop the photo; that's normal.</p>
+  <p><b>Gmail (on a computer):</b> Settings → See all settings → Signature → Create new, then paste. Photo and logo stay.</p>
+  <p><b>Outlook:</b> Settings → Signature, then paste. On a phone, Outlook may keep only the text.</p>
+</div>
+<script>
+(function () {
+  var sig = document.getElementById('sig');
+  var bar = document.createElement('div');
+  bar.setAttribute('style', 'position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(20,12,10,.94);text-align:center;z-index:9');
+  bar.innerHTML = '<button type="button" style="font:900 17px Grandstander,Arial Rounded MT Bold,Arial,sans-serif;letter-spacing:2px;color:#F4E2CE;background:#941818;border:0;border-radius:30px;padding:14px 30px;box-shadow:0 3px 0 #4A200E;cursor:pointer">COPY MY SIGNATURE</button><div style="color:#C9BBAA;font-size:14px;padding-top:8px">Then paste it into your signature settings.</div>';
+  document.body.appendChild(bar);
+  var btn = bar.querySelector('button'), note = bar.querySelector('div');
+  function done(ok) {
+    btn.textContent = ok ? 'COPIED ✓' : 'COPY MY SIGNATURE';
+    note.textContent = ok ? 'Now open your signature settings and paste.' : 'Copying didn’t work here. Tap and hold the signature, then Select All and Copy.';
+  }
+  btn.addEventListener('click', function () {
+    var sel = window.getSelection(), r = document.createRange();
+    r.selectNode(sig); sel.removeAllRanges(); sel.addRange(r);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    if (ok) { setTimeout(function () { sel.removeAllRanges(); }, 400); return done(true); }
+    if (navigator.clipboard && window.ClipboardItem) {
+      navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([sig.outerHTML], { type: 'text/html' }), 'text/plain': new Blob([sig.innerText], { type: 'text/plain' }) })])
+        .then(function () { sel.removeAllRanges(); done(true); }, function () { done(false); });
+    } else done(false);
+  });
+})();
+</script>
+</body>
+</html>
