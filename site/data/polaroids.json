@@ -758,6 +758,89 @@
         "align": "left",
         "only": "line"
       }
+    },
+    {
+      "id": "crayola",
+      "kind": "place",
+      "name": "Crayola Experience",
+      "src": "/img/polaroid/crayola.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1232,
+        "w": 434,
+        "align": "left",
+        "only": "line"
+      },
+      "more": [
+        {
+          "src": "/img/polaroid/crayola-yellow.png",
+          "cap": {
+            "x": 155,
+            "y": 1232,
+            "w": 434,
+            "align": "left",
+            "only": "line"
+          }
+        },
+        {
+          "src": "/img/polaroid/crayola-green.png",
+          "cap": {
+            "x": 155,
+            "y": 1232,
+            "w": 438,
+            "align": "left",
+            "only": "line"
+          },
+          "site": {
+            "align": "left",
+            "color": "rgba(255,255,255,.8)"
+          }
+        },
+        {
+          "src": "/img/polaroid/crayola-blue.png",
+          "cap": {
+            "x": 155,
+            "y": 1232,
+            "w": 434,
+            "align": "left",
+            "only": "line"
+          },
+          "site": {
+            "align": "left",
+            "color": "rgba(255,255,255,.8)"
+          }
+        },
+        {
+          "src": "/img/polaroid/crayola-pink.png",
+          "cap": {
+            "x": 155,
+            "y": 1232,
+            "w": 434,
+            "align": "left",
+            "only": "line"
+          },
+          "site": {
+            "align": "left",
+            "color": "rgba(255,255,255,.8)"
+          }
+        },
+        {
+          "src": "/img/polaroid/crayola-scribble.png",
+          "cap": {
+            "x": 155,
+            "y": 1232,
+            "w": 434,
+            "align": "left",
+            "only": "line"
+          }
+        }
+      ]
     }
   ]
 }

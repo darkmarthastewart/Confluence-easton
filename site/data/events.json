@@ -426,5 +426,69 @@
     ],
     "desc": "A holiday movie at Buck Hall, Lafayette College.",
     "url": "https://eastonwintervillage.com"
+  },
+  {
+    "id": "crayola-colorful-christmas-2026",
+    "title": "Colorful Christmas at Crayola Experience",
+    "place": "crayola",
+    "cats": [
+      "family",
+      "art"
+    ],
+    "repeat": {
+      "weekdays": [
+        "sun",
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat"
+      ],
+      "from": "2026-11-21",
+      "until": "2027-01-03",
+      "start": "10:00",
+      "end": "16:00"
+    },
+    "desc": "Holiday fun the Crayola way: make handmade gifts, do a seasonal scavenger hunt and more. Runs through January 3 during regular hours (closed Christmas Day).",
+    "url": "https://www.crayolaexperience.com/easton/plan-your-visit/events/detail/2026/12/01/easton/colorful-christmas"
+  },
+  {
+    "id": "crayola-santa-2026-12-19",
+    "title": "Meet Santa & Mrs. Claus at Crayola Experience",
+    "date": "2026-12-19",
+    "start": "12:00",
+    "end": "14:00",
+    "place": "crayola",
+    "cats": [
+      "family"
+    ],
+    "desc": "Meet Santa and Mrs. Claus and get your picture taken. Drop your wish list in Santa’s mailbox on the second floor. Presented by A Storybook Party.",
+    "url": "https://www.crayolaexperience.com/easton/plan-your-visit/events/detail/2026/12/19/easton/meet---greet-with-santa---mrs.-claus"
+  },
+  {
+    "id": "crayola-nye-2026-12-31",
+    "title": "Jazzberry Jammin’ New Year’s Eve",
+    "date": "2026-12-31",
+    "start": "12:00",
+    "end": "16:00",
+    "place": "crayola",
+    "cats": [
+      "family"
+    ],
+    "desc": "Ring in 2027 in the afternoon: mid-day countdowns with a streamer launch, a dance party and character meet & greets. Make a 2027 crown and a resolution list. Included with general admission.",
+    "url": "https://www.crayolaexperience.com/easton/plan-your-visit/events/detail/2026/12/31/easton/jazzberry-jammin-new-years-eve"
+  },
+  {
+    "id": "3rd-and-ferry-gift-cards-2026-12-19",
+    "title": "Gift card deal at 3rd & Ferry: buy one, get one 50% off",
+    "date": "2026-12-19",
+    "start": "11:00",
+    "end": "22:30",
+    "place": "3rd-and-ferry-fish-market",
+    "cats": [
+      "food"
+    ],
+    "desc": "Buy a gift card, get a second one at half off. Saturday only."
   }
 ]
