@@ -9,15 +9,6 @@
       "details": "Show the app at the counter."
     },
     {
-      "id": "example-date",
-      "example": true,
-      "name": "The Centre Square fountain",
-      "offer": "A date with someone cute",
-      "details": "Show the app by the fountain and smile. Results not guaranteed.",
-      "fine": "Cupid is not affiliated with Little Apple. One heart per phone.",
-      "limit": "once"
-    },
-    {
       "id": "example-bakery",
       "example": true,
       "name": "Your bakery here",
