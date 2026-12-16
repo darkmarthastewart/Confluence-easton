@@ -45,6 +45,8 @@
     "phone": "610-515-8000",
     "url": "https://www.crayolaexperience.com/easton",
     "area": "downtown",
+    "logo": "/img/biz/crayola.png",
+    "photo": "/img/featured/crayola-front.jpg",
     "hours": {"default": "10:00-16:00", "sat": "10:00-18:00", "sun": "10:00-17:00"}
   },
   {
@@ -482,22 +484,17 @@
     "id": "tortuga-club",
     "name": "Tortuga Club",
     "type": "food",
-    "sub": "Restaurant",
+    "sub": "Tacos & margaritas",
     "addr": "325 Northampton St., Easton, PA 18042",
     "lat": 40.691545,
     "lng": -75.210483,
+    "phone": "610-573-4088",
     "url": "https://www.thetortugaclub.com/",
     "area": "downtown",
     "inMarket": true,
-    "hours": {
-      "default": "09:00-19:00",
-      "fri": "09:00-20:00",
-      "sat": "09:00-20:00",
-      "sun": "09:00-17:00",
-      "mon": "closed",
-      "tue": "closed"
-    },
-    "blurb": "Mexi-Cali tacos and margaritas, inside the Easton Public Market.",
+    "logo": "/img/biz/tortuga-club.png",
+    "hours": {"default": "11:00-19:00", "fri": "11:00-20:00", "sat": "11:00-20:00", "sun": "11:00-17:00", "mon": "closed", "tue": "closed"},
+    "blurb": "A funky little cantina in the Easton Public Market: birria tacos, tortas, nachos and churros, with margaritas, horchata and reggae on the speakers.",
     "instagram": "tortugaclubtacos"
   },
   {
@@ -1351,7 +1348,7 @@
     "area": "downtown",
     "logo": "/img/biz/fort-arrow.png",
     "hours": {"default": "11:00-18:00", "fri": "11:00-19:00", "sat": "11:00-19:00", "mon": "closed"},
-    "blurb": "Lifestyle boutique and working design studio from designer Jesse Turek.",
+    "blurb": "Lifestyle boutique and working design studio from designer Jesse Turek: statement clothing, handmade jewelry, leather goods and gallery-style window displays.",
     "instagram": "fort.and.arrow"
   },
   {
