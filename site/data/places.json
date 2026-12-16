@@ -1025,7 +1025,8 @@
     "logo": "/img/biz/bank-street-creamery.png",
     "photo": "/img/featured/bank-street-storefront.jpg",
     "photos": ["/img/featured/bank-street-cone.jpg", "/img/featured/bank-street-cup.jpg"],
-    "blurb": "Easton’s ice cream shop on Bank Street, scooping since 1998.",
+    "hours": {"default": "12:00-21:00", "mon": "closed"},
+    "blurb": "Family-owned ice cream shop on Bank Street, scooping small-batch ice cream made right in the shop since 1998.",
     "source": "shopdowntowneaston",
     "area": "downtown"
   },
