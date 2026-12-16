@@ -703,6 +703,61 @@
         "align": "left",
         "color": "rgba(40,42,26,.7)"
       }
+    },
+    {
+      "id": "meli",
+      "kind": "place",
+      "name": "Meli",
+      "src": "/img/polaroid/meli.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1232,
+        "w": 571,
+        "align": "left",
+        "only": "line"
+      },
+      "more": [
+        {
+          "src": "/img/polaroid/meli-navy.png",
+          "cap": {
+            "x": 155,
+            "y": 1232,
+            "w": 571,
+            "align": "left",
+            "only": "line",
+            "color": "#F4ECDA"
+          },
+          "site": {
+            "align": "left",
+            "color": "rgba(244,236,218,.7)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bank-street-creamery",
+      "kind": "place",
+      "name": "Bank Street Creamery",
+      "src": "/img/polaroid/bank-street-creamery.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 155,
+        "y": 1232,
+        "w": 551,
+        "align": "left",
+        "only": "line"
+      }
     }
   ]
 }

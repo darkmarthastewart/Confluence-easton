@@ -1022,6 +1022,10 @@
     "lng": -75.210328,
     "phone": "610-252-5544",
     "url": "https://www.bankstreetcreamery.com",
+    "logo": "/img/biz/bank-street-creamery.png",
+    "photo": "/img/featured/bank-street-storefront.jpg",
+    "photos": ["/img/featured/bank-street-cone.jpg", "/img/featured/bank-street-cup.jpg"],
+    "blurb": "Easton’s ice cream shop on Bank Street, scooping since 1998.",
     "source": "shopdowntowneaston",
     "area": "downtown"
   },

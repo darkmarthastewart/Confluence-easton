@@ -738,7 +738,7 @@
     if (cap.only === 'none') { g.restore(); c.line = spec.line; return c; }
     if (cap.only === 'line') {
       // the frame already carries the name: just where and when, handwritten on its line
-      g.save(); g.translate(cap.x, cap.y); g.textAlign = cap.align; g.fillStyle = '#111';
+      g.save(); g.translate(cap.x, cap.y); g.textAlign = cap.align; g.fillStyle = cap.color || '#111';
       const font = px => { g.font = `${px}px "Covered By Your Grace", cursive`; };
       let px = 52; font(px);
       while (g.measureText(spec.line).width > cap.w && px > 44) font(px -= 2);
