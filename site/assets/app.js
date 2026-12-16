@@ -2283,7 +2283,13 @@
     return out;
   }
   Promise.all(['settings.json', 'places.json', 'events.json', 'artists.json', 'guides.json'].map(getJSON).concat(getJSON('takeovers.json').catch(() => null), getFeed(), getPublished(), getJSON('bites.json').catch(() => null), getJSON('board.json').catch(() => null), getJSON('polaroids.json').catch(() => null), getJSON('fixes.json').catch(() => null))).then(([settings, pl, ev, ar, gu, takeovers, feed, pub, biteData, boardData, pol, fixes]) => {
-    BRANDED = Object.fromEntries([...((pol && pol.frames) || []), ...((pub && pub.polaroids) || [])].filter(f => f && f.id && f.src && f.win && f.cap).map(f => [f.id, f]));
+    // a frame approved in /admin/ for a spot that already has frames here joins them (it goes first) instead of replacing them
+    const okFrame = f => f && f.id && f.src && f.win && f.cap;
+    BRANDED = Object.fromEntries(((pol && pol.frames) || []).filter(okFrame).map(f => [f.id, f]));
+    ((pub && pub.polaroids) || []).filter(okFrame).forEach(f => {
+      const e = BRANDED[f.id];
+      BRANDED[f.id] = e && e.src !== f.src ? { ...f, more: [{ src: e.src, win: e.win, cap: e.cap, site: e.site, full: e.full }, ...(e.more || []), ...(f.more || [])] } : f;
+    });
     if (pub) { pl = mergeById(pl, pub.places); ar = mergeArtists(ar, pub.artists); ev = mergeById(ev, pub.events); ar = [...ar.filter(a => a.source !== 'ace'), ...ar.filter(a => a.source === 'ace')]; }
     // corrections to sign-ups (typos, a wrong time), kept in site/data/fixes.json, laid on top of what they sent
     if (fixes) { const fix = (list, f) => f ? list.map(x => f[x.id] ? { ...x, ...f[x.id] } : x).filter(x => !x.hidden) : list; pl = fix(pl, fixes.places); ev = fix(ev, fixes.events); ar = fix(ar, fixes.artists);
