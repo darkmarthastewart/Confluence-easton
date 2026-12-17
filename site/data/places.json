@@ -3171,9 +3171,12 @@
     "lat": 40.68895,
     "lng": -75.21738,
     "phone": "610-438-3604",
+    "logo": "/img/biz/black-and-blue.png",
+    "hours": {"default": "16:00-23:00", "sat": "13:00-00:00", "sun": "closed", "mon": "closed"},
+    "url": "https://www.blacknblue683.com",
     "blurb": "An eclectic menu with something for everyone. Vegan friendly.",
     "source": "westwardeaston",
-    "area": "downtown"
+    "area": "west-ward"
   },
   {
     "id": "easton-baking-co",
