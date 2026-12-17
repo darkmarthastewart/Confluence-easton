@@ -46,19 +46,20 @@ function offset(ymd) {
 const longDate = ymd => new Date(ymd + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' });
 
 // ---- the data, merged the way the app merges it ----
-const mergeById = (base, extra) => { const out = base.slice(), at = Object.fromEntries(out.map((x, i) => [x.id, i])); (extra || []).forEach(x => { if (x && x.id in at) out[at[x.id]] = { ...out[at[x.id]], ...x }; else if (x && x.id) out.push(x); }); return out; };
+const mergeById = (base, extra) => { const out = base.slice(), at = Object.fromEntries(out.map((x, i) => [x.id, i])); (extra || []).forEach(x => { if (x && x.id in at) out[at[x.id]] = x.whole ? x : { ...out[at[x.id]], ...x }; else if (x && x.id) out.push(x); }); return out; };
 async function load(origin) {
   const get = (p, fallback) => fetch(origin + p).then(r => r.ok ? r.json() : fallback).catch(() => fallback);
   const [pl, ev, fixes, pub, feed] = await Promise.all([get('/data/places.json', []), get('/data/events.json', []), get('/data/fixes.json', {}), get('/api/listings', null), get('/api/downtown-events', null)]);
   let places = pl, events = ev;
   if (pub) { places = mergeById(places, pub.places); events = mergeById(events, pub.events); }
-  const fix = (list, f) => f ? list.map(x => f[x.id] ? { ...x, ...f[x.id] } : x).filter(x => !x.hidden) : list;
+  const fix = (list, f) => (f ? list.map(x => f[x.id] && !x.whole ? { ...x, ...f[x.id] } : x) : list).filter(x => x && !x.hidden);
   places = fix(places, fixes.places).filter(p => p && p.id && p.name && !p.example);
   events = fix(events, fixes.events).filter(e => e && e.id && e.title && !e.example);
   const mv = fixes.moved || {};
   events = events.map(e => mv[e.place] ? { ...e, place: mv[e.place] } : e);
   const P = Object.fromEntries(places.map(p => [p.id, p]));
-  if (feed && Array.isArray(feed.events)) events = events.concat(feed.events.filter(e => e && e.title && e.date));
+  const mine = new Set(((pub && pub.events) || []).map(e => e && e.id));
+  if (feed && Array.isArray(feed.events)) events = events.concat(feed.events.filter(e => e && e.title && e.date && !mine.has(e.id)));
   return { places, events: events.filter(e => !e.place || P[e.place]), P };
 }
 

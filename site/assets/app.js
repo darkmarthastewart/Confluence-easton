@@ -2264,8 +2264,10 @@
   const getPublished = () => fetch('/api/listings').then(r => r.ok ? r.json() : null).catch(() => null);
   // an artist who signs up again (or an ACE artist filling in their page) replaces the page with the same name, keeping its id and ACE tag
   const nameKey = n => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const mergeArtists = (base, extra) => { const out = base.slice(); (extra || []).forEach(x => { if (!x || !x.id) return; const i = out.findIndex(a => a.id === x.id || (nameKey(a.name) && nameKey(a.name) === nameKey(x.name))); if (i < 0) out.push(x); else out[i] = { ...out[i], ...x, id: out[i].id }; }); return out; };
-  const mergeById = (base, extra) => { const out = base.slice(), at = Object.fromEntries(out.map((x, i) => [x.id, i])); (extra || []).forEach(x => { if (x && x.id in at) out[at[x.id]] = { ...out[at[x.id]], ...x }; else if (x && x.id) out.push(x); }); return out; };
+  const mergeArtists = (base, extra) => { const out = base.slice(); (extra || []).forEach(x => { if (!x || !x.id) return; const i = out.findIndex(a => a.id === x.id || (nameKey(a.name) && nameKey(a.name) === nameKey(x.name))); if (i < 0) out.push(x); else out[i] = x.whole ? { ...x, id: out[i].id } : { ...out[i], ...x, id: out[i].id }; }); return out; };
+  const mergeById = (base, extra) => { const out = base.slice(), at = Object.fromEntries(out.map((x, i) => [x.id, i])); (extra || []).forEach(x => { if (x && x.id in at) out[at[x.id]] = x.whole ? x : { ...out[at[x.id]], ...x }; else if (x && x.id) out.push(x); }); return out; };
+  // edits made in /admin/'s editor carry whole: true (they replace the built-in copy), and hidden: true takes something out of the app
+  const shown = x => x && !x.hidden;
   const getFeed = () => fetch('/api/downtown-events').then(r => r.ok ? r.json() : null).catch(() => null);
   // Find the listing for a feed event: the calendar's own venue, its venue name or street address, or the venue in the
   // title ("A Christmas Carol at the State Theatre" -> the State Theatre, titled "A Christmas Carol").
@@ -2301,24 +2303,25 @@
     });
     if (pub) { pl = mergeById(pl, pub.places); ar = mergeArtists(ar, pub.artists); ev = mergeById(ev, pub.events); ar = [...ar.filter(a => a.source !== 'ace'), ...ar.filter(a => a.source === 'ace')]; }
     // corrections to sign-ups (typos, a wrong time), kept in site/data/fixes.json, laid on top of what they sent
-    if (fixes) { const fix = (list, f) => f ? list.map(x => f[x.id] ? { ...x, ...f[x.id] } : x).filter(x => !x.hidden) : list; pl = fix(pl, fixes.places); ev = fix(ev, fixes.events); ar = fix(ar, fixes.artists);
+    if (fixes) { const fix = (list, f) => f ? list.map(x => f[x.id] && !x.whole ? { ...x, ...f[x.id] } : x).filter(x => !x.hidden) : list; pl = fix(pl, fixes.places); ev = fix(ev, fixes.events); ar = fix(ar, fixes.artists);
       // a listing that moved to a new id (a removed double): events, bites and notes still tagged with the old one follow it
       const mv = fixes.moved || {}, follow = x => x && mv[x.place] ? { ...x, place: mv[x.place] } : x;
       ev = ev.map(follow); if (pub) { pub.bites = (pub.bites || []).map(follow); pub.notes = (pub.notes || []).map(follow); } }
+    pl = pl.filter(shown); ev = ev.filter(shown); ar = ar.filter(shown);
     heroPhoto = settings.heroPhoto && settings.heroPhoto.src ? settings.heroPhoto : null;
     const keep = x => settings.showExamples || !x.example;
     places = pl.filter(keep).filter(walkableFromEaston); P = Object.fromEntries(places.map(p => [p.id, p]));
-    bites = mergeById((biteData && biteData.bites) || [], pub && pub.bites).filter(keep).filter(b => b.id && b.offer && (b.example ? b.name : P[b.place]) && !(b.end && b.end < NOW.ymd));
+    bites = mergeById((biteData && biteData.bites) || [], pub && pub.bites).filter(shown).filter(keep).filter(b => b.id && b.offer && (b.example ? b.name : P[b.place]) && !(b.end && b.end < NOW.ymd));
     // the bulletin board: notes and Polaroids pinned from /admin/, newest first; the examples only while it's new
     const pinned = ((pub && pub.notes) || []).filter(n => n && n.id && (n.text || n.photo)).sort((a, b) => String(b.listed || '').localeCompare(String(a.listed || '')));
     notes = (pinned.length >= 3 ? pinned : [...pinned, ...((boardData && boardData.notes) || []).filter(keep)]).map(n => ({ ...n, place: P[n.place] ? n.place : '' }));
     loadLikes();
     events = ev.filter(keep).filter(e => !e.place || P[e.place]);
     if (feed && Array.isArray(feed.events)) {
-      const have = new Set(events.map(e => (e.title + '|' + (e.date || '')).toLowerCase()));
+      const have = new Set(events.map(e => (e.title + '|' + (e.date || '')).toLowerCase())), mine = new Set(((pub && pub.events) || []).map(e => e && e.id));
       // the calendars in the feed's order (the downtown ones before Discover Lehigh Valley), so a place's own listing wins a tie
       const rank = e => { const i = (feed.sources || []).findIndex(s => s.id === e.source); return i < 0 ? 99 : i; };
-      events = events.concat(feed.events.filter(e => e.date && e.title).sort((a, b) => rank(a) - rank(b)).map(feedEvent).filter(e => !have.has((e.title + '|' + e.date).toLowerCase())));
+      events = events.concat(feed.events.filter(e => e.date && e.title && !mine.has(e.id)).sort((a, b) => rank(a) - rank(b)).map(feedEvent).filter(e => !have.has((e.title + '|' + e.date).toLowerCase())));
     }
     artists = ar.filter(keep);
     guides = gu.filter(keep).filter(g => g.stops.every(s => P[s.place])); G = Object.fromEntries(guides.map(g => [g.id, g]));

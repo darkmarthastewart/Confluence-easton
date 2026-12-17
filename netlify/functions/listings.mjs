@@ -13,10 +13,12 @@
 //   POST /api/admin/polaroid-skip   private: { id } clears that ask
 //   POST /api/admin/report          private: { place, name, from, until, sp, spot } makes (or updates) a paid spot's report link
 //   POST /api/admin/report-remove   private: { place } turns a report link off
+//   POST /api/admin/geocode         private: { addr } the map spot for an address (US Census geocoder)
 //   POST /api/admin/run-report      private: { place?, from, until } a report right now, for one business or (no place) the whole app
 // Private calls need the password set as ADMIN_PASSWORD in Netlify (Site configuration > Environment variables).
 
 import { getStore } from '@netlify/blobs';
+import { geocode } from '../lib/listing-tools.mjs';
 
 const json = (b, status = 200, extra = {}) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra } });
 const KINDS = { place: 'places', artist: 'artists', event: 'events', bite: 'bites', note: 'notes' };
@@ -147,7 +149,7 @@ export default async (req, context, store = getStore({ name: 'listings', consist
       const m = String(src).match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
       if (!m) throw new Error('bad photo');
       await store.set(`photos/live/${key}`, Buffer.from(m[2], 'base64'), { metadata: { type: m[1] } });
-      return `/api/photo/live/${key}`;
+      return `/api/photo/live/${key}?v=${Date.now().toString(36)}`; // a new upload gets a new link, so phones don't keep the old one for a day
     };
     try {
       if (photo) entry.photo = await put(photo, entry.id);
@@ -155,7 +157,8 @@ export default async (req, context, store = getStore({ name: 'listings', consist
       const more = (Array.isArray(photos) ? photos : []).slice(0, 2);
       if (more.length) entry.photos = await Promise.all(more.map((x, i) => put(x, `${entry.id}-${i + 2}`)));
     } catch (e) { return json({ error: e.message }, 400); }
-    entry.listed = new Date().toISOString().slice(0, 10);
+    // an edit from the admin editor (body.edit) keeps the listing's own dates: it doesn't mark a business verified by itself
+    if (!body.edit) entry.listed = new Date().toISOString().slice(0, 10);
     const rec = { kind, entry, from: id };
     // a Small Bite gets a private key for its tracker link (kept when the same bite is published again)
     if (kind === 'bite') { const was = await store.get(`live/bite-${entry.id}`, { type: 'json' }); rec.track = (was && was.track) || crypto.randomUUID().replace(/-/g, '').slice(0, 20); if (was && was.entry && was.entry.listed) entry.listed = was.entry.listed; }
@@ -204,6 +207,12 @@ export default async (req, context, store = getStore({ name: 'listings', consist
       track: (was && was.track) || crypto.randomUUID().replace(/-/g, '').slice(0, 20), made: (was && was.made) || new Date().toISOString() };
     await store.setJSON(`report/${place}`, rec);
     return json({ ok: true, report: rec, link: `/report/?id=${place}&k=${rec.track}` });
+  }
+  if (path === '/api/admin/geocode') {
+    const addr = String(body.addr || '').trim().slice(0, 200);
+    if (!addr) return json({ error: 'Type an address first.' }, 400);
+    const g = await geocode(addr);
+    return g ? json(g) : json({ error: 'Couldn\'t find that address. Check it, or type the latitude and longitude.' }, 404);
   }
   if (path === '/api/admin/run-report') {
     const { place, from, until } = body || {};

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Review Listings · Little Apple Easton</title>
+<title>Admin · Little Apple Easton</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#211714">
 <link rel="icon" href="/icon-192.png">
@@ -56,6 +56,22 @@ textarea{min-height:76px}
 .rt{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px;display:block;overflow-x:auto}
 .rt th,.rt td{padding:6px 8px;border-bottom:1px dashed rgba(42,26,16,.25);text-align:left;white-space:nowrap}
 .rt th{font-family:var(--head);font-weight:900;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7A5A3A}
+.ed-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:10px}
+.ed-tabs button{font-family:var(--head);font-weight:900;font-size:13px;padding:11px 4px;border:2px solid #2A1A10;border-radius:8px;background:#FFF9F0;color:#2A1A10;cursor:pointer}
+.ed-tabs button[aria-selected=true]{background:#941818;color:#F4E2CE;border-color:#941818}
+.ed-list{margin-top:10px}
+.ed-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;font:inherit;color:#2A1A10;background:none;border:0;border-top:1px dashed rgba(42,26,16,.25);padding:11px 2px;cursor:pointer}
+.ed-row:hover{background:rgba(148,24,24,.06)}
+.ed-name{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.ed-meta{grid-column:1;font-size:14px;color:#7A5A3A}
+.ed-go{grid-column:2;grid-row:1/3;align-self:center;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#941818}
+.ed-check{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-family:inherit;font-weight:400;font-size:16px;color:#2A1A10;margin:8px 0 0}
+.ed-check input,.ed-day input{-webkit-appearance:none;appearance:none;width:22px;height:22px;min-width:22px;margin:0;padding:0;border:2px solid #7A5A3A;border-radius:5px;background:#FFF9F0;display:grid;place-items:center;cursor:pointer}
+.ed-check input:checked,.ed-day input:checked{background:#941818!important;border-color:#941818!important}
+.ed-check input:checked::after,.ed-day input:checked::after{content:'';width:6px;height:11px;border:solid #F4E2CE;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.ed-day:has(input:checked){border-color:#941818;background:#FBE3DA}
+.ed-day{display:flex;gap:6px;align-items:center;justify-content:center;font-size:12px;margin:0;border:1.5px solid #B89A7A;border-radius:6px;padding:8px 4px;background:#FFF9F0}
+[hidden]{display:none!important}
 .logo-pv{max-width:140px;max-height:100px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px;border:2px solid #B89A7A;border-radius:4px}
 </style>
 <script src="/assets/tape.js" defer></script>
@@ -94,7 +110,7 @@ textarea{min-height:76px}
 
   function load() {
     Promise.all([api('/api/admin/pending'), fetch('/data/places.json').then(r => r.json()), fetch('/data/artists.json').then(r => r.json())])
-      .then(([d, pl, ar]) => { data = d; places = pl; artists = ar; fetch('/data/polaroids.json').then(r => r.json()).then(j => { repoFrames = j.frames || []; if (!studio) renderPol(); }).catch(() => {}); fetch('/data/takeovers.json').then(r => r.json()).then(j => { TOS = j; renderReports(); }).catch(() => {}); $('#login').hidden = true; $('#loginerr').hidden = true; render(); })
+      .then(([d, pl, ar]) => { data = d; places = pl; artists = ar; fetch('/data/polaroids.json').then(r => r.json()).then(j => { repoFrames = j.frames || []; if (!studio) renderPol(); }).catch(() => {}); fetch('/data/takeovers.json').then(r => r.json()).then(j => { TOS = j; renderReports(); }).catch(() => {}); $('#login').hidden = true; $('#loginerr').hidden = true; render(); loadEditorData(); })
       .catch(e => showLogin(e.status === 401 ? 'That password didn\'t work.' : e.status === 503 ? 'Set ADMIN_PASSWORD in Netlify first (see the README).' : 'Couldn\'t load: ' + e.message));
   }
 
@@ -211,7 +227,7 @@ textarea{min-height:76px}
       <div class="row"><button class="btn off" type="button" data-reject="${i}" data-quiet="1">Mark handled</button></div><p class="err" hidden></p></section>`;
   }
   // Small Bites: a deal a business sent through /bites/. Pick which listing it belongs to, fix the wording, publish.
-  const allPlaces = () => { const m = new Map(places.map(p => [p.id, p])); (data.live || []).filter(l => l.kind === 'place').forEach(l => m.set(l.entry.id, { ...m.get(l.entry.id), ...l.entry })); return [...m.values()].filter(p => p.name && !p.example).sort((a, b) => a.name.localeCompare(b.name)); };
+  const allPlaces = () => { const m = new Map(places.map(p => [p.id, p])); (data.live || []).filter(l => l.kind === 'place').forEach(l => m.set(l.entry.id, { ...m.get(l.entry.id), ...l.entry })); return [...m.values()].filter(p => p.name && !p.example && !p.hidden).sort((a, b) => a.name.localeCompare(b.name)); };
   const biteDays = v => [...new Set(String(v || '').toLowerCase().split(/[^a-z]+/).filter(x => DAYS.includes(x)))];
   function biteCard(s, i) {
     const d = s.data, n = 'b' + i, received = new Date(s.received).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -290,12 +306,12 @@ textarea{min-height:76px}
     const { pending, live } = data;
     const lv = live.map(liveRow);
     $('#main').innerHTML = `<div id="pending">${pending.length ? pending.map(card).join('') : EMPTY}</div>
-      <div class="sec">Add an event yourself</div><div class="card enamel" id="addev"></div>
+      <div class="sec">Change anything</div><div class="card enamel" id="edit"></div>
       <div class="sec">Run a report</div><div class="card enamel" id="run"></div>
       <div class="sec">Polaroid frames</div><div class="card enamel" id="pol"></div>
       <div class="sec">Reports for paid spots</div><div class="card enamel" id="reports"></div>
       <div class="sec">Published from here</div><div class="card enamel" id="live"></div>`;
-    renderLive(lv); renderPol(); renderReports(); renderAddEvent(); renderRun();
+    renderLive(lv); renderPol(); renderReports(); renderEditor(); renderRun();
   }
   const liveRow = l => ({ key: l.key, tracker: l.kind === 'bite' && l.track && l.entry ? `/bites/track/?id=${l.entry.id}&k=${l.track}` : '', name: l.kind === 'bite' ? `${l.entry.offer} · ${(allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place}` : l.kind === 'note' ? (l.entry.text || 'Polaroid').slice(0, 50) + (l.entry.place ? ' · @' + ((allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place) : '') : l.entry.name || l.entry.title,
     kind: { place: 'Business', artist: 'Creative', event: 'Event', bite: 'Small Bite', note: l.entry.kind === 'polaroid' ? 'Board Polaroid' : 'Board note' }[l.kind], on: l.entry.listed });
@@ -368,74 +384,254 @@ textarea{min-height:76px}
   /* ---------- add an event yourself ----------
      The same event a Get Listed form would make, typed in here and published straight to the app. */
   const todayISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  function renderAddEvent() {
-    const box = $('#addev'); if (!box) return;
-    const venues = allPlaces().map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
-    box.innerHTML = `<p class="note" style="margin-top:0">For a business that sent you their schedule some other way: text, DM, a flier. It goes live the moment you tap Publish.</p>
-      <div class="grid">
-        <div class="wide"><label for="ae-title">Event name</label><input id="ae-title" placeholder="Trivia Night"></div>
-        <div class="wide"><label for="ae-place">Where (a listing in the app)</label><select id="ae-place"><option value="">Not listed: type it below</option>${venues}</select></div>
-        <div class="wide"><label for="ae-where">Where, if it's not a listing</label><input id="ae-where" placeholder="Centre Square"></div>
-        <div><label for="ae-date">Date (the first one, if it repeats)</label><input id="ae-date" type="date" value="${todayISO()}"></div>
-        <div><label for="ae-rep">Repeats</label><select id="ae-rep"><option value="">Just once</option><option value="weekly">Every week</option><option value="list">On a list of dates</option></select></div>
-        <div class="wide" id="ae-weekly" hidden><label>Every week on</label><div class="days">${DAYS.map((dy, k) => `<label style="display:flex;gap:6px;align-items:center;justify-content:center;font-size:12px;margin:0;border:1.5px solid #B89A7A;border-radius:6px;padding:8px 4px;background:#FFF9F0"><input type="checkbox" data-aeday="${dy}" style="width:auto">${DAY_L[k]}</label>`).join('')}</div>
-          <label for="ae-until" style="margin-top:8px">Until</label><input id="ae-until" type="date"></div>
-        <div class="wide" id="ae-list" hidden><label for="ae-dates">Every date (YYYY-MM-DD, commas)</label><input id="ae-dates" placeholder="2026-12-19, 2026-12-26"></div>
-        <div><label for="ae-start">Starts</label><input id="ae-start" type="time"></div>
-        <div><label for="ae-end">Ends (optional)</label><input id="ae-end" type="time"></div>
-        <div><label for="ae-price">Cost</label><input id="ae-price" placeholder="Free, or $10"></div>
-        <div><label for="ae-cat">Type</label><select id="ae-cat"><option value="">Other</option><option value="music">Music</option><option value="art">Art</option><option value="family">Family</option><option value="food">Food & drink</option></select></div>
-        <div class="wide"><label for="ae-url">Link (optional)</label><input id="ae-url" placeholder="instagram.com/theirpage"></div>
-        <div class="wide"><label for="ae-desc">Description (optional)</label><textarea id="ae-desc"></textarea></div>
-        <div class="wide"><label for="ae-photo">Flier or photo (optional)</label><input id="ae-photo" type="file" accept="image/*"></div>
-      </div>
-      <p class="note" id="ae-sum"></p>
-      <div class="row"><button class="btn" type="button" id="ae-go">Publish event</button></div>
-      <p class="err" id="ae-err" hidden></p>`;
-    aeSummary();
+  /* ---------- change anything ----------
+     Every business, event, creative and Small Bite in the app, built in or sent in: search, edit, add, hide.
+     A save publishes the whole entry with whole: true, so it replaces the built-in copy (and an edited calendar event
+     replaces the calendar's copy). Hide publishes it with hidden: true. "Undo my changes" takes the edit down again. */
+  let EV = [], BITES = [], FIX = {}, FEED = [];
+  const ED = { kind: 'place', q: '', open: null, past: false };
+  const ED_KINDS = [['place', 'Businesses', 'business', 'a'], ['event', 'Events', 'event', 'an'], ['artist', 'Creatives', 'creative', 'a'], ['bite', 'Small Bites', 'Small Bite', 'a']];
+  const AREAS = [['downtown', 'Downtown Easton'], ['west-ward', 'West Ward'], ['college-hill', 'College Hill'], ['southside', 'South Side'], ['pburg', 'Downtown Phillipsburg']];
+  const EV_CATS = [['music', 'Music'], ['art', 'Art'], ['family', 'Family'], ['food', 'Food & drink']];
+  const FIXKEY = { place: 'places', artist: 'artists', event: 'events' };
+  const nk = n => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  function loadEditorData() {
+    const get = (u, fb) => fetch(u).then(r => r.ok ? r.json() : fb).catch(() => fb);
+    return Promise.all([get('/data/events.json', []), get('/data/bites.json', {}), get('/data/fixes.json', {}), get('/api/downtown-events', {})]).then(([ev, bi, fx, feed]) => {
+      EV = Array.isArray(ev) ? ev : []; BITES = (bi && bi.bites) || []; FIX = fx || {}; FEED = (feed && feed.events) || [];
+      renderEditor();
+    });
   }
-  function aeDates() {
-    const rep = $('#ae-rep').value, d = { event_date: $('#ae-date').value };
-    if (rep === 'weekly') { d.event_weekdays = [...document.querySelectorAll('[data-aeday]:checked')].map(x => WD[(DAYS.indexOf(x.dataset.aeday) + 1) % 7]).join(','); d.event_until = $('#ae-until').value; }
-    if (rep === 'list') d.event_dates = $('#ae-dates').value;
-    return eventDates(d);
+  // what the app shows for one kind: the built-in list (with fixes.json), the calendars (events), then what was published here
+  function everything(kind) {
+    const base = { place: places, artist: artists, event: EV, bite: BITES }[kind] || [], fx = FIX[FIXKEY[kind]] || {}, out = new Map();
+    base.forEach(x => { if (x && x.id && !(x.example && kind !== 'bite')) out.set(x.id, { entry: fx[x.id] ? { ...x, ...fx[x.id] } : x, from: 'repo' }); });
+    if (kind === 'event') FEED.forEach(x => { if (x && x.id && x.title && !out.has(x.id)) out.set(x.id, { entry: x, from: 'feed' }); });
+    (data.live || []).filter(l => l.kind === kind && l.entry && l.entry.id).forEach(l => {
+      const e = l.entry; let id = e.id;
+      if (!out.has(id) && kind === 'artist') { const m = [...out.entries()].find(([, r]) => nk(r.entry.name) && nk(r.entry.name) === nk(e.name)); if (m) id = m[0]; }
+      const was = out.get(id);
+      out.set(id, { entry: was && !e.whole ? { ...was.entry, ...e, id } : e, from: was ? was.from : 'added', key: l.key, mine: true, track: l.track });
+    });
+    return [...out.values()];
   }
-  function aeSummary() {
-    const el = $('#ae-sum'); if (!el) return;
-    const ds = aeDates(), fmt = x => new Date(x + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-    el.textContent = !ds.length ? '' : ds.length === 1 ? 'Shows up on ' + fmt(ds[0]) + '.' : `Shows up on ${ds.length} dates: ${fmt(ds[0])} through ${fmt(ds[ds.length - 1])}.`;
+  const status = r => r.entry.hidden ? ['Hidden', '#5A3E28'] : r.from === 'added' ? ['Added', '#1E6B3A'] : r.mine ? ['Changed by you', '#941818'] : r.from === 'feed' ? ['From a calendar', '#7A5A3A'] : r.entry.example ? ['Example', '#7A5A3A'] : ['Built in', '#7A5A3A'];
+  const label = (kind, e) => kind === 'event' ? e.title : kind === 'bite' ? `${e.offer} · ${e.example ? e.name : (allPlaces().find(p => p.id === e.place) || {}).name || e.place}` : e.name;
+  const evDates = e => e.repeat ? null : Array.isArray(e.dates) && e.dates.length ? e.dates.slice().sort() : e.date ? [e.date] : [];
+  const evLast = e => { if (e.repeat) return e.repeat.until || '9999'; const d = evDates(e); return d.length ? d[d.length - 1] : '9999'; };
+  const evNext = e => { const t = todayISO(); if (e.repeat) return e.repeat.from && e.repeat.from > t ? e.repeat.from : t; return evDates(e).find(d => d >= t) || ''; };
+  const shortDay = d => d && d !== '9999' ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+  function evWhen(e) {
+    if (e.repeat) return 'Every ' + (e.repeat.weekdays || []).map(d => DAY_L[DAYS.indexOf(d)]).join(', ') + (e.repeat.until ? ' until ' + shortDay(e.repeat.until) : '');
+    const d = evDates(e); return d.length > 1 ? `${d.length} dates, next ${shortDay(evNext(e)) || shortDay(d[d.length - 1])}` : shortDay(d[0]);
   }
-  document.addEventListener('input', ev => { if (ev.target.closest('#addev')) { const rep = $('#ae-rep').value; $('#ae-weekly').hidden = rep !== 'weekly'; $('#ae-list').hidden = rep !== 'list'; aeSummary(); } });
-  document.addEventListener('change', ev => { if (ev.target.closest('#addev')) { const rep = $('#ae-rep').value; $('#ae-weekly').hidden = rep !== 'weekly'; $('#ae-list').hidden = rep !== 'list'; aeSummary(); } });
-  document.addEventListener('click', async ev => {
-    const go = ev.target.closest('#ae-go'); if (!go) return;
-    const err = $('#ae-err'); err.hidden = true; go.disabled = true;
-    try {
-      const title = $('#ae-title').value.trim(), place = $('#ae-place').value, where = $('#ae-where').value.trim(), start = $('#ae-start').value, end = $('#ae-end').value;
-      if (!title) throw new Error('Give the event a name.');
-      if (!place && !where) throw new Error('Pick where it is, or type it in.');
+
+  function renderEditor() {
+    const box = $('#edit'); if (!box) return;
+    if (ED.open) return renderForm();
+    const k = ED.kind, q = nk(ED.q), today = todayISO();
+    let rows = everything(k).filter(r => !q || nk(label(k, r.entry)).includes(q) || nk(r.entry.addr).includes(q) || nk(r.entry.where).includes(q));
+    if (k === 'event') { if (!ED.past && !q) rows = rows.filter(r => evLast(r.entry) >= today); rows.sort((a, b) => (evNext(a.entry) || '9999').localeCompare(evNext(b.entry) || '9999') || label(k, a.entry).localeCompare(label(k, b.entry))); }
+    else rows.sort((a, b) => label(k, a.entry).localeCompare(label(k, b.entry)));
+    const total = rows.length, shownRows = rows.slice(0, q ? 80 : 40), one = ED_KINDS.find(x => x[0] === k)[3] + ' ' + ED_KINDS.find(x => x[0] === k)[2];
+    box.innerHTML = `<p class="note" style="margin-top:0">Every listing in the app, including the ones that came with it. Tap one to change it or hide it, or add a new one. Changes go live the moment you save.</p>
+      <div class="ed-tabs" role="tablist">${ED_KINDS.map(([id, l]) => `<button type="button" role="tab" data-edkind="${id}" aria-selected="${id === k}">${l}</button>`).join('')}</div>
+      <div class="row" style="align-items:center"><input id="ed-q" type="search" placeholder="Search ${esc(ED_KINDS.find(x => x[0] === k)[1].toLowerCase())}" value="${esc(ED.q)}" style="flex:1;min-width:0"><button class="btn" type="button" data-ednew>+ Add ${esc(one)}</button></div>
+      ${k === 'event' ? `<label class="ed-check"><input type="checkbox" id="ed-past" ${ED.past ? 'checked' : ''}> Show past events too</label>` : ''}
+      <div class="ed-list">${shownRows.map(r => { const [st, c] = status(r), e = r.entry;
+        return `<button type="button" class="ed-row" data-edopen="${esc(e.id)}"><span class="ed-name">${esc(label(k, e) || '(no name)')}</span><span class="ed-meta">${k === 'event' ? esc(evWhen(e)) + ' · ' : k === 'place' ? esc(e.sub || '') + ' · ' : ''}<b style="color:${c}">${st}</b></span><span class="ed-go">Edit →</span></button>`; }).join('') || '<p class="note">Nothing matches.</p>'}</div>
+      ${total > shownRows.length ? `<p class="note">Showing ${shownRows.length} of ${total}. Search to find the rest.</p>` : ''}`;
+  }
+
+  // ---------- the form ----------
+  const placeOpts = sel => `<option value="">(not a listing)</option>` + allPlaces().map(p => `<option value="${esc(p.id)}"${p.id === sel ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
+  const fileField = (id, lbl, cur) => `<div class="wide"><label for="${id}">${lbl}</label>${cur ? `<img class="${id === 'ef-logo' ? 'logo-pv' : 'photo'}" src="${esc(cur)}" alt="" style="margin:4px 0 6px">` : ''}<input id="${id}" type="file" accept="image/*">${cur ? `<label class="ed-check"><input type="checkbox" id="${id}-x"> Remove it</label>` : ''}</div>`;
+  const dayBoxes = (pre, on) => `<div class="days">${DAYS.map((dy, i) => `<label class="ed-day"><input type="checkbox" data-${pre}="${dy}" ${on.includes(dy) ? 'checked' : ''}>${DAY_L[i]}</label>`).join('')}</div>`;
+  function renderForm() {
+    const box = $('#edit'), k = ED.kind, r = ED.open, e = r.entry, nw = r.from === 'new', f = [], F = (...a) => f.push(field(...a));
+    if (k === 'place') {
+      F('ef-name', 'Name', e.name || '', { key: 'name', wide: true });
+      F('ef-sub', 'Kind of place', e.sub || '', { key: 'sub', select: [...new Set([e.sub, ...SUBS].filter(Boolean))].map(x => [x, x]) });
+      F('ef-type', 'Map group', e.type || 'food', { key: 'type', select: [['food', 'Food & drink'], ['shop', 'Shops'], ['service', 'Services'], ['landmark', 'Landmarks'], ['outdoors', 'Outdoors'], ['creative', 'Creative space'], ['pro', 'Independent service (Town › Services)']] });
+      F('ef-area', 'Neighborhood', e.area || 'downtown', { key: 'area', select: AREAS });
+      F('ef-price', 'Price', e.price || '', { key: 'price', select: [['', "Doesn't apply"], ['$', '$'], ['$$', '$$'], ['$$$', '$$$'], ['$$$$', '$$$$']] });
+      f.push(`<div class="wide"><label for="ef-addr">Address</label><div class="row" style="margin:0"><input id="ef-addr" data-k="addr" value="${esc(e.addr || '')}" style="flex:1;min-width:0"><button class="btn sm off" type="button" id="ef-geo">Find on map</button></div><p class="note" id="ef-geo-msg" style="margin:4px 0 0"></p></div>`);
+      F('ef-lat', 'Latitude', e.lat ?? '', { key: 'lat' }); F('ef-lng', 'Longitude', e.lng ?? '', { key: 'lng' });
+      const h = e.hours || null;
+      f.push(`<div class="wide"><label>Hours (like 09:00-17:00 or 11:00-14:00,17:00-22:00; type closed; leave all empty if you don't know)</label><div class="days">${DAYS.map((dy, i) => `<div><span>${DAY_L[i]}</span><input data-hday="${dy}" value="${esc(h ? (h[dy] || h.default || '') : '')}"></div>`).join('')}</div></div>`);
+      F('ef-phone', 'Phone', e.phone || '', { key: 'phone' }); F('ef-url', 'Website', e.url || '', { key: 'url' });
+      F('ef-instagram', 'Instagram link', e.instagram || '', { key: 'instagram' }); F('ef-tags', 'Tags (commas)', (e.tags || []).join(', '), { key: 'tags' });
+      if (e.type === 'pro' || e.serves || e.rate) { F('ef-serves', 'Where they work', e.serves || '', { key: 'serves', select: [['', '(not given)'], ...['Comes to you', 'Clients come to them', 'Online', 'In person and online'].map(x => [x, x])] }); F('ef-rate', 'Rates', e.rate || '', { key: 'rate' }); }
+      F('ef-blurb', 'Description', e.blurb || '', { key: 'blurb', area: true, wide: true });
+      f.push(`<div class="wide"><label class="ed-check"><input type="checkbox" id="ef-market" ${e.inMarket ? 'checked' : ''}> Inside the Easton Public Market</label><label class="ed-check"><input type="checkbox" id="ef-ver" ${e.verified || e.listed ? 'checked' : ''}> Verified (the owner confirmed it)</label></div>`);
+      f.push(fileField('ef-logo', 'Logo', e.logo), fileField('ef-photo', 'Main photo', e.photo || (e.photos || [])[0]));
+    } else if (k === 'artist') {
+      F('ef-name', 'Name', e.name || '', { key: 'name' }); F('ef-medium', 'What they make or do', e.medium || '', { key: 'medium' });
+      F('ef-hire', 'Available for hire', e.hire ? 'yes' : '', { key: 'hire', select: [['yes', 'Yes'], ['', 'No']] }); F('ef-rate', 'Rates', e.rate || '', { key: 'rate' });
+      F('ef-url', 'Website', e.url || '', { key: 'url' }); F('ef-see', 'Where to see the work', e.see || '', { key: 'see' }); F('ef-phone', 'Public phone', e.phone || '', { key: 'phone' });
+      F('ef-bio', 'About', e.bio || '', { key: 'bio', area: true, wide: true });
+      f.push(fileField('ef-photo', 'Photo', e.photo));
+    } else if (k === 'event') {
+      const rep = e.repeat ? 'weekly' : (evDates(e).length > 1 ? 'list' : ''), ds = evDates(e) || [];
+      F('ef-title', 'Event name', e.title || '', { key: 'title', wide: true });
+      f.push(`<div class="wide"><label for="ef-place">Where (a listing in the app)</label><select id="ef-place" data-k="place">${placeOpts(e.place)}</select></div>`);
+      F('ef-where', 'Where, if it isn\'t a listing', e.where || '', { key: 'where', wide: true });
+      f.push(`<div><label for="ef-rep">Repeats</label><select id="ef-rep"><option value="">Just once</option><option value="weekly"${rep === 'weekly' ? ' selected' : ''}>Every week</option><option value="list"${rep === 'list' ? ' selected' : ''}>On a list of dates</option></select></div>`);
+      f.push(`<div data-show="once"><label for="ef-date">Date</label><input id="ef-date" type="date" value="${esc(ds[0] || (nw ? todayISO() : ''))}"></div>`);
+      f.push(`<div class="wide" data-show="weekly"><label>Every week on</label>${dayBoxes('wday', e.repeat ? e.repeat.weekdays || [] : [])}
+        <div class="grid" style="margin-top:6px"><div><label for="ef-from">Starting</label><input id="ef-from" type="date" value="${esc(e.repeat && e.repeat.from || todayISO())}"></div><div><label for="ef-until">Until (empty = no end)</label><input id="ef-until" type="date" value="${esc(e.repeat && e.repeat.until || '')}"></div></div></div>`);
+      F('ef-dates', 'Every date (YYYY-MM-DD, commas)', rep === 'list' ? ds.join(', ') : '', { key: '', wide: true });
+      F('ef-start', 'Starts', (e.repeat ? e.repeat.start : e.start) || '', { key: '', type: 'time' }); F('ef-end', 'Ends (optional)', (e.repeat ? e.repeat.end : e.end) || '', { key: '', type: 'time' });
+      F('ef-price', 'Cost (Free, or $10)', e.free ? 'Free' : e.price || '', { key: '' });
+      f.push(`<div class="wide"><label>Type</label><div class="days">${EV_CATS.map(([v, l]) => `<label class="ed-day"><input type="checkbox" data-cat="${v}" ${(e.cats || []).includes(v) ? 'checked' : ''}>${l}</label>`).join('')}</div></div>`);
+      F('ef-url', 'Link', e.url || '', { key: 'url', wide: true }); F('ef-desc', 'Description', e.desc || '', { key: 'desc', area: true, wide: true });
+      f.push(fileField('ef-photo', 'Flier or photo', e.photo));
+    } else {
+      const ty = e.type === 'happy' || e.type === 'special' ? e.type : nw ? 'happy' : 'deal';
+      F('ef-btype', 'What kind', ty, { key: '', select: [['happy', 'Happy hour'], ['special', 'Daily special'], ['deal', 'Show-the-app deal (coupon)']] });
+      if (e.example) F('ef-name', 'Example name', e.name || '', { key: 'name' });
+      else f.push(`<div><label for="ef-place">Which business</label><select id="ef-place" data-k="place">${placeOpts(e.place)}</select></div>`);
+      F('ef-offer', 'The special (big line)', e.offer || '', { key: 'offer', wide: true }); F('ef-details', 'One more line', e.details || '', { key: 'details', wide: true }); F('ef-fine', 'Fine print', e.fine || '', { key: 'fine', wide: true });
+      f.push(`<div class="wide"><label>Days (none ticked = every day)</label>${dayBoxes('bday', e.days || [])}</div>`);
+      F('ef-bfrom', 'From', e.from || '', { key: '', type: 'time' }); F('ef-bto', 'Until', e.to || '', { key: '', type: 'time' });
+      F('ef-bstart', 'Starts on (optional)', e.start || '', { key: '', type: 'date' }); F('ef-bend', 'Ends on (optional)', e.end || '', { key: '', type: 'date' });
+      F('ef-limit', 'How often (coupons only)', e.limit || 'day', { key: '', select: [['day', 'Once a day per phone'], ['once', 'Just once per phone'], ['none', 'No limit']] });
+    }
+    const [st, c] = nw ? ['New', '#1E6B3A'] : status(r), one = ED_KINDS.find(x => x[0] === k)[2], an = ED_KINDS.find(x => x[0] === k)[3];
+    const canUndo = r.mine && r.from !== 'added', canDelete = r.mine && r.from === 'added';
+    box.innerHTML = `<button class="btn sm off" type="button" data-edback>← Back to the list</button>
+      <div class="kind" style="margin-top:14px">${nw ? 'New ' + esc(one) : esc(one)} · <span style="color:${c}">${st}</span>${r.from === 'feed' ? ' · from ' + esc(e.sourceName || 'a calendar') : ''}</div>
+      <h2>${esc(nw ? 'Add ' + an + ' ' + one : label(k, e) || '(no name)')}</h2>
+      ${r.from === 'feed' && !r.mine ? '<p class="note">This one comes in automatically from a calendar. Saving here keeps your version in place of the calendar\'s.</p>' : ''}
+      ${e.hidden ? '<p class="note" style="background:#FFF1C9;padding:8px 10px;border-radius:6px">Hidden: it isn\'t in the app right now. Tap Show it again to bring it back.</p>' : ''}
+      <div class="grid">${f.join('')}</div>
+      <p class="note" id="ef-sum"></p>
+      <div class="row"><button class="btn" type="button" id="ef-save">${nw ? 'Add it to the app' : 'Save changes'}</button>
+        ${nw ? '' : `<button class="btn off" type="button" id="ef-hide">${e.hidden ? 'Show it again' : 'Hide from the app'}</button>`}
+        ${canUndo ? '<button class="btn off" type="button" id="ef-undo">Undo my changes</button>' : ''}
+        ${canDelete ? '<button class="btn off" type="button" id="ef-del">Delete it</button>' : ''}</div>
+      <p class="err" id="ef-err" hidden></p>`;
+    formSync(); box.scrollIntoView({ block: 'start' });
+  }
+  function formSync() {
+    const rep = $('#ef-rep'); if (rep) { const v = rep.value; document.querySelectorAll('[data-show]').forEach(el => el.hidden = (el.dataset.show === 'once' ? v !== '' : el.dataset.show !== v)); const dl = $('#ef-dates'); if (dl) dl.closest('div').hidden = v !== 'list'; }
+    const bt = $('#ef-btype'), lim = $('#ef-limit'); if (bt && lim) lim.closest('div').hidden = bt.value !== 'deal';
+  }
+  const val = id => { const el = $('#' + id); return el ? el.value.trim() : ''; };
+  const picked = pre => [...document.querySelectorAll(`[data-${pre}]:checked`)].map(x => x.getAttribute('data-' + pre));
+  async function pic(id, png) { const el = $('#' + id); const f = el && el.files[0]; return f ? shrink(URL.createObjectURL(f), png) : null; }
+
+  // build the entry from the form: start from what's there now so fields the form doesn't show (source, photos…) are kept
+  async function formEntry() {
+    const k = ED.kind, r = ED.open, nw = r.from === 'new', e = { ...r.entry };
+    ['key', 'ymd', 'whole', 'hidden', 'listed'].forEach(x => delete e[x]); if (r.entry.listed) e.listed = r.entry.listed;
+    document.querySelectorAll('#edit [data-k]').forEach(el => { if (el.dataset.k) e[el.dataset.k] = el.value.trim(); });
+    if (k === 'place') {
+      if (!e.name) throw new Error('Give it a name.');
+      const byDay = {}; document.querySelectorAll('[data-hday]').forEach(el => { const v = el.value.trim().toLowerCase(); if (v) byDay[el.dataset.hday] = v === 'closed' ? 'closed' : v.replace(/\s+/g, ''); });
+      const bad = Object.values(byDay).find(v => v !== 'closed' && !/^(\d\d:\d\d-\d\d:\d\d)(,\d\d:\d\d-\d\d:\d\d)*$/.test(v));
+      if (bad) throw new Error(`Hours “${bad}” should look like 09:00-17:00, or say closed.`);
+      const vals = Object.values(byDay); delete e.hours;
+      if (vals.length) { const cnt = {}; vals.forEach(v => cnt[v] = (cnt[v] || 0) + 1); const def = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0]; e.hours = { default: def }; DAYS.forEach(dy => { const v = byDay[dy] || 'closed'; if (v !== def) e.hours[dy] = v; }); }
+      e.lat = e.lat === '' ? null : +e.lat; e.lng = e.lng === '' ? null : +e.lng;
+      e.tags = e.tags ? e.tags.split(/\s*,\s*/).filter(Boolean) : null;
+      e.url = url(e.url); e.instagram = e.instagram ? url(e.instagram) : '';
+      if (e.type === 'pro' && !e.addr) { e.lat = null; e.lng = null; }
+      else if (e.lat == null || isNaN(e.lat) || e.lng == null || isNaN(e.lng)) throw new Error('This needs a spot on the map: type the address and tap Find on map.');
+      e.inMarket = $('#ef-market').checked || null;
+      if ($('#ef-ver').checked) { if (!e.verified && !e.listed) e.verified = todayISO(); } else { delete e.verified; delete e.listed; }
+      if (nw) { e.id = slug(e.name); let n = 2; while (places.some(p => p.id === e.id) || (data.live || []).some(l => l.kind === 'place' && l.entry.id === e.id)) e.id = slug(e.name) + '-' + n++; e.source = 'admin'; }
+    } else if (k === 'artist') {
+      if (!e.name) throw new Error('Give them a name.');
+      e.hire = e.hire === 'yes'; e.url = url(e.url);
+      if (nw) { e.id = slug(e.name); let n = 2; while (artists.some(a => a.id === e.id)) e.id = slug(e.name) + '-' + n++; }
+    } else if (k === 'event') {
+      if (!e.title) throw new Error('Give the event a name.');
+      if (!e.place && !e.where) throw new Error('Pick where it is, or type it in.');
+      const rep = val('ef-rep'), start = val('ef-start'), end = val('ef-end');
       if (!start) throw new Error('Add a start time.');
-      const rep = $('#ae-rep').value;
-      if (rep === 'weekly' && (!document.querySelector('[data-aeday]:checked') || !$('#ae-until').value)) throw new Error('For a weekly event, tick the days and pick an Until date.');
-      const bad = rep === 'list' && $('#ae-dates').value.split(',').map(x => x.trim()).filter(Boolean).find(x => !DAY_RE.test(x));
-      if (bad) throw new Error(`Date “${bad}” should look like 2026-12-19.`);
-      const ds = aeDates(); if (!ds.length) throw new Error('Pick a date.');
       if (end && end === start) throw new Error('Starts and Ends are the same time.');
-      const price = $('#ae-price').value.trim(), cat = $('#ae-cat').value;
-      const e = { id: (slug(title) + '-' + ds[0]).slice(0, 100), title, date: ds[0], start, end, place, where: place ? '' : where,
-        free: /^free$/i.test(price), price: /^free$/i.test(price) ? '' : price, cats: cat ? [cat] : [], url: url($('#ae-url').value), desc: $('#ae-desc').value.trim() };
-      if (ds.length > 1) e.dates = ds;
-      Object.keys(e).forEach(k => { if (e[k] === '' || e[k] == null) delete e[k]; });
-      const f = $('#ae-photo').files[0];
-      const photo = f ? await shrink(URL.createObjectURL(f)).catch(() => null) : null;
-      if (start < '10:00' && !confirm(`It starts at ${start}, before 10 AM. Publish anyway?`)) { go.disabled = false; return; }
-      const res = await api('/api/admin/publish', { id: 'manual-' + e.id.slice(0, 90), kind: 'event', entry: e, photo });
-      data.live = (data.live || []).filter(l => l.key !== res.key).concat({ key: res.key, kind: 'event', entry: res.entry });
-      renderLive(data.live.map(liveRow)); renderAddEvent();
-      const ok = document.createElement('p'); ok.className = 'note'; ok.style.cssText = 'margin-top:0;background:#FFF1C9;padding:8px 10px;border-radius:6px';
-      ok.textContent = `Published “${title}”. It's in the app now, and listed under Published from here at the bottom if you need to take it down.`;
-      $('#addev').prepend(ok);
-    } catch (x) { err.textContent = x.message; err.hidden = false; go.disabled = false; }
+      delete e.repeat; delete e.dates; delete e.date; delete e.start; delete e.end; delete e.inDays;
+      if (rep === 'weekly') {
+        const wd = picked('wday'); if (!wd.length) throw new Error('Tick the days it happens every week.');
+        e.repeat = { weekdays: wd, from: val('ef-from') || todayISO(), start }; if (val('ef-until')) e.repeat.until = val('ef-until'); if (end) e.repeat.end = end;
+        if (e.repeat.until && e.repeat.until < e.repeat.from) throw new Error('Until is before Starting.');
+      } else {
+        const ds = rep === 'list' ? val('ef-dates').split(/[\s,]+/).filter(Boolean) : [val('ef-date')].filter(Boolean);
+        const badDay = ds.find(x => !DAY_RE.test(x)); if (badDay) throw new Error(`Date “${badDay}” should look like 2026-12-19.`);
+        if (!ds.length) throw new Error('Pick a date.');
+        const all = [...new Set(ds)].sort(); e.date = all[0]; if (all.length > 1) e.dates = all; e.start = start; if (end) e.end = end;
+      }
+      const price = val('ef-price'); e.free = /^free$/i.test(price); e.price = e.free ? '' : price;
+      e.cats = [...picked('cat'), ...(r.entry.cats || []).filter(c => !EV_CATS.some(x => x[0] === c))]; e.url = url(e.url);
+      if (e.place) e.where = '';
+      if (r.from === 'feed') { delete e.sourceName; } // keeps its id (so the calendar's copy steps aside) and its source
+      if (nw) e.id = (slug(e.title) + '-' + (e.date || (e.repeat && e.repeat.from) || todayISO())).slice(0, 100);
+      if (start < '10:00' && !confirm(`It starts at ${start}, before 10 AM. Save anyway?`)) return null;
+    } else {
+      const ty = val('ef-btype');
+      if (!e.offer) throw new Error('The special needs a big line.');
+      if (!e.example && !e.place) throw new Error('Pick which business it belongs to.');
+      if (ty === 'deal') delete e.type; else e.type = ty;
+      const days = picked('bday'); if (days.length && days.length < 7) e.days = days; else delete e.days;
+      e.from = val('ef-bfrom'); e.to = val('ef-bto'); e.start = val('ef-bstart'); e.end = val('ef-bend');
+      if (e.from && e.to && e.from === e.to) throw new Error('"From" and "Until" are the same time. Leave both empty for all day.');
+      if (e.start && e.end && e.end < e.start) throw new Error('Ends on is before Starts on.');
+      e.limit = ty === 'deal' && val('ef-limit') !== 'day' ? val('ef-limit') : '';
+      if (nw) e.id = (e.place + '-' + slug(e.offer)).slice(0, 100).replace(/-$/, '');
+    }
+    Object.keys(e).forEach(x => { if (e[x] === '' || e[x] == null) delete e[x]; });
+    const out = { entry: e };
+    const drop = id => { const x = $('#' + id + '-x'); return x && x.checked; };
+    if ($('#ef-photo')) { out.photo = await pic('ef-photo').catch(() => null); if (drop('ef-photo')) { delete e.photo; delete e.photos; } }
+    if ($('#ef-logo')) { out.logo = await pic('ef-logo', true).catch(() => null); if (drop('ef-logo')) delete e.logo; }
+    return out;
+  }
+  async function edPublish(entry, extra = {}) {
+    const k = ED.kind, res = await api('/api/admin/publish', { id: ('edit-' + k + '-' + entry.id).slice(0, 120).replace(/-$/, ''), kind: k, entry: { ...entry, whole: true }, edit: true, ...extra });
+    data.live = (data.live || []).filter(l => l.key !== res.key).concat({ key: res.key, kind: k, entry: res.entry });
+    return res;
+  }
+  function edDone(msg) {
+    ED.open = null; renderEditor(); renderLive((data.live || []).map(liveRow));
+    const ok = document.createElement('p'); ok.className = 'note'; ok.style.cssText = 'margin-top:0;background:#FFF1C9;padding:8px 10px;border-radius:6px'; ok.textContent = msg;
+    $('#edit').prepend(ok); $('#edit').scrollIntoView({ block: 'start' });
+  }
+  document.addEventListener('input', ev => { if (ev.target.id === 'ed-q') { ED.q = ev.target.value; const pos = ev.target.selectionStart; renderEditor(); const q = $('#ed-q'); q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) {} } });
+  document.addEventListener('change', ev => { if (ev.target.id === 'ed-past') { ED.past = ev.target.checked; renderEditor(); } if (ev.target.closest('#edit')) formSync(); });
+  document.addEventListener('click', async ev => {
+    const t = ev.target;
+    const kb = t.closest('[data-edkind]'); if (kb) { ED.kind = kb.dataset.edkind; ED.q = ''; ED.open = null; return renderEditor(); }
+    if (t.closest('[data-edback]')) { ED.open = null; renderEditor(); return $('#edit').scrollIntoView({ block: 'start' }); }
+    const op = t.closest('[data-edopen]'); if (op) { ED.open = everything(ED.kind).find(r => r.entry.id === op.dataset.edopen); return ED.open && renderForm(); }
+    if (t.closest('[data-ednew]')) { ED.open = { from: 'new', entry: ED.kind === 'place' ? { type: 'food', sub: 'Restaurant', area: 'downtown' } : {} }; return renderForm(); }
+    if (t.closest('#ef-geo')) {
+      const msg = $('#ef-geo-msg'); msg.textContent = 'Looking…';
+      try { const g = await api('/api/admin/geocode', { addr: val('ef-addr') }); $('#ef-lat').value = g.lat; $('#ef-lng').value = g.lng; msg.textContent = 'Found: ' + g.matched; }
+      catch (e) { msg.textContent = e.message; }
+      return;
+    }
+    const btn = t.closest('#ef-save, #ef-hide, #ef-undo, #ef-del'); if (!btn) return;
+    const err = $('#ef-err'); err.hidden = true; btn.disabled = true;
+    try {
+      const r = ED.open, name = label(ED.kind, r.entry) || 'it';
+      if (btn.id === 'ef-save') {
+        const got = await formEntry(); if (!got) { btn.disabled = false; return; }
+        if (r.entry.hidden) got.entry.hidden = true;
+        const res = await edPublish(got.entry, { photo: got.photo, logo: got.logo });
+        edDone(`Saved “${label(ED.kind, res.entry)}”. It's live in the app now.`);
+      } else if (btn.id === 'ef-hide') {
+        const e = { ...r.entry }; ['key', 'ymd', 'whole'].forEach(x => delete e[x]);
+        if (e.hidden) delete e.hidden; else { if (!confirm(`Hide “${name}” from the app? You can bring it back from here any time.`)) { btn.disabled = false; return; } e.hidden = true; }
+        await edPublish(e); edDone(e.hidden ? `“${name}” is hidden. Find it here (marked Hidden) to bring it back.` : `“${name}” is back in the app.`);
+      } else {
+        const undo = btn.id === 'ef-undo';
+        if (!confirm(undo ? `Undo your changes to “${name}” and go back to how it was?` : `Delete “${name}” from the app for good?`)) { btn.disabled = false; return; }
+        await api('/api/admin/unpublish', { key: r.key });
+        data.live = (data.live || []).filter(l => l.key !== r.key);
+        edDone(undo ? `“${name}” is back to how it was.` : `Deleted “${name}”.`);
+      }
+    } catch (x) { err.textContent = x.message; err.hidden = false; btn.disabled = false; }
   });
 
   /* ---------- run a report ----------
