@@ -1273,7 +1273,7 @@
     [now, later, next].forEach(g => g.sort((x, y) => x[1] - y[1] || biteName(x[0]).localeCompare(biteName(y[0]))));
     const all = S.bitesAll, hidden = (all ? 0 : Math.max(0, now.length - BITE_SHOW.now) + Math.max(0, later.length - BITE_SHOW.later) + Math.max(0, next.length - BITE_SHOW.next));
     const group = (label, list, cap, cls) => list.length ? `<div class="bites-h${cls ? ' ' + cls : ''}">${esc(T(label))}<span>${list.length}</span></div><div class="bites">${(all ? list : list.slice(0, cap)).map(x => biteTicket(x[0])).join('')}</div>` : '';
-    return head + (now.length ? '' : `<p class="bites-none">${esc(T(later.length ? 'Nothing on this minute. Here’s what’s coming up.' : 'Nothing on today. Here’s what’s coming up.'))}</p>`)
+    return head + (now.length ? '' : `<p class="bites-none">${esc(T(later.length ? 'Nothing on right now. Here’s what’s later.' : 'No more specials today. Here’s what’s coming up.'))}</p>`)
       + group('On now', now, BITE_SHOW.now, 'on') + group('Later today', later, BITE_SHOW.later) + group('Coming up', next, BITE_SHOW.next)
       + (hidden || all ? `<button class="bites-all" type="button" data-bites-all="1">${esc(all ? T('Show fewer') : T('See all {n} specials').replace('{n}', now.length + later.length + next.length))} ${all ? '↑' : '→'}</button>` : '')
       + `<p class="bites-more"><a href="/bites/">${esc(T('Own a business? Add your happy hour'))} →</a></p>`;
