@@ -1650,19 +1650,6 @@
     "area": "downtown"
   },
   {
-    "id": "bloomies-by-pippa",
-    "name": "Bloomie’s by Pippa",
-    "type": "shop",
-    "sub": "Shop",
-    "addr": "21 N. Second St., Easton, PA 18042",
-    "lat": 40.691883,
-    "lng": -75.206951,
-    "phone": "610-258-6331",
-    "url": "https://bloomiesfloralshop.com",
-    "source": "shopdowntowneaston",
-    "area": "downtown"
-  },
-  {
     "id": "book-and-puppet-co",
     "name": "Book & Puppet Co.",
     "type": "shop",
@@ -3146,19 +3133,6 @@
     "lng": -75.226436,
     "phone": "610-258-2223",
     "blurb": "“Better Than Yo Momma’s!”",
-    "source": "westwardeaston",
-    "area": "west-ward"
-  },
-  {
-    "id": "ashleys-signature-restaurant",
-    "name": "Ashley’s Signature Restaurant",
-    "type": "food",
-    "sub": "Fine dining",
-    "addr": "229 N. 11th St., Easton, PA 18042",
-    "lat": 40.693086,
-    "lng": -75.224499,
-    "phone": "610-253-1971",
-    "blurb": "Fine dining with a full bar and wine list.",
     "source": "westwardeaston",
     "area": "west-ward"
   },
