@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your listing · Little Apple Easton</title>
+<meta name="description" content="Own a business, make art or offer a service in Easton? Log in to update your Little Apple listing, photos, events and happy hours.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#211714">
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/assets/base.css">
+<style>
+.page{max-width:720px;margin:0 auto;padding-block:max(24px, env(safe-area-inset-top, 0px)) 64px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top a.back{font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#F4E2CE;text-decoration:none}
+h1{font-family:var(--head);font-weight:900;font-size:clamp(30px,7vw,44px);line-height:1.05;margin:24px 0 6px}
+.lede{font-size:18px;color:#F4E2CE;margin:0 0 8px}
+.card{padding:18px 16px 16px;margin-top:22px;color:#2A1A10}
+.card h2{font-family:var(--head);font-weight:900;font-size:22px;margin:0 0 4px;color:#2A1A10}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 14px;margin-top:12px}
+@media (min-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .wide{grid-column:1/-1}}
+label,.lbl{display:block;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7A5A3A;margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;font-size:17px;padding:9px 10px;border:1.5px solid #B89A7A;border-radius:6px;background:#FFF9F0;color:#2A1A10}
+textarea{min-height:90px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.days input{font-size:15px;padding:7px 6px;text-align:center}
+.days span{display:block;text-align:center;font-family:var(--head);font-weight:900;font-size:10px;color:#7A5A3A}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:12px 18px;border-radius:999px;border:2px solid #2A1A10;background:#941818;color:#F4E2CE;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.off{background:transparent;color:#2A1A10}
+.btn.sm{padding:8px 13px;font-size:11px}
+.btn[disabled]{opacity:.5;cursor:default}
+.note{font-size:16px;color:#7A5A3A;margin:6px 0 0}
+.ok{font-size:16px;background:#FFF1C9;color:#2A1A10;padding:9px 11px;border-radius:6px;margin:0 0 10px}
+.err{color:#C42020;font-family:var(--head);font-weight:900;font-size:14px;margin-top:8px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tabs button,.seg button{font-family:var(--head);font-weight:900;font-size:14px;padding:12px 6px;border:2px solid #2A1A10;border-radius:8px;background:#FFF9F0;color:#2A1A10;cursor:pointer}
+.tabs button[aria-selected=true],.seg button[aria-pressed=true]{background:#941818;color:#F4E2CE;border-color:#941818}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pick{max-height:260px;overflow:auto;border:1.5px solid #B89A7A;border-radius:6px;background:#FFF9F0;margin-top:6px}
+.pick button{display:block;width:100%;text-align:left;font:inherit;font-size:16px;padding:10px 12px;border:0;border-top:1px dashed rgba(42,26,16,.2);background:none;color:#2A1A10;cursor:pointer}
+.pick button:first-child{border-top:0}
+.pick button[aria-pressed=true]{background:#941818;color:#F4E2CE}
+.pick small{opacity:.7}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:600px){.pics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.slot{border:2px dashed #B89A7A;border-radius:8px;padding:8px;text-align:center;background:#FFF9F0}
+.slot img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;background:#EAD9C2}
+.slot.logo img{object-fit:contain;background:repeating-conic-gradient(#e8e0d6 0 25%,#fff 0 50%) 0 0/14px 14px}
+.slot .empty{display:grid;place-items:center;aspect-ratio:1;border-radius:4px;background:#EAD9C2;font-family:var(--head);font-weight:900;font-size:12px;color:#7A5A3A}
+.slot b{display:block;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7A5A3A;margin:6px 0 4px}
+.slot label.btn{margin:0;color:#F4E2CE;letter-spacing:.1em}
+.slot input[type=file]{display:none}
+.slot .rm{display:block;margin:6px auto 0;font:inherit;font-size:14px;background:none;border:0;color:#941818;text-decoration:underline;cursor:pointer}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:11px 0;border-top:1px dashed rgba(42,26,16,.25)}
+.item b{font-size:18px;overflow-wrap:anywhere}
+.item span{grid-column:1;font-size:14px;color:#7A5A3A}
+.item .btn{grid-column:2;grid-row:1/3;align-self:center}
+.chk{display:flex;gap:8px;align-items:center;justify-content:center;font-family:var(--head);font-weight:900;font-size:12px;color:#2A1A10;border:1.5px solid #B89A7A;border-radius:6px;padding:9px 4px;background:#FFF9F0;margin:0;cursor:pointer;text-transform:none;letter-spacing:0}
+.chk input,.agree input{-webkit-appearance:none;appearance:none;width:22px;height:22px;min-width:22px;margin:0;padding:0;border:2px solid #7A5A3A!important;border-radius:5px;background:#FFF9F0!important;display:grid;place-items:center;cursor:pointer}
+.chk input:checked,.agree input:checked{background:#941818!important;border-color:#941818!important}
+.chk input:checked::after,.agree input:checked::after{content:'';width:6px;height:11px;border:solid #F4E2CE;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.chk:has(input:checked){border-color:#941818;background:#FBE3DA}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:16px;color:#2A1A10;text-transform:none;letter-spacing:0;font-family:inherit;font-weight:400}
+.sub-form{margin-top:12px;padding-top:12px;border-top:3px solid #2A1A10}
+[hidden]{display:none!important}
+</style>
+<script src="/assets/tape.js" defer></script>
+</head>
+<body class="night">
+<div class="page">
+  <div class="top"><a class="wordmark" href="/"><img class="wordmark-logo" src="/img/logo-small.png" alt="Little Apple Easton" width="480" height="169" style="width:170px;height:auto"></a><a class="back" href="/">See the app →</a></div>
+  <div id="main"></div>
+</div>
+<script>
+(function(){
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const DAYS = ['mon','tue','wed','thu','fri','sat','sun'], DAY_L = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const CATS = [['music','Music'],['art','Art'],['family','Family'],['food','Food & drink']];
+  const TKEY = 'littleapple-owner';
+  let token = ''; try { token = localStorage.getItem(TKEY) || ''; } catch (e) {}
+  let ME = null, view = 'login', kindPick = 'place', listPick = '', allPlaces = [], allArtists = [], editing = null;
+  const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  const api = (path, body) => fetch('/api/owner/' + path, { method: body ? 'POST' : 'GET', headers: { ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined })
+    .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong. Try again.'), { status: r.status }); return j; });
+  const setToken = t => { token = t || ''; try { t ? localStorage.setItem(TKEY, t) : localStorage.removeItem(TKEY); } catch (e) {} };
+  const fail = (el, e) => { el.textContent = e.message; el.hidden = false; };
+  async function shrink(file, png) {
+    const img = new Image(); img.src = URL.createObjectURL(file); await img.decode();
+    const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.84);
+  }
+  const fmtDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const fmtT = v => { if (!v) return ''; let [h, m] = v.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2, '0')} ${ap}` : `${h} ${ap}`; };
+
+  /* ---------- logged out: log in, sign up, reset ---------- */
+  function renderOut(msg) {
+    const reset = (location.hash.match(/reset=([A-Za-z0-9_-]+)/) || [])[1];
+    if (reset) return renderReset(reset);
+    $('#main').innerHTML = `<h1 class="glow-pink">Your listing</h1>
+      <p class="lede">Own a business, make art, or offer a service in Easton? Log in to update your listing, add photos, and post your events and happy hours.</p>
+      <div class="card enamel">
+        <div class="tabs" role="tablist"><button type="button" role="tab" data-view="login" aria-selected="${view === 'login'}">Log in</button><button type="button" role="tab" data-view="signup" aria-selected="${view === 'signup'}">Sign up</button></div>
+        ${msg ? `<p class="ok" style="margin-top:14px">${esc(msg)}</p>` : ''}
+        <div id="outbox"></div>
+      </div>`;
+    view === 'signup' ? renderSignup() : renderLogin();
+  }
+  function renderLogin() {
+    $('#outbox').innerHTML = `<form id="login" class="grid">
+        <div class="wide"><label for="li-email">Email</label><input id="li-email" type="email" autocomplete="username" required></div>
+        <div class="wide"><label for="li-pw">Password</label><input id="li-pw" type="password" autocomplete="current-password" required></div>
+        <div class="wide row" style="margin-top:4px"><button class="btn" type="submit">Log in</button><button class="btn off sm" type="button" id="forgot">Forgot password?</button></div>
+        <p class="err wide" id="li-err" hidden></p>
+        <p class="note wide">No account yet? Tap <b>Sign up</b> above. Not in the app yet? <a href="/join/">Get listed first</a>, it's free.</p>
+      </form>`;
+  }
+  function renderSignup() {
+    $('#outbox').innerHTML = `<form id="signup" class="grid">
+        <div class="wide"><span class="lbl">I am</span><div class="seg">${[['place','A business'],['artist','A creative'],['pro','A service']].map(([v, l]) => `<button type="button" data-kind="${v}" aria-pressed="${kindPick === v}">${l}</button>`).join('')}</div></div>
+        <div class="wide"><label for="su-find">Find your listing</label><input id="su-find" type="search" placeholder="Start typing your name" autocomplete="off"><div class="pick" id="su-pick"></div>
+          <p class="note">Not there? <a href="/join/">Get listed first</a> (free), then come back once it's up.</p></div>
+        <div><label for="su-name">Your name</label><input id="su-name" autocomplete="name" required></div>
+        <div><label for="su-phone">Phone</label><input id="su-phone" type="tel" autocomplete="tel"></div>
+        <div class="wide"><label for="su-email">Email</label><input id="su-email" type="email" autocomplete="username" required></div>
+        <div class="wide"><label for="su-pw">Password (8 or more characters)</label><input id="su-pw" type="password" autocomplete="new-password" minlength="8" required></div>
+        <div class="wide"><label for="su-note">How can we check it's you?</label><textarea id="su-note" placeholder="I'm the owner. Call the shop and ask for me, or DM us from our Instagram."></textarea></div>
+        <label class="agree wide"><input type="checkbox" id="su-ok" required><span>I own or run this business or work, and I'm allowed to change its listing.</span></label>
+        <div class="wide"><button class="btn" type="submit">Sign up</button></div>
+        <p class="err wide" id="su-err" hidden></p>
+        <p class="note wide">A real person checks every sign-up before it's turned on, usually within a day. Your email and phone stay private.</p>
+      </form>`;
+    renderPick();
+  }
+  function renderPick() {
+    const norm = x => String(x || '').toLowerCase().normalize('NFKD').replace(/&/g, 'and').replace(/^the /, '').replace(/[^a-z0-9]/g, ''), q = norm($('#su-find') ? $('#su-find').value : '');
+    const pool = kindPick === 'artist' ? allArtists : allPlaces.filter(p => kindPick === 'pro' ? p.type === 'pro' : p.type !== 'pro');
+    const hit = pool.filter(p => !q || norm(p.name).includes(q)).slice(0, q ? 40 : 12);
+    $('#su-pick').innerHTML = hit.map(p => `<button type="button" data-pick="${esc(p.id)}" aria-pressed="${p.id === listPick}">${esc(p.name)}${p.sub ? ` <small>· ${esc(p.sub)}</small>` : ''}</button>`).join('') || '<p class="note" style="padding:10px 12px;margin:0">No match. Try another spelling.</p>';
+  }
+  function renderReset(code) {
+    $('#main').innerHTML = `<h1 class="glow-pink">New password</h1><div class="card enamel"><form id="reset" class="grid">
+      <div class="wide"><label for="rs-pw">New password (8 or more characters)</label><input id="rs-pw" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="wide"><label for="rs-pw2">Type it again</label><input id="rs-pw2" type="password" autocomplete="new-password" required></div>
+      <div class="wide"><button class="btn" type="submit">Save and log in</button></div><p class="err wide" id="rs-err" hidden></p></form></div>`;
+    $('#reset').onsubmit = async e => { e.preventDefault(); const err = $('#rs-err'); err.hidden = true;
+      if ($('#rs-pw').value !== $('#rs-pw2').value) return fail(err, new Error('Those two don’t match.'));
+      try { const r = await api('reset', { code, password: $('#rs-pw').value }); setToken(r.token); history.replaceState(null, '', location.pathname); load(); } catch (x) { fail(err, x); } };
+  }
+
+  /* ---------- logged in ---------- */
+  function load(msg) {
+    if (!token || /reset=/.test(location.hash)) return renderOut();
+    api('me').then(d => { ME = d; editing = null; renderIn(msg); }).catch(e => { if (e.status === 401 || e.status === 403) { setToken(''); renderOut(e.status === 403 ? e.message : ''); } else $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+  }
+  function renderIn(msg) {
+    const L = ME.listing, place = ME.me.kind === 'place';
+    $('#main').innerHTML = `<h1 class="glow-pink">${esc(L.name)}</h1>
+      <p class="lede">Hi ${esc(ME.me.name.split(' ')[0])}. Changes you save here are in the app right away.</p>
+      <div class="row" style="margin-top:6px">${place ? `<a class="btn sm" href="/places/${esc(L.id)}/" target="_blank" rel="noopener" style="border-color:#F4E2CE">See your page →</a>` : ''}<button class="btn sm off" type="button" id="logout" style="color:#F4E2CE;border-color:#F4E2CE">Log out</button></div>
+      ${msg ? `<p class="ok" style="margin-top:14px">${esc(msg)}</p>` : ''}
+      <section class="card enamel" id="c-photos"><h2>Photos</h2><p class="note" style="margin:0">Up to 3 photos${place ? ' and your logo' : ''}. The first photo is the big one. Tap a box to add or replace.</p><div class="pics" id="pics" style="margin-top:12px"></div><p class="err" id="ph-err" hidden></p></section>
+      <section class="card enamel" id="c-listing"><h2>Your listing</h2>${listingForm(L, place)}
+        <div class="row"><button class="btn" type="button" id="save-listing">Save changes</button></div><p class="err" id="ls-err" hidden></p></section>
+      <section class="card enamel" id="c-events"><h2>Your events</h2><p class="note" style="margin:0">Trivia nights, live music, classes, pop-ups. They show on the Events tab and ${place ? 'on your page' : 'in the app'}.</p><div id="evlist"></div></section>
+      ${place ? `<section class="card enamel" id="c-bites"><h2>Happy hours and specials</h2><p class="note" style="margin:0">The ones you already run. They show on the app's home screen while they're on. Drink prices: only what you post for your happy hour.</p><div id="bitelist"></div></section>` : ''}
+      <p class="note" style="color:#F4E2CE;margin-top:22px">To change your address or anything else, message Little Apple on Instagram: <a href="https://instagram.com/littleappleeaston" style="color:#F6D86B">@littleappleeaston</a>.</p>`;
+    renderPics(); renderEvents(); if (place) renderBites();
+  }
+  const F = (id, label, v, o = {}) => `<div class="${o.wide ? 'wide' : ''}"><label for="${id}">${label}</label>${o.area ? `<textarea id="${id}" maxlength="${o.max || 600}">${esc(v)}</textarea>` : o.select ? `<select id="${id}">${o.select.map(([a, b]) => `<option value="${esc(a)}"${String(a) === String(v || '') ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>` : `<input id="${id}" type="${o.type || 'text'}" value="${esc(v)}"${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}>`}</div>`;
+  function listingForm(L, place) {
+    if (!place) return `<div class="grid">${F('l-name', 'Name', L.name, { wide: true })}${F('l-medium', 'What you make or do', L.medium || '')}${F('l-hire', 'Available for hire', L.hire ? 'yes' : '', { select: [['yes', 'Yes'], ['', 'No']] })}
+      ${F('l-rate', 'Rates (optional)', L.rate || '')}${F('l-phone', 'Public phone (optional)', L.phone || '')}${F('l-url', 'Website', L.url || '', { wide: true })}${F('l-see', 'Where to see your work', L.see || '', { wide: true, ph: 'Gallery name, or @yourname on Instagram' })}${F('l-bio', 'About you', L.bio || '', { area: true, wide: true, max: 800 })}</div>`;
+    const h = L.hours || null, pro = L.type === 'pro';
+    return `<div class="grid">${F('l-name', 'Name', L.name, { wide: true })}${F('l-phone', 'Phone', L.phone || '')}${F('l-price', 'Price', L.price || '', { select: [['', "Doesn't apply"], ['$', '$'], ['$$', '$$'], ['$$$', '$$$'], ['$$$$', '$$$$']] })}
+      ${F('l-url', 'Website', L.url || '', { wide: true })}${F('l-instagram', 'Instagram link', L.instagram || '', { wide: true, ph: 'instagram.com/yourname' })}
+      ${pro ? F('l-serves', 'Where you work', L.serves || '', { select: [['', '(not given)'], ...['Comes to you', 'Clients come to them', 'Online', 'In person and online'].map(x => [x, x])] }) + F('l-rate', 'Rates', L.rate || '') : ''}
+      <div class="wide"><span class="lbl">Hours (like 09:00-17:00, or 11:00-14:00,17:00-22:00; type closed; leave all empty if they change a lot)</span><div class="days">${DAYS.map((d, i) => `<div><span>${DAY_L[i]}</span><input data-hday="${d}" value="${esc(h ? (h[d] || h.default || '') : '')}" aria-label="${DAY_L[i]} hours"></div>`).join('')}</div></div>
+      ${F('l-blurb', 'Description', L.blurb || '', { area: true, wide: true })}</div>`;
+  }
+  // photos: slot 1–3, plus the logo for a business
+  let PICS = [], LOGO = '';
+  function renderPics() {
+    const L = ME.listing; PICS = [L.photo, ...(L.photos || [])].filter(Boolean).slice(0, 3); LOGO = L.logo || '';
+    const slot = (n, src, lbl, logo) => `<div class="slot${logo ? ' logo' : ''}">${src ? `<img src="${esc(src)}" alt="">` : `<div class="empty">No ${logo ? 'logo' : 'photo'}</div>`}<b>${lbl}</b>
+      <label class="btn sm">${src ? 'Replace' : 'Add'}<input type="file" accept="image/*" data-slot="${n}"></label>${src ? `<button type="button" class="rm" data-rm="${n}">Remove</button>` : ''}</div>`;
+    $('#pics').innerHTML = [0, 1, 2].map(i => slot(i + 1, PICS[i], i ? 'Photo ' + (i + 1) : 'Main photo')).join('') + (ME.me.kind === 'place' ? slot('logo', LOGO, 'Logo', true) : '');
+  }
+  async function savePics() {
+    const r = await api('save', { kind: 'listing', entry: { photos: PICS.filter(Boolean), logo: LOGO } }); ME.listing = r.entry; renderPics();
+  }
+  function collectListing() {
+    const v = id => { const el = $('#' + id); return el ? el.value.trim() : undefined; }, e = {};
+    ['name', 'medium', 'rate', 'phone', 'url', 'see', 'bio', 'price', 'instagram', 'serves', 'blurb'].forEach(k => { const x = v('l-' + k); if (x !== undefined) e[k] = x; });
+    if ($('#l-hire')) e.hire = $('#l-hire').value === 'yes';
+    if ($('[data-hday]')) { e.hours = {}; $$('[data-hday]').forEach(el => e.hours[el.dataset.hday] = el.value.trim()); }
+    return e;
+  }
+
+  // events
+  const lastDay = e => e.repeat ? (e.repeat.until || '9999') : [...(e.dates || []), e.date || ''].sort().pop();
+  const nextDay = e => e.repeat ? (e.repeat.from > today() ? e.repeat.from : today()) : [...(e.dates || []), e.date].filter(Boolean).sort().find(d => d >= today()) || '';
+  function evWhen(e) {
+    const t = fmtT(e.repeat ? e.repeat.start : e.start);
+    if (e.repeat) return 'Every ' + e.repeat.weekdays.map(d => DAY_L[DAYS.indexOf(d)]).join(', ') + ' · ' + t + (e.repeat.until ? ' · until ' + fmtDay(e.repeat.until) : '');
+    const ds = [...(e.dates || []), e.date].filter(Boolean); return (ds.length > 1 ? ds.length + ' dates, next ' : '') + fmtDay(nextDay(e) || ds[0]) + ' · ' + t;
+  }
+  function renderEvents() {
+    const box = $('#evlist'), list = ME.events.slice().sort((a, b) => nextDay(a).localeCompare(nextDay(b)));
+    if (editing && editing.kind === 'event') return box.innerHTML = eventForm(editing.entry);
+    box.innerHTML = `<div style="margin-top:8px">${list.map(e => `<div class="item"><b>${esc(e.title)}</b><span>${esc(evWhen(e))}${e.from === 'feed' ? ' · from a calendar' : ''}</span><button class="btn sm off" type="button" data-edit-ev="${esc(e.id)}">Edit</button></div>`).join('') || '<p class="note">No upcoming events yet.</p>'}</div>
+      <div class="row"><button class="btn" type="button" data-new-ev>+ Add an event</button></div>`;
+  }
+  function eventForm(e) {
+    const rep = e.repeat ? 'weekly' : (e.dates && e.dates.length > 1 ? 'list' : ''), ds = [...(e.dates || []), e.date].filter(Boolean), place = ME.me.kind === 'place', wd = e.repeat ? e.repeat.weekdays : [];
+    return `<div class="sub-form"><h2 style="font-size:19px">${e.id ? 'Edit event' : 'New event'}</h2><div class="grid">
+      ${F('e-title', 'Event name', e.title || '', { wide: true, ph: 'Trivia Night' })}
+      ${place ? '' : `<div class="wide"><label for="e-place">Where (a place in the app)</label><select id="e-place"><option value="">Not in the app: type it below</option>${ME.places.map(p => `<option value="${esc(p.id)}"${p.id === e.place ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>${F('e-where', 'Where, if it isn\'t in the app', e.where || '', { wide: true })}`}
+      ${F('e-rep', 'Happens', rep, { select: [['', 'Once'], ['weekly', 'Every week'], ['list', 'On a few dates']] })}
+      <div data-rep="once">${F('e-date', 'Date', ds[0] || today(), { type: 'date' })}</div>
+      <div class="wide" data-rep="weekly"><span class="lbl">Every week on</span><div class="days">${DAYS.map((d, i) => `<label class="chk"><input type="checkbox" data-wd="${d}"${wd.includes(d) ? ' checked' : ''}>${DAY_L[i]}</label>`).join('')}</div>
+        <div class="grid">${F('e-from', 'Starting', (e.repeat && e.repeat.from) || today(), { type: 'date' })}${F('e-until', 'Until (empty = no end)', (e.repeat && e.repeat.until) || '', { type: 'date' })}</div></div>
+      <div class="wide" data-rep="list">${F('e-dates', 'Dates (tap Add for each)', '', { type: 'date' })}<div class="row" style="margin-top:6px"><button class="btn sm off" type="button" id="e-adddate">Add date</button></div><p class="note" id="e-datelist"></p></div>
+      ${F('e-start', 'Starts', (e.repeat ? e.repeat.start : e.start) || '', { type: 'time' })}${F('e-end', 'Ends (optional)', (e.repeat ? e.repeat.end : e.end) || '', { type: 'time' })}
+      ${F('e-price', 'Cost', e.free ? 'Free' : e.price || '', { ph: 'Free, or $10' })}
+      <div class="wide"><span class="lbl">Type</span><div class="days">${CATS.map(([v, l]) => `<label class="chk"><input type="checkbox" data-cat="${v}"${(e.cats || []).includes(v) ? ' checked' : ''}>${l}</label>`).join('')}</div></div>
+      ${F('e-url', 'Link (tickets or more info)', e.url || '', { wide: true })}${F('e-desc', 'Description', e.desc || '', { area: true, wide: true, max: 800 })}
+      <div class="wide"><span class="lbl">Flier or photo (optional)</span>${e.photo ? `<img src="${esc(e.photo)}" alt="" style="max-width:160px;display:block;margin:4px 0 6px;border-radius:4px">` : ''}<input id="e-photo" type="file" accept="image/*">${e.photo ? '<label class="agree" style="margin-top:6px"><input type="checkbox" id="e-photo-x"><span>Remove the flier</span></label>' : ''}</div>
+      </div><div class="row"><button class="btn" type="button" id="e-save">${e.id ? 'Save event' : 'Add event'}</button><button class="btn off" type="button" data-cancel>Cancel</button>${e.id ? '<button class="btn off" type="button" id="e-del">Take it down</button>' : ''}</div><p class="err" id="e-err" hidden></p></div>`;
+  }
+  let evDates = [];
+  function evSync() {
+    const rep = $('#e-rep'); if (!rep) return;
+    $$('[data-rep]').forEach(el => el.hidden = (el.dataset.rep === 'once' ? rep.value !== '' : el.dataset.rep !== rep.value));
+    $('#e-datelist').textContent = evDates.length ? evDates.map(fmtDay).join(' · ') + '  (tap a date in the box and Add again for more)' : 'No dates yet.';
+  }
+  // bites
+  function renderBites() {
+    const box = $('#bitelist'); if (!box) return;
+    if (editing && editing.kind === 'bite') return box.innerHTML = biteForm(editing.entry);
+    const when = b => [(b.days && b.days.length ? b.days.map(d => DAY_L[DAYS.indexOf(d)]).join(', ') : 'Every day'), b.from && b.to ? fmtT(b.from) + '–' + fmtT(b.to) : ''].filter(Boolean).join(' · ');
+    box.innerHTML = `<div style="margin-top:8px">${ME.bites.map(b => `<div class="item"><b>${esc(b.offer)}</b><span>${b.type === 'special' ? 'Daily special' : b.type === 'happy' ? 'Happy hour' : 'Deal'} · ${esc(when(b))}</span><button class="btn sm off" type="button" data-edit-bite="${esc(b.id)}">Edit</button></div>`).join('') || '<p class="note">None yet.</p>'}</div>
+      <div class="row"><button class="btn" type="button" data-new-bite>+ Add a happy hour or special</button></div>`;
+  }
+  function biteForm(b) {
+    return `<div class="sub-form"><h2 style="font-size:19px">${b.id ? 'Edit' : 'New'} happy hour or special</h2><div class="grid">
+      ${F('b-type', 'What is it', b.type === 'special' ? 'special' : 'happy', { select: [['happy', 'Happy hour'], ['special', 'Daily special']] })}
+      ${F('b-offer', 'The special, in a few words', b.offer || '', { ph: '$5 draft pints' })}
+      ${F('b-details', 'One more line (optional)', b.details || '', { wide: true, ph: 'At the bar only.' })}${F('b-fine', 'Fine print (optional)', b.fine || '', { wide: true })}
+      <div class="wide"><span class="lbl">Days (none ticked = every day)</span><div class="days">${DAYS.map((d, i) => `<label class="chk"><input type="checkbox" data-bd="${d}"${(b.days || []).includes(d) ? ' checked' : ''}>${DAY_L[i]}</label>`).join('')}</div></div>
+      ${F('b-from', 'From', b.from || '', { type: 'time' })}${F('b-to', 'Until', b.to || '', { type: 'time' })}
+      ${F('b-start', 'Starts on (optional)', b.start || '', { type: 'date' })}${F('b-end', 'Ends on (optional)', b.end || '', { type: 'date' })}
+      </div><div class="row"><button class="btn" type="button" id="b-save">${b.id ? 'Save' : 'Add it'}</button><button class="btn off" type="button" data-cancel>Cancel</button>${b.id ? '<button class="btn off" type="button" id="b-del">Take it down</button>' : ''}</div><p class="err" id="b-err" hidden></p></div>`;
+  }
+
+  /* ---------- taps ---------- */
+  document.addEventListener('input', e => { if (e.target.id === 'su-find') renderPick(); });
+  document.addEventListener('change', async e => {
+    const t = e.target;
+    if (t.id === 'e-rep') evSync();
+    if (t.dataset && t.dataset.slot && t.files[0]) {
+      const err = $('#ph-err'); err.hidden = true; const lbl = t.closest('label'); lbl.firstChild.textContent = 'Saving…';
+      try {
+        const logo = t.dataset.slot === 'logo', r = await api('photo', { slot: t.dataset.slot, data: await shrink(t.files[0], logo) });
+        if (logo) LOGO = r.url; else { const i = +t.dataset.slot - 1; PICS[i] = r.url; PICS = PICS.filter(Boolean); }
+        await savePics();
+      } catch (x) { fail(err, x); renderPics(); }
+    }
+  });
+  document.addEventListener('submit', async e => {
+    const f = e.target; e.preventDefault();
+    if (f.id === 'login') { const err = $('#li-err'); err.hidden = true;
+      try { const r = await api('login', { email: $('#li-email').value, password: $('#li-pw').value }); setToken(r.token); load(); } catch (x) { fail(err, x); } }
+    if (f.id === 'signup') { const err = $('#su-err'); err.hidden = true;
+      if (!listPick) return fail(err, new Error('Tap your listing in the list.'));
+      try { await api('signup', { kind: kindPick === 'artist' ? 'artist' : 'place', listing: listPick, name: $('#su-name').value, phone: $('#su-phone').value, email: $('#su-email').value, password: $('#su-pw').value, note: $('#su-note').value });
+        view = 'login'; renderOut('Thanks! We’ll check it’s really you and turn your account on, usually within a day. Then log in here.'); } catch (x) { fail(err, x); } }
+  });
+  document.addEventListener('click', async e => {
+    const t = e.target, err = id => $(id);
+    const v = t.closest('[data-view]'); if (v) { view = v.dataset.view; return renderOut(); }
+    const k = t.closest('[data-kind]'); if (k) { kindPick = k.dataset.kind; listPick = ''; $$('[data-kind]').forEach(b => b.setAttribute('aria-pressed', b === k)); return renderPick(); }
+    const p = t.closest('[data-pick]'); if (p) { listPick = p.dataset.pick; $$('[data-pick]').forEach(b => b.setAttribute('aria-pressed', b === p)); return; }
+    if (t.id === 'forgot') { const em = $('#li-email').value.trim(); if (!em) return fail(err('#li-err'), new Error('Type your email first, then tap Forgot password.'));
+      await api('forgot', { email: em }).catch(() => {}); const ok = document.createElement('p'); ok.className = 'ok'; ok.style.marginTop = '12px'; ok.textContent = 'Got it. Little Apple will send you a link to set a new password.'; $('#login').append(ok); return; }
+    if (t.id === 'logout') { setToken(''); ME = null; view = 'login'; return renderOut(); }
+    if (t.id === 'save-listing') { const er = err('#ls-err'); er.hidden = true; t.disabled = true;
+      try { const r = await api('save', { kind: 'listing', entry: collectListing() }); ME.listing = r.entry; renderIn('Saved. Your listing is updated in the app.'); } catch (x) { fail(er, x); t.disabled = false; } return; }
+    const rm = t.closest('[data-rm]'); if (rm) { if (!confirm('Remove this ' + (rm.dataset.rm === 'logo' ? 'logo' : 'photo') + '?')) return;
+      if (rm.dataset.rm === 'logo') LOGO = ''; else PICS.splice(+rm.dataset.rm - 1, 1);
+      try { await savePics(); } catch (x) { fail(err('#ph-err'), x); } return; }
+    if (t.closest('[data-cancel]')) { const kind = editing && editing.kind; editing = null; kind === 'bite' ? renderBites() : renderEvents(); return; }
+    const ee = t.closest('[data-edit-ev]'), ne = t.closest('[data-new-ev]');
+    if (ee || ne) { const ev = ee ? ME.events.find(x => x.id === ee.dataset.editEv) : {}; editing = { kind: 'event', entry: ev }; evDates = ev.dates && ev.dates.length > 1 ? ev.dates.slice() : []; renderEvents(); evSync(); $('#c-events').scrollIntoView({ block: 'start' }); return; }
+    if (t.id === 'e-adddate') { const d = $('#e-dates').value; if (d && !evDates.includes(d)) evDates.push(d); evDates.sort(); evSync(); return; }
+    if (t.id === 'e-save' || t.id === 'e-del') { const er = err('#e-err'); er.hidden = true; t.disabled = true;
+      try {
+        const cur = editing.entry;
+        if (t.id === 'e-del') { if (!confirm(`Take “${cur.title}” down?`)) { t.disabled = false; return; } await api('save', { kind: 'event', entry: { id: cur.id }, remove: true }); return load('Taken down.'); }
+        const rep = $('#e-rep').value, en = { id: cur.id, title: $('#e-title').value, start: $('#e-start').value, end: $('#e-end').value, price: $('#e-price').value, url: $('#e-url').value, desc: $('#e-desc').value,
+          cats: $$('[data-cat]:checked').map(x => x.dataset.cat), repeat: rep === 'weekly' ? 'weekly' : '', weekdays: $$('[data-wd]:checked').map(x => x.dataset.wd), from: $('#e-from').value, until: $('#e-until').value,
+          dates: rep === 'list' ? evDates : [$('#e-date').value].filter(Boolean), photo: $('#e-photo-x') && $('#e-photo-x').checked ? null : cur.photo };
+        if (rep === 'list' && $('#e-dates').value && !evDates.includes($('#e-dates').value)) en.dates = [...evDates, $('#e-dates').value];
+        if ($('#e-place')) { en.place = $('#e-place').value; en.where = $('#e-where').value; }
+        if (en.start && en.start < '10:00' && !confirm(`It starts at ${fmtT(en.start)}, in the morning. Is that right?`)) { t.disabled = false; return; }
+        const f = $('#e-photo').files[0]; if (f) en.photo = (await api('photo', { slot: 'flier', data: await shrink(f) })).url;
+        await api('save', { kind: 'event', entry: en }); load(cur.id ? 'Event saved.' : 'Event added. It’s on the Events tab now.');
+      } catch (x) { fail(er, x); t.disabled = false; } return; }
+    const eb = t.closest('[data-edit-bite]'), nb = t.closest('[data-new-bite]');
+    if (eb || nb) { editing = { kind: 'bite', entry: eb ? ME.bites.find(x => x.id === eb.dataset.editBite) : {} }; renderBites(); $('#c-bites').scrollIntoView({ block: 'start' }); return; }
+    if (t.id === 'b-save' || t.id === 'b-del') { const er = err('#b-err'); er.hidden = true; t.disabled = true;
+      try {
+        const cur = editing.entry;
+        if (t.id === 'b-del') { if (!confirm(`Take “${cur.offer}” down?`)) { t.disabled = false; return; } await api('save', { kind: 'bite', entry: { id: cur.id }, remove: true }); return load('Taken down.'); }
+        await api('save', { kind: 'bite', entry: { id: cur.id, type: $('#b-type').value, offer: $('#b-offer').value, details: $('#b-details').value, fine: $('#b-fine').value, days: $$('[data-bd]:checked').map(x => x.dataset.bd), from: $('#b-from').value, to: $('#b-to').value, start: $('#b-start').value, end: $('#b-end').value } });
+        load(cur.id ? 'Saved.' : 'Added. It shows on the home screen while it’s on.');
+      } catch (x) { fail(er, x); t.disabled = false; } return; }
+  });
+
+  // the listings to pick from at sign-up: everything in the app, built in or added
+  Promise.all([fetch('/data/places.json').then(r => r.json()).catch(() => []), fetch('/data/artists.json').then(r => r.json()).catch(() => []), fetch('/api/listings').then(r => r.json()).catch(() => ({})), fetch('/data/fixes.json').then(r => r.json()).catch(() => ({}))])
+    .then(([pl, ar, pub, fx]) => {
+      const merge = (base, extra, f) => { const m = new Map(base.map(x => [x.id, f && f[x.id] ? { ...x, ...f[x.id] } : x])); (extra || []).forEach(x => x && x.id && m.set(x.id, x.whole || !m.has(x.id) ? x : { ...m.get(x.id), ...x })); return [...m.values()].filter(x => x && x.name && !x.example && !x.hidden).sort((a, b) => a.name.localeCompare(b.name)); };
+      allPlaces = merge(pl, pub.places, fx.places); allArtists = merge(ar, pub.artists, fx.artists);
+      if ($('#su-pick')) renderPick();
+    });
+  load();
+})();
+</script>
+</body>
+</html>

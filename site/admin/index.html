@@ -110,7 +110,7 @@ textarea{min-height:76px}
 
   function load() {
     Promise.all([api('/api/admin/pending'), fetch('/data/places.json').then(r => r.json()), fetch('/data/artists.json').then(r => r.json())])
-      .then(([d, pl, ar]) => { data = d; places = pl; artists = ar; fetch('/data/polaroids.json').then(r => r.json()).then(j => { repoFrames = j.frames || []; if (!studio) renderPol(); }).catch(() => {}); fetch('/data/takeovers.json').then(r => r.json()).then(j => { TOS = j; renderReports(); }).catch(() => {}); $('#login').hidden = true; $('#loginerr').hidden = true; render(); loadEditorData(); })
+      .then(([d, pl, ar]) => { data = d; places = pl; artists = ar; fetch('/data/polaroids.json').then(r => r.json()).then(j => { repoFrames = j.frames || []; if (!studio) renderPol(); }).catch(() => {}); fetch('/data/takeovers.json').then(r => r.json()).then(j => { TOS = j; renderReports(); }).catch(() => {}); $('#login').hidden = true; $('#loginerr').hidden = true; render(); loadEditorData(); loadOwners(); })
       .catch(e => showLogin(e.status === 401 ? 'That password didn\'t work.' : e.status === 503 ? 'Set ADMIN_PASSWORD in Netlify first (see the README).' : 'Couldn\'t load: ' + e.message));
   }
 
@@ -306,12 +306,13 @@ textarea{min-height:76px}
     const { pending, live } = data;
     const lv = live.map(liveRow);
     $('#main').innerHTML = `<div id="pending">${pending.length ? pending.map(card).join('') : EMPTY}</div>
+      <div class="sec">Owner accounts</div><div class="card enamel" id="owners"></div>
       <div class="sec">Change anything</div><div class="card enamel" id="edit"></div>
       <div class="sec">Run a report</div><div class="card enamel" id="run"></div>
       <div class="sec">Polaroid frames</div><div class="card enamel" id="pol"></div>
       <div class="sec">Reports for paid spots</div><div class="card enamel" id="reports"></div>
       <div class="sec">Published from here</div><div class="card enamel" id="live"></div>`;
-    renderLive(lv); renderPol(); renderReports(); renderEditor(); renderRun();
+    renderLive(lv); renderPol(); renderReports(); renderEditor(); renderRun(); renderOwners();
   }
   const liveRow = l => ({ key: l.key, tracker: l.kind === 'bite' && l.track && l.entry ? `/bites/track/?id=${l.entry.id}&k=${l.track}` : '', name: l.kind === 'bite' ? `${l.entry.offer} · ${(allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place}` : l.kind === 'note' ? (l.entry.text || 'Polaroid').slice(0, 50) + (l.entry.place ? ' · @' + ((allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place) : '') : l.entry.name || l.entry.title,
     kind: { place: 'Business', artist: 'Creative', event: 'Event', bite: 'Small Bite', note: l.entry.kind === 'polaroid' ? 'Board Polaroid' : 'Board note' }[l.kind], on: l.entry.listed });
@@ -632,6 +633,42 @@ textarea{min-height:76px}
         edDone(undo ? `“${name}” is back to how it was.` : `Deleted “${name}”.`);
       }
     } catch (x) { err.textContent = x.message; err.hidden = false; btn.disabled = false; }
+  });
+
+  /* ---------- owner accounts: businesses, creatives and pros who manage their own listing at /owner/ ---------- */
+  let OWNERS = null;
+  function loadOwners() { return api('/api/owner/admin/list').then(j => { OWNERS = j.owners || []; renderOwners(); }).catch(e => { const b = $('#owners'); if (b) b.innerHTML = `<p class="err">${esc(e.message)}</p>`; }); }
+  function renderOwners() {
+    const box = $('#owners'); if (!box) return;
+    if (!OWNERS) { box.innerHTML = '<p class="note" style="margin-top:0">Loading…</p>'; return; }
+    const when = d => d ? new Date(d).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+    const wait = OWNERS.filter(o => o.status === 'pending'), rest = OWNERS.filter(o => o.status !== 'pending');
+    const row = o => `<div class="live" data-owner="${esc(o.id)}" style="display:block">
+        <div><b>${esc(o.name)}</b> · ${esc(o.listingName || o.listing)} <span class="note">(${o.kind === 'artist' ? 'creative' : 'business or service'})</span></div>
+        <div class="note" style="margin-top:2px">${esc(o.email)}${o.phone ? ' · ' + esc(o.phone) : ''} · signed up ${esc(when(o.created))}${o.last ? ' · last in ' + esc(when(o.last)) : ''}${o.status === 'off' ? ' · <b>turned off</b>' : ''}</div>
+        ${o.note && o.status === 'pending' ? `<div class="sent">${esc(o.note)}</div>` : ''}
+        <div class="row" style="margin-top:8px">${o.status === 'pending' ? `<button class="btn sm" type="button" data-own="ok">Approve</button><button class="btn sm off" type="button" data-own="remove">Turn down</button>`
+          : `${o.status === 'off' ? '<button class="btn sm" type="button" data-own="ok">Turn back on</button>' : '<button class="btn sm off" type="button" data-own="off">Turn off</button>'}<button class="btn sm off" type="button" data-own="reset">New-password link</button><button class="btn sm off" type="button" data-own="remove">Delete account</button>`}</div>
+        <p class="note" data-own-out hidden></p></div>`;
+    box.innerHTML = `<p class="note" style="margin-top:0">Owners sign up at <a href="/owner/" target="_blank">littleappleeaston.com/owner</a>, pick their listing, and wait for you. Before you approve, check it's really them: call the shop, or ask them to DM from the business's Instagram. Once approved they can change their listing, photos, events and happy hours themselves (not their address), and you get an alert each time.</p>
+      <div class="sec" style="color:#941818;opacity:1;margin-top:14px">Waiting for you (${wait.length})</div>${wait.map(row).join('') || '<p class="note">No one waiting.</p>'}
+      <div class="sec" style="color:#941818;opacity:1">Accounts (${rest.length})</div>${rest.map(row).join('') || '<p class="note">None yet.</p>'}`;
+  }
+  document.addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-own]'); if (!b) return;
+    const box = b.closest('[data-owner]'), id = box.dataset.owner, o = OWNERS.find(x => x.id === id), act = b.dataset.own, out = box.querySelector('[data-own-out]');
+    if (act === 'remove' && !confirm(o.status === 'pending' ? `Turn down ${o.name}'s sign-up?` : `Delete ${o.name}'s account? Their listing stays in the app.`)) return;
+    b.disabled = true;
+    try {
+      if (act === 'reset') {
+        const r = await api('/api/owner/admin/reset', { id });
+        out.hidden = false; out.innerHTML = `Send this to ${esc(o.name)} (${esc(o.email)}). It works once, for 7 days:<br><input readonly value="${esc(r.link)}" onclick="this.select()" style="margin-top:6px"><button class="btn sm" type="button" data-copy="${esc(r.link)}" style="margin-top:6px">Copy link</button>`;
+        b.disabled = false; return;
+      }
+      if (act === 'remove') await api('/api/owner/admin/remove', { id }); else await api('/api/owner/admin/set', { id, status: act });
+      await loadOwners();
+      if (act === 'ok') { const nb = document.querySelector(`[data-owner="${id}"] [data-own-out]`); if (nb) { nb.hidden = false; nb.textContent = `Approved. Let ${o.name} know they can log in at littleappleeaston.com/owner with their email and password.`; } }
+    } catch (e) { alert(e.message); b.disabled = false; }
   });
 
   /* ---------- run a report ----------
