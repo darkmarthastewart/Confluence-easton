@@ -1,63 +1,73 @@
 {
-  "_how": "Small Bites: little deals for people who show the app at the counter. Each bite: id (short, lowercase, unique), place (the id of a place in places.json), offer (the big line, e.g. '10% off your order'), details (optional, one short sentence), fine (optional fine print), days (optional, e.g. [\"mon\",\"tue\",\"wed\",\"thu\",\"fri\"]; leave out for every day), from / to (optional times like \"14:00\" and \"17:00\"; leave out for all day), start / end (optional dates YYYY-MM-DD; leave out to run until removed), limit ('day' = once a day per phone, the default; 'once' = one time per phone; 'none' = no limit). Examples: an entry with \"example\": true and a made-up \"name\" (no place) shows with an Example tag while there are fewer than two real bites; its coupon is a sample and isn't counted.",
+  "_how": "Small Bites: happy hours and daily specials a business already runs, shown when they're on. Each bite: id (short, lowercase, unique), place (the id of a place in places.json), type ('happy' = happy hour, 'special' = daily special; leave out only for an older show-the-app deal, which gets the ticking coupon and the per-phone limit), offer (the big line, e.g. '$5 draft pints'), details (optional, one short sentence), fine (optional fine print), days (optional, e.g. [\"mon\",\"tue\",\"wed\",\"thu\",\"fri\"]; leave out for every day), from / to (optional times like \"16:00\" and \"18:00\"; leave out for all day), start / end (optional dates YYYY-MM-DD; leave out to run until removed), limit (show-the-app deals only: 'day' = once a day per phone, the default; 'once'; 'none'). Drink prices: only inside the bar's posted happy hour. Examples: an entry with \"example\": true and a made-up \"name\" (no place) shows with an Example tag while there are fewer than two real bites; it isn't counted.",
   "bites": [
-    {
-      "id": "example-cafe",
-      "example": true,
-      "name": "Your café here",
-      "offer": "10% off your order",
-      "details": "Show the app at the counter."
-    },
-    {
-      "id": "example-bakery",
-      "example": true,
-      "name": "Your bakery here",
-      "offer": "Free cookie with any coffee",
-      "days": [
-        "mon",
-        "tue",
-        "wed",
-        "thu",
-        "fri"
-      ],
-      "from": "14:00",
-      "to": "17:00"
-    },
-    {
-      "id": "example-shop",
-      "example": true,
-      "name": "Your shop here",
-      "offer": "Free gift wrap",
-      "days": [
-        "mon",
-        "tue",
-        "wed",
-        "thu",
-        "fri"
-      ],
-      "from": "14:00",
-      "to": "18:00"
-    },
     {
       "id": "example-bar",
       "example": true,
+      "type": "happy",
       "name": "Your bar here",
-      "offer": "$2 off your first drink",
-      "details": "Show the app when you order.",
+      "offer": "$5 draft pints",
+      "details": "At the bar only.",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "from": "16:00",
+      "to": "18:00"
+    },
+    {
+      "id": "example-restaurant",
+      "example": true,
+      "type": "special",
+      "name": "Your restaurant here",
+      "offer": "Taco Tuesday: $3 tacos",
+      "days": [
+        "tue"
+      ],
+      "from": "11:00",
+      "to": "21:00"
+    },
+    {
+      "id": "example-apps",
+      "example": true,
+      "type": "happy",
+      "name": "Your restaurant here",
+      "offer": "Half-price appetizers",
       "days": [
         "thu",
         "fri",
         "sat"
       ],
-      "from": "17:00",
-      "to": "19:00"
+      "from": "21:00",
+      "to": "23:00"
     },
     {
-      "id": "example-books",
+      "id": "example-lunch",
       "example": true,
-      "name": "Your bookshop here",
-      "offer": "Free bookmark with any book",
-      "limit": "once"
+      "type": "special",
+      "name": "Your café here",
+      "offer": "Soup + half sandwich, $10",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "from": "11:00",
+      "to": "15:00"
+    },
+    {
+      "id": "example-cafe",
+      "example": true,
+      "type": "special",
+      "name": "Your café here",
+      "offer": "Free cookie with any coffee",
+      "from": "14:00",
+      "to": "17:00"
     }
   ]
 }

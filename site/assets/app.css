@@ -656,6 +656,7 @@ html[data-season="christmas"] .winner-sec{margin-top:62px}
 .bite-coupon .sheet-close{position:absolute;top:12px;right:12px;color:#F4E2CE}
 .bc-card{width:min(100%,420px);background:#F4E2CE;color:#2A1A10;text-align:center;padding:22px 22px 18px;box-shadow:0 20px 40px rgba(0,0,0,.6);border:4px dashed rgba(42,26,16,.25);outline:10px solid #F4E2CE}
 .bc-logo{display:block;width:72%;height:auto;margin:0 auto 6px}
+.bite-ticket .bt-kind{display:inline-block;margin-top:4px;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#F4E2CE;background:#941818;padding:2px 8px;border-radius:10px}
 .bc-kicker{font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#C42020}
 .bc-name{font-family:var(--head);font-weight:900;font-size:22px;margin-top:6px}
 .bc-offer{font-family:var(--head);font-weight:900;font-size:40px;line-height:1.05;margin-top:8px;color:#941818}

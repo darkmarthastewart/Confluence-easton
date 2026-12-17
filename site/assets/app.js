@@ -888,7 +888,7 @@
       <img src="/img/logo-bite.png" alt="" width="52" height="52" style="object-fit:contain;border-radius:0">
       <div><b>${esc(T('Own a business or make things?'))}</b><p>${esc(T('Get on Little Apple, free. Shops, restaurants, bars, artists, events and deals.'))}</p>
         <div class="tour-offer-btns"><a class="tube-btn" href="/join/" id="listtip-go">${esc(T('Get listed free'))}</a><button class="tour-skip" type="button" id="listtip-no">${esc(T('Not now'))}</button></div>
-        <a class="list-tip-bite" href="/bites/" id="listtip-bite">${esc(T('Or add a deal to Small Bites'))} →</a></div>`;
+        <a class="list-tip-bite" href="/bites/" id="listtip-bite">${esc(T('Or add your happy hour to Small Bites'))} →</a></div>`;
     document.querySelector('.app').appendChild(el);
     const done = v => { try { localStorage.setItem(LIST_KEY, v); } catch (e) {} el.remove(); };
     el.querySelector('#listtip-x').onclick = el.querySelector('#listtip-no').onclick = () => done(String(Date.now()));
@@ -1200,7 +1200,11 @@
       ${left ? `<a class="gifts-join" href="/takeovers/#vendor"><span class="gj-k">${esc(T('Own a shop or make things?'))}</span><span class="gj-t">${esc(T('Get your gift ideas in here'))} →</span><span class="gj-n">${esc(T('{n} spots left this season').replace('{n}', left))}</span></a>` : ''}
     </section>`;
   }
-  /* ---------- Small Bites: deals for showing the app at the counter ---------- */
+  /* ---------- Small Bites: happy hours and daily specials (type 'happy' / 'special'), plus the older show-the-app deals (no type) ---------- */
+  // a happy hour or special is open to everyone: no coupon clock, no per-phone limit. Only a deal (no type) asks to be shown at the counter.
+  const BITE_KIND = { happy: 'Happy hour', special: 'Daily special' };
+  const biteKind = b => BITE_KIND[b.type] || 'Small Bite';
+  const isDeal = b => !BITE_KIND[b.type];
   let bites = [], notes = [];
   const hm = t => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
   // when a bite can be used today: null if not today, else { now, from, to }.
@@ -1233,7 +1237,7 @@
   }
   function biteWhen(b) {
     const t = biteToday(b), to = hm(b.to), hours = biteHours(b) ? ' · ' + biteHours(b) : '';
-    if (t && t.now) return T('Good now') + (to != null ? ' · ' + T('until') + ' ' + fmt(to) : '');
+    if (t && t.now) return T(isDeal(b) ? 'Good now' : 'On now') + (to != null ? ' · ' + T('until') + ' ' + fmt(to) : '');
     if (t) return T('Later today') + ' · ' + T('from') + ' ' + fmt(t.from);
     if (b.start && NOW.ymd < b.start) return T('Starts') + ' ' + esc(dayLabel(b.start).replace(/ · .*/, '')) + hours;
     return biteDays(b) + hours;
@@ -1245,18 +1249,19 @@
     const t = biteToday(b);
     return `<button class="bite-ticket${t && t.now ? '' : ' later'}" type="button" data-bite="${esc(b.id)}">
       ${withName ? `<span class="bt-name">${esc(biteName(b))}${b.example ? ' <span class="example">Example</span>' : ''}</span>` : ''}
+      ${BITE_KIND[b.type] ? `<span class="bt-kind">${esc(T(biteKind(b)))}</span>` : ''}
       <span class="bt-offer${b.offer.length > 36 ? ' long' : ''}">${esc(b.offer)}</span>
       <span class="bt-when">${biteWhen(b)}</span>
-      <span class="bt-use">${esc(T(t && t.now ? 'Tap at the counter' : 'See the details'))} →</span></button>`;
+      <span class="bt-use">${esc(T(isDeal(b) && t && t.now ? 'Tap at the counter' : 'See the details'))} →</span></button>`;
   }
   function bitesBlock() {
     const real = bites.filter(b => !b.example).sort((a, b) => biteRank(a) - biteRank(b));
-    const list = real.concat(real.length < 2 ? bites.filter(b => b.example) : []).slice(0, 6);
-    const head = `<div class="sec">${esc(T('Small Bites'))}</div><p class="bites-sub">${esc(T('Show the app at the counter, get a little something.'))}</p>`;
-    if (!list.length) return head + `<a class="bite-ticket empty" href="/bites/"><span class="bt-offer">${esc(T('Coming soon'))}</span><span class="bt-when">${esc(T('Little deals from downtown, just for showing the app.'))}</span>
-      <span class="bt-use">${esc(T('Own a business? Offer a Small Bite'))} →</span></a>`;
+    const list = real.concat(real.length < 2 ? bites.filter(b => b.example).sort((a, b) => biteRank(a) - biteRank(b)) : []).slice(0, 6);
+    const head = `<div class="sec">${esc(T('Small Bites'))}</div><p class="bites-sub">${esc(T('Happy hours and daily specials around town.'))}</p>`;
+    if (!list.length) return head + `<a class="bite-ticket empty" href="/bites/"><span class="bt-offer">${esc(T('Coming soon'))}</span><span class="bt-when">${esc(T('Happy hours and daily specials from downtown.'))}</span>
+      <span class="bt-use">${esc(T('Own a business? Add your happy hour'))} →</span></a>`;
     return head + `<div class="bites">${list.map(b => biteTicket(b)).join('')}</div>
-      <p class="bites-more"><a href="/bites/">${esc(T('Own a business? Offer a Small Bite'))} →</a></p>`;
+      <p class="bites-more"><a href="/bites/">${esc(T('Own a business? Add your happy hour'))} →</a></p>`;
   }
   // the coupon: full screen, with a ticking watch and the time to the second, so staff can tell it's live, not a screenshot
   let biteTimer = null;
@@ -1264,30 +1269,32 @@
   const usedMap = () => { try { return JSON.parse(localStorage.getItem(usedKey) || '{}'); } catch (e) { return {}; } };
   function biteCoupon(id) {
     const b = bites.find(x => x.id === id); if (!b) return;
-    const t = biteToday(b), used = b.example ? null : usedMap()[b.id], limit = b.limit || 'day', name = biteName(b);
+    const t = biteToday(b), deal = isDeal(b), used = b.example || !deal ? null : usedMap()[b.id], limit = b.limit || 'day', name = biteName(b);
     const usedAgo = used ? Date.now() - used.at : Infinity;
     // re-opening within 30 minutes still shows it (people get asked twice); after that the limit applies
     const spent = used && usedAgo > 30 * 60e3 && (limit === 'once' || (limit === 'day' && used.day === NOW.ymd));
     const live = t && t.now && !spent;
-    if (live && !b.example && !(used && usedAgo <= 30 * 60e3)) {
+    if (live && deal && !b.example && !(used && usedAgo <= 30 * 60e3)) {
       const m = usedMap(); m[b.id] = { day: NOW.ymd, at: Date.now() };
       try { localStorage.setItem(usedKey, JSON.stringify(m)); } catch (e) {}
       track({ k: 'bite', id: b.id });
     }
+    if (!deal && !b.example) track({ k: 'bite', id: b.id });
     const note = spent ? T(limit === 'once' ? 'You used this one already. Thanks for coming by!' : 'Used today. Come back tomorrow for another.')
       : !t ? biteWhen(b) : !t.now ? T('Good from') + ' ' + fmt(t.from) + ' ' + T('today') : '';
     closeSheet();
-    const root = document.createElement('div'); root.id = 'biteroot'; root.className = 'bite-coupon' + (live ? ' live' : ' idle');
-    root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T('Small Bite') + ': ' + name);
+    const root = document.createElement('div'); root.id = 'biteroot'; root.className = 'bite-coupon' + (live && deal ? ' live' : ' idle');
+    root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T(biteKind(b)) + ': ' + name);
     root.innerHTML = `<button class="sheet-close" type="button" id="biteclose" aria-label="Close">×</button>
       <div class="bc-card">
         <img class="bc-logo" src="/img/logo-bite.png" alt="Little Apple Easton" width="1200" height="422">
-        ${b.example ? `<div class="bc-example">${esc(T('Example: this is how a Small Bite looks at the counter.'))} <a href="/bites/">${esc(T('Offer one'))} →</a></div>` : ''}
-        <div class="bc-kicker">${esc(T('Small Bite'))}</div>
+        ${b.example ? `<div class="bc-example">${esc(T('Example: this is how a happy hour or special looks in the app.'))} <a href="/bites/">${esc(T('Add yours'))} →</a></div>` : ''}
+        <div class="bc-kicker">${esc(T(biteKind(b)))}</div>
         <div class="bc-name">${esc(name)}</div>
         <div class="bc-offer${b.offer.length > 36 ? ' long' : ''}">${esc(b.offer)}</div>
         ${b.details ? `<p class="bc-details">${esc(b.details)}</p>` : ''}
-        ${live ? `<div class="bc-live"><span class="bc-watch" aria-hidden="true"><img src="/img/hero-watch.png" alt=""><svg viewBox="-100 -100 200 200"><g class="bh"><path d="M0 12 L-5 0 L0 -50 L5 0 Z"/></g><g class="bm"><path d="M0 14 L-3.4 0 L0 -78 L3.4 0 Z"/></g><g class="bs"><path d="M0 18 L-1.4 0 L0 -84 L1.4 0 Z"/></g><circle r="7"/></svg></span>
+        ${!deal ? `<p class="bc-note">${esc(t && t.now ? T('On now. No app needed, just ask for it.') : note || T('No app needed, just ask for it.'))}</p>`
+          : live ? `<div class="bc-live"><span class="bc-watch" aria-hidden="true"><img src="/img/hero-watch.png" alt=""><svg viewBox="-100 -100 200 200"><g class="bh"><path d="M0 12 L-5 0 L0 -50 L5 0 Z"/></g><g class="bm"><path d="M0 14 L-3.4 0 L0 -78 L3.4 0 Z"/></g><g class="bs"><path d="M0 18 L-1.4 0 L0 -84 L1.4 0 Z"/></g><circle r="7"/></svg></span>
           <div><div class="bc-time" id="bctime"></div><div class="bc-show">${esc(T('Show this screen at the counter'))}</div></div></div>`
           : `<p class="bc-note">${esc(note)}</p>`}
         ${b.fine ? `<p class="bc-fine">${esc(b.fine)}</p>` : ''}
@@ -2026,7 +2033,7 @@
     { el: '#screen .board', title: "What's on", text: "Today's events at a glance. Tap one for the time, the place and directions." },
     { el: '#screen .radio-btn', title: 'Turn on the radio', text: 'WJRH 104.9, live from Lafayette College. It keeps playing while you look around.' },
     { el: '#screen .tb:has(.to-head)', title: "This week's takeovers", text: 'Local businesses in the spotlight this week. Tap a card to see who they are.' },
-    { el: '#screen .bites', title: 'Small Bites', text: 'Little deals for showing the app at the counter. Open one when you get there.' },
+    { el: '#screen .bites', title: 'Small Bites', text: 'Happy hours and daily specials around town. The ones on right now come first.' },
     { el: '#screen .keepsakes', title: 'Send Easton home', text: 'Make a postcard of your plans or a Polaroid of your day, and share it.' },
     { el: '#tabs', title: 'Find your way', text: 'Events has the whole calendar. Map shows what is near you. Town lists shops, food and services. Day/Night has ready-made plans.' },
     { el: '#planbtn', title: 'My Plan', text: 'Save events with the + and they wait for you here.' },

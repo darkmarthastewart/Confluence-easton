@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Offer a Small Bite · Little Apple Easton</title>
-<meta name="description" content="Got a deal for people who show the app at the counter? Make it a Small Bite on Little Apple Easton. Free.">
+<title>Add your happy hour · Little Apple Easton</title>
+<meta name="description" content="Put your happy hour or daily special in Little Apple Easton, right when it's on. Free for Easton businesses.">
 <meta name="theme-color" content="#211714">
-<meta property="og:title" content="Offer a Small Bite on Little Apple Easton">
-<meta property="og:description" content="A little deal for people who show the app at the counter. Free for Easton businesses.">
+<meta property="og:title" content="Add your happy hour to Little Apple Easton">
+<meta property="og:description" content="Happy hours and daily specials, shown when they're on. Free for Easton businesses.">
 <meta property="og:image" content="https://littleappleeaston.com/og.png">
 <meta property="og:url" content="https://littleappleeaston.com/bites/">
 <meta name="twitter:card" content="summary_large_image">
@@ -128,6 +128,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 .drink-note{margin:6px 0 0;font-size:14px;color:var(--muted)}
 .examples button{font:inherit;font-family:var(--hand);font-size:16px;padding:4px 10px;border:1px dashed rgba(30,26,24,.4);background:transparent;color:inherit;cursor:pointer;border-radius:14px}
 .pv-ticket{margin-top:6px}
+.bite-ticket .bt-kind{display:inline-block;margin-top:4px;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#F4E2CE;background:#941818;padding:2px 8px;border-radius:10px}
 .pv-ticket .bt-offer{overflow-wrap:anywhere}
 .notlisted{font-size:15px;margin:-4px 0 0}
 form legend{color:var(--sc-red,#C42020);text-shadow:none}
@@ -147,18 +148,18 @@ form legend{color:var(--sc-red,#C42020);text-shadow:none}
 
   <section class="hero">
     <div class="caps glow-yellow" style="font-size:12px">For Easton businesses · free</div>
-    <div class="rusted">GOT A DEAL?</div>
-    <div class="lit glow-pink">Make it a Small Bite.</div>
-    <p>A Small Bite is a little something for people who show the app at the counter: a free cookie, 10% off, a second coffee on the house. It shows on the app's home screen and on your listing. When someone taps it, a full-screen coupon opens with a live, ticking clock, so your staff can tell it's real and not a screenshot.</p>
+    <div class="rusted">GOT A HAPPY HOUR?</div>
+    <div class="lit glow-pink">Put it in Small Bites.</div>
+    <p>Small Bites are the happy hours and daily specials you already run: $5 drafts from 4 to 6, Taco Tuesday, a lunch special. They show on the app's home screen, with the ones on right now at the top, and on your listing. No coupon, no app needed at the counter: visitors just come in and ask for it.</p>
   </section>
 
   <div class="cols">
     <div style="min-width:0">
       <h2>How it works</h2>
       <ol class="steps">
-        <li><div><b>Tell us your deal</b>Fill out the form below. Pick the days and hours it's good for, or leave them open.</div></li>
-        <li><div><b>A person checks it</b>Not a bot. We read every Small Bite before it goes up.</div></li>
-        <li><div><b>People show up</b>Your deal shows on the home screen and your listing, with a Bite tag next to your name around town.</div></li>
+        <li><div><b>Tell us your special</b>Fill out the form below. Pick the days and hours it runs, just like your sign or menu says.</div></li>
+        <li><div><b>A person checks it</b>Not a bot. We read every happy hour and special before it goes up.</div></li>
+        <li><div><b>Visitors show up</b>It shows on the home screen while it's on, and on your listing, with a Bite tag next to your name around town.</div></li>
       </ol>
 
       <div class="signup-tabs">
@@ -167,17 +168,24 @@ form legend{color:var(--sc-red,#C42020);text-shadow:none}
           <a href="/join/#business" data-st="business"><b>Business listing</b><span>free</span></a>
           <a href="/join/#creative" data-st="creative"><b>Creative or artist</b><span>free</span></a>
           <a href="/join/#event" data-st="event"><b>Event</b><span>free</span></a>
-          <a href="/bites/" data-st="bite" aria-current="page"><b>Small Bite deal</b><span>free</span></a>
+          <a href="/bites/" data-st="bite" aria-current="page"><b>Happy hour or special</b><span>free</span></a>
           <a href="/takeovers/" data-st="takeover"><b>Takeover or sponsor</b><span>paid spots</span></a>
         </nav>
       </div>
-      <h2 id="form-title">Your Small Bite</h2>
+      <h2 id="form-title">Your happy hour or special</h2>
       <form class="enamel" name="bite" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="bot-field" aria-labelledby="form-title">
         <input type="hidden" name="form-name" value="bite">
         <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
         <fieldset>
-          <legend>The deal</legend>
+          <legend>The special</legend>
+          <div class="field">
+            <span class="lbl" id="l-type">What is it?</span>
+            <div class="types limits" role="radiogroup" aria-labelledby="l-type">
+              <label><input type="radio" name="type" value="happy" checked><span>Happy hour</span></label>
+              <label><input type="radio" name="type" value="special"><span>Daily special</span></label>
+            </div>
+          </div>
           <div class="field">
             <label for="f-name">Business name</label>
             <input id="f-name" name="name" type="text" list="places" required autocomplete="organization" placeholder="Your business">
@@ -185,47 +193,39 @@ form legend{color:var(--sc-red,#C42020);text-shadow:none}
             <p class="notlisted" id="notlisted" hidden>Not on Little Apple yet? That's fine. Send this, then <a href="/join/#business">get listed here</a> too (free), and we'll put both up together.</p>
           </div>
           <div class="field">
-            <label for="f-offer">Your deal, in a few words</label>
-            <input id="f-offer" name="offer" type="text" maxlength="60" required placeholder="Free cookie with any coffee">
-            <div class="examples" aria-label="Ideas"><button type="button">10% off your order</button><button type="button">Free cookie with any coffee</button><button type="button">$2 off any pint</button><button type="button">Free gift wrap</button><button type="button">Buy one, get one half off</button><button type="button">Free appetizer with 2 entrées</button><button type="button">Kids eat free</button><button type="button">Free fries with any drink</button><button type="button">$5 off when you spend $30</button></div>
-            <p class="drink-note">Drink deal? Keep it inside your posted happy hour or daily special.</p>
+            <label for="f-offer">Your special, in a few words</label>
+            <input id="f-offer" name="offer" type="text" maxlength="60" required placeholder="$5 draft pints">
+            <div class="examples" aria-label="Ideas"><button type="button">$5 draft pints</button><button type="button">Half-price appetizers</button><button type="button">$1 off wine by the glass</button><button type="button">Taco Tuesday: $3 tacos</button><button type="button">Lunch special: soup + half sandwich</button><button type="button">Kids eat free</button><button type="button">Free cookie with any coffee</button><button type="button">Wing night: 75¢ wings</button></div>
+            <p class="drink-note">Drink prices: only what you already post for your happy hour.</p>
             <span class="count" id="c-offer">0/60</span>
           </div>
           <div class="field">
             <label for="f-details">One more line <small>(optional)</small></label>
-            <input id="f-details" name="details" type="text" maxlength="120" placeholder="Show the app at the register.">
+            <input id="f-details" name="details" type="text" maxlength="120" placeholder="At the bar only.">
           </div>
           <div class="field">
             <label for="f-fine">Fine print <small>(optional)</small></label>
-            <input id="f-fine" name="fine" type="text" maxlength="140" placeholder="Dine-in only. Can't be combined with other offers.">
+            <input id="f-fine" name="fine" type="text" maxlength="140" placeholder="Dine-in only.">
           </div>
         </fieldset>
 
         <fieldset>
-          <legend>When it's good</legend>
+          <legend>When it's on</legend>
           <div class="field">
             <span class="lbl" id="l-days">Days</span>
             <div class="days7" role="group" aria-labelledby="l-days">
               <label><input type="checkbox" name="days" value="mon"><span>Mon</span></label><label><input type="checkbox" name="days" value="tue"><span>Tue</span></label><label><input type="checkbox" name="days" value="wed"><span>Wed</span></label><label><input type="checkbox" name="days" value="thu"><span>Thu</span></label><label><input type="checkbox" name="days" value="fri"><span>Fri</span></label><label><input type="checkbox" name="days" value="sat"><span>Sat</span></label><label><input type="checkbox" name="days" value="sun"><span>Sun</span></label>
             </div>
-            <small>Leave them all off for every day you're open.</small>
+            <small>Leave them all off if it runs every day you're open.</small>
           </div>
           <div class="two">
             <div class="field"><label for="f-from">From <small>(optional)</small></label><input id="f-from" name="from" type="time"></div>
             <div class="field"><label for="f-to">Until <small>(optional)</small></label><input id="f-to" name="to" type="time"></div>
           </div>
-          <small class="late-note">Running past midnight is fine, like 9 PM to 1 AM.</small>
+          <small class="late-note">Late-night happy hour past midnight is fine, like 10 PM to 1 AM.</small>
           <div class="two">
             <div class="field"><label for="f-start">Starts <small>(optional)</small></label><input id="f-start" name="start" type="date"></div>
             <div class="field"><label for="f-end">Ends <small>(optional)</small></label><input id="f-end" name="end" type="date"></div>
-          </div>
-          <div class="field">
-            <span class="lbl" id="l-limit">How often can someone use it?</span>
-            <div class="types limits" role="radiogroup" aria-labelledby="l-limit">
-              <label><input type="radio" name="limit" value="day" checked><span>Once a day</span></label>
-              <label><input type="radio" name="limit" value="once"><span>Just once</span></label>
-              <label><input type="radio" name="limit" value="none"><span>No limit</span></label>
-            </div>
           </div>
         </fieldset>
 
@@ -239,8 +239,8 @@ form legend{color:var(--sc-red,#C42020);text-shadow:none}
           <p class="private">Only we see these. We'll get in touch if anything needs a tweak.</p>
         </fieldset>
 
-        <label class="check"><input type="checkbox" name="agree" value="yes" required><span>I can offer this deal for my business, and staff will honor it when someone shows the coupon.</span></label>
-        <button class="tube-btn" type="submit">Send my Small Bite</button>
+        <label class="check"><input type="checkbox" name="agree" value="yes" required><span>This is a real happy hour or special at my business, and staff will honor it.</span></label>
+        <button class="tube-btn" type="submit">Send my special</button>
       </form>
     </div>
 
@@ -249,9 +249,10 @@ form legend{color:var(--sc-red,#C42020);text-shadow:none}
         <div class="cap">How it looks in the app</div>
         <div class="bite-ticket pv-ticket" aria-live="polite">
           <span class="bt-name" id="pv-name">Your business</span>
-          <span class="bt-offer" id="pv-offer">Your deal here</span>
+          <span class="bt-kind" id="pv-kind">Happy hour</span>
+          <span class="bt-offer" id="pv-offer">Your special here</span>
           <span class="bt-when" id="pv-when">Every day</span>
-          <span class="bt-use">Tap at the counter →</span>
+          <span class="bt-use">See the details →</span>
         </div>
       </div>
       <p class="preview-note">Updates as you type.</p>
@@ -272,7 +273,8 @@ form legend{color:var(--sc-red,#C42020);text-shadow:none}
     const f = form.from.value, t = form.to.value;
     if (f && t) when += ' · ' + fmt(f) + '–' + fmt(t); else if (f) when += ' · from ' + fmt(f); else if (t) when += ' · until ' + fmt(t);
     $('#pv-name').textContent = form.name.value.trim() || 'Your business';
-    $('#pv-offer').textContent = form.offer.value.trim() || 'Your deal here';
+    $('#pv-offer').textContent = form.offer.value.trim() || 'Your special here';
+ $('#pv-kind').textContent = form.type.value === 'special' ? 'Daily special' : 'Happy hour';
     $('#pv-when').textContent = when;
     $('#c-offer').textContent = form.offer.value.length + '/60';
     const n = form.name.value.trim().toLowerCase();

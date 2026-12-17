@@ -216,13 +216,15 @@ textarea{min-height:76px}
   function biteCard(s, i) {
     const d = s.data, n = 'b' + i, received = new Date(s.received).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     const pl = allPlaces(), match = pl.find(p => slug(p.name) === slug(d.name || '')), days = biteDays(d.days);
-    let f = field(n + 'place', 'Which listing', match ? match.id : '', { key: 'place', wide: true, select: [['', '(not in the app yet: publish their listing first)'], ...pl.map(p => [p.id, p.name])] });
+    const ty = /happy/i.test(d.type || '') ? 'happy' : /special/i.test(d.type || '') ? 'special' : d.type ? 'deal' : 'happy';
+    let f = field(n + 'type', 'What kind', ty, { key: 'type', select: [['happy', 'Happy hour'], ['special', 'Daily special'], ['deal', 'Show-the-app deal (coupon)']] });
+    f += field(n + 'place', 'Which listing', match ? match.id : '', { key: 'place', wide: true, select: [['', '(not in the app yet: publish their listing first)'], ...pl.map(p => [p.id, p.name])] });
     f += field(n + 'offer', 'The deal (big line)', d.offer || '', { key: 'offer', wide: true }) + field(n + 'details', 'One more line', d.details || '', { key: 'details', wide: true });
     f += field(n + 'fine', 'Fine print', d.fine || '', { key: 'fine', wide: true });
     f += `<div class="wide"><label>Days (none checked = every day)</label><div class="days">${DAYS.map((dy, k) => `<div><span>${DAY_L[k]}</span><input type="checkbox" data-bday="${dy}" ${days.includes(dy) ? 'checked' : ''} style="width:22px;height:22px"></div>`).join('')}</div></div>`;
     f += field(n + 'from', 'From', d.from || '', { key: 'from', type: 'time' }) + field(n + 'to', 'Until', d.to || '', { key: 'to', type: 'time' });
     f += field(n + 'start', 'Starts', d.start || '', { key: 'start', type: 'date' }) + field(n + 'end', 'Ends', d.end || '', { key: 'end', type: 'date' });
-    f += field(n + 'limit', 'How often', d.limit || 'day', { key: 'limit', select: [['day', 'Once a day per phone'], ['once', 'Just once per phone'], ['none', 'No limit']] });
+    f += field(n + 'limit', 'How often (deals only)', d.limit || 'day', { key: 'limit', select: [['day', 'Once a day per phone'], ['once', 'Just once per phone'], ['none', 'No limit']] });
     return `<section class="card enamel" data-i="${i}"><div class="kind">Small Bite</div><h2>${esc(d.name || '(no name)')}</h2>
       <div class="when">Sent ${esc(received)} by ${esc(d.contact_name || '')} · ${esc(d.contact_email || '')}${d.contact_phone ? ' · ' + esc(d.contact_phone) : ''}</div>
       ${match ? '' : '<p class="note">This business isn\'t in the app yet. Publish their listing first (they may have sent Get Listed too), reload, then publish this.</p>'}
@@ -671,6 +673,7 @@ textarea{min-height:76px}
       if (!e.offer) throw new Error('The deal needs a big line.');
       if (e.from && e.to && e.to === e.from) throw new Error('"From" and "Until" are the same time. Leave both empty for all day.');
       const days = [...box.querySelectorAll('[data-bday]:checked')].map(x => x.dataset.bday); if (days.length && days.length < 7) e.days = days;
+      if (e.type === 'deal') delete e.type; else delete e.limit;
       if (e.limit === 'day') delete e.limit;
       e.id = (e.place + '-' + slug(e.offer)).slice(0, 100).replace(/-$/, '');
       const res = await api('/api/admin/publish', { id: s.id, kind: 'bite', entry: e });
