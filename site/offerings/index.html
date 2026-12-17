@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Add your offering · Little Apple Easton</title>
+<meta name="description" content="Downtown Easton business? Add your New Year's Eve plans or your Easton Restaurant Week menu to Little Apple Easton, free.">
+<meta name="theme-color" content="#211714">
+<meta property="og:title" content="Add your offering to Little Apple Easton">
+<meta property="og:description" content="New Year's Eve plans and Easton Restaurant Week menus from downtown Easton businesses. Free to add.">
+<meta property="og:image" content="https://littleappleeaston.com/og.png">
+<meta property="og:url" content="https://littleappleeaston.com/offerings/">
+<link rel="canonical" href="https://littleappleeaston.com/offerings/">
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/assets/base.css">
+<style>
+.page{max-width:720px;margin:0 auto;padding-block:max(24px, env(safe-area-inset-top, 0px)) 64px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top a.back{font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#F4E2CE;text-decoration:none}
+h1{font-family:var(--head);font-weight:900;font-size:clamp(30px,7vw,44px);line-height:1.05;margin:24px 0 6px}
+.lede{font-size:18px;color:#F4E2CE;margin:0 0 8px}
+.etabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}
+.etabs button{font-family:var(--head);font-weight:900;font-size:15px;line-height:1.15;padding:14px 8px;border:2px solid #F4E2CE;border-radius:10px;background:rgba(33,23,20,.75);color:#F4E2CE;cursor:pointer}
+.etabs button small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;margin-top:3px}
+.etabs button[aria-selected=true]{background:#941818;border-color:#F6D86B;color:#FFF3D6;box-shadow:0 0 0 2px #941818,0 0 14px rgba(246,216,107,.45)}
+.card{padding:18px 16px 16px;margin-top:18px;color:#2A1A10}
+.card h2{font-family:var(--head);font-weight:900;font-size:24px;margin:0 0 4px;color:#2A1A10}
+.card h3{font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#941818;margin:18px 0 0;padding-top:14px;border-top:3px solid #2A1A10}
+.when{font-family:var(--head);font-weight:900;font-size:14px;color:#941818;margin:0 0 6px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 14px;margin-top:12px}
+@media (min-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .wide{grid-column:1/-1}}
+label,.lbl{display:block;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7A5A3A;margin-bottom:3px}
+label small,.lbl small{text-transform:none;letter-spacing:0;font-weight:400;font-family:inherit;font-size:13px}
+input,select,textarea{width:100%;font:inherit;font-size:17px;padding:9px 10px;border:1.5px solid #B89A7A;border-radius:6px;background:#FFF9F0;color:#2A1A10}
+textarea{min-height:96px}
+.btn{font-family:var(--head);font-weight:900;font-size:14px;letter-spacing:.14em;text-transform:uppercase;padding:14px 22px;border-radius:999px;border:2px solid #2A1A10;background:#941818;color:#F4E2CE;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.off{background:transparent;color:#2A1A10}
+.btn[disabled]{opacity:.5;cursor:default}
+.note{font-size:16px;color:#7A5A3A;margin:6px 0 0}
+.fine{font-size:14px;color:#7A5A3A;margin:12px 0 0}
+.ok{font-size:18px;background:#FFF1C9;color:#2A1A10;padding:14px;border-radius:8px;margin:0}
+.ok b{display:block;font-family:var(--head);font-weight:900;font-size:22px;margin-bottom:4px}
+.err{color:#C42020;font-family:var(--head);font-weight:900;font-size:14px;margin-top:8px}
+.pick{max-height:240px;overflow:auto;border:1.5px solid #B89A7A;border-radius:6px;background:#FFF9F0;margin-top:6px}
+.pick button{display:block;width:100%;text-align:left;font:inherit;font-size:16px;padding:10px 12px;border:0;border-top:1px dashed rgba(42,26,16,.2);background:none;color:#2A1A10;cursor:pointer}
+.pick button:first-child{border-top:0}
+.pick button[aria-pressed=true]{background:#941818;color:#F4E2CE}
+.pick small{opacity:.7}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.chk{display:flex;gap:8px;align-items:center;font-family:var(--head);font-weight:900;font-size:13px;color:#2A1A10;border:1.5px solid #B89A7A;border-radius:6px;padding:10px 8px;background:#FFF9F0;margin:0;cursor:pointer;text-transform:none;letter-spacing:0}
+.chk input,.agree input{-webkit-appearance:none;appearance:none;width:22px;height:22px;min-width:22px;margin:0;padding:0;border:2px solid #7A5A3A!important;border-radius:5px;background:#FFF9F0!important;display:grid;place-items:center;cursor:pointer}
+.chk input:checked,.agree input:checked{background:#941818!important;border-color:#941818!important}
+.chk input:checked::after,.agree input:checked::after{content:'';width:6px;height:11px;border:solid #F4E2CE;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.chk:has(input:checked){border-color:#941818;background:#FBE3DA}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:16px;color:#2A1A10;text-transform:none;letter-spacing:0;font-family:inherit;font-weight:400}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.notyet{font-size:18px;color:#F4E2CE;margin-top:18px}
+[hidden]{display:none!important}
+</style>
+<script src="/assets/tape.js" defer></script>
+</head>
+<body class="night">
+<div class="page">
+  <div class="top"><a class="wordmark" href="/"><img class="wordmark-logo" src="/img/logo-small.png" alt="Little Apple Easton" width="480" height="169" style="width:170px;height:auto"></a><a class="back" href="/">See the app →</a></div>
+  <h1 class="glow-pink">Add your offering</h1>
+  <p class="lede">Downtown Easton business? Tell us what you're doing for the big nights out, and we'll put it in the app for visitors to find. It's free.</p>
+  <div class="etabs" role="tablist" id="etabs"></div>
+  <div id="main"></div>
+</div>
+<script>
+(function(){
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const NYE_KINDS = [['dinner','Dinner'],['prixfixe','Prix fixe menu'],['party','Party'],['music','Live music or DJ'],['toast','Midnight toast'],['family','Family-friendly'],['brunch','New Year\'s Day brunch'],['other','Something else']];
+  const MEALS = [['lunch','Lunch'],['dinner','Dinner'],['brunch','Brunch'],['takeout','Takeout too']];
+  const DIET = [['vegetarian','Vegetarian options'],['vegan','Vegan options'],['glutenfree','Gluten-free options']];
+  let C = [], cur = null, places = [], pick = '', sent = {};
+  const chips = (name, list) => `<div class="chips">${list.map(([v, l]) => `<label class="chk"><input type="checkbox" data-${name}="${v}">${esc(l)}</label>`).join('')}</div>`;
+  const nextDay = d => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };
+  const dayName = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+  function tabs() {
+    $('#etabs').innerHTML = C.map(c => `<button type="button" role="tab" data-c="${esc(c.hash)}" aria-selected="${c === cur}" aria-controls="main">${esc(c.kind === 'nye' ? 'New Year\'s Eve' : c.title.replace(/^Easton /, ''))}<small>${esc(c.dates || (c.kind === 'rw' ? 'Dates coming soon' : ''))}</small></button>`).join('');
+  }
+  function show(c) {
+    cur = c; tabs(); pick = '';
+    if (location.hash.slice(1) !== c.hash) history.replaceState(null, '', '#' + c.hash);
+    if (sent[c.id]) return done(c);
+    const nye = c.kind === 'nye';
+    $('#main').innerHTML = `<form class="card enamel" id="f" novalidate>
+      <h2>${esc(c.title)}</h2>
+      ${c.dates ? `<p class="when">${esc(c.dates)}</p>` : ''}
+      <p class="note" style="margin:0">${nye ? 'Dinner, a party, live music, a midnight toast, or brunch the next morning. Add one sign-up for each thing you\'re doing.' : 'Your Restaurant Week menu: the price, the courses, and how to book.'}</p>
+      <h3>Your business</h3>
+      <div class="grid">
+        <div class="wide"><label for="find">Find your business</label><input id="find" type="search" placeholder="Start typing its name" autocomplete="off"><div class="pick" id="pick"></div>
+          <p class="note">Not there? <button type="button" class="btn off" id="notlisted" style="padding:6px 12px;font-size:11px">Type its name instead</button></p></div>
+        <div class="wide" id="namebox" hidden><label for="bname">Business name</label><input id="bname" autocomplete="organization"></div>
+        <div><label for="contact">Your name</label><input id="contact" autocomplete="name"></div>
+        <div><label for="email">Email <small>(private)</small></label><input id="email" type="email" autocomplete="email"></div>
+        <div><label for="phone">Your phone <small>(private, optional)</small></label><input id="phone" type="tel" autocomplete="tel"></div>
+      </div>
+      <h3>${nye ? 'What you\'re doing' : 'Your menu'}</h3>
+      <div class="grid">
+        <div class="wide"><label for="title">${nye ? 'Short title' : 'Menu title'}</label><input id="title" maxlength="120" placeholder="${nye ? 'Four-course dinner + midnight toast' : '$35 three-course dinner'}"></div>
+        ${nye ? `<div class="wide"><span class="lbl">What kind</span>${chips('k', NYE_KINDS)}</div>
+        <div><label for="date">Day</label><select id="date"><option value="${c.date}">${esc(dayName(c.date))}</option><option value="${nextDay(c.date)}">${esc(dayName(nextDay(c.date)))}</option></select></div>
+        <div></div>
+        <div><label for="from">Starts</label><input id="from" type="time"></div>
+        <div><label for="to">Ends <small>(optional)</small></label><input id="to" type="time"></div>
+        <div><label for="price">Price <small>(optional)</small></label><input id="price" maxlength="120" placeholder="$95 per person, or Free"></div>
+        <div><label for="ages">Who it's for</label><select id="ages"><option value="">Not set</option><option value="all">All ages</option><option value="21">21+</option></select></div>`
+        : `<div class="wide"><span class="lbl">Meals</span>${chips('m', MEALS)}</div>
+        <div class="wide"><label for="price">Price</label><input id="price" maxlength="120" placeholder="$20 lunch · $35 dinner"></div>
+        <div class="wide"><label for="menu">The menu <small>(courses and choices)</small></label><textarea id="menu" maxlength="1500" placeholder="First: Caesar salad or soup of the day&#10;Main: Short rib, salmon or mushroom risotto&#10;Dessert: Tiramisu"></textarea></div>
+        <div class="wide"><label for="menuLink">Link to the menu <small>(optional)</small></label><input id="menuLink" type="url" inputmode="url" placeholder="yourplace.com/restaurant-week"></div>
+        <div class="wide"><span class="lbl">Good to know</span>${chips('d', DIET)}</div>`}
+        <div><label for="booking">Reservations</label><select id="booking"><option value="">Not set</option><option value="required">Required</option><option value="recommended">Recommended</option><option value="walkin">Walk-ins welcome</option></select></div>
+        <div><label for="link">${nye ? 'Tickets or reservations link' : 'Reservations link'} <small>(optional)</small></label><input id="link" type="url" inputmode="url" placeholder="resy.com/…"></div>
+        <div><label for="bizPhone">Phone for bookings <small>(shown in the app)</small></label><input id="bizPhone" type="tel"></div>
+        <div class="wide"><label for="details">Anything else <small>(optional)</small></label><textarea id="details" maxlength="800" placeholder="${nye ? 'Party favors at midnight, DJ from 10, dress up if you like.' : 'Available all week. Not with other discounts.'}"></textarea></div>
+        <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="agree wide"><input type="checkbox" id="agree"><span>This is real, it's at my business, and I'm allowed to post it.</span></label>
+        <div class="wide"><button class="btn" type="submit">Send it in</button></div>
+        <p class="err wide" id="err" hidden></p>
+        <p class="fine wide">A real person checks every offering before it's in the app. Your email and phone stay private; we'll only use them about this. Drink deals: Pennsylvania only allows discounted drink prices during a posted happy hour, so list drinks as part of a package price or your happy hour. (General info, not legal advice.)${c.note ? ' ' + esc(c.note) : ''}</p>
+      </div>
+    </form>`;
+    renderPick();
+  }
+  function renderPick() {
+    const box = $('#pick'); if (!box) return;
+    const norm = x => String(x || '').toLowerCase().normalize('NFKD').replace(/&/g, 'and').replace(/^the /, '').replace(/[^a-z0-9]/g, ''), q = norm($('#find').value);
+    const pool = cur.kind === 'rw' ? places.filter(p => p.type === 'food' || p.type === 'drink' || p.id === pick) : places;
+    const hit = pool.filter(p => !q || norm(p.name).includes(q)).slice(0, q ? 40 : 10);
+    box.innerHTML = hit.map(p => `<button type="button" data-pick="${esc(p.id)}" aria-pressed="${p.id === pick}">${esc(p.name)}${p.sub ? ` <small>· ${esc(p.sub)}</small>` : ''}</button>`).join('') || '<p class="note" style="padding:10px 12px;margin:0">No match. Try another spelling, or type its name instead.</p>';
+  }
+  function done(c) {
+    $('#main').innerHTML = `<div class="card enamel"><p class="ok"><b>Got it, thank you!</b>We'll look it over, usually within a day, and then it shows in the app${c.kind === 'nye' ? '\'s New Year\'s Eve tab' : ' under Restaurant Week'}. If anything needs a fix, we'll email you.</p>
+      <p style="margin:14px 0 0"><button class="btn" type="button" id="again">Add another</button> <a class="btn off" href="/">See the app</a></p></div>`;
+  }
+  document.addEventListener('input', e => { if (e.target.id === 'find') renderPick(); });
+  document.addEventListener('click', async e => {
+    const t = e.target;
+    const tb = t.closest('[data-c]'); if (tb) { const c = C.find(x => x.hash === tb.dataset.c); if (c && c !== cur) show(c); return; }
+    const p = t.closest('[data-pick]'); if (p) { pick = p.dataset.pick; $('#namebox').hidden = true; $$('[data-pick]').forEach(b => b.setAttribute('aria-pressed', b === p)); return; }
+    if (t.id === 'notlisted') { pick = ''; $$('[data-pick]').forEach(b => b.setAttribute('aria-pressed', 'false')); $('#namebox').hidden = false; $('#bname').focus(); return; }
+    if (t.id === 'again') { sent[cur.id] = false; show(cur); return; }
+  });
+  document.addEventListener('submit', async e => {
+    if (e.target.id !== 'f') return; e.preventDefault();
+    const v = id => { const el = $('#' + id); return el ? el.value.trim() : ''; }, er = $('#err'), btn = e.target.querySelector('button[type=submit]');
+    const body = { campaign: cur.id, place: pick, name: pick ? '' : v('bname'), contact: v('contact'), email: v('email'), phone: v('phone'), title: v('title'),
+      kinds: $$('[data-k]:checked').map(x => x.dataset.k), meals: $$('[data-m]:checked').map(x => x.dataset.m), diet: $$('[data-d]:checked').map(x => x.dataset.d),
+      date: v('date'), from: v('from'), to: v('to'), price: v('price'), ages: v('ages'), menu: v('menu'), menuLink: v('menuLink'), booking: v('booking'), link: v('link'), bizPhone: v('bizPhone'), details: v('details'), website: v('website'), agree: $('#agree').checked };
+    const miss = !pick && !body.name ? 'Pick your business, or tap "Type its name instead".' : !body.contact ? 'Add your name.' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email) ? 'Add an email we can reach you at.' : !body.title ? 'Give it a short title.' : !body.agree ? 'Check the box at the bottom.' : '';
+    if (miss) { er.textContent = miss; er.hidden = false; return; }
+    er.hidden = true; btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/offers/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Something went wrong. Try again.');
+      sent[cur.id] = true; done(cur); scrollTo(0, 0);
+    } catch (x) { er.textContent = x.message; er.hidden = false; btn.disabled = false; btn.textContent = 'Send it in'; }
+  });
+  addEventListener('hashchange', () => { const c = C.find(x => x.hash === location.hash.slice(1)); if (c && c !== cur) show(c); });
+
+  Promise.all([fetch('/data/offers.json').then(r => r.json()), fetch('/data/places.json').then(r => r.json()).catch(() => []), fetch('/api/listings').then(r => r.json()).catch(() => ({})), fetch('/data/fixes.json').then(r => r.json()).catch(() => ({}))])
+    .then(([o, pl, pub, fx]) => {
+      C = (o.campaigns || []).filter(c => c.signups);
+      const f = fx.places || {}, m = new Map(pl.map(x => [x.id, f[x.id] ? { ...x, ...f[x.id] } : x]));
+      (pub.places || []).forEach(x => x && x.id && m.set(x.id, x.whole || !m.has(x.id) ? x : { ...m.get(x.id), ...x }));
+      places = [...m.values()].filter(x => x && x.name && !x.example && !x.hidden).sort((a, b) => a.name.localeCompare(b.name));
+      if (!C.length) { $('#main').innerHTML = '<p class="notyet">Nothing is open for sign-ups right now. Check back soon!</p>'; return; }
+      show(C.find(x => x.hash === location.hash.slice(1)) || C[0]);
+    }).catch(() => { $('#main').innerHTML = '<p class="notyet">We couldn\'t load this page just now. Check your connection and try again.</p>'; });
+})();
+</script>
+</body>
+</html>
