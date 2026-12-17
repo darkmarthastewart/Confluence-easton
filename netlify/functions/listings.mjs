@@ -13,6 +13,7 @@
 //   POST /api/admin/polaroid-skip   private: { id } clears that ask
 //   POST /api/admin/report          private: { place, name, from, until, sp, spot } makes (or updates) a paid spot's report link
 //   POST /api/admin/report-remove   private: { place } turns a report link off
+//   POST /api/admin/run-report      private: { place?, from, until } a report right now, for one business or (no place) the whole app
 // Private calls need the password set as ADMIN_PASSWORD in Netlify (Site configuration > Environment variables).
 
 import { getStore } from '@netlify/blobs';
@@ -69,6 +70,24 @@ export async function reportStats(rep, visits, now = new Date()) {
   });
   const totals = {}; REPORT_ROWS.forEach(r => { totals[r] = daily.reduce((a, d) => a + d[r], 0); });
   return { place: id, name: rep.name, spot: rep.spot || '', from: keys[0] || start, until: rep.until || null, through: end, sponsor: !!rep.sp, totals, daily };
+}
+
+// The whole app over a date range: views and visitors by day, and what was opened or tapped the most.
+export async function appStats(from, until, visits, now = new Date()) {
+  const today = eastonDay(now), end = until < today ? until : today, keys = [];
+  for (let i = 0; i < 400; i++) { const d = eastonDay(new Date(Date.parse(end + 'T12:00:00Z') - i * 864e5)); if (d < from) break; keys.unshift(d); }
+  const docs = await Promise.all(keys.map(d => visits.get('day/' + d, { type: 'json' }).catch(() => null)));
+  const things = {}, screens = {};
+  const daily = keys.map((day, i) => {
+    const d = docs[i] || {};
+    for (const [t, n] of Object.entries(d.things || {})) things[t] = (things[t] || 0) + n;
+    for (const [t, n] of Object.entries(d.screens || {})) screens[t] = (screens[t] || 0) + n;
+    return { day, views: d.views || 0, visitors: d.visitors || 0 };
+  });
+  const top = kind => Object.entries(things).filter(([t]) => t.startsWith(kind + ':')).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([t, n]) => ({ id: t.slice(kind.length + 1), n }));
+  const total = f => daily.reduce((a, d) => a + d[f], 0);
+  return { from: keys[0] || from, through: end, totals: { views: total('views'), visitors: total('visitors') }, daily, screens,
+    top: Object.fromEntries(['place', 'event', 'polaroid', 'bite', 'scan', 'call', 'dir', 'web', 'stop', 'artist', 'postcard', 'area', 'to', 'sponsor'].map(k => [k, top(k)])) };
 }
 
 export default async (req, context, store = getStore({ name: 'listings', consistency: 'strong' }), visitsStore = getStore({ name: 'visits', consistency: 'strong' })) => {
@@ -185,6 +204,12 @@ export default async (req, context, store = getStore({ name: 'listings', consist
       track: (was && was.track) || crypto.randomUUID().replace(/-/g, '').slice(0, 20), made: (was && was.made) || new Date().toISOString() };
     await store.setJSON(`report/${place}`, rec);
     return json({ ok: true, report: rec, link: `/report/?id=${place}&k=${rec.track}` });
+  }
+  if (path === '/api/admin/run-report') {
+    const { place, from, until } = body || {};
+    if ((place && !SAFE_ID.test(place)) || !DAY.test(from || '') || !DAY.test(until || '') || until < from) return json({ error: 'Pick a start and an end date, with the end after the start.' }, 400);
+    if (place) return json({ report: await reportStats({ place, name: String(body.name || place).slice(0, 120), from, until }, visitsStore) });
+    return json({ report: await appStats(from, until, visitsStore) });
   }
   if (path === '/api/admin/report-remove') {
     if (!SAFE_ID.test(body.place || '')) return json({ error: 'missing business' }, 400);

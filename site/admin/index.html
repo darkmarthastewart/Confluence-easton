@@ -49,6 +49,13 @@ textarea{min-height:76px}
 .bases img{width:64px;height:80px;object-fit:contain}
 .studio canvas{display:block;width:100%;max-width:520px;margin:12px auto 0;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .studio input[type=range]{padding:0;border:0;background:none;accent-color:#941818}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
+.tiles div{border:2px solid #2A1A10;border-radius:8px;padding:10px 8px;text-align:center;background:#FFF9F0}
+.tiles b{display:block;font-family:var(--head);font-weight:900;font-size:28px;color:#941818;line-height:1}
+.tiles span{display:block;font-family:var(--head);font-weight:900;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#7A5A3A;margin-top:4px}
+.rt{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px;display:block;overflow-x:auto}
+.rt th,.rt td{padding:6px 8px;border-bottom:1px dashed rgba(42,26,16,.25);text-align:left;white-space:nowrap}
+.rt th{font-family:var(--head);font-weight:900;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7A5A3A}
 .logo-pv{max-width:140px;max-height:100px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px;border:2px solid #B89A7A;border-radius:4px}
 </style>
 <script src="/assets/tape.js" defer></script>
@@ -281,10 +288,12 @@ textarea{min-height:76px}
     const { pending, live } = data;
     const lv = live.map(liveRow);
     $('#main').innerHTML = `<div id="pending">${pending.length ? pending.map(card).join('') : EMPTY}</div>
+      <div class="sec">Add an event yourself</div><div class="card enamel" id="addev"></div>
+      <div class="sec">Run a report</div><div class="card enamel" id="run"></div>
       <div class="sec">Polaroid frames</div><div class="card enamel" id="pol"></div>
       <div class="sec">Reports for paid spots</div><div class="card enamel" id="reports"></div>
       <div class="sec">Published from here</div><div class="card enamel" id="live"></div>`;
-    renderLive(lv); renderPol(); renderReports();
+    renderLive(lv); renderPol(); renderReports(); renderAddEvent(); renderRun();
   }
   const liveRow = l => ({ key: l.key, tracker: l.kind === 'bite' && l.track && l.entry ? `/bites/track/?id=${l.entry.id}&k=${l.track}` : '', name: l.kind === 'bite' ? `${l.entry.offer} · ${(allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place}` : l.kind === 'note' ? (l.entry.text || 'Polaroid').slice(0, 50) + (l.entry.place ? ' · @' + ((allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place) : '') : l.entry.name || l.entry.title,
     kind: { place: 'Business', artist: 'Creative', event: 'Event', bite: 'Small Bite', note: l.entry.kind === 'polaroid' ? 'Board Polaroid' : 'Board note' }[l.kind], on: l.entry.listed });
@@ -352,6 +361,147 @@ textarea{min-height:76px}
     }
     if (off) { if (!confirm('Turn this report link off? The business won\'t be able to open it anymore.')) return; off.disabled = true;
       try { await api('/api/admin/report-remove', { place: off.dataset.repOff }); data.reports = (data.reports || []).filter(r => r.place !== off.dataset.repOff); renderReports(); } catch (e) { alert(e.message); off.disabled = false; } }
+  });
+
+  /* ---------- add an event yourself ----------
+     The same event a Get Listed form would make, typed in here and published straight to the app. */
+  const todayISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  function renderAddEvent() {
+    const box = $('#addev'); if (!box) return;
+    const venues = allPlaces().map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+    box.innerHTML = `<p class="note" style="margin-top:0">For a business that sent you their schedule some other way: text, DM, a flier. It goes live the moment you tap Publish.</p>
+      <div class="grid">
+        <div class="wide"><label for="ae-title">Event name</label><input id="ae-title" placeholder="Trivia Night"></div>
+        <div class="wide"><label for="ae-place">Where (a listing in the app)</label><select id="ae-place"><option value="">Not listed: type it below</option>${venues}</select></div>
+        <div class="wide"><label for="ae-where">Where, if it's not a listing</label><input id="ae-where" placeholder="Centre Square"></div>
+        <div><label for="ae-date">Date (the first one, if it repeats)</label><input id="ae-date" type="date" value="${todayISO()}"></div>
+        <div><label for="ae-rep">Repeats</label><select id="ae-rep"><option value="">Just once</option><option value="weekly">Every week</option><option value="list">On a list of dates</option></select></div>
+        <div class="wide" id="ae-weekly" hidden><label>Every week on</label><div class="days">${DAYS.map((dy, k) => `<label style="display:flex;gap:6px;align-items:center;justify-content:center;font-size:12px;margin:0;border:1.5px solid #B89A7A;border-radius:6px;padding:8px 4px;background:#FFF9F0"><input type="checkbox" data-aeday="${dy}" style="width:auto">${DAY_L[k]}</label>`).join('')}</div>
+          <label for="ae-until" style="margin-top:8px">Until</label><input id="ae-until" type="date"></div>
+        <div class="wide" id="ae-list" hidden><label for="ae-dates">Every date (YYYY-MM-DD, commas)</label><input id="ae-dates" placeholder="2026-12-19, 2026-12-26"></div>
+        <div><label for="ae-start">Starts</label><input id="ae-start" type="time"></div>
+        <div><label for="ae-end">Ends (optional)</label><input id="ae-end" type="time"></div>
+        <div><label for="ae-price">Cost</label><input id="ae-price" placeholder="Free, or $10"></div>
+        <div><label for="ae-cat">Type</label><select id="ae-cat"><option value="">Other</option><option value="music">Music</option><option value="art">Art</option><option value="family">Family</option><option value="food">Food & drink</option></select></div>
+        <div class="wide"><label for="ae-url">Link (optional)</label><input id="ae-url" placeholder="instagram.com/theirpage"></div>
+        <div class="wide"><label for="ae-desc">Description (optional)</label><textarea id="ae-desc"></textarea></div>
+        <div class="wide"><label for="ae-photo">Flier or photo (optional)</label><input id="ae-photo" type="file" accept="image/*"></div>
+      </div>
+      <p class="note" id="ae-sum"></p>
+      <div class="row"><button class="btn" type="button" id="ae-go">Publish event</button></div>
+      <p class="err" id="ae-err" hidden></p>`;
+    aeSummary();
+  }
+  function aeDates() {
+    const rep = $('#ae-rep').value, d = { event_date: $('#ae-date').value };
+    if (rep === 'weekly') { d.event_weekdays = [...document.querySelectorAll('[data-aeday]:checked')].map(x => WD[(DAYS.indexOf(x.dataset.aeday) + 1) % 7]).join(','); d.event_until = $('#ae-until').value; }
+    if (rep === 'list') d.event_dates = $('#ae-dates').value;
+    return eventDates(d);
+  }
+  function aeSummary() {
+    const el = $('#ae-sum'); if (!el) return;
+    const ds = aeDates(), fmt = x => new Date(x + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    el.textContent = !ds.length ? '' : ds.length === 1 ? 'Shows up on ' + fmt(ds[0]) + '.' : `Shows up on ${ds.length} dates: ${fmt(ds[0])} through ${fmt(ds[ds.length - 1])}.`;
+  }
+  document.addEventListener('input', ev => { if (ev.target.closest('#addev')) { const rep = $('#ae-rep').value; $('#ae-weekly').hidden = rep !== 'weekly'; $('#ae-list').hidden = rep !== 'list'; aeSummary(); } });
+  document.addEventListener('change', ev => { if (ev.target.closest('#addev')) { const rep = $('#ae-rep').value; $('#ae-weekly').hidden = rep !== 'weekly'; $('#ae-list').hidden = rep !== 'list'; aeSummary(); } });
+  document.addEventListener('click', async ev => {
+    const go = ev.target.closest('#ae-go'); if (!go) return;
+    const err = $('#ae-err'); err.hidden = true; go.disabled = true;
+    try {
+      const title = $('#ae-title').value.trim(), place = $('#ae-place').value, where = $('#ae-where').value.trim(), start = $('#ae-start').value, end = $('#ae-end').value;
+      if (!title) throw new Error('Give the event a name.');
+      if (!place && !where) throw new Error('Pick where it is, or type it in.');
+      if (!start) throw new Error('Add a start time.');
+      const rep = $('#ae-rep').value;
+      if (rep === 'weekly' && (!document.querySelector('[data-aeday]:checked') || !$('#ae-until').value)) throw new Error('For a weekly event, tick the days and pick an Until date.');
+      const bad = rep === 'list' && $('#ae-dates').value.split(',').map(x => x.trim()).filter(Boolean).find(x => !DAY_RE.test(x));
+      if (bad) throw new Error(`Date “${bad}” should look like 2026-12-19.`);
+      const ds = aeDates(); if (!ds.length) throw new Error('Pick a date.');
+      if (end && end === start) throw new Error('Starts and Ends are the same time.');
+      const price = $('#ae-price').value.trim(), cat = $('#ae-cat').value;
+      const e = { id: (slug(title) + '-' + ds[0]).slice(0, 100), title, date: ds[0], start, end, place, where: place ? '' : where,
+        free: /^free$/i.test(price), price: /^free$/i.test(price) ? '' : price, cats: cat ? [cat] : [], url: url($('#ae-url').value), desc: $('#ae-desc').value.trim() };
+      if (ds.length > 1) e.dates = ds;
+      Object.keys(e).forEach(k => { if (e[k] === '' || e[k] == null) delete e[k]; });
+      const f = $('#ae-photo').files[0];
+      const photo = f ? await shrink(URL.createObjectURL(f)).catch(() => null) : null;
+      if (start < '10:00' && !confirm(`It starts at ${start}, before 10 AM. Publish anyway?`)) { go.disabled = false; return; }
+      const res = await api('/api/admin/publish', { id: 'manual-' + e.id.slice(0, 90), kind: 'event', entry: e, photo });
+      data.live = (data.live || []).filter(l => l.key !== res.key).concat({ key: res.key, kind: 'event', entry: res.entry });
+      renderLive(data.live.map(liveRow)); renderAddEvent();
+      const ok = document.createElement('p'); ok.className = 'note'; ok.style.cssText = 'margin-top:0;background:#FFF1C9;padding:8px 10px;border-radius:6px';
+      ok.textContent = `Published “${title}”. It's in the app now, and listed under Published from here at the bottom if you need to take it down.`;
+      $('#addev').prepend(ok);
+    } catch (x) { err.textContent = x.message; err.hidden = false; go.disabled = false; }
+  });
+
+  /* ---------- run a report ----------
+     Any business, or the whole app, over any dates: counted by the same private counter as /stats/. */
+  const RUN_ROWS = [['opens', 'Page opens'], ['takeover', 'Takeover taps'], ['calls', 'Calls'], ['dir', 'Directions'], ['web', 'Website + Instagram taps'], ['plans', 'Added to plans'], ['polaroids', 'Polaroids made'], ['bites', 'Small Bite uses']];
+  const TOP_ROWS = [['place', 'Most-opened listings'], ['event', 'Most-opened events'], ['polaroid', 'Polaroids made at'], ['bite', 'Small Bite uses'], ['scan', 'QR scans, by print piece'], ['call', 'Calls'], ['dir', 'Directions'], ['web', 'Website + Instagram taps'], ['stop', 'Added to plans'], ['area', 'Neighborhoods picked']];
+  let runOut = null, evNames = null;
+  function renderRun() {
+    const box = $('#run'); if (!box) return;
+    const t = todayISO(), back = n => new Date(Date.parse(t + 'T12:00:00Z') - n * 864e5).toISOString().slice(0, 10);
+    box.innerHTML = `<p class="note" style="margin-top:0">See how any business, or the whole app, did over any dates. Nothing is sent to anyone: it shows here. Download it as a spreadsheet, or make a private link to send the business.</p>
+      <div class="grid">
+        <div class="wide"><label for="run-place">Report on</label><select id="run-place"><option value="">All of Little Apple</option>${allPlaces().map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>
+        <div class="wide"><label>Dates</label><div class="row" style="margin-top:0">${[['Today', 0], ['Last 7 days', 6], ['Last 30 days', 29], ['Since Dec 1', null]].map(([l, n]) => `<button class="btn off sm" type="button" data-run-range="${n === null ? 'dec1' : n}">${l}</button>`).join('')}</div></div>
+        <div><label for="run-from">From</label><input id="run-from" type="date" value="${back(6)}"></div>
+        <div><label for="run-until">Through</label><input id="run-until" type="date" value="${t}"></div>
+      </div>
+      <div class="row"><button class="btn" type="button" id="run-go">Run report</button></div>
+      <p class="err" id="run-err" hidden></p><div id="run-out"></div>`;
+  }
+  const nameOf = (kind, id) => {
+    if (kind === 'place' || kind === 'polaroid' || kind === 'call' || kind === 'dir' || kind === 'web' || kind === 'stop' || kind === 'to') { const p = allPlaces().find(x => x.id === id); if (p) return p.name; }
+    if (kind === 'event' && evNames) { const n = evNames[id] || evNames[id.split('@')[0]]; if (n) return n + (id.includes('@') ? ' · ' + id.split('@')[1] : ''); }
+    if (kind === 'bite') { const l = (data.live || []).find(x => x.kind === 'bite' && x.entry.id === id); if (l) return l.entry.offer; }
+    const [base, day] = id.split('@'), nice = base.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
+    return day && DAY_RE.test(day) ? nice + ' · ' + new Date(day + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : nice;
+  };
+  const dd = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  function showRun(r, place) {
+    const out = $('#run-out'), nf = n => n.toLocaleString('en-US');
+    const head = `<h3 style="font-family:var(--head);font-weight:900;font-size:20px;margin:18px 0 2px">${esc(place ? r.name : 'All of Little Apple')}</h3><p class="note" style="margin-top:0">${esc(dd(r.from))} – ${esc(dd(r.through))}</p>`;
+    let body = '';
+    if (place) {
+      body = `<div class="tiles">${RUN_ROWS.map(([k, l]) => `<div><b>${nf(r.totals[k])}</b><span>${esc(l)}</span></div>`).join('')}</div>
+        <table class="rt"><tr><th>Day</th>${RUN_ROWS.map(([, l]) => `<th>${esc(l)}</th>`).join('')}</tr>${r.daily.slice().reverse().map(d => `<tr><td>${esc(dd(d.day))}</td>${RUN_ROWS.map(([k]) => `<td>${d[k] || ''}</td>`).join('')}</tr>`).join('')}</table>`;
+    } else {
+      body = `<div class="tiles"><div><b>${nf(r.totals.visitors)}</b><span>Visits</span></div><div><b>${nf(r.totals.views)}</b><span>Screen views</span></div></div>
+        ${TOP_ROWS.map(([k, l]) => r.top[k] && r.top[k].length ? `<label style="margin-top:16px">${esc(l)}</label><table class="rt">${r.top[k].slice(0, 10).map(x => `<tr><td>${esc(nameOf(k, x.id))}</td><td>${nf(x.n)}</td></tr>`).join('')}</table>` : '').join('')}
+        <label style="margin-top:16px">By day</label><table class="rt"><tr><th>Day</th><th>Visits</th><th>Screen views</th></tr>${r.daily.slice().reverse().map(d => `<tr><td>${esc(dd(d.day))}</td><td>${d.visitors}</td><td>${d.views}</td></tr>`).join('')}</table>`;
+    }
+    out.innerHTML = head + body + `<div class="row"><button class="btn off sm" type="button" id="run-csv">Download spreadsheet</button>${place ? `<button class="btn off sm" type="button" id="run-link">Make a private link to send them</button>` : ''}</div>`;
+  }
+  function runCSV() {
+    const { r, place } = runOut, q = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+    let rows;
+    if (place) rows = [['Day', ...RUN_ROWS.map(x => x[1])], ...r.daily.map(d => [d.day, ...RUN_ROWS.map(([k]) => d[k])]), ['Total', ...RUN_ROWS.map(([k]) => r.totals[k])]];
+    else { rows = [['Day', 'Visits', 'Screen views'], ...r.daily.map(d => [d.day, d.visitors, d.views]), ['Total', r.totals.visitors, r.totals.views], []];
+      TOP_ROWS.forEach(([k, l]) => { if (r.top[k] && r.top[k].length) { rows.push([l, 'Count']); r.top[k].forEach(x => rows.push([nameOf(k, x.id), x.n])); rows.push([]); } }); }
+    const blob = new Blob([rows.map(x => x.map(q).join(',')).join('\n')], { type: 'text/csv' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `little-apple-report-${place || 'all'}-${r.from}-to-${r.through}.csv`; document.body.append(a); a.click(); a.remove();
+  }
+  document.addEventListener('click', async ev => {
+    const rg = ev.target.closest('[data-run-range]'), go = ev.target.closest('#run-go'), csv = ev.target.closest('#run-csv'), lk = ev.target.closest('#run-link');
+    if (rg) { const t = todayISO(), v = rg.dataset.runRange; $('#run-until').value = t; $('#run-from').value = v === 'dec1' ? '2026-12-01' : new Date(Date.parse(t + 'T12:00:00Z') - +v * 864e5).toISOString().slice(0, 10); return; }
+    if (csv && runOut) return runCSV();
+    if (lk && runOut) { lk.disabled = true; try { const res = await api('/api/admin/report', { place: runOut.place, name: runOut.r.name, spot: 'Report', from: runOut.r.from, until: $('#run-until').value }); data.reports = (data.reports || []).filter(x => x.place !== res.report.place).concat(res.report); renderReports(); const link = location.origin + res.link;
+        lk.insertAdjacentHTML('afterend', `<input readonly value="${esc(link)}" style="flex:1;min-width:200px" onclick="this.select()"><button class="btn sm" type="button" data-copy="${esc(link)}">Copy link</button>`); lk.remove(); } catch (e) { alert(e.message); lk.disabled = false; } return; }
+    if (!go) return;
+    const err = $('#run-err'); err.hidden = true;
+    const sel = $('#run-place'), place = sel.value, from = $('#run-from').value, until = $('#run-until').value;
+    if (!from || !until || until < from) { err.textContent = 'Pick a From date and a Through date, with Through on or after From.'; err.hidden = false; return; }
+    go.disabled = true; go.textContent = 'Running…';
+    try {
+      if (!place && !evNames) { evNames = {}; await fetch('/data/events.json').then(r => r.json()).then(j => (Array.isArray(j) ? j : j.events || []).forEach(e => { evNames[e.id] = e.title; })).catch(() => {}); (data.live || []).filter(l => l.kind === 'event').forEach(l => { evNames[l.entry.id] = l.entry.title; }); }
+      const res = await api('/api/admin/run-report', { place: place || undefined, name: place ? sel.selectedOptions[0].textContent : undefined, from, until });
+      runOut = { r: res.report, place }; showRun(res.report, place);
+    } catch (e) { err.textContent = e.message; err.hidden = false; }
+    go.disabled = false; go.textContent = 'Run report';
   });
 
   // shrink a photo to 1200px on the longest side before publishing it
