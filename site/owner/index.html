@@ -114,7 +114,7 @@ textarea{min-height:90px}
   }
   function renderLogin() {
     $('#outbox').innerHTML = `<form id="login" class="grid">
-        <div class="wide"><label for="li-email">Email</label><input id="li-email" type="email" autocomplete="username" required></div>
+        <div class="wide"><label for="li-email">Email (or login name)</label><input id="li-email" type="text" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" required></div>
         <div class="wide"><label for="li-pw">Password</label><input id="li-pw" type="password" autocomplete="current-password" required></div>
         <div class="wide row" style="margin-top:4px"><button class="btn" type="submit">Log in</button><button class="btn off sm" type="button" id="forgot">Forgot password?</button></div>
         <p class="err wide" id="li-err" hidden></p>
@@ -162,7 +162,7 @@ textarea{min-height:90px}
   // a manager (like a social media manager) picks which business to work on
   function renderPicker(msg) {
     $('#main').innerHTML = `<h1 class="glow-pink">Pick a business</h1>
-      <p class="lede">Hi ${esc(ME.me.name.split(' ')[0])}. You can update any business in the app: its listing, photos, hours, events and happy hours. Pick one to start.</p>
+      <p class="lede">Hi ${esc(ME.me.name.split(' ')[0])}. You can update ${ME.me.scope === 'market' ? 'the Easton Public Market and each vendor inside it' : 'any business in the app'}: listing, photos, hours, events and happy hours. Pick one to start.</p>
       ${msg ? `<p class="ok">${esc(msg)}</p>` : ''}
       <div class="card enamel"><label for="biz-find">Find a business</label><input id="biz-find" type="search" placeholder="Start typing a name" autocomplete="off"><div class="pick" id="biz-pick" style="max-height:420px"></div></div>
       <div class="row"><button class="btn sm off" type="button" id="logout" style="color:#F4E2CE;border-color:#F4E2CE">Log out</button></div>`;

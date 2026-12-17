@@ -13,7 +13,8 @@
 //   GET  /api/owner/admin/list               every account (no passwords)
 //   POST /api/owner/admin/set   { id, status: ok|off|pending, listing?, kind? }  approve, turn off, or change their listing
 //   POST /api/owner/admin/reset { id }       → a one-time link to set a new password (good for 7 days)
-//   POST /api/owner/admin/manager { name, email }  a manager account (any business; e.g. a social media manager) → a link to set their password
+//   POST /api/owner/admin/manager { name, email (or a login name), password?, scope: all|market }  a manager account: any business (e.g. a
+//                                            social media manager), or the Easton Public Market and its vendors. No password → a link to set one
 //   POST /api/owner/admin/remove { id }      deletes the account (their listing stays)
 //
 // Store "listings": owner/{id} the account; owner-email/{sha256 of email} → id; owner-reset/{code}; owner-fail/{email hash}.
@@ -49,7 +50,7 @@ function unsign(tok) {
   try { const t = JSON.parse(Buffer.from(body, 'base64url').toString()); return t.exp > Date.now() ? t : null; } catch { return null; }
 }
 const adminOK = req => { const want = adminPw(); const got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''); return !!want && got.length === want.length && crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want)); };
-const pub = a => ({ id: a.id, role: a.role || 'owner', name: a.name, email: a.email, phone: a.phone, kind: a.kind, listing: a.listing, listingName: a.listingName, note: a.note, status: a.status, created: a.created, last: a.last });
+const pub = a => ({ id: a.id, role: a.role || 'owner', scope: a.scope, name: a.name, email: a.email, phone: a.phone, kind: a.kind, listing: a.listing, listingName: a.listingName, note: a.note, status: a.status, created: a.created, last: a.last });
 
 // the app's data, as published: the built-in lists from the site, with fixes, then what's in live/
 async function siteData(origin, store) {
@@ -150,11 +151,15 @@ export default async (req, context, store = getStore({ name: 'listings', consist
       return json({ owners: all.sort((a, b) => String(b.created).localeCompare(String(a.created))) });
     }
     if (path === '/api/owner/admin/manager') {
-      const email = str(body && body.email, 120).toLowerCase(), name = str(body && body.name, 80);
-      if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'Add their name and email.' }, 400);
-      if (await byEmail(email)) return json({ error: 'That email already has an account.' }, 409);
-      const m = { id: crypto.randomBytes(6).toString('hex'), role: 'manager', name, email, kind: 'place', listing: '', listingName: 'Any business', pw: hashPw(crypto.randomBytes(24).toString('hex')), pwv: 0, status: 'ok', created: new Date().toISOString() };
+      const email = str(body && body.email, 120).toLowerCase(), name = str(body && body.name, 80), pw = String((body && body.password) || ''), scope = body && body.scope === 'market' ? 'market' : 'all';
+      // a login name is fine for a manager (like tomatillosocial.com): letters, numbers, dots, dashes, @
+      if (!name || !/^[a-z0-9@._+-]{3,120}$/.test(email)) return json({ error: 'Add their name, and an email or login name (letters, numbers, dots).' }, 400);
+      if (pw && pw.length < 8) return json({ error: 'The password needs at least 8 characters.' }, 400);
+      if (await byEmail(email)) return json({ error: 'That email or login name already has an account.' }, 409);
+      const m = { id: crypto.randomBytes(6).toString('hex'), role: 'manager', scope, name, email, kind: 'place', listing: '', listingName: scope === 'market' ? 'Easton Public Market and its vendors' : 'Any business',
+        pw: hashPw(pw || crypto.randomBytes(24).toString('hex')), pwv: 0, status: 'ok', created: new Date().toISOString() };
       await store.setJSON(`owner/${m.id}`, m); await store.set(`owner-email/${mailKey(email)}`, m.id);
+      if (pw) return json({ ok: true, owner: pub(m) });
       const code = crypto.randomBytes(18).toString('base64url');
       await store.setJSON(`owner-reset/${code}`, { id: m.id, exp: Date.now() + 7 * 864e5 });
       return json({ ok: true, owner: pub(m), link: `${origin}/owner/#reset=${code}` });
@@ -222,12 +227,13 @@ export default async (req, context, store = getStore({ name: 'listings', consist
   if (!a || (a.pwv || 0) !== t.v) return json({ error: 'Please log in again.' }, 401);
   if (a.status !== 'ok') return json({ error: 'This account isn’t turned on.' }, 403);
   const d = await siteData(origin, store), manager = a.role === 'manager';
-  const bizList = () => [...d.place.values()].filter(r => !r.entry.hidden && !r.entry.example && r.entry.type !== 'creative').map(r => ({ id: r.entry.id, name: r.entry.name, sub: r.entry.sub || '' })).sort((x, y) => x.name.localeCompare(y.name));
+  const inScope = e => !e.hidden && !e.example && e.type !== 'creative' && (a.scope !== 'market' || e.id === 'market' || e.inMarket);
+  const bizList = () => [...d.place.values()].filter(r => inScope(r.entry)).map(r => ({ id: r.entry.id, name: r.entry.name, sub: r.entry.sub || '' })).sort((x, y) => x.name.localeCompare(y.name));
   // a manager works on one business at a time: the one picked (?listing=), any business in the app
   if (manager) {
     const pick = url.searchParams.get('listing') || '', it = SAFE_ID.test(pick) ? d.place.get(pick) : null;
-    if (!it || it.entry.example) {
-      if (path === '/api/owner/me') return json({ me: { name: a.name, email: a.email, kind: 'place', manager: true }, businesses: bizList(), listing: null });
+    if (!it || !inScope(it.entry)) {
+      if (path === '/api/owner/me') return json({ me: { name: a.name, email: a.email, kind: 'place', manager: true, scope: a.scope || 'all' }, businesses: bizList(), listing: null });
       return json({ error: 'Pick a business first.' }, 400);
     }
     a.kind = 'place'; a.listing = it.entry.id; a.listingName = it.entry.name; // for this request only (not saved)
@@ -245,7 +251,7 @@ export default async (req, context, store = getStore({ name: 'listings', consist
     const evs = [...d.event.values()].filter(myEvent).filter(r => !r.entry.hidden && lastDay(r.entry) >= today).map(r => ({ ...r.entry, from: r.from }));
     const bites = [...d.bite.values()].filter(myBite).filter(r => !r.entry.hidden).map(r => r.entry);
     const places = [...d.place.values()].filter(r => !r.entry.hidden && !r.entry.example && r.entry.lat != null).map(r => ({ id: r.entry.id, name: r.entry.name })).sort((x, y) => x.name.localeCompare(y.name));
-    return json({ me: { name: a.name, email: a.email, kind: a.kind, manager }, listing: mine.entry, events: evs, bites, places: isPlace ? [] : places, businesses: manager ? bizList() : undefined });
+    return json({ me: { name: a.name, email: a.email, kind: a.kind, manager, scope: a.scope || 'all' }, listing: mine.entry, events: evs, bites, places: isPlace ? [] : places, businesses: manager ? bizList() : undefined });
   }
   if (path === '/api/owner/photo') {
     const slot = { 1: 'o1', 2: 'o2', 3: 'o3', logo: 'ol', flier: 'of' + crypto.randomBytes(3).toString('hex') }[body.slot];
