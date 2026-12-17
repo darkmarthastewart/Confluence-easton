@@ -826,12 +826,14 @@
     // an organizer's own frame, named on the event (frame: an id in polaroids.json)
     return { id: o.id, place: p ? p.id : '', title: o.title, where: p ? p.name : (o.where || ''), brand: o.frame ? BRANDED[o.frame] : undefined };
   }
+  // the neighborhood written on a place's Polaroid
+  const POLAROID_WHERE = { downtown: 'Downtown Easton', 'west-ward': 'West Ward, Easton', 'college-hill': 'College Hill, Easton', southside: 'South Side, Easton', pburg: 'Downtown Phillipsburg' };
   function placePolaroidSpec(id) {
     const p = P[id]; if (!p) return null;
     // inside the Easton Public Market: the market's logo goes on as a sticker instead of writing "Downtown Easton"
     // (the market's own frame already prints its logo, so no sticker on that one)
     const market = !!(p.inMarket || (id === 'market' && !BRANDED.market));
-    return { id, place: id, title: p.name, where: market ? '' : 'Downtown Easton', market, brand: BRANDED[id] };
+    return { id, place: id, title: p.name, where: market ? '' : POLAROID_WHERE[areaOf(p)] || 'Downtown Easton', market, brand: BRANDED[id] };
   }
   function artistPolaroidSpec(id) {
     const a = artists.find(x => x.id === id); if (!a) return null;
