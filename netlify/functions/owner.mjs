@@ -28,7 +28,9 @@ const SAFE_ID = /^[a-z0-9][a-z0-9-]{0,120}$/, DAY = /^\d{4}-\d{2}-\d{2}$/, HM = 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 const mailKey = e => sha(String(e || '').trim().toLowerCase());
-const secret = () => { const s = env('OWNER_SECRET') || env('ADMIN_PASSWORD'); return s ? sha('owner-token:' + s) : ''; };
+// ADMIN_PASSWORD, spelled in capitals or not (the same names /api/admin/ accepts)
+const adminPw = () => env('ADMIN_PASSWORD') || env('admin_password') || env('Admin_Password') || '';
+const secret = () => { const s = env('OWNER_SECRET') || adminPw(); return s ? sha('owner-token:' + s) : ''; };
 const str = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n);
 const link = u => { u = str(u, 300); if (!u) return ''; if (!/^https?:\/\//i.test(u)) u = 'https://' + u.replace(/^\/+/, ''); try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
 const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'x';
@@ -45,7 +47,7 @@ function unsign(tok) {
   if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return null;
   try { const t = JSON.parse(Buffer.from(body, 'base64url').toString()); return t.exp > Date.now() ? t : null; } catch { return null; }
 }
-const adminOK = req => { const want = env('ADMIN_PASSWORD') || env('admin_password'); const got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''); return !!want && got.length === want.length && crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want)); };
+const adminOK = req => { const want = adminPw(); const got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''); return !!want && got.length === want.length && crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want)); };
 const pub = a => ({ id: a.id, name: a.name, email: a.email, phone: a.phone, kind: a.kind, listing: a.listing, listingName: a.listingName, note: a.note, status: a.status, created: a.created, last: a.last });
 
 // the app's data, as published: the built-in lists from the site, with fixes, then what's in live/
