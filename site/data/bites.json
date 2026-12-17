@@ -2,6 +2,103 @@
   "_how": "Small Bites: happy hours and daily specials a business already runs, shown when they're on. Each bite: id (short, lowercase, unique), place (the id of a place in places.json), type ('happy' = happy hour, 'special' = daily special; leave out only for an older show-the-app deal, which gets the ticking coupon and the per-phone limit), offer (the big line, e.g. '$5 draft pints'), details (optional, one short sentence), fine (optional fine print), days (optional, e.g. [\"mon\",\"tue\",\"wed\",\"thu\",\"fri\"]; leave out for every day), from / to (optional times like \"16:00\" and \"18:00\"; leave out for all day), start / end (optional dates YYYY-MM-DD; leave out to run until removed), limit (show-the-app deals only: 'day' = once a day per phone, the default; 'once'; 'none'). Drink prices: only inside the bar's posted happy hour. Examples: an entry with \"example\": true and a made-up \"name\" (no place) shows with an Example tag while there are fewer than two real bites; it isn't counted.",
   "bites": [
     {
+      "id": "meli-happy-hour",
+      "place": "meli",
+      "type": "happy",
+      "offer": "Deals on small plates, cocktails, wine + beer",
+      "details": "Bar and patio only.",
+      "days": [
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "from": "16:00",
+      "to": "18:00"
+    },
+    {
+      "id": "meli-sunday-happy-hour",
+      "place": "meli",
+      "type": "happy",
+      "offer": "Deals on small plates, cocktails, wine + beer",
+      "details": "Bar and patio only.",
+      "days": [
+        "sun"
+      ],
+      "from": "19:00",
+      "to": "21:00"
+    },
+    {
+      "id": "colonial-dollar-wings",
+      "place": "colonial-pizza-and-spaghetti-house",
+      "type": "special",
+      "offer": "$1 wings",
+      "details": "At the bar.",
+      "days": [
+        "mon"
+      ],
+      "from": "19:00",
+      "to": "21:00"
+    },
+    {
+      "id": "colonial-all-you-can-eat-pasta",
+      "place": "colonial-pizza-and-spaghetti-house",
+      "type": "special",
+      "offer": "All-you-can-eat pasta",
+      "details": "All day long.",
+      "days": [
+        "wed"
+      ]
+    },
+    {
+      "id": "colonial-5-cosmos",
+      "place": "colonial-pizza-and-spaghetti-house",
+      "type": "happy",
+      "offer": "$5 cosmos",
+      "days": [
+        "thu"
+      ],
+      "from": "17:00",
+      "to": "19:00"
+    },
+    {
+      "id": "colonial-prosecco-fries",
+      "place": "colonial-pizza-and-spaghetti-house",
+      "type": "special",
+      "offer": "$25 bottle of prosecco + fries",
+      "days": [
+        "sat"
+      ],
+      "from": "11:00",
+      "to": "15:00"
+    },
+    {
+      "id": "colonial-brunch-aperol",
+      "place": "colonial-pizza-and-spaghetti-house",
+      "type": "special",
+      "offer": "Brunch + $6 Aperol spritz",
+      "days": [
+        "sun"
+      ],
+      "from": "11:00",
+      "to": "15:00"
+    },
+    {
+      "id": "plants-and-coffee-happy-hour",
+      "place": "plants-and-coffee",
+      "type": "happy",
+      "offer": "15% off all drinks",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "from": "14:00",
+      "to": "15:00"
+    },
+    {
       "id": "example-bar",
       "example": true,
       "type": "happy",

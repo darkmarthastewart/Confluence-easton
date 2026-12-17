@@ -3993,5 +3993,18 @@
     "url": "https://www.phillipsburgartsassociation.com",
     "hours": {"default": "17:00-20:00", "sat": "12:00-20:00", "sun": "12:00-18:00", "mon": "closed", "tue": "closed"},
     "blurb": "Community arts center and gallery on South Main, opened in 2025 in the old Melt Ice Cream storefront: local artists on the walls, kids' and teen art classes, live music and indoor holiday markets."
+  },
+  {
+    "id": "plants-and-coffee",
+    "name": "Plants + Coffee",
+    "type": "food",
+    "sub": "Coffee",
+    "addr": "1458 Northampton St., Easton, PA 18042",
+    "lat": 40.690095,
+    "lng": -75.231458,
+    "phone": "610-905-5030",
+    "instagram": "https://www.instagram.com/plantsandcoffeeeaston/",
+    "source": "research",
+    "area": "west-ward"
   }
 ]

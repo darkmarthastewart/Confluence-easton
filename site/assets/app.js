@@ -1235,10 +1235,16 @@
     if (to != null) return T('until') + ' ' + fmt(to);
     return '';
   }
+  function biteNext(b) {
+    for (let i = 1; i <= 7; i++) { const ymd = addDays(NOW.ymd, i); if (biteDayOK(b, ymd, dowOf(ymd))) return { i, ymd, from: hm(b.from) ?? 0 }; }
+    return null;
+  }
   function biteWhen(b) {
     const t = biteToday(b), to = hm(b.to), hours = biteHours(b) ? ' · ' + biteHours(b) : '';
     if (t && t.now) return T(isDeal(b) ? 'Good now' : 'On now') + (to != null ? ' · ' + T('until') + ' ' + fmt(to) : '');
     if (t) return T('Later today') + ' · ' + T('from') + ' ' + fmt(t.from);
+    const nx = biteNext(b);
+    if (nx) return (nx.i === 1 ? T('Tomorrow') : T(DAYS[dowOf(nx.ymd)][0].toUpperCase() + DAYS[dowOf(nx.ymd)].slice(1))) + (biteHours(b) ? ' · ' + biteHours(b) : ' · ' + T('All day'));
     if (b.start && NOW.ymd < b.start) return T('Starts') + ' ' + esc(dayLabel(b.start).replace(/ · .*/, '')) + hours;
     return biteDays(b) + hours;
   }
@@ -1254,14 +1260,23 @@
       <span class="bt-when">${biteWhen(b)}</span>
       <span class="bt-use">${esc(T(isDeal(b) && t && t.now ? 'Tap at the counter' : 'See the details'))} →</span></button>`;
   }
+  // the home screen: what's on right now, then later today, then the rest of the week in the order they come up
+  const BITE_SHOW = { now: 6, later: 4, next: 4 };
   function bitesBlock() {
-    const real = bites.filter(b => !b.example).sort((a, b) => biteRank(a) - biteRank(b));
-    const list = real.concat(real.length < 2 ? bites.filter(b => b.example).sort((a, b) => biteRank(a) - biteRank(b)) : []).slice(0, 6);
+    let real = bites.filter(b => !b.example);
+    if (real.length < 2) real = real.concat(bites.filter(b => b.example));
     const head = `<div class="sec">${esc(T('Small Bites'))}</div><p class="bites-sub">${esc(T('Happy hours and daily specials around town.'))}</p>`;
-    if (!list.length) return head + `<a class="bite-ticket empty" href="/bites/"><span class="bt-offer">${esc(T('Coming soon'))}</span><span class="bt-when">${esc(T('Happy hours and daily specials from downtown.'))}</span>
+    if (!real.length) return head + `<a class="bite-ticket empty" href="/bites/"><span class="bt-offer">${esc(T('Coming soon'))}</span><span class="bt-when">${esc(T('Happy hours and daily specials from downtown.'))}</span>
       <span class="bt-use">${esc(T('Own a business? Add your happy hour'))} →</span></a>`;
-    return head + `<div class="bites">${list.map(b => biteTicket(b)).join('')}</div>
-      <p class="bites-more"><a href="/bites/">${esc(T('Own a business? Add your happy hour'))} →</a></p>`;
+    const now = [], later = [], next = [];
+    real.forEach(b => { const t = biteToday(b); if (t && t.now) now.push([b, hm(b.to) ?? 1440]); else if (t) later.push([b, t.from]); else { const n = biteNext(b); if (n) next.push([b, n.i * 1440 + n.from]); } });
+    [now, later, next].forEach(g => g.sort((x, y) => x[1] - y[1] || biteName(x[0]).localeCompare(biteName(y[0]))));
+    const all = S.bitesAll, hidden = (all ? 0 : Math.max(0, now.length - BITE_SHOW.now) + Math.max(0, later.length - BITE_SHOW.later) + Math.max(0, next.length - BITE_SHOW.next));
+    const group = (label, list, cap, cls) => list.length ? `<div class="bites-h${cls ? ' ' + cls : ''}">${esc(T(label))}<span>${list.length}</span></div><div class="bites">${(all ? list : list.slice(0, cap)).map(x => biteTicket(x[0])).join('')}</div>` : '';
+    return head + (now.length ? '' : `<p class="bites-none">${esc(T(later.length ? 'Nothing on this minute. Here’s what’s coming up.' : 'Nothing on today. Here’s what’s coming up.'))}</p>`)
+      + group('On now', now, BITE_SHOW.now, 'on') + group('Later today', later, BITE_SHOW.later) + group('Coming up', next, BITE_SHOW.next)
+      + (hidden || all ? `<button class="bites-all" type="button" data-bites-all="1">${esc(all ? T('Show fewer') : T('See all {n} specials').replace('{n}', now.length + later.length + next.length))} ${all ? '↑' : '→'}</button>` : '')
+      + `<p class="bites-more"><a href="/bites/">${esc(T('Own a business? Add your happy hour'))} →</a></p>`;
   }
   // the coupon: full screen, with a ticking watch and the time to the second, so staff can tell it's live, not a screenshot
   let biteTimer = null;
@@ -2216,6 +2231,7 @@
     if (t.id === 'planbtn') return planSheet();
     if (t.id === 'radiobtn') return toggleRadio();
     if (d.bite) return biteCoupon(d.bite);
+    if (d.bitesAll) { S.bitesAll = !S.bitesAll; const y = scrollY; render(); scrollTo(0, y); return; }
     if (t.id === 'biteclose') return closeBite();
     if (d.cbox) return commentBox(honorOf(d.cbox) ? d.cbox : '');
     if (d.ks === 'postcard') return keepsakePostcard();

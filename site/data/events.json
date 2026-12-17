@@ -478,5 +478,22 @@
       "food"
     ],
     "desc": "Buy a gift card, get a second one at half off. Saturday only."
+  },
+  {
+    "id": "colonial-karaoke",
+    "title": "Karaoke Night",
+    "place": "colonial-pizza-and-spaghetti-house",
+    "cats": [
+      "music"
+    ],
+    "free": true,
+    "repeat": {
+      "weekdays": [
+        "tue"
+      ],
+      "from": "2026-12-17",
+      "start": "20:00"
+    },
+    "desc": "Karaoke at Colonial Pizza & Spaghetti House, every Tuesday at 8 PM."
   }
 ]

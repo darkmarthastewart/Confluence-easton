@@ -362,6 +362,8 @@
     'Or add your happy hour to Small Bites': 'O agrega tu happy hour a Small Bites',
     'Happy hour': 'Happy hour', 'Daily special': 'Especial del día', 'Small Bite': 'Small Bite',
     'On now': 'Ahora mismo',
+    'Later today': 'Más tarde hoy', 'Coming up': 'Próximamente', 'Tomorrow': 'Mañana', 'All day': 'Todo el día', 'Show fewer': 'Ver menos', 'See all {n} specials': 'Ver los {n} especiales',
+    'Nothing on this minute. Here’s what’s coming up.': 'Nada en este momento. Esto es lo que viene.', 'Nothing on today. Here’s what’s coming up.': 'Nada hoy. Esto es lo que viene.',
     'On now. No app needed, just ask for it.': 'Ahora mismo. No necesitas la app, solo pídelo.',
     'No app needed, just ask for it.': 'No necesitas la app, solo pídelo.',
     'Example: this is how a happy hour or special looks in the app.': 'Ejemplo: así se ve un happy hour o especial en la app.', 'Add yours': 'Agrega el tuyo',
