@@ -12,6 +12,7 @@
 //   Admin (Bearer ADMIN_PASSWORD):
 //   GET  /api/owner/admin/list               every account (no passwords)
 //   POST /api/owner/admin/set   { id, status: ok|off|pending, listing?, kind? }  approve, turn off, or change their listing
+//   POST /api/owner/admin/welcome { id }     sends (or re-sends) the welcome email. Approving an owner sends it once by itself.
 //   POST /api/owner/admin/reset { id }       → a one-time link to set a new password (good for 7 days)
 //   POST /api/owner/admin/manager { name, email (or a login name), password?, scope: all|market }  a manager account: any business (e.g. a
 //                                            social media manager), or the Easton Public Market and its vendors. No password → a link to set one
@@ -23,6 +24,7 @@
 import { getStore } from '@netlify/blobs';
 import crypto from 'node:crypto';
 import { notify } from '../lib/notify.mjs';
+import { sendMail, welcomeEmail, mailReady } from '../lib/mail.mjs';
 
 const json = (b, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 const env = k => (globalThis.Netlify && Netlify.env.get(k)) || process.env[k];
@@ -50,7 +52,7 @@ function unsign(tok) {
   try { const t = JSON.parse(Buffer.from(body, 'base64url').toString()); return t.exp > Date.now() ? t : null; } catch { return null; }
 }
 const adminOK = req => { const want = adminPw(); const got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''); return !!want && got.length === want.length && crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want)); };
-const pub = a => ({ id: a.id, role: a.role || 'owner', scope: a.scope, name: a.name, email: a.email, phone: a.phone, kind: a.kind, listing: a.listing, listingName: a.listingName, note: a.note, status: a.status, created: a.created, last: a.last });
+const pub = a => ({ id: a.id, role: a.role || 'owner', scope: a.scope, name: a.name, email: a.email, phone: a.phone, kind: a.kind, listing: a.listing, listingName: a.listingName, note: a.note, status: a.status, created: a.created, last: a.last, welcomed: a.welcomed, welcomeErr: a.welcomeErr });
 
 // the app's data, as published: the built-in lists from the site, with fixes, then what's in live/
 async function siteData(origin, store) {
@@ -165,10 +167,24 @@ export default async (req, context, store = getStore({ name: 'listings', consist
       return json({ ok: true, owner: pub(m), link: `${origin}/owner/#reset=${code}` });
     }
     const a = await getAcct(body && body.id); if (!a) return json({ error: 'No such account.' }, 404);
+    const welcome = async acct => {
+      if (!mailReady()) { acct.welcomeErr = 'Email sending isn’t set up yet.'; return; }
+      try { const m = await welcomeEmail(origin, acct); const r = await sendMail({ to: acct.email, ...m });
+        if (r.ok) { acct.welcomed = new Date().toISOString(); delete acct.welcomeErr; } else acct.welcomeErr = r.error;
+      } catch (e) { acct.welcomeErr = e.message || 'Not sent.'; }
+    };
     if (path === '/api/owner/admin/set') {
+      const was = a.status;
       if (['ok', 'off', 'pending'].includes(body.status)) a.status = body.status;
       if (body.listing !== undefined) { if (!SAFE_ID.test(body.listing || '') || !['place', 'artist'].includes(body.kind)) return json({ error: 'Pick their listing.' }, 400); a.listing = body.listing; a.kind = body.kind; a.listingName = str(body.listingName, 120) || a.listingName; }
+      // the first time an owner is approved, the welcome email goes out by itself (managers get a log-in name, not this)
+      if (was !== 'ok' && a.status === 'ok' && a.role !== 'manager' && !a.welcomed) await welcome(a);
       await store.setJSON(`owner/${a.id}`, a); return json({ ok: true, owner: pub(a) });
+    }
+    if (path === '/api/owner/admin/welcome') {
+      if (a.role === 'manager' || !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(a.email || '')) return json({ error: 'This account has no email address to send to.' }, 400);
+      await welcome(a); await store.setJSON(`owner/${a.id}`, a);
+      return a.welcomed && !a.welcomeErr ? json({ ok: true, owner: pub(a) }) : json({ error: a.welcomeErr || 'Not sent.', owner: pub(a) }, 502);
     }
     if (path === '/api/owner/admin/reset') {
       const code = crypto.randomBytes(18).toString('base64url');

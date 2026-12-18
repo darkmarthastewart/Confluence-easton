@@ -680,10 +680,11 @@ textarea{min-height:76px}
         <div><b>${esc(o.name)}</b>${o.role === 'manager' ? '' : ' · ' + esc(o.listingName || o.listing)} <span class="note">(${o.role === 'manager' ? (o.scope === 'market' ? 'manager · Easton Public Market + vendors' : 'manager · can update any business') : o.kind === 'artist' ? 'creative' : 'business or service'})</span></div>
         <div class="note" style="margin-top:2px">${esc(o.email)}${o.phone ? ' · ' + esc(o.phone) : ''} · signed up ${esc(when(o.created))}${o.last ? ' · last in ' + esc(when(o.last)) : ''}${o.status === 'off' ? ' · <b>turned off</b>' : ''}</div>
         ${o.note && o.status === 'pending' ? `<div class="sent">${esc(o.note)}</div>` : ''}
+        ${o.role !== 'manager' && o.status !== 'pending' ? `<div class="note" style="margin-top:2px">${o.welcomed ? `✓ Welcome email sent ${esc(when(o.welcomed))}` : `<b style="color:#941818">Welcome email not sent</b>${o.welcomeErr ? ': ' + esc(o.welcomeErr) : ''}`}</div>` : ''}
         <div class="row" style="margin-top:8px">${o.status === 'pending' ? `<button class="btn sm" type="button" data-own="ok">Approve</button><button class="btn sm off" type="button" data-own="remove">Turn down</button>`
-          : `${o.status === 'off' ? '<button class="btn sm" type="button" data-own="ok">Turn back on</button>' : '<button class="btn sm off" type="button" data-own="off">Turn off</button>'}<button class="btn sm off" type="button" data-own="reset">New-password link</button><button class="btn sm off" type="button" data-own="remove">Delete account</button>`}</div>
+          : `${o.status === 'off' ? '<button class="btn sm" type="button" data-own="ok">Turn back on</button>' : '<button class="btn sm off" type="button" data-own="off">Turn off</button>'}${o.role !== 'manager' ? `<button class="btn sm off" type="button" data-own="welcome">${o.welcomed ? 'Send welcome email again' : 'Send welcome email'}</button>` : ''}<button class="btn sm off" type="button" data-own="reset">New-password link</button><button class="btn sm off" type="button" data-own="remove">Delete account</button>`}</div>
         <p class="note" data-own-out hidden></p></div>`;
-    box.innerHTML = `<p class="note" style="margin-top:0">Owners sign up at <a href="/owner/" target="_blank">littleappleeaston.com/owner</a>, pick their listing, and wait for you. Before you approve, check it's really them: call the shop, or ask them to DM from the business's Instagram. Once approved they can change their listing, photos, events and happy hours themselves (not their address), and you get an alert each time.</p>
+    box.innerHTML = `<p class="note" style="margin-top:0">Owners sign up at <a href="/owner/" target="_blank">littleappleeaston.com/owner</a>, pick their listing, and wait for you. Before you approve, check it's really them: call the shop, or ask them to DM from the business's Instagram. Once approved they can change their listing, photos, events and happy hours themselves (not their address), and you get an alert each time. Approving someone sends them the welcome email by itself.</p>
       <details style="margin-top:12px"><summary class="btn sm" style="display:inline-block;list-style:none">+ Add a manager</summary>
         <p class="note">A manager can update businesses for you: listing, photos, hours, events and happy hours. Not creatives, not owner accounts, not this page. You get an alert each time they change something.</p>
         <div class="grid"><div><label for="mg-name">Name</label><input id="mg-name" placeholder="Tomatillo Social"></div><div><label for="mg-email">Email or login name</label><input id="mg-email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="tomatillosocial.com"></div>
@@ -717,9 +718,14 @@ textarea{min-height:76px}
         out.hidden = false; out.innerHTML = `Send this to ${esc(o.name)} (${esc(o.email)}). It works once, for 7 days:<br><input readonly value="${esc(r.link)}" onclick="this.select()" style="margin-top:6px"><button class="btn sm" type="button" data-copy="${esc(r.link)}" style="margin-top:6px">Copy link</button>`;
         b.disabled = false; return;
       }
+      if (act === 'welcome') {
+        if (o.welcomed && !confirm(`Send ${o.name} the welcome email again?`)) { b.disabled = false; return; }
+        let msg; try { await api('/api/owner/admin/welcome', { id }); msg = `Sent the welcome email to ${o.email}.`; } catch (e) { msg = e.message; }
+        await loadOwners(); const nb = document.querySelector(`[data-owner="${id}"] [data-own-out]`); if (nb) { nb.hidden = false; nb.textContent = msg; } return;
+      }
       if (act === 'remove') await api('/api/owner/admin/remove', { id }); else await api('/api/owner/admin/set', { id, status: act });
       await loadOwners();
-      if (act === 'ok') { const nb = document.querySelector(`[data-owner="${id}"] [data-own-out]`); if (nb) { nb.hidden = false; nb.textContent = `Approved. Let ${o.name} know they can log in at littleappleeaston.com/owner with their email and password.`; } }
+      if (act === 'ok') { const n = OWNERS.find(x => x.id === id) || o, nb = document.querySelector(`[data-owner="${id}"] [data-own-out]`); if (nb) { nb.hidden = false; nb.textContent = n.role === 'manager' || o.status === 'off' ? 'Turned back on.' : n.welcomed ? `Approved. The welcome email went to ${n.email}: it tells them how to log in at littleappleeaston.com/owner.` : `Approved, but the welcome email didn't go out${n.welcomeErr ? ' (' + n.welcomeErr + ')' : ''}. Let ${n.name} know they can log in at littleappleeaston.com/owner with their email and password.`; } }
     } catch (e) { alert(e.message); b.disabled = false; }
   });
 
