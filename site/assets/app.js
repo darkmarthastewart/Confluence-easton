@@ -1906,6 +1906,8 @@
     const short = d => { const x = ymdDate(d); return `${DAY_NAMES[x.getUTCDay()].slice(0, 3)} ${MONTHS[x.getUTCMonth()].slice(0, 3)} ${x.getUTCDate()}`; };
     return `<dt>${esc(T('Dates'))}</dt><dd>${up.map(d => d === o.ymd ? `<b>${esc(short(d))}</b>` : esc(short(d))).join(' · ')}</dd>`;
   }
+  // "15708724882" or "5708724882" as typed on a form reads as (570) 872-4882; anything else stays as they wrote it
+  const showPhone = ph => { const d = String(ph).replace(/^\+?1(?=\d{10}$)/, ''); return /^\d{10}$/.test(d) ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : ph; };
   function evSheet(key) {
     const o = findOcc(key); if (!o) return;
     track({ k: 'event', id: o.id });
@@ -1947,7 +1949,7 @@
         ${p.hours ? `<dt>Hours</dt><dd>${hoursText(p)}</dd>` : ''}
         ${p.tags ? `<dt>Offers</dt><dd>${esc(p.tags.join(', '))}</dd>` : ''}
         ${p.rate ? `<dt>Rates</dt><dd>${esc(p.rate)}</dd>` : ''}
-        ${p.phone ? `<dt>Phone</dt><dd>${telHref(p.phone) ? `<a href="${telHref(p.phone)}" data-call="${esc(p.id)}">${esc(p.phone)}</a>` : esc(p.phone)}</dd>` : ''}
+        ${p.phone ? `<dt>Phone</dt><dd>${telHref(p.phone) ? `<a href="${telHref(p.phone)}" data-call="${esc(p.id)}">${esc(showPhone(p.phone))}</a>` : esc(p.phone)}</dd>` : ''}
         ${p.url ? `<dt>Web</dt><dd><a href="${esc(p.url)}" target="_blank" rel="noopener" data-pk="web" data-pl="${esc(p.id)}">${esc(p.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></dd>` : ''}</dl>
       ${id === 'market' && marketVendors().length ? `<div class="sec" style="margin-top:20px">${esc(T('Inside the market'))}</div><div class="list">${marketVendors().map(v => placeRow(v)).join('')}</div>` : ''}
       ${evs.length ? `<div class="sec" style="margin-top:20px">${evs.some(x => x.host === id) ? 'Next dates' : 'Coming up here'}</div><div class="list">${evs.map(x => laterRow(x, true)).join('')}</div>` : ''}
