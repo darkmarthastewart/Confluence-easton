@@ -16,115 +16,145 @@
 <link rel="icon" href="/img/artists/patricia-porter/baby.png">
 <style>
 @font-face{font-family:"Yellowtail";src:url(/assets/fonts/yellowtail-latin-400-normal.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Grandstander";src:url(/assets/fonts/grandstander-latin-900-normal.woff2) format("woff2");font-weight:900;font-display:swap}
-@font-face{font-family:"Covered By Your Grace";src:url(/assets/fonts/covered-by-your-grace-latin-400-normal.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Barlow Condensed";src:url(/assets/fonts/barlow-condensed-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Barlow Condensed";src:url(/assets/fonts/barlow-condensed-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
-:root{--yellow:#F2C516;--cream:#FBF3DE;--plum:#5B1E6B;--blue:#1F3FA8;--ink:#2A1A10;--pink:#E5487A}
+@font-face{font-family:"Fraunces";src:url(/assets/fonts/fraunces-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(/assets/fonts/fraunces-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(/assets/fonts/fraunces-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"League Spartan";src:url(/assets/fonts/league-spartan-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--paper:#F4EEE2;--paper2:#EAE1CF;--ink:#1D1712;--soft:#5A4E44;--yellow:#F2C516;--green:#1F3B2D;--rust:#B5341F;--cream:#FBF6EC}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--yellow);color:var(--ink);font:400 20px/1.45 "Barlow Condensed",system-ui,sans-serif;overflow-x:hidden}
-a{color:var(--blue)}
-img{display:block;max-width:100%}
-.hero{position:relative;height:min(46vw,380px);min-height:210px;background:url(/img/artists/patricia-porter/hero.jpg) center/cover var(--yellow)}
-.wrap{max-width:980px;margin:0 auto;padding:0 16px}
-.label{position:relative;margin:-90px auto 0;max-width:620px;background:var(--cream);padding:30px 28px 26px;transform:rotate(-1.2deg);box-shadow:0 10px 0 rgba(42,26,16,.15);
-  clip-path:polygon(0 3%,6% 0,14% 2%,25% 0,38% 3%,52% 0,66% 2%,78% 0,90% 3%,100% 1%,99% 30%,100% 62%,98% 97%,88% 100%,74% 97%,60% 100%,45% 97%,30% 100%,15% 97%,3% 100%,1% 70%,0 35%)}
-.label h1{margin:0;font:400 clamp(52px,13vw,84px)/1 "Yellowtail",cursive;color:var(--plum);transform:rotate(-2deg);padding-right:96px}
-.label .studio{margin-top:12px;font:900 clamp(12px,3.4vw,16px)/1.2 "Grandstander",sans-serif;letter-spacing:.3em;color:var(--blue)}
-.label .baby{position:absolute;right:6px;bottom:-4px;width:112px;transform:rotate(8deg)}
-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:34px 0 8px}
-nav a{font:900 13px/1 "Grandstander",sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--ink);background:var(--cream);border:2.5px solid var(--ink);border-radius:999px;padding:11px 16px}
-section{margin:46px 0}
-h2{font:900 clamp(30px,8vw,44px)/1 "Grandstander",sans-serif;color:var(--plum);margin:0 0 18px;text-align:center}
-.hand{font:400 26px/1.3 "Covered By Your Grace",cursive}
-.grid{columns:2;column-gap:10px}@media (min-width:720px){.grid{columns:3;column-gap:16px}}
-.piece{break-inside:avoid;margin:0 0 10px;width:100%;padding:0;border:0;background:var(--cream);cursor:zoom-in;box-shadow:0 6px 0 rgba(42,26,16,.18);display:block}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.6 "Fraunces",Georgia,serif;overflow-x:hidden}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+html,body{overflow-x:clip}
+.eyebrow{font:600 12px/1.2 "League Spartan",system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--rust);margin:0 0 10px}
+h2{font:600 clamp(34px,8vw,54px)/1.02 "Fraunces",Georgia,serif;letter-spacing:-.01em;margin:0 0 22px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px;position:relative}
+section{position:relative;padding:64px 0}
+/* stickers cut from her pieces: decoration only */
+.stk{position:absolute;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(29,23,18,.28));z-index:2;height:auto}
+/* top: her yellow painting, her name over it */
+.hero{position:relative;min-height:min(78vw,560px);background:url(/img/artists/patricia-porter/hero.jpg) center/cover var(--yellow);display:flex;align-items:flex-end}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,23,18,0) 35%,rgba(29,23,18,.78) 100%)}
+.hero .wrap{width:100%;z-index:1;padding-bottom:34px;padding-right:clamp(110px,27vw,240px)}
+.hero h1{margin:0;font:400 clamp(60px,15vw,118px)/.95 "Yellowtail",cursive;color:var(--cream);text-shadow:0 2px 18px rgba(0,0,0,.35);transform:rotate(-3deg);transform-origin:left bottom}
+.hero .studio{margin:16px 0 0;font:600 13px/1.3 "League Spartan",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--cream)}
+.hero .stk{width:clamp(92px,22vw,190px);right:4%;bottom:-78px;transform:rotate(7deg)}
+nav{border-bottom:1px solid rgba(29,23,18,.18);background:var(--paper)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;padding-top:18px;padding-bottom:16px;padding-right:clamp(120px,26vw,220px)}
+nav a{font:600 12px/1.2 "League Spartan",sans-serif;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+nav a:hover,nav a:focus-visible{border-bottom-color:var(--rust)}
+/* the Pocket Gallery: a deep green band, the machine standing on its card */
+.pocket{background:var(--green);color:var(--cream);overflow:hidden}
+.pocket .eyebrow{color:var(--yellow)}
+.pocket h2{color:var(--cream)}
+.pg-q{font:italic 400 clamp(22px,5vw,28px)/1.35 "Fraunces",serif;color:var(--yellow);margin:-8px 0 30px}
+.pg-grid{display:grid;grid-template-columns:1fr;gap:30px;align-items:end}
+@media (min-width:820px){.pg-grid{grid-template-columns:1.05fr 1fr}}
+.pg-stand{display:flex;flex-direction:column;align-items:center}
+.pg-machine{width:82%;max-width:400px;margin-bottom:-16px;position:relative;z-index:0;filter:drop-shadow(0 14px 18px rgba(0,0,0,.35))}
+.pg-text{position:relative;z-index:1;width:100%;background:var(--cream);color:var(--ink);padding:24px 24px 22px;border-top:4px solid var(--yellow)}
+.pg-text p{margin:0 0 12px}.pg-text p:last-child{margin:0}
+.pg-call{border:1px solid rgba(251,246,236,.35);padding:26px 24px;position:relative}
+.pg-call h3{font:italic 400 clamp(26px,6vw,34px)/1.15 "Fraunces",serif;margin:0 0 10px;color:var(--cream)}
+.pg-call p{margin:0;color:rgba(251,246,236,.86)}
+.pg-robot{width:132px;margin:-58px 0 14px;transform:rotate(-6deg);filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+/* the work */
+.grid{columns:2;column-gap:12px}@media (min-width:760px){.grid{columns:3;column-gap:18px}}
+.piece{break-inside:avoid;margin:0 0 12px;width:100%;padding:0;border:0;background:var(--paper2);cursor:zoom-in;display:block}
 .piece img{width:100%;height:auto}
-.card{background:var(--cream);padding:26px 24px;box-shadow:0 8px 0 rgba(42,26,16,.15)}
-.card p{margin:0 0 14px}.card p:last-child{margin:0}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media (max-width:680px){.two{grid-template-columns:1fr}}
-.quote{background:var(--plum);color:var(--cream);padding:24px;box-shadow:0 8px 0 rgba(42,26,16,.2)}
-.quote .hand{font-size:30px}
-.quote .by{margin-top:6px;font:600 16px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
-.btn{display:inline-block;margin-top:16px;font:900 14px/1 "Grandstander",sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--cream);background:var(--blue);border:2.5px solid var(--ink);border-radius:999px;padding:14px 20px}
-.btn.alt{background:var(--pink)}
-footer{margin:60px 0 0;padding:28px 16px 40px;background:var(--ink);color:var(--cream);text-align:center;font-size:18px}
+/* about */
+.about{background:var(--cream)}
+.about-grid{display:grid;grid-template-columns:1fr;gap:34px}
+@media (min-width:820px){.about-grid{grid-template-columns:1.5fr 1fr;gap:48px}}
+#bio p{margin:0 0 16px;font-size:clamp(19px,2.6vw,22px);line-height:1.6}
+.see{border-left:3px solid var(--yellow);padding:4px 0 4px 22px;align-self:start}
+.see .q{font:italic 400 clamp(28px,6vw,38px)/1.2 "Fraunces",serif;margin:0 0 10px}
+.see .by{font:600 12px/1.3 "League Spartan",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+.about .stk{width:clamp(110px,26vw,210px);right:3%;top:-64px;transform:rotate(9deg)}
+/* commissions */
+.hire-box{max-width:640px}
+.hire .stk{width:clamp(120px,28vw,230px);right:2%;bottom:28px;transform:rotate(-10deg)}
+@media (max-width:640px){.hire .stk{bottom:auto;top:30px}}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{display:inline-block;font:600 13px/1 "League Spartan",sans-serif;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--cream);background:var(--ink);padding:17px 22px;border:2px solid var(--ink)}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.yel{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+footer{padding:36px 20px 44px;background:var(--ink);color:var(--cream);text-align:center;font-size:17px}
 footer a{color:var(--yellow)}
-footer .small{font-size:15px;opacity:.75;margin-top:8px}
-#view{position:fixed;inset:0;z-index:50;background:rgba(20,12,6,.94);display:none;align-items:center;justify-content:center;padding:56px 12px 64px}
+footer .small{font-size:14px;opacity:.7;margin-top:8px}
+#view{position:fixed;inset:0;z-index:50;background:rgba(20,15,11,.95);display:none;align-items:center;justify-content:center;padding:56px 12px 64px}
 #view.on{display:flex}
-#view img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 0 0 6px var(--cream)}
-#view button{position:absolute;background:var(--cream);color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;width:48px;height:48px;font:900 22px/1 "Grandstander",sans-serif;cursor:pointer}
+#view img{max-width:100%;max-height:100%;object-fit:contain}
+#view button{position:absolute;background:var(--cream);color:var(--ink);border:0;width:46px;height:46px;font:400 26px/1 "Fraunces",serif;cursor:pointer}
 #v-close{top:12px;right:12px}#v-prev{left:12px;bottom:12px}#v-next{right:12px;bottom:12px}
-#v-cap{position:absolute;bottom:22px;left:72px;right:72px;color:var(--cream);text-align:center;font-size:16px;line-height:1.25}
-.pocket{background:#93D76A;border:10px solid #D8261E;outline:3px solid var(--ink);padding:26px 20px 24px;box-shadow:0 10px 0 rgba(42,26,16,.18)}
-.pg-sign{background:#1E5A3A;border:3px solid var(--ink);margin:0 auto 14px;max-width:520px;padding:12px 10px 14px;text-align:center}
-.pg-small{display:block;font:900 15px/1 "Grandstander",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#F6D84A}
-.pocket h2{color:#F6D84A;margin:6px 0 0;font-size:clamp(34px,10vw,54px)}
-.pg-q{text-align:center;margin:0 0 16px;font-size:30px;color:#B3141A}
-/* the machine stands on the cream box: its pole runs down behind the box's top edge */
-.pg-two{display:flex;flex-direction:column;align-items:center}
-.pg-machine{display:block;width:78%;max-width:400px;height:auto;margin-bottom:-14px;position:relative;z-index:0}
-.pg-text{position:relative;z-index:1;width:100%;background:var(--cream);border:3px solid var(--ink);padding:18px 18px 0}
-.pg-text p{margin:0 0 12px}
-.pg-robot{width:48%;max-width:210px;margin:6px auto 16px}
-.pg-call{margin-top:18px;background:#F6D84A;border:3px solid var(--ink);padding:18px;text-align:center}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#v-cap{position:absolute;bottom:24px;left:72px;right:72px;color:var(--cream);text-align:center;font:600 12px/1.2 "League Spartan",sans-serif;letter-spacing:.2em;text-transform:uppercase}
 </style>
 </head>
 <body>
-<header class="hero" role="img" aria-label="A long abstract painting by Patricia Porter: loops and splatters of blue, orange, red and green on bright yellow"></header>
-<div class="wrap">
-  <div class="label">
+<header class="hero" role="img" aria-label="A long abstract painting by Patricia Porter: loops and splatters of blue, orange, red and green on bright yellow">
+  <div class="wrap">
     <h1 id="name">Patricia Porter</h1>
-    <div class="studio">YIPPEE CALLE STUDIOS</div>
-    <img class="baby" src="/img/artists/patricia-porter/baby.png" alt="" width="112">
+    <p class="studio">Yippee Calle Studios · Easton, Pennsylvania</p>
   </div>
-  <nav aria-label="On this page"><a href="#pocket-gallery">Pocket Gallery</a><a href="#work">The work</a><a href="#about">About</a><a href="#hire">Commissions</a></nav>
+  <img class="stk" src="/img/artists/patricia-porter/sticker-figure.png" alt="" aria-hidden="true" width="420" height="747">
+</header>
+<nav aria-label="On this page"><div class="wrap"><a href="#pocket-gallery">Pocket Gallery</a><a href="#work">The work</a><a href="#about">About</a><a href="#hire">Commissions</a></div></nav>
 
-  <section id="pocket-gallery" class="pocket" aria-labelledby="pg-h">
-    <div class="pg-sign"><span class="pg-small">The Easton</span><h2 id="pg-h">Pocket Gallery</h2></div>
-    <p class="hand pg-q">Who needs candy bars when you’ve got art?</p>
-    <div class="pg-two">
-      <img class="pg-machine" src="/img/artists/patricia-porter/pocket-machine.jpg" alt="The Easton Pocket Gallery: a red and green art vending machine with three one-dollar coin slots" width="957" height="1059" loading="lazy">
-      <div class="pg-text">
-        <p>Patricia’s art vending machine at the Easton Public Market. Four quarters gets you a tiny original made by an Easton artist.</p>
-        <p>They come out in random order, and there are some extra-special surprises hidden in there. Bring quarters.</p>
+<section id="pocket-gallery" class="pocket" aria-labelledby="pg-h">
+  <div class="wrap">
+    <p class="eyebrow">At the Easton Public Market</p>
+    <h2 id="pg-h">The Easton Pocket Gallery</h2>
+    <p class="pg-q">Who needs candy bars when you’ve got art?</p>
+    <div class="pg-grid">
+      <div class="pg-stand">
+        <img class="pg-machine" src="/img/artists/patricia-porter/pocket-machine.png" alt="The Easton Pocket Gallery: a red and green art vending machine with three one-dollar coin slots" width="920" height="1041" loading="lazy">
+        <div class="pg-text">
+          <p>Patricia’s art vending machine. Four quarters gets you a tiny original made by an Easton artist.</p>
+          <p>They come out in random order, and there are some extra-special surprises hidden in there. Bring quarters.</p>
+        </div>
+      </div>
+      <div class="pg-call">
         <img class="pg-robot" src="/img/artists/patricia-porter/pocket-robot.png" alt="The Pocket Gallery robot, a yellow robot in red sneakers holding open a little gallery of art" loading="lazy">
+        <h3>Artists: get in the machine.</h3>
+        <p>Patricia is always looking for small pieces by Easton artists to stock it.</p>
+        <div class="btns"><a class="btn yel pg-mail" href="#" hidden>Email Patricia about it</a></div>
       </div>
     </div>
-    <div class="pg-call">
-      <p class="hand" style="font-size:28px;margin:0">Artists: get in the machine!</p>
-      <p style="margin:6px 0 0">Patricia is always looking for small pieces by Easton artists to stock it.</p>
-      <a class="btn pg-mail" href="#" hidden>Email Patricia about it</a>
-    </div>
-  </section>
+  </div>
+</section>
 
-  <section id="work" aria-labelledby="work-h">
+<section id="work" aria-labelledby="work-h">
+  <div class="wrap">
+    <p class="eyebrow">Collage, paint and print</p>
     <h2 id="work-h">The work</h2>
     <div class="grid" id="grid"></div>
-  </section>
+  </div>
+</section>
 
-  <section id="about" aria-labelledby="about-h">
+<section id="about" class="about" aria-labelledby="about-h">
+  <img class="stk" src="/img/artists/patricia-porter/sticker-heart-green.png" alt="" aria-hidden="true" width="520" height="538">
+  <div class="wrap">
+    <p class="eyebrow">The artist</p>
     <h2 id="about-h">About Patricia</h2>
-    <div class="two">
-      <div class="card" id="bio"><p>Patricia Porter, along with her late husband, is a co-founder of the renowned ConneXions Gallery, a cornerstone of the Lehigh Valley arts scene. Known as an art adventurer, Porter is said to have embraced the freedom that comes from having no formal training, allowing her to explore various processes and mediums purely for the joy of creation. Her passion and innovative spirit continue to inspire and enrich the local art community.</p></div>
-      <div class="quote" id="see-box"><div class="by">Where to see her work</div><div class="hand" id="see">Like…. Everywhere in Easton</div><div class="by" id="see-by">Aerin, Little Apple Easton</div></div>
+    <div class="about-grid">
+      <div id="bio"><p>Patricia Porter, along with her late husband, is a co-founder of the renowned ConneXions Gallery, a cornerstone of the Lehigh Valley arts scene. Known as an art adventurer, Porter is said to have embraced the freedom that comes from having no formal training, allowing her to explore various processes and mediums purely for the joy of creation. Her passion and innovative spirit continue to inspire and enrich the local art community.</p></div>
+      <div class="see" id="see-box"><p class="eyebrow" style="color:var(--soft)">Where to see her work</p><p class="q" id="see">Like…. Everywhere in Easton</p><div class="by" id="see-by">Aerin, Little Apple Easton</div></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="hire" aria-labelledby="hire-h">
-    <h2 id="hire-h">Commissions</h2>
-    <div class="card" style="text-align:center">
-      <p class="hand" style="font-size:30px">Want something made just for you?</p>
+<section id="hire" class="hire" aria-labelledby="hire-h">
+  <img class="stk" src="/img/artists/patricia-porter/sticker-heart-pink.png" alt="" aria-hidden="true" width="520" height="495">
+  <div class="wrap">
+    <div class="hire-box">
+      <p class="eyebrow">Made for you</p>
+      <h2 id="hire-h">Commissions</h2>
       <p id="rate">Patricia takes commissions. Rates: let’s chat!</p>
-      <a class="btn" id="email" href="#" hidden>Email Patricia</a>
-      <a class="btn alt" href="/#artist-patricia-porter">Make a Polaroid in her frame</a>
+      <div class="btns"><a class="btn" id="email" href="#" hidden>Email Patricia</a><a class="btn alt" href="/#artist-patricia-porter">Make a Polaroid in her frame</a></div>
     </div>
-  </section>
-</div>
+  </div>
+</section>
 <footer>
   <div>Patricia is <a href="/">Little Apple Easton</a>’s first sponsor. Thank you for helping keep the app free for Easton.</div>
   <div class="small"><a href="/">Open Little Apple Easton</a>, the free guide to downtown Easton, PA.</div>
