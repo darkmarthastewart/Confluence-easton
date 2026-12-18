@@ -1442,7 +1442,8 @@
   // "Special thanks to our sponsors" at the foot of Today: the Whole Apple biggest, slices next, seeds smallest.
   // Until someone sponsors, a sample card (takeovers.json exampleSponsors) shows how it will look, tagged Example.
   function keptFree() {
-    const all = TO.supporters, ex = TO.data && TO.data.exampleSponsors;
+    // a house line ("house": true, like Aerin's own name under the sign) isn't a paid sponsor, so it isn't thanked here
+    const all = TO.supporters.filter(x => !x.house), ex = TO.data && TO.data.exampleSponsors;
     let tiers, example = false;
     if (all.length) tiers = ['apple', 'slice', 'seed'].map(k => [k, all.filter(x => x.tier === k).map(x => spName(x, 'ty-name'))]);
     else if (ex) { example = true; tiers = ['apple', 'slice', 'seed'].map(k => [k, (ex[k] || []).map(n => `<span class="ty-name">${esc(n)}</span>`)]); }

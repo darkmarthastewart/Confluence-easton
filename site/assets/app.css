@@ -1171,3 +1171,6 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .bite-ticket.ghost .bt-kind{background:transparent;color:rgba(244,226,206,.75);border:1.5px dashed rgba(244,226,206,.55)}
 .bite-ticket.ghost .bt-offer,.bite-ticket.ghost .bt-when{color:rgba(244,226,206,.7)}
 .bt-stamp{display:inline-block;margin:0 0 8px;transform-origin:left center;font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:rgba(244,226,206,.75);border:2px dashed rgba(244,226,206,.6);border-radius:6px;padding:3px 8px;transform:rotate(-4deg);pointer-events:none}
+/* a named presenter wraps between the two round stickers on a phone, the way the open spot does */
+@media (max-width:599px){.presented:not(.open) .who{max-width:calc(100vw - 254px);font-size:21px;line-height:1.1;text-align:center}}
+@media (max-width:380px){.presented:not(.open) .who{font-size:19px}}
