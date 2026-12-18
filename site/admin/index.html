@@ -519,6 +519,10 @@ textarea{min-height:76px}
       F('ef-price', 'Cost (Free, or $10)', e.free ? 'Free' : e.price || '', { key: '' });
       f.push(`<div class="wide"><label>Type</label><div class="days">${EV_CATS.map(([v, l]) => `<label class="ed-day"><input type="checkbox" data-cat="${v}" ${(e.cats || []).includes(v) ? 'checked' : ''}>${l}</label>`).join('')}</div></div>`);
       F('ef-url', 'Link', e.url || '', { key: 'url', wide: true }); F('ef-desc', 'Description', e.desc || '', { key: 'desc', area: true, wide: true });
+      { // left empty on a calendar event put on by someone with a listing, the app shows that listing's description (same match as the app)
+        const nm = x => String(x || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^the /, '');
+        const host = !e.desc && !e.civic && allPlaces().find(p => p.blurb && nm(p.name) === nm(e.title));
+        if (host) f.push(`<p class="note wide" style="margin-top:-4px">Empty here, so the app shows the description from the <b>${esc(host.name)}</b> listing, with a button to their page. To change it, edit their listing. Typing here replaces it on this date only.</p>`); }
       f.push(fileField('ef-photo', 'Flier or photo', e.photo));
     } else {
       const ty = e.type === 'happy' || e.type === 'special' ? e.type : nw ? 'happy' : 'deal';
