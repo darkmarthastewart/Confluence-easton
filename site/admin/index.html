@@ -41,6 +41,8 @@ textarea{min-height:76px}
 .pol-row:first-child{border-top:0}
 .pol-row .row{margin:0}
 .btn.sm{padding:9px 14px;font-size:12px}
+.as-box{margin:12px 0 4px;padding:10px 12px;border:1.5px dashed #B89A7A;border-radius:8px}
+.as-box.hot{border:2px solid #C9A227;background:#FFF1C9}
 .studio{margin-top:16px;padding-top:14px;border-top:3px solid #2A1A10}
 .studio h3{font-family:var(--head);font-weight:900;font-size:20px;margin:0 0 4px}
 .bases{display:flex;gap:8px;flex-wrap:wrap}
@@ -112,6 +114,19 @@ textarea{min-height:76px}
     Promise.all([api('/api/admin/pending'), fetch('/data/places.json').then(r => r.json()), fetch('/data/artists.json').then(r => r.json())])
       .then(([d, pl, ar]) => { data = d; places = pl; artists = ar; fetch('/data/polaroids.json').then(r => r.json()).then(j => { repoFrames = j.frames || []; if (!studio) renderPol(); }).catch(() => {}); fetch('/data/takeovers.json').then(r => r.json()).then(j => { TOS = j; renderReports(); }).catch(() => {}); $('#login').hidden = true; $('#loginerr').hidden = true; render(); loadEditorData(); loadOwners(); })
       .catch(e => showLogin(e.status === 401 ? 'That password didn\'t work.' : e.status === 503 ? 'Set ADMIN_PASSWORD in Netlify first (see the README).' : 'Couldn\'t load: ' + e.message));
+  }
+
+  // listings already in the app that a new sign-up looks like (the same business listing itself twice)
+  const LK_STOP = new Set(['the', 'and', 'easton', 'pa', 'llc', 'inc', 'co', 'of', 'at', 'restaurant', 'bar', 'cafe', 'shop', 'studio', 'steakhouse', 'pizza', 'grill', 'kitchen', 'house', 'street', 'st']);
+  const lkWords = n => String(n || '').toLowerCase().normalize('NFKD').replace(/&/g, ' and ').replace(/['’]/g, '').split(/[^a-z0-9]+/).filter(w => w && !LK_STOP.has(w));
+  const lkAddr = a => { const m = String(a || '').toLowerCase().match(/^\s*(\d+)\s+(?:[nsew]\.?\s+)?([a-z0-9]+)/); return m ? m[1] + ' ' + m[2] : ''; };
+  const allArtistsAdm = () => { const m = new Map(artists.map(a => [a.id, a])); (data.live || []).filter(l => l.kind === 'artist').forEach(l => m.set(l.entry.id, { ...m.get(l.entry.id), ...l.entry })); return [...m.values()].filter(a => a.name && !a.example && !a.hidden && !a.movedTo); };
+  function lookalikes(kind, name, addr) {
+    const pool = kind === 'artist' ? allArtistsAdm() : allPlaces().filter(p => !p.movedTo), w = lkWords(name), j = w.join(''), ak = lkAddr(addr);
+    return pool.map(x => { const xw = lkWords(x.name), xj = xw.join(''), sameAddr = ak && ak === lkAddr(x.addr);
+      const overlap = w.filter(v => xw.includes(v)).length / (Math.max(w.length, xw.length) || 1);
+      const score = j && xj === j ? 3 : j.length >= 4 && xj.length >= 4 && (xj.includes(j) || j.includes(xj)) ? 2 : sameAddr && overlap > 0 ? 2 : overlap >= .5 ? 1 : 0;
+      return { x, score }; }).filter(r => r.score).sort((a, b) => b.score - a.score).slice(0, 4);
   }
 
   // the best guess at what each submission should become in the app
@@ -291,11 +306,21 @@ textarea{min-height:76px}
     if (dr.kind === 'event' && e.repeats) notes.push('They added: “' + e.repeats + '”. If that means more dates, add them to All dates.');
     if (dr.kind === 'event' && e.start && e.start < '10:00') notes.push('Starts before 10 AM. Double-check it isn\'t meant to be PM.');
     const kindLabel = { place: d.listing_type === 'business' ? 'Business' : d.listing_type === 'service' ? 'Service' : 'Place', artist: 'Creative', event: 'Event' }[dr.kind];
+    // already in the app? publishing then updates that listing instead of adding a second one
+    let asBox = '';
+    if (dr.kind === 'place' || dr.kind === 'artist') {
+      const like = lookalikes(dr.kind, d.name, d.address), pre = dr.updates ? e.id : (like[0] && like[0].score >= 2 ? like[0].x.id : '');
+      const all = (dr.kind === 'artist' ? allArtistsAdm() : allPlaces()).filter(x => !like.some(l => l.x.id === x.id)).sort((a, b) => a.name.localeCompare(b.name));
+      const o = x => `<option value="${esc(x.id)}"${x.id === pre ? ' selected' : ''}>Yes: update “${esc(x.name)}”${x.addr ? ' · ' + esc(x.addr.split(',')[0]) : ''}</option>`;
+      asBox = `<div class="as-box${like.length ? ' hot' : ''}"><label>Already in the app?</label>
+        ${like.length ? `<p class="note" style="margin:0 0 6px"><b>Looks like ${like.length > 1 ? 'one of these' : '“' + esc(like[0].x.name) + '”'}.</b> If it's the same ${dr.kind === 'artist' ? 'person' : 'business'}, pick it so publishing updates that listing (only the details they filled in change) instead of making a double.</p>` : ''}
+        <select data-as><option value="">No, it's new: add a new listing</option>${like.map(l => o(l.x)).join('')}<option disabled>──────────</option>${all.map(o).join('')}</select></div>`;
+    }
     return `<section class="card enamel" data-i="${i}">
       <div class="kind">${kindLabel}</div><h2>${esc(d.name || '(no name)')}</h2><div class="when">Sent ${esc(received)} by ${esc(d.contact_name || '')} · ${esc(d.contact_email || '')}${d.contact_phone ? ' · ' + esc(d.contact_phone) : ''}</div>
       ${s.photo || s.logo || (s.photos || []).length ? `<div class="pics">${s.logo ? `<figure><img class="photo" src="${esc(s.logo)}" alt=""><figcaption>Logo</figcaption></figure>` : ''}${[s.photo, ...(s.photos || [])].filter(Boolean).map((u, j) => `<figure><img class="photo" src="${esc(u)}" alt=""><figcaption>Photo ${j + 1}</figcaption></figure>`).join('')}</div>` : ''}
       ${notes.map(x => `<p class="note">${esc(x)}</p>`).join('')}
-      <div class="grid">${f}</div>
+      ${asBox}<div class="grid">${f}</div>
       <details><summary class="note" style="cursor:pointer">What they sent</summary><div class="sent">${esc(Object.entries(d).filter(([k]) => !['ip','user_agent','referrer','bot-field','photo','photo2','photo3','logo'].includes(k) && d[k]).map(([k, v]) => k + ': ' + v).join('\n'))}</div></details>
       <div class="row"><button class="btn" type="button" data-publish="${i}">Publish</button><button class="btn off" type="button" data-reject="${i}">Reject</button></div>
       <p class="err" hidden></p>
@@ -946,13 +971,19 @@ textarea{min-height:76px}
       if (rej) { if (!rej.dataset.quiet && !confirm('Throw this submission away?')) { btn.disabled = false; return; } await api('/api/admin/reject', { id: s.id }); return done(box); }
       const dr = draft(s), e = { ...dr.entry };
       box.querySelectorAll('[data-k]').forEach(el => { if (el.dataset.k) e[el.dataset.k] = el.value.trim(); });
+      // updating a listing already in the app: keep its id, and only what they filled in changes
+      const asSel = box.querySelector('[data-as]'), asId = asSel && asSel.value;
+      const asOld = asId ? (dr.kind === 'artist' ? allArtistsAdm() : allPlaces()).find(x => x.id === asId) : null;
+      if (asOld) { e.id = asId; Object.keys(e).forEach(k => { if (e[k] === '' || e[k] == null) delete e[k]; }); if (dr.kind === 'place' && (e.lat == null || e.lat === '') && asOld.lat) { e.lat = asOld.lat; e.lng = asOld.lng; }
+        // a listing published from here is stored whole, so carry over what they didn't send
+        const liveRec = (data.live || []).find(l => l.key === `live/${dr.kind}-${asId}`); if (liveRec && liveRec.entry) Object.keys(liveRec.entry).forEach(k => { if (!(k in e)) e[k] = liveRec.entry[k]; }); }
       if (dr.kind === 'place') {
         const byDay = {}; box.querySelectorAll('[data-day]').forEach(el => { const v = el.value.trim().toLowerCase(); if (v) byDay[el.dataset.day] = v === 'closed' ? 'closed' : v.replace(/\s+/g, ''); });
         const bad = Object.values(byDay).find(v => v !== 'closed' && !/^(\d\d:\d\d-\d\d:\d\d)(,\d\d:\d\d-\d\d:\d\d)*$/.test(v));
         if (bad) throw new Error(`Hours “${bad}” should look like 09:00-17:00, or say closed.`);
-        const vals = Object.values(byDay); e.hours = null;
+        const vals = Object.values(byDay); e.hours = asOld ? asOld.hours || null : null;
         if (vals.length) { const cnt = {}; vals.forEach(v => cnt[v] = (cnt[v] || 0) + 1); const def = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0]; e.hours = { default: def }; DAYS.forEach(dy => { const v = byDay[dy] || 'closed'; if (v !== def) e.hours[dy] = v; }); }
-        e.lat = e.lat === '' ? null : +e.lat; e.lng = e.lng === '' ? null : +e.lng;
+        e.lat = e.lat === '' || e.lat == null ? null : +e.lat; e.lng = e.lng === '' || e.lng == null ? null : +e.lng;
         if (typeof e.tags === 'string') e.tags = e.tags ? e.tags.split(/\s*,\s*/).filter(Boolean) : null;
         if (e.type === 'pro' && !e.addr) { e.lat = null; e.lng = null; } // an independent who travels or works online: no spot on the map
         else if (e.lat == null || isNaN(e.lat) || e.lng == null || isNaN(e.lng)) throw new Error('This needs a spot on the map: fix the address or fill in latitude and longitude.');

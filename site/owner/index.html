@@ -80,7 +80,9 @@ textarea{min-height:90px}
   const CATS = [['music','Music'],['art','Art'],['family','Family'],['food','Food & drink']];
   const TKEY = 'littleapple-owner';
   let token = ''; try { token = localStorage.getItem(TKEY) || ''; } catch (e) {}
-  let ME = null, view = 'login', kindPick = 'place', listPick = '', allPlaces = [], allArtists = [], editing = null;
+  // littleappleeaston.com/owner/#claim=<listing id> (from Get Listed's "Claim it"): sign-up, with that listing picked
+  const CLAIM = (location.hash.match(/claim=([a-z0-9-]+)/) || [])[1] || '';
+  let ME = null, view = CLAIM ? 'signup' : 'login', kindPick = 'place', listPick = '', allPlaces = [], allArtists = [], editing = null;
   const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
   const BKEY = 'littleapple-owner-biz';
   let CUR = ''; try { CUR = sessionStorage.getItem(BKEY) || ''; } catch (e) {}
@@ -344,6 +346,12 @@ textarea{min-height:90px}
     .then(([pl, ar, pub, fx]) => {
       const merge = (base, extra, f) => { const m = new Map(base.map(x => [x.id, f && f[x.id] ? { ...x, ...f[x.id] } : x])); (extra || []).forEach(x => x && x.id && m.set(x.id, x.whole || !m.has(x.id) ? x : { ...m.get(x.id), ...x })); return [...m.values()].filter(x => x && x.name && !x.example && !x.hidden).sort((a, b) => a.name.localeCompare(b.name)); };
       allPlaces = merge(pl, pub.places, fx.places); allArtists = merge(ar, pub.artists, fx.artists);
+      if (CLAIM && !token) {
+        const p = allPlaces.find(x => x.id === CLAIM), a = !p && allArtists.find(x => x.id === CLAIM), it = p || a;
+        if (it) { kindPick = a ? 'artist' : p.type === 'pro' ? 'pro' : 'place'; listPick = CLAIM; view = 'signup';
+          renderOut(`Claiming ${it.name}. Make your login below. A real person checks it's you (usually within a day), then you can update your listing yourself.`);
+          const f = $('#su-find'); if (f) { f.value = it.name; renderPick(); } return; }
+      }
       if ($('#su-pick')) renderPick();
     });
   load();
