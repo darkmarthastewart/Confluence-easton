@@ -1449,6 +1449,7 @@
   function spName(sp, cls) {
     const a = `class="${cls}" data-sp="${esc(spId(sp))}"`;
     if (sp.place && P[sp.place]) return `<button ${a} type="button" data-place="${esc(sp.place)}">${esc(sp.name)}</button>`;
+    if (sp.artist && artists.some(x => x.id === sp.artist)) return `<button ${a} type="button" data-artist="${esc(sp.artist)}">${esc(sp.name)}</button>`;
     return sp.url ? `<a ${a} href="${esc(sp.url)}" target="_blank" rel="noopener">${esc(sp.name)}</a>` : `<span ${a}>${esc(sp.name)}</span>`;
   }
   // the top of Today shows only the Whole Apple; Slices and Seeds are thanked in the card at the bottom
@@ -1572,6 +1573,7 @@
     <div class="tcol"></div>
     </div>
     ${TO.featured ? `<div class="tb-wide">${featuredBusinessBlock()}</div>` : ''}
+    ${spotlightBlock() ? `<div class="tb-wide">${spotlightBlock()}</div>` : ''}
     <div class="today-cols" data-balance>
     <div class="tcol">
     <div class="tb">${openNow.length ? `<div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div>`
@@ -1960,6 +1962,40 @@
         ${p.addr ? `<a class="tube-btn off" href="${dirLink(p.addr, 'apple')}" target="_blank" rel="noopener" data-pk="dir" data-pl="${esc(p.id)}">Apple Maps</a>` : ''}
         <button class="tube-btn${BRANDED[p.id] ? '' : ' off'}" type="button" data-polaroid-place="${esc(p.id)}">${BRANDED[p.id] ? esc(T('Make a Polaroid in their frame')) : 'Make a Polaroid'}</button></div>`);
   }
+  // a sponsor's own art (takeovers.json sponsors[].gallery), shown on their artist page and in their spot on Today
+  const artGallery = id => { const sp = TO.supporters.find(s => s.artist === id && Array.isArray(s.gallery)); return sp ? sp.gallery.filter(x => x && x.img) : []; };
+  function spotlightBlock() {
+    const sp = TO.supporters.find(s => s.spotlight && s.artist && artists.some(a => a.id === s.artist)); if (!sp) return '';
+    const a = artists.find(x => x.id === sp.artist), g = artGallery(a.id);
+    return `<section class="spotlight enamel" data-sp="${esc(spId(sp))}">
+      <div class="bf-head"><div class="frame">${artistArt(a)}</div>
+        <div style="min-width:0"><span class="botw-tag">${esc(T(sp.spotlightTag || 'Thank you'))}</span><div class="who glow-pink">${wear(sp.name)}</div>
+          ${a.medium ? `<div class="med">${esc(a.medium)}</div>` : ''}
+          <p>${esc(T('Thank you for helping keep Little Apple free for Easton.'))}</p>
+          <button class="bf-link" type="button" data-artist="${esc(a.id)}">${esc(T('See her work'))} →</button></div></div>
+      ${g.length ? `<div class="sl-strip" role="region" aria-label="${esc(T('Art by') + ' ' + sp.name)}" tabindex="0">${g.map((x, i) => `<button type="button" class="sl-art" data-art="${i}" data-artfor="${esc(a.id)}"><img src="${esc(x.img)}" alt="${esc(x.alt || '')}" loading="lazy"></button>`).join('')}</div>
+        <p class="sl-hint">${esc(T('Swipe for more. Tap one to see it big.'))}</p>` : ''}
+    </section>`;
+  }
+  // full-screen look at one piece, with arrows and swipe
+  function artView(id, i) {
+    const g = artGallery(id), a = artists.find(x => x.id === id); if (!g.length) return;
+    i = (i + g.length) % g.length;
+    let el = $('#artview'); if (!el) { el = document.createElement('div'); el.id = 'artview'; document.body.appendChild(el); }
+    el.innerHTML = `<div class="av" role="dialog" aria-modal="true" aria-label="${esc(a ? a.name : '')}">
+      <button class="av-close" type="button" data-avclose="1" aria-label="Close">×</button>
+      <img src="${esc(g[i].img)}" alt="${esc(g[i].alt || '')}">
+      <div class="av-bar">${g.length > 1 ? `<button type="button" class="av-go" data-art="${i - 1}" data-artfor="${esc(id)}" aria-label="Previous">‹</button>` : ''}
+        <span>${esc(T('Art by'))} ${esc(TO.supporters.find(s => s.artist === id).name)} · ${i + 1} / ${g.length}</span>
+        ${g.length > 1 ? `<button type="button" class="av-go" data-art="${i + 1}" data-artfor="${esc(id)}" aria-label="Next">›</button>` : ''}</div></div>`;
+    const img = el.querySelector('img'); let x0 = null;
+    img.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    img.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) artView(id, i + (dx < 0 ? 1 : -1)); });
+    el.querySelector('.av-close').focus({ preventScroll: true });
+  }
+  const closeArt = () => { const el = $('#artview'); if (el) el.remove(); };
+  document.addEventListener('keydown', e => { if (!$('#artview')) return; const b = $('#artview .av-go:last-of-type'), p = $('#artview .av-go');
+    if (e.key === 'Escape') { e.stopPropagation(); closeArt(); } else if (e.key === 'ArrowRight' && b) b.click(); else if (e.key === 'ArrowLeft' && p) p.click(); }, true);
   function artistSheet(id) {
     const a = artists.find(x => x.id === id); if (!a) return;
     track({ k: 'artist', id });
@@ -1970,6 +2006,7 @@
       ${a.example ? '<p style="margin:10px 0 0"><span class="example">Example artist</span></p>' : ''}
       ${isVerified(a) ? `<p class="v-line" style="justify-content:center">${vBadge()}<span><b>${esc(T('Verified'))}</b> · ${esc(T('details from the artist'))}${vWhen(a) ? ' · ' + esc(vWhen(a)) : ''}</span></p>` : ''}</div>
       ${(a.about || [a.bio]).map(t => `<p class="blurb" style="text-align:center">${esc(t)}</p>`).join('')}
+      ${artGallery(a.id).length ? `<div class="sec" style="margin-top:6px">${esc(T('The work'))}</div><div class="art-grid">${artGallery(a.id).map((x, i) => `<button type="button" class="sl-art" data-art="${i}" data-artfor="${esc(a.id)}"><img src="${esc(x.img)}" alt="${esc(x.alt || '')}" loading="lazy"></button>`).join('')}</div>` : ''}
       <dl class="meta">${a.hire ? `<dt>Hire</dt><dd>Available for hire${a.rate ? '. ' + esc(a.rate) : ''}</dd>` : ''}
       ${a.see ? `<dt>See the work</dt><dd>${esc(a.see)}</dd>` : ''}
       ${a.phone ? `<dt>Phone</dt><dd>${telHref(a.phone) ? `<a href="${telHref(a.phone)}">${esc(a.phone)}</a>` : esc(a.phone)}</dd>` : ''}
@@ -2288,6 +2325,8 @@
     const pk = e.target.closest('[data-pk]'); if (pk) track({ k: pk.dataset.pk, id: pk.dataset.pl }); // a business's own website/Instagram or directions, for its report
     const out = e.target.closest('a[target="_blank"]:not([data-cal])');
     if (out) { try { track({ k: 'out', id: new URL(out.href).hostname.replace(/^www\./, '') }); } catch (err) {} }
+    if (e.target.closest('#artview')) { const go = e.target.closest('[data-art]'); if (go) artView(go.dataset.artfor, +go.dataset.art); else if (e.target.closest('[data-avclose]') || !e.target.closest('img')) closeArt(); return; }
+    const art = e.target.closest('[data-art]'); if (art) { track({ k: 'artist', id: art.dataset.artfor }); return artView(art.dataset.artfor, +art.dataset.art); }
     const t = e.target.closest('button, a, #scrim');
     if (!t) return;
     if (t.id === 'scrim') { if (e.target.id === 'scrim') closeSheet(); return; }

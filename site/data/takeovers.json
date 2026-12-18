@@ -246,7 +246,72 @@
     {
       "name": "Patricia Porter",
       "tier": "slice",
-      "from": "2026-12-05"
+      "from": "2026-12-05",
+      "artist": "patricia-porter",
+      "spotlight": true,
+      "spotlightTag": "Our first sponsor",
+      "gallery": [
+        {
+          "img": "/img/artists/patricia-porter/work-02.jpg",
+          "alt": "A pink and plum heart with a black peace-sign hand, on old sheet music, in a black shadow box"
+        },
+        {
+          "img": "/img/artists/patricia-porter/work-03.jpg",
+          "alt": "A green, yellow and teal heart with a black peace-sign hand, on old sheet music, in a black shadow box"
+        },
+        {
+          "img": "/img/artists/patricia-porter/work-04.jpg",
+          "alt": "A tall collaged cone tree in patchwork colors flecked with gold"
+        },
+        {
+          "img": "/img/artists/patricia-porter/work-05.jpg",
+          "alt": "A collaged photo portrait of a girl in a newsboy cap, framed in white distressed wood"
+        },
+        {
+          "img": "/img/artists/patricia-porter/work-06.jpg",
+          "alt": "A collaged photo portrait with a beard and a draped hood, framed in white distressed wood"
+        },
+        {
+          "img": "/img/artists/patricia-porter/work-07.jpg",
+          "alt": "Waltz of the Flowers: sheet music in a circle of dots over blue and orange collage, in a gold frame"
+        },
+        {
+          "img": "/img/artists/patricia-porter/work-08.jpg",
+          "alt": "A small abstract in yellow and white, matted in a light wood frame"
+        },
+        {
+          "img": "/img/artists/patricia-porter/work-09.jpg",
+          "alt": "A cartoon face with a big pink open mouth on a blue canvas"
+        },
+        {
+          "img": "/img/artists/patricia-porter/work-10.jpg",
+          "alt": "A painted figure with curly hair and a striped shirt on a mustard canvas"
+        },
+        {
+          "img": "/img/artists/patricia-porter/work-11.jpg",
+          "alt": "Nine small prints, each with a black cat silhouette on a different painted background"
+        },
+        {
+          "img": "/img/artists/patricia-porter/work-12.jpg",
+          "alt": "Two hanging paper stars collaged in color and gold leaf"
+        },
+        {
+          "img": "/img/artists/patricia-porter/work-13.jpg",
+          "alt": "A round print of blue waves and green leaves, matted in a light wood frame"
+        },
+        {
+          "img": "/img/artists/patricia-porter/work-14.jpg",
+          "alt": "A pink, yellow and orange flower in alcohol ink, in a black frame"
+        },
+        {
+          "img": "/img/artists/patricia-porter/work-15.jpg",
+          "alt": "A round print in gold, brown and cream, matted in a light wood frame"
+        },
+        {
+          "img": "/img/artists/patricia-porter/work-01.jpg",
+          "alt": "A long abstract painting: loops and splatters of blue, orange, red and green on bright yellow"
+        }
+      ]
     }
   ],
   "exampleTakeover": {

@@ -1175,3 +1175,22 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 @media (max-width:599px){.presented:not(.open) .who{max-width:calc(100vw - 254px);font-size:21px;line-height:1.1;text-align:center}}
 @media (max-width:380px){.presented:not(.open) .who{font-size:19px}}
 .later-head{font-family:var(--head);font-weight:900;font-size:22px;margin:34px 0 0;letter-spacing:.02em}
+/* a sponsor's spot on Today, with a strip of their art (takeovers.json sponsors[].spotlight) */
+.spotlight{padding:22px 18px 14px;position:relative;color:var(--ink);margin-top:26px}
+.spotlight .bf-head{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center}
+.spotlight .frame{border-width:8px}
+.spotlight .who{font-family:var(--head);font-weight:900;font-size:30px;line-height:1.05}
+.spotlight .med{font-family:var(--caps);font-weight:800;font-size:10px;letter-spacing:.2em;color:var(--rust-light);text-transform:uppercase;margin-top:6px}
+.spotlight p{margin:8px 0 0;color:var(--ink)}
+.sl-strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:18px -18px 0;padding:4px 18px 8px}
+.sl-strip::-webkit-scrollbar{display:none}
+.sl-art{flex:0 0 auto;scroll-snap-align:start;padding:0;border:0;background:none;cursor:zoom-in;line-height:0}
+.sl-strip .sl-art img{height:210px;width:auto;display:block;box-shadow:0 6px 14px rgba(0,0,0,.28)}
+.sl-hint{font-size:14px;opacity:.75;text-align:center;margin:6px 0 0}
+.art-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 16px}
+.art-grid .sl-art img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border:3px solid var(--rust-dark)}
+#artview .av{position:fixed;inset:0;z-index:2600;background:rgba(15,8,5,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 12px 16px}
+#artview img{max-width:100%;max-height:calc(100% - 64px);object-fit:contain;display:block}
+#artview .av-close{position:absolute;top:10px;right:12px;width:44px;height:44px;border:0;background:none;color:#F4E2CE;font-size:34px;line-height:1;cursor:pointer}
+#artview .av-bar{display:flex;align-items:center;gap:18px;margin-top:12px;color:#F4E2CE;font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+#artview .av-go{width:48px;height:48px;border:2px solid #F4E2CE;border-radius:50%;background:none;color:#F4E2CE;font-size:28px;line-height:1;cursor:pointer}
