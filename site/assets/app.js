@@ -1972,7 +1972,8 @@
         <div style="min-width:0"><span class="botw-tag">${esc(T(sp.spotlightTag || 'Thank you'))}</span><div class="who glow-pink">${wear(sp.name)}</div>
           ${a.medium ? `<div class="med">${esc(a.medium)}</div>` : ''}
           <p>${esc(T('Thank you for helping keep Little Apple free for Easton.'))}</p>
-          <button class="bf-link" type="button" data-artist="${esc(a.id)}">${esc(T('See her work'))} →</button></div></div>
+          <button class="bf-link" type="button" data-artist="${esc(a.id)}">${esc(T('See her work'))} →</button>
+          ${BRANDED[a.id] ? `<button class="bf-link" type="button" data-polaroid-artist="${esc(a.id)}">${esc(T('Make a Polaroid in her frame'))} →</button>` : ''}</div></div>
       ${g.length ? `<div class="sl-strip" role="region" aria-label="${esc(T('Art by') + ' ' + sp.name)}" tabindex="0">${g.map((x, i) => `<button type="button" class="sl-art" data-art="${i}" data-artfor="${esc(a.id)}"><img src="${esc(x.img)}" alt="${esc(x.alt || '')}" loading="lazy"></button>`).join('')}</div>
         <p class="sl-hint">${esc(T('Swipe for more. Tap one to see it big.'))}</p>` : ''}
     </section>`;

@@ -841,6 +841,15 @@
           }
         }
       ]
+    },
+    {
+      "id": "patricia-porter",
+      "kind": "artist",
+      "name": "Patricia Porter",
+      "src": "/img/polaroid/patricia-porter.png",
+      "win": [142, 161, 979, 1071],
+      "cap": { "x": 160, "y": 1290, "w": 480, "align": "left", "only": "line", "named": true, "color": "#2A1A10" },
+      "site": { "x": 160, "y": 1354, "align": "left", "color": "rgba(42,26,16,.6)" }
     }
   ]
 }
