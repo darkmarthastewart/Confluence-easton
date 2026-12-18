@@ -1963,6 +1963,8 @@
         <button class="tube-btn${BRANDED[p.id] ? '' : ' off'}" type="button" data-polaroid-place="${esc(p.id)}">${BRANDED[p.id] ? esc(T('Make a Polaroid in their frame')) : 'Make a Polaroid'}</button></div>`);
   }
   // a sponsor's own art (takeovers.json sponsors[].gallery), shown on their artist page and in their spot on Today
+  // an artist's own mini website, made by Little Apple (takeovers.json sponsors: site)
+  const artSite = id => { const sp = TO.supporters.find(s => s.artist === id && s.site); return sp ? sp.site : ''; };
   const artGallery = id => { const sp = TO.supporters.find(s => s.artist === id && Array.isArray(s.gallery)); return sp ? sp.gallery.filter(x => x && x.img) : []; };
   function spotlightBlock() {
     const sp = TO.supporters.find(s => s.spotlight && s.artist && artists.some(a => a.id === s.artist)); if (!sp) return '';
@@ -1973,6 +1975,7 @@
           ${a.medium ? `<div class="med">${esc(a.medium)}</div>` : ''}
           <p>${esc(T('Thank you for helping keep Little Apple free for Easton.'))}</p>
           <button class="bf-link" type="button" data-artist="${esc(a.id)}">${esc(T('See her work'))} →</button>
+          ${artSite(a.id) ? `<a class="bf-link" href="${esc(artSite(a.id))}">${esc(T('Visit her website'))} →</a>` : ''}
           ${BRANDED[a.id] ? `<button class="bf-link" type="button" data-polaroid-artist="${esc(a.id)}">${esc(T('Make a Polaroid in her frame'))} →</button>` : ''}</div></div>
       ${g.length ? `<div class="sl-strip" role="region" aria-label="${esc(T('Art by') + ' ' + sp.name)}" tabindex="0">${g.map((x, i) => `<button type="button" class="sl-art" data-art="${i}" data-artfor="${esc(a.id)}"><img src="${esc(x.img)}" alt="${esc(x.alt || '')}" loading="lazy"></button>`).join('')}</div>
         <p class="sl-hint">${esc(T('Swipe for more. Tap one to see it big.'))}</p>` : ''}
@@ -2011,7 +2014,8 @@
       <dl class="meta">${a.hire ? `<dt>Hire</dt><dd>Available for hire${a.rate ? '. ' + esc(a.rate) : ''}</dd>` : ''}
       ${a.see ? `<dt>See the work</dt><dd>${esc(a.see)}</dd>` : ''}
       ${a.phone ? `<dt>Phone</dt><dd>${telHref(a.phone) ? `<a href="${telHref(a.phone)}">${esc(a.phone)}</a>` : esc(a.phone)}</dd>` : ''}
-      ${a.url ? `<dt>Web</dt><dd><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.url.replace(/^https?:\/\/(www\.)?/, ''))}</a></dd>` : ''}</dl>
+      ${artSite(a.id) ? `<dt>${esc(T('Website'))}</dt><dd><a href="${esc(artSite(a.id))}">littleappleeaston.com${esc(artSite(a.id))}</a></dd>` : ''}
+      ${a.url && /^[^\s@\/]+@[^\s@]+\.[^\s@]+$/.test(a.url) ? `<dt>Email</dt><dd><a href="mailto:${esc(a.url)}">${esc(a.url)}</a></dd>` : a.url ? `<dt>Web</dt><dd><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.url.replace(/^https?:\/\/(www\.)?/, ''))}</a></dd>` : ''}</dl>
       ${BRANDED[a.id] ? `<div class="btns"><button class="tube-btn" type="button" data-polaroid-artist="${esc(a.id)}">Make a Polaroid</button></div>` : ''}
       ${a.source === 'ace' ? `<p class="blurb" style="text-align:center">Listed from the <a href="https://www.eastonart.org/ace-artists" target="_blank" rel="noopener">ACE artist directory</a>. ${esc(a.name)}, is this you? <a href="${esc(claimLink(a, 'creative'))}">Send your photos, links and a few words</a> and we'll fill in your page and verify it.</p>` : !isVerified(a) && !a.example ? `<p class="v-line off" style="text-align:center">${esc(T('Is this you?'))} <a href="${esc(claimLink(a, 'creative'))}">${esc(T('Get verified'))}</a>. ${esc(T('Add your photos, links and a few words. It’s free.'))}</p>` : ''}`);
   }
@@ -2304,6 +2308,8 @@
     if (h === 'safety') { history.replaceState(null, '', '#' + S.tab); return safetySheet(); }
     // a place's own page on the web (/places/<id>/) links here: open that place's card over Today
     if (h.startsWith('place-')) { const id = MOVED[h.slice(6)] || h.slice(6); history.replaceState(null, '', '#today'); go('today'); if (P[id]) setTimeout(() => placeSheet(id), 300); return; }
+    // an artist's own website (/patricia-porter/) links here: open their card over Today
+    if (h.startsWith('artist-')) { const id = h.slice(7); history.replaceState(null, '', '#today'); go('today'); if (artists.some(a => a.id === id)) setTimeout(() => artistSheet(id), 300); return; }
     if (h === 'pick') return go('map', { pick: true, route: null, sel: null });
     if (h === 'directory-creatives') return go('directory', { seg: 'creatives', q: '' });
     if (h === 'directory-artists') return go('directory', { seg: 'creatives', q: '' });
