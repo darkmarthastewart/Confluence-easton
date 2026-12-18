@@ -20,7 +20,8 @@
   const TABS = { today: 'Today', events: 'Events', map: 'Map', directory: 'Town', guides: 'Day/Night' };
 
   const S = { tab: 'today', evCat: 'all', seg: 'businesses', dirCat: 'all', area: 'all', q: '', mapCat: 'all', sel: null, route: null, guide: null, pick: false };
-  let places = [], P = {}, events = [], artists = [], guides = [], G = {}, occurrences = [];
+  let places = [], P = {}, events = [], artists = [], guides = [], G = {}, occurrences = [], later = [];
+  const findOcc = key => occurrences.find(x => x.key === key) || later.find(x => x.key === key);
   let saved = new Set();
   try { saved = new Set(JSON.parse(localStorage.getItem('confluence-plan') || '[]')); } catch (e) {}
   const persist = () => { try { localStorage.setItem('confluence-plan', JSON.stringify([...saved])); } catch (e) {} };
@@ -79,7 +80,7 @@
 
   // everything on My Plan, events and your own stops together, in time order (past days drop off)
   function planItems() {
-    const ev = occurrences.filter(o => saved.has(o.key)).map(o => ({ o, ymd: o.ymd, t: o.start ? toMin(o.start) : -1 }));
+    const ev = occurrences.concat(later).filter(o => saved.has(o.key)).map(o => ({ o, ymd: o.ymd, t: o.start ? toMin(o.start) : -1 }));
     const st = stops.filter(x => P[x.place] && x.ymd >= NOW.ymd).map(x => ({ s: x, ymd: x.ymd, t: toMin(x.hm) }));
     return ev.concat(st).sort((a, b) => a.ymd < b.ymd ? -1 : a.ymd > b.ymd ? 1 : a.t - b.t);
   }
@@ -157,9 +158,18 @@
     if (a.civic || b.civic || (a.source && a.source === b.source)) return false; // one calendar doesn't list a thing twice // "City Council Meeting" and "City Council Committee Meeting" are two meetings
     const [short, long] = cx.length <= cy.length ? [cx, cy] : [cy, cx];
     if (short.length >= 10 && long.includes(short)) return true;
+    if (short.length >= 6 && long.startsWith(short) && a.start && a.start === b.start) return true; // "Swan Lake" and "Swan Lake by the United European Ballet…", same start
     const ys = new Set(y), both = x.filter(w => ys.has(w)).length, union = new Set([...x, ...y]).size;
     if (both / union >= 0.6) return true;
     return !!(a.place && a.place === b.place && both >= 1); // "Final Market" and "Easton Farmers' Market", both at the market that morning
+  }
+  // one-time and special events after the two-week list, for about three months. Weekly and daily runs stay out.
+  function laterEvents() {
+    const cut = addDays(NOW.ymd, 14), all = expandEvents(90).filter(o => o.ymd >= cut && !o.repeat && !o.civic);
+    const seen = {};
+    for (const o of all) { const t = o.title.toLowerCase().trim(); (seen[t] = seen[t] || []).push(o.ymd); }
+    const often = t => seen[t].some((d, i) => i && (ymdDate(d) - ymdDate(seen[t][i - 1])) / 864e5 <= 8);
+    return all.filter(o => !often(o.title.toLowerCase().trim()));
   }
   function expandEvents(days) {
     const out = [];
@@ -821,7 +831,7 @@
   const keepName = kind => { const n = eastonNow(), m = n.min ?? 0; return `easton-${kind}-${n.ymd}-${String(Math.floor(m / 60)).padStart(2, '0')}${String(m % 60).padStart(2, '0')}.jpg`; };
   const longDay = ymd => { const d = ymdDate(ymd); return `${DAY_NAMES[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; };
   function eventPolaroidSpec(key) {
-    const o = occurrences.find(x => x.key === key); if (!o) return null;
+    const o = findOcc(key); if (!o) return null;
     const p = P[o.place];
     // an organizer's own frame, named on the event (frame: an id in polaroids.json)
     return { id: o.id, place: p ? p.id : '', title: o.title, where: p ? p.name : (o.where || ''), brand: o.frame ? BRANDED[o.frame] : undefined };
@@ -1002,6 +1012,15 @@
       : o.free ? '<span class="tag glow-teal">FREE</span>' : `<span class="tag">${esc(o.price || '')}</span>`;
     return `<button class="row" type="button" data-ev="${esc(o.key)}">
       <div class="time glow-red">${fmt(o.start).replace(' ', '&nbsp;')}${o.end ? `<small>till ${fmt(o.end)}</small>` : ''}</div>
+      <div style="min-width:0"><div class="row-title">${esc(o.title)}</div><div class="row-sub">${esc(p ? p.name : (o.where || ''))}</div></div>
+      <div class="row-end">${end}${o.example ? '<span class="example">Example</span>' : ''}</div>
+    </button>`;
+  }
+  function laterRow(o) {
+    const p = P[o.place], d = ymdDate(o.ymd);
+    const end = saved.has(o.key) ? '<span class="tag glow-lime">Saved</span>' : o.free ? '<span class="tag glow-teal">FREE</span>' : '';
+    return `<button class="row" type="button" data-ev="${esc(o.key)}">
+      <div class="time glow-red">${esc(T(DAY_NAMES[d.getUTCDay()]))}&nbsp;${d.getUTCDate()}${o.start ? `<small>${fmt(o.start)}</small>` : ''}</div>
       <div style="min-width:0"><div class="row-title">${esc(o.title)}</div><div class="row-sub">${esc(p ? p.name : (o.where || ''))}</div></div>
       <div class="row-end">${end}${o.example ? '<span class="example">Example</span>' : ''}</div>
     </button>`;
@@ -1581,12 +1600,20 @@
     const cats = [['all', 'All'], ['music', 'Music'], ['art', 'Art'], ['family', 'Family'], ['food', 'Food'], ['free', 'Free'], ...(occurrences.some(o => o.civic) ? [['city', 'City Hall']] : [])];
     const list = occurrences.filter(o => S.evCat === 'city' ? o.civic : !o.civic && (S.evCat === 'all' || (S.evCat === 'free' ? o.free : (o.cats || []).includes(S.evCat))));
     const days = [...new Set(list.map(o => o.ymd))];
+    const pick = o => S.evCat === 'all' || (S.evCat === 'free' ? o.free : (o.cats || []).includes(S.evCat));
+    const lat = S.evCat === 'city' ? [] : later.filter(pick), CAP = 12, shown = S.laterAll ? lat : lat.slice(0, CAP);
+    const months = [...new Set(shown.map(o => o.ymd.slice(0, 7)))];
+    const laterHtml = lat.length ? `<h3 class="later-head glow-pink">${esc(T('Coming up later'))}</h3><p class="subtitle" style="margin-top:2px">${esc(T('One-time and special events after the next two weeks'))}</p>
+      <div class="edays">${months.map(m => `<div class="tb eday"><div class="day"><span class="rusttag">${esc(T(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Number(m.slice(5)) - 1]).toUpperCase())}</span></div>
+      <div class="list">${shown.filter(o => o.ymd.startsWith(m)).map(laterRow).join('')}</div></div>`).join('')}</div>
+      ${lat.length > CAP ? `<div class="btns"><button class="tube-btn off" type="button" data-laterall="1">${esc(S.laterAll ? T('Show fewer') : T('Show all') + ' ' + lat.length)}</button></div>` : ''}` : '';
     return `<h2 class="title glow-pink">${wear("What's on")}</h2><p class="subtitle">The next two weeks, from the Circle down to the river</p>
     <div class="chips chips-wrap" role="group" aria-label="Filter events" style="margin-top:14px">${cats.map(([k, l]) => `<button class="chip" type="button" data-evcat="${k}" aria-pressed="${S.evCat === k}">${l}</button>`).join('')}</div>
     ${S.evCat === 'city' ? `<p class="empty" style="margin-top:4px">${esc(T('Public meetings: City Council, boards and commissions. Open to everyone, mostly at City Hall, 123 S. 3rd St.'))}</p>` : ''}
     ${days.length ? `<div class="edays">${days.map(d => `<div class="tb eday"><div class="day"><span class="rusttag">${esc(dayLabel(d).toUpperCase())}</span></div>
       <div class="list">${list.filter(o => o.ymd === d).map(o => o.repeat ? marketCard(o) : evRow(o)).join('')}</div></div>`).join('')}</div>`
       : '<p class="empty">Nothing like that on the calendar yet. Try another, or check back soon.</p>'}
+    ${laterHtml}
     ${(() => { const src = [...new Map(events.filter(e => e.sourceName).map(e => [e.source, e])).values()];
       return src.length ? `<p class="empty" style="font-size:15px">Events come in automatically from the calendars of ${src.map((e, i) => `${i && i === src.length - 1 ? 'and ' : ''}<a href="${esc(SOURCE_PAGES[e.source] || e.url)}" target="_blank" rel="noopener">${esc(e.sourceName)}</a>`).join(src.length > 2 ? ', ' : ' ')}.</p>` : ''; })()}
     <p class="empty">Putting something on? <a href="/join/#event">Add your event, free</a>.</p>`;
@@ -1879,7 +1906,7 @@
     return `<dt>${esc(T('Dates'))}</dt><dd>${up.map(d => d === o.ymd ? `<b>${esc(short(d))}</b>` : esc(short(d))).join(' · ')}</dd>`;
   }
   function evSheet(key) {
-    const o = occurrences.find(x => x.key === key); if (!o) return;
+    const o = findOcc(key); if (!o) return;
     track({ k: 'event', id: o.id });
     const p = P[o.place], on = saved.has(key);
     sheet(`<div class="signboard">${rivets}<div class="name glow-pink">${wear(o.title)}</div>
@@ -2281,7 +2308,8 @@
     if (d.route) return go('map', { route: d.route, sel: null, pick: false }, true);
     if (d.showmap) return go('map', { route: null, sel: d.showmap, mapCat: 'all', pick: false }, true);
     if (d.save) { saved.has(d.save) ? saved.delete(d.save) : saved.add(d.save); persist(); evSheet(d.save); if (S.tab !== 'map') render(true); else renderTabs(); return; }
-    if (d.evcat) { S.evCat = d.evcat; return render(true); }
+    if (d.evcat) { S.evCat = d.evcat; S.laterAll = false; return render(true); }
+    if (d.laterall) { S.laterAll = !S.laterAll; return render(true); }
     if (d.seg) { S.seg = d.seg; S.q = ''; S.dirCat = 'all'; return go('directory'); }
     if (d.dircat) { S.dirCat = d.dircat; if (d.dircat === 'near' && !ME.at) locate(() => { if (S.tab === 'directory') render(true); }); return render(true); }
     if (d.mapcat) { S.mapCat = d.mapcat; S.sel = null; return renderMap(); }
@@ -2408,6 +2436,7 @@
     artists = ar.filter(keep);
     guides = gu.filter(keep).filter(g => g.stops.every(s => P[s.place])); G = Object.fromEntries(guides.map(g => [g.id, g]));
     occurrences = expandEvents(14);
+    later = laterEvents();
     CAMPS = ((offerData && offerData.campaigns) || []).filter(c => c && c.id && c.hash);
     OFFERS = ((pub && pub.offers) || []).filter(o => o && o.id && o.title && !o.hidden && campOf(o.campaign) && (o.place ? P[o.place] : o.name));
     TO = pickTakeovers(takeovers || {}, keep);

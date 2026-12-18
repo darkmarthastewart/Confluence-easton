@@ -1174,3 +1174,4 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 /* a named presenter wraps between the two round stickers on a phone, the way the open spot does */
 @media (max-width:599px){.presented:not(.open) .who{max-width:calc(100vw - 254px);font-size:21px;line-height:1.1;text-align:center}}
 @media (max-width:380px){.presented:not(.open) .who{font-size:19px}}
+.later-head{font-family:var(--head);font-weight:900;font-size:22px;margin:34px 0 0;letter-spacing:.02em}
