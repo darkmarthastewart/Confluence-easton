@@ -110,7 +110,7 @@ textarea{min-height:76px}
 
   function load() {
     Promise.all([api('/api/admin/pending'), fetch('/data/places.json').then(r => r.json()), fetch('/data/artists.json').then(r => r.json())])
-      .then(([d, pl, ar]) => { data = d; places = pl; artists = ar; fetch('/data/polaroids.json').then(r => r.json()).then(j => { repoFrames = j.frames || []; if (!studio) renderPol(); }).catch(() => {}); fetch('/data/takeovers.json').then(r => r.json()).then(j => { TOS = j; renderReports(); }).catch(() => {}); $('#login').hidden = true; $('#loginerr').hidden = true; render(); loadEditorData(); loadOwners(); })
+      .then(([d, pl, ar]) => { data = d; places = pl; artists = ar; fetch('/data/polaroids.json').then(r => r.json()).then(j => { repoFrames = j.frames || []; if (!studio) renderPol(); }).catch(() => {}); fetch('/data/takeovers.json').then(r => r.json()).then(j => { TOS = j; renderReports(); }).catch(() => {}); $('#login').hidden = true; $('#loginerr').hidden = true; render(); loadEditorData(); loadOwners(); loadOffers(); })
       .catch(e => showLogin(e.status === 401 ? 'That password didn\'t work.' : e.status === 503 ? 'Set ADMIN_PASSWORD in Netlify first (see the README).' : 'Couldn\'t load: ' + e.message));
   }
 
@@ -306,16 +306,17 @@ textarea{min-height:76px}
     const { pending, live } = data;
     const lv = live.map(liveRow);
     $('#main').innerHTML = `<div id="pending">${pending.length ? pending.map(card).join('') : EMPTY}</div>
+      <div class="sec">Offerings · New Year's Eve + Restaurant Week</div><div class="card enamel" id="offers"></div>
       <div class="sec">Owner accounts</div><div class="card enamel" id="owners"></div>
       <div class="sec">Change anything</div><div class="card enamel" id="edit"></div>
       <div class="sec">Run a report</div><div class="card enamel" id="run"></div>
       <div class="sec">Polaroid frames</div><div class="card enamel" id="pol"></div>
       <div class="sec">Reports for paid spots</div><div class="card enamel" id="reports"></div>
       <div class="sec">Published from here</div><div class="card enamel" id="live"></div>`;
-    renderLive(lv); renderPol(); renderReports(); renderEditor(); renderRun(); renderOwners();
+    renderLive(lv); renderPol(); renderReports(); renderEditor(); renderRun(); renderOwners(); renderOffers();
   }
   const liveRow = l => ({ key: l.key, tracker: l.kind === 'bite' && l.track && l.entry ? `/bites/track/?id=${l.entry.id}&k=${l.track}` : '', name: l.kind === 'bite' ? `${l.entry.offer} · ${(allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place}` : l.kind === 'note' ? (l.entry.text || 'Polaroid').slice(0, 50) + (l.entry.place ? ' · @' + ((allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place) : '') : l.entry.name || l.entry.title,
-    kind: { place: 'Business', artist: 'Creative', event: 'Event', bite: 'Small Bite', note: l.entry.kind === 'polaroid' ? 'Board Polaroid' : 'Board note' }[l.kind], on: l.entry.listed });
+    kind: { place: 'Business', artist: 'Creative', event: 'Event', bite: 'Small Bite', offer: 'Offering', note: l.entry.kind === 'polaroid' ? 'Board Polaroid' : 'Board note' }[l.kind], on: l.entry.listed });
   const EMPTY = '<p class="empty">Nothing waiting. New listings show up here the moment they\'re sent.</p>';
   function renderLive(lv) {
     $('#live').innerHTML = lv.length ? lv.map(l => `<div class="live"><span><b>${esc(l.name)}</b> · ${esc(l.kind)}${l.on ? ' · ' + esc(l.on) : ''}</span>${l.tracker ? `<button class="btn off" type="button" data-copy="${esc(location.origin + l.tracker)}">Copy tracker link</button>` : ''}<button class="btn off" type="button" data-unpub="${esc(l.key)}">Unpublish</button></div>`).join('') : '<p class="note">Nothing yet.</p>';
@@ -687,6 +688,63 @@ textarea{min-height:76px}
       if (act === 'remove') await api('/api/owner/admin/remove', { id }); else await api('/api/owner/admin/set', { id, status: act });
       await loadOwners();
       if (act === 'ok') { const nb = document.querySelector(`[data-owner="${id}"] [data-own-out]`); if (nb) { nb.hidden = false; nb.textContent = `Approved. Let ${o.name} know they can log in at littleappleeaston.com/owner with their email and password.`; } }
+    } catch (e) { alert(e.message); b.disabled = false; }
+  });
+
+  /* ---------- offerings: New Year's Eve plans and Restaurant Week menus sent on /offerings/ (netlify/functions/offers.mjs) ---------- */
+  let OFFERS_ADM = null, CAMPS_ADM = [];
+  function loadOffers() {
+    return Promise.all([api('/api/offers/admin'), fetch('/data/offers.json').then(r => r.json()).catch(() => ({}))])
+      .then(([j, o]) => { OFFERS_ADM = j.subs || []; CAMPS_ADM = o.campaigns || []; renderOffers(); })
+      .catch(e => { const b = $('#offers'); if (b) b.innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+  }
+  const fmtT12 = v => { if (!v) return ''; let [h, m] = v.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2, '0')} ${ap}` : `${h} ${ap}`; };
+  function renderOffers() {
+    const box = $('#offers'); if (!box) return;
+    if (!OFFERS_ADM) { box.innerHTML = '<p class="note" style="margin-top:0">Loading…</p>'; return; }
+    const camp = id => CAMPS_ADM.find(c => c.id === id) || { title: id, kind: '' };
+    const bizName = s => s.place ? ((allPlaces().find(p => p.id === s.place) || {}).name || s.place) : s.name + ' (not in the app)';
+    const when = d => d ? new Date(d).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+    const row = s => { const o = s.offer || {}, c = camp(s.campaign);
+      return `<div class="live" data-offer="${esc(s.id)}" style="display:block">
+        <div class="kind" style="margin:0">${esc(c.kind === 'nye' ? "New Year's Eve" : c.kind === 'rw' ? 'Restaurant Week' : c.title)}${s.status === 'live' ? ' · <b>in the app</b>' : ''}</div>
+        <div style="margin-top:2px"><b>${esc(o.title)}</b> · ${esc(bizName(s))}</div>
+        <div class="note" style="margin-top:2px">${esc([o.date, o.from ? fmtT12(o.from) + (o.to ? '–' + fmtT12(o.to) : '') : '', o.price, (o.kinds || []).concat(o.meals || []).join(', '), o.ages === '21' ? '21+' : o.ages === 'all' ? 'all ages' : '', o.booking].filter(Boolean).join(' · '))}</div>
+        ${o.menu ? `<div class="sent" style="white-space:pre-line">${esc(o.menu)}</div>` : ''}${o.details ? `<div class="sent">${esc(o.details)}</div>` : ''}
+        <div class="note" style="margin-top:4px">${[o.link, o.menuLink].filter(Boolean).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//, '').slice(0, 50))}</a>`).join(' · ')}</div>
+        <div class="note" style="margin-top:4px">From ${esc(s.contact)} · ${esc(s.email)}${s.phone ? ' · ' + esc(s.phone) : ''} · sent ${esc(when(s.received))}</div>
+        <details style="margin-top:8px"><summary class="btn sm off" style="display:inline-block;list-style:none">Fix wording</summary>
+          <div class="grid" style="margin-top:8px">
+            <div class="wide"><label>Title</label><input data-oe="title" value="${esc(o.title)}"></div>
+            <div><label>Price</label><input data-oe="price" value="${esc(o.price || '')}"></div>
+            <div><label>Day</label><input data-oe="date" type="date" value="${esc(o.date || '')}"></div>
+            <div><label>Starts</label><input data-oe="from" type="time" value="${esc(o.from || '')}"></div>
+            <div><label>Ends</label><input data-oe="to" type="time" value="${esc(o.to || '')}"></div>
+            ${c.kind === 'rw' ? `<div class="wide"><label>Menu</label><textarea data-oe="menu">${esc(o.menu || '')}</textarea></div>` : ''}
+            <div class="wide"><label>Anything else</label><textarea data-oe="details">${esc(o.details || '')}</textarea></div>
+            <div class="wide"><label>Book / tickets link</label><input data-oe="link" value="${esc(o.link || '')}"></div>
+          </div>
+          <div class="row"><button class="btn sm" type="button" data-off="save">Save wording</button></div></details>
+        <div class="row" style="margin-top:8px">${s.status === 'live' ? '<button class="btn sm off" type="button" data-off="pending">Take out of the app</button>' : '<button class="btn sm" type="button" data-off="live">Put in the app</button>'}<button class="btn sm off" type="button" data-off="remove">Delete</button></div>
+        <p class="note" data-off-out hidden></p></div>`; };
+    const wait = OFFERS_ADM.filter(s => s.status !== 'live'), on = OFFERS_ADM.filter(s => s.status === 'live');
+    box.innerHTML = `<p class="note" style="margin-top:0">Businesses add their plans at <a href="/offerings/" target="_blank">littleappleeaston.com/offerings</a> (New Year's Eve: <b>/offerings/#nye</b>, Restaurant Week: <b>/offerings/#restaurant-week</b>). You get an alert for each one. Check it, fix any wording, then tap <b>Put in the app</b>. In the app they're at <a href="/#nye" target="_blank">littleappleeaston.com/#nye</a> and <a href="/#restaurant-week" target="_blank">/#restaurant-week</a>.</p>
+      <div class="row"><button class="btn sm off" type="button" data-copy="${esc(location.origin + '/offerings/#nye')}">Copy NYE sign-up link</button><button class="btn sm off" type="button" data-copy="${esc(location.origin + '/offerings/#restaurant-week')}">Copy Restaurant Week sign-up link</button></div>
+      <div class="sec" style="color:#941818;opacity:1;margin-top:14px">Waiting for you (${wait.length})</div>${wait.map(row).join('') || '<p class="note">Nothing waiting.</p>'}
+      <div class="sec" style="color:#941818;opacity:1">In the app (${on.length})</div>${on.map(row).join('') || '<p class="note">None yet.</p>'}`;
+  }
+  document.addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-off]'); if (!b) return;
+    const box = b.closest('[data-offer]'), id = box.dataset.offer, s = OFFERS_ADM.find(x => x.id === id), act = b.dataset.off;
+    if (act === 'remove' && !confirm(`Delete “${(s.offer || {}).title}”? It comes out of the app too.`)) return;
+    b.disabled = true;
+    try {
+      if (act === 'remove') await api('/api/offers/admin/remove', { id });
+      else if (act === 'save') { const edit = {}; box.querySelectorAll('[data-oe]').forEach(i => edit[i.dataset.oe] = i.value.trim()); await api('/api/offers/admin/set', { id, edit }); }
+      else await api('/api/offers/admin/set', { id, status: act });
+      await loadOffers();
+      const nb = document.querySelector(`[data-offer="${id}"] [data-off-out]`);
+      if (nb) { nb.hidden = false; nb.textContent = act === 'live' ? 'In the app now.' : act === 'save' ? 'Saved.' : 'Taken out of the app.'; }
     } catch (e) { alert(e.message); b.disabled = false; }
   });
 

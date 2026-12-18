@@ -1,0 +1,33 @@
+{
+  "_how": "Event tabs with businesses' offerings (sign-ups on /offerings/, approved in /admin/ under Offerings). Each campaign: id (sign-ups carry it; a new one each year), hash (its short web address: littleappleeaston.com/#nye in the app, /offerings/#nye for sign-ups), kind ('nye' or 'rw', which sets the sign-up questions), tab (its name in the bottom bar), title (the big heading), intro (the line under it), dates (the line with the event's dates; leave empty until they're confirmed), tabFrom/tabUntil (YYYY-MM-DD: the tab sits in the bottom bar, after Events, on these days; while it's up it takes the Gifts tab's spot. Leave tabFrom empty to keep it out of the bar; littleappleeaston.com/#<hash> still opens it), signups (true shows the sign-up tab on /offerings/), note (small print under the sign-up form), url (the event's own site: a button to it on the app's screen).",
+  "campaigns": [
+    {
+      "id": "nye-2026",
+      "hash": "nye",
+      "kind": "nye",
+      "tab": "NYE",
+      "title": "New Year's Eve in Easton",
+      "intro": "Dinners, parties, live music and a toast at midnight, all around downtown.",
+      "dates": "Thursday, December 31",
+      "date": "2026-12-31",
+      "tabFrom": "2026-12-26",
+      "tabUntil": "2027-01-01",
+      "signups": true,
+      "note": ""
+    },
+    {
+      "id": "erw-winter-2027",
+      "hash": "restaurant-week",
+      "kind": "rw",
+      "tab": "Restaurant Week",
+      "title": "Easton Restaurant Week",
+      "intro": "Fixed-price menus at downtown restaurants, all week long.",
+      "dates": "",
+      "tabFrom": "",
+      "tabUntil": "",
+      "signups": true,
+      "url": "https://eastonrestaurantweek.com/",
+      "note": "Little Apple isn't the organizer of Easton Restaurant Week. Taking part? Tell us your menu here so visitors can find it in the app."
+    }
+  ]
+}

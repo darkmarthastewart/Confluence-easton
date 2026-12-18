@@ -1200,6 +1200,54 @@
       ${left ? `<a class="gifts-join" href="/takeovers/#vendor"><span class="gj-k">${esc(T('Own a shop or make things?'))}</span><span class="gj-t">${esc(T('Get your gift ideas in here'))} →</span><span class="gj-n">${esc(T('{n} spots left this season').replace('{n}', left))}</span></a>` : ''}
     </section>`;
   }
+  /* ---------- Event tabs: New Year's Eve, Easton Restaurant Week (site/data/offers.json) ---------- */
+  // Businesses send their offerings on /offerings/; approved ones come in with /api/listings as "offers".
+  // A campaign's tab sits after Events from tabFrom to tabUntil, in the spot the Gifts tab uses; #<hash> opens it any day.
+  let CAMPS = [], OFFERS = [];
+  const campTab = () => CAMPS.find(c => c.tabFrom && NOW.ymd >= c.tabFrom && NOW.ymd <= (c.tabUntil || c.tabFrom)) || null;
+  const campOf = id => CAMPS.find(c => c.id === id) || null;
+  const OFFER_KIND = { dinner: 'Dinner', prixfixe: 'Prix fixe', party: 'Party', music: 'Live music', toast: 'Midnight toast', family: 'Family-friendly', brunch: 'Brunch', other: '' };
+  const OFFER_MEAL = { lunch: 'Lunch', dinner: 'Dinner', brunch: 'Brunch', takeout: 'Takeout' };
+  const OFFER_DIET = { vegetarian: 'Vegetarian options', vegan: 'Vegan options', glutenfree: 'Gluten-free options' };
+  const OFFER_BOOK = { required: 'Reservations required', recommended: 'Reservations recommended', walkin: 'Walk-ins welcome' };
+  function offerCard(o, i) {
+    const p = o.place ? P[o.place] : null, name = p ? p.name : o.name;
+    const day = o.date ? new Date(o.date + 'T12:00:00').toLocaleDateString(S.lang === 'es' ? 'es-US' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+    const from = hm(o.from), to = hm(o.to);
+    const when = [day, from != null ? fmt(from) + (to != null ? '–' + fmt(to) : '') : ''].filter(Boolean).join(' · ');
+    const tags = [...(o.kinds || []).map(k => OFFER_KIND[k]), ...(o.meals || []).map(k => OFFER_MEAL[k]), o.ages === '21' ? '21+' : o.ages === 'all' ? 'All ages' : ''].filter(Boolean);
+    const tel = telHref(o.phone || (p && p.phone));
+    return `<article class="offer-card enamel" style="--tilt:${i % 2 ? .5 : -.5}deg">
+      <div class="oc-place">${esc(name)}</div>
+      <h3 class="oc-title">${esc(o.title)}</h3>
+      ${when || o.price ? `<p class="oc-when">${esc(when)}${when && o.price ? ' · ' : ''}${o.price ? `<b>${esc(o.price)}</b>` : ''}</p>` : ''}
+      ${tags.length ? `<div class="oc-tags">${tags.map(t => `<span>${esc(T(t))}</span>`).join('')}</div>` : ''}
+      ${o.menu ? `<p class="oc-menu">${esc(o.menu)}</p>` : ''}
+      ${o.details ? `<p class="oc-details">${esc(o.details)}</p>` : ''}
+      ${(o.diet || []).length || o.booking ? `<p class="oc-fine">${[...(o.diet || []).map(d => T(OFFER_DIET[d])), o.booking ? T(OFFER_BOOK[o.booking]) : ''].filter(Boolean).map(esc).join(' · ')}</p>` : ''}
+      <div class="btns oc-btns">
+        ${o.link ? `<a class="tube-btn" href="${esc(o.link)}" target="_blank" rel="noopener"${p ? ` data-pk="web" data-pl="${esc(p.id)}"` : ''}>${esc(T(o.kinds && o.kinds.includes('party') ? 'Tickets' : 'Book'))}</a>` : ''}
+        ${o.menuLink ? `<a class="tube-btn off" href="${esc(o.menuLink)}" target="_blank" rel="noopener">${esc(T('Menu'))}</a>` : ''}
+        ${tel ? `<a class="tube-btn off" href="${tel}"${p ? ` data-call="${esc(p.id)}"` : ''}>${esc(T('Call'))}</a>` : ''}
+        ${p ? `<button class="tube-btn off" type="button" data-place="${esc(p.id)}">${esc(T('See the place'))}</button>` : ''}
+      </div>
+    </article>`;
+  }
+  function offersScreen() {
+    const c = campOf(S.camp); if (!c) return today();
+    const list = OFFERS.filter(o => o.campaign === c.id).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (hm(a.from) ?? 9999) - (hm(b.from) ?? 9999) || String(a.title).localeCompare(String(b.title)));
+    const nye = c.kind === 'nye';
+    return `<section class="offers">
+      <h2 class="title glow-pink">${wear(c.title)}</h2>
+      ${c.dates ? `<p class="offers-dates">${esc(c.dates)}</p>` : ''}
+      <p class="subtitle">${esc(T(c.intro || ''))}</p>
+      ${list.length ? `<div class="offer-list">${list.map(offerCard).join('')}</div>`
+        : `<p class="empty">${esc(T(nye ? 'The first New Year\'s Eve plans are on their way.' : 'The first Restaurant Week menus are on their way.'))}</p>`}
+      <a class="gifts-join" href="/offerings/#${esc(c.hash)}"><span class="gj-k">${esc(T('Own a downtown spot?'))}</span><span class="gj-t">${esc(T(nye ? 'Add your New Year\'s Eve plans' : 'Add your Restaurant Week menu'))} →</span><span class="gj-n">${esc(T('Free'))}</span></a>
+      ${c.url ? `<div class="btns offers-site"><a class="tube-btn" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(T(nye ? 'The official site' : 'All menus on the Restaurant Week site'))} →</a></div>` : ''}
+      ${c.kind === 'rw' ? `<p class="offers-fine">${esc(T('Little Apple isn\'t the organizer of Easton Restaurant Week.'))}</p>` : ''}
+    </section>`;
+  }
   /* ---------- Small Bites: happy hours and daily specials (type 'happy' / 'special'), plus the older show-the-app deals (no type) ---------- */
   // a happy hour or special is open to everyone: no coupon clock, no per-phone limit. Only a deal (no type) asks to be shown at the counter.
   const BITE_KIND = { happy: 'Happy hour', special: 'Daily special' };
@@ -2138,10 +2186,12 @@
   /* ---------- render & routing ---------- */
   function renderTabs() {
     // during a season with a gift guide, its tab sits after Events, with a little bow
-    const keys = Object.keys(TABS), gifts = giftsTabShown() || (S.tab === 'gifts' && giftsOn());
-    if (gifts) keys.splice(2, 0, 'gifts');
-    $('#tabs').classList.toggle('six', gifts);
-    $('#tabs').innerHTML = keys.map(k => `<button class="tab${k === 'gifts' ? ' tab-gifts' : ''}" type="button" data-tab="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${k === 'gifts' ? `<img src="/img/winter/bow.png" alt="" aria-hidden="true">${esc(T(giftsTab()).toUpperCase())}` : TABS[k].toUpperCase()}</button>`).join('');
+    // an event tab (New Year's Eve, Restaurant Week) takes that spot while it's up
+    const keys = Object.keys(TABS), camp = campTab() || (S.tab === 'offers' ? campOf(S.camp) : null), gifts = !camp && (giftsTabShown() || (S.tab === 'gifts' && giftsOn()));
+    if (camp) keys.splice(2, 0, 'offers'); else if (gifts) keys.splice(2, 0, 'gifts');
+    $('#tabs').classList.toggle('six', !!(camp || gifts));
+    const label = k => k === 'gifts' ? `<img src="/img/winter/bow.png" alt="" aria-hidden="true">${esc(T(giftsTab()).toUpperCase())}` : k === 'offers' ? `<span class="tab-camp-t">${esc(T(camp.tab).toUpperCase())}</span>` : TABS[k].toUpperCase();
+    $('#tabs').innerHTML = keys.map(k => `<button class="tab${k === 'gifts' ? ' tab-gifts' : ''}${k === 'offers' ? ' tab-camp' : ''}" type="button" data-tab="${k}"${k === 'offers' ? ` data-camp="${esc(camp.id)}"` : ''} ${S.tab === k && (k !== 'offers' || S.camp === camp.id) ? 'aria-current="page"' : ''}>${label(k)}</button>`).join('');
     const n = planItems().length;
     $('#plancount').textContent = n;
     $('#planbtn').classList.toggle('lit', n > 0);
@@ -2154,7 +2204,7 @@
     if (isMap) { renderMap(fitMap); if (map) setTimeout(() => map.invalidateSize(), 0); }
     else {
       const top = scr.scrollTop;
-      scr.innerHTML = { today, events: eventsScreen, gifts: giftsScreen, directory, guides: guidesScreen }[S.tab]();
+      scr.innerHTML = { today, events: eventsScreen, gifts: giftsScreen, offers: offersScreen, directory, guides: guidesScreen }[S.tab]();
       scr.scrollTop = keepScroll ? top : 0;
     }
     renderTabs();
@@ -2163,7 +2213,7 @@
   }
   function go(tab, opts = {}, fitMap) {
     Object.assign(S, opts); S.tab = tab; closeSheet(); render(false, fitMap);
-    const h = tab === 'directory' && S.seg !== 'businesses' ? 'directory-' + S.seg : tab;
+    const h = tab === 'directory' && S.seg !== 'businesses' ? 'directory-' + S.seg : tab === 'offers' && campOf(S.camp) ? campOf(S.camp).hash : tab;
     if (location.hash.slice(1) !== h && !(S.pick && tab === 'map')) history.replaceState(null, '', '#' + h);
   }
   function fromHash() {
@@ -2181,6 +2231,7 @@
     if (h === 'directory') return go('directory', { seg: 'businesses' });
     if (h === 'guides') return go('guides', { guide: null });
     if (h === 'gifts') return go(giftsOn() ? 'gifts' : 'today');
+    { const c = CAMPS.find(x => x.hash === h); if (c) return go('offers', { camp: c.id }); }
     if (TABS[h]) return go(h);
   }
 
@@ -2206,7 +2257,7 @@
     if (t.id === 'pc-save' && postcard && navigator.canShare && navigator.canShare({ files: [postcard.file] })) { e.preventDefault(); navigator.share({ files: [postcard.file] }).catch(() => {}); return; }
     if (t.tagName === 'A') return;
     const d = t.dataset;
-    if (d.tab) { if (d.tab === 'guides') S.guide = null; if (d.tab === 'map') S.sel = null; go(d.tab); return; }
+    if (d.tab) { if (d.tab === 'guides') S.guide = null; if (d.tab === 'map') S.sel = null; go(d.tab, d.camp ? { camp: d.camp } : {}); return; }
     if (d.ev) return evSheet(d.ev);
     if (d.addstop) { placeSheet(d.addstop, true); const f = $('#stop-day'); f && f.focus(); return; }
     if (d.addstopCancel) return placeSheet(d.addstopCancel);
@@ -2309,7 +2360,7 @@
     if (hit) out.place = hit.id; else delete out.place;
     return out;
   }
-  Promise.all(['settings.json', 'places.json', 'events.json', 'artists.json', 'guides.json'].map(getJSON).concat(getJSON('takeovers.json').catch(() => null), getFeed(), getPublished(), getJSON('bites.json').catch(() => null), getJSON('board.json').catch(() => null), getJSON('polaroids.json').catch(() => null), getJSON('fixes.json').catch(() => null))).then(([settings, pl, ev, ar, gu, takeovers, feed, pub, biteData, boardData, pol, fixes]) => {
+  Promise.all(['settings.json', 'places.json', 'events.json', 'artists.json', 'guides.json'].map(getJSON).concat(getJSON('takeovers.json').catch(() => null), getFeed(), getPublished(), getJSON('bites.json').catch(() => null), getJSON('board.json').catch(() => null), getJSON('polaroids.json').catch(() => null), getJSON('fixes.json').catch(() => null), getJSON('offers.json').catch(() => null))).then(([settings, pl, ev, ar, gu, takeovers, feed, pub, biteData, boardData, pol, fixes, offerData]) => {
     // a frame approved in /admin/ for a spot that already has frames here joins them (it goes first) instead of replacing them
     const okFrame = f => f && f.id && f.src && f.win && f.cap;
     BRANDED = Object.fromEntries(((pol && pol.frames) || []).filter(okFrame).map(f => [f.id, f]));
@@ -2342,6 +2393,8 @@
     artists = ar.filter(keep);
     guides = gu.filter(keep).filter(g => g.stops.every(s => P[s.place])); G = Object.fromEntries(guides.map(g => [g.id, g]));
     occurrences = expandEvents(14);
+    CAMPS = ((offerData && offerData.campaigns) || []).filter(c => c && c.id && c.hash);
+    OFFERS = ((pub && pub.offers) || []).filter(o => o && o.id && o.title && !o.hidden && campOf(o.campaign) && (o.place ? P[o.place] : o.name));
     TO = pickTakeovers(takeovers || {}, keep);
     if (TO.season && TO.season.theme) document.documentElement.dataset.season = TO.season.theme;
     if (location.hash) fromHash(); else render();
