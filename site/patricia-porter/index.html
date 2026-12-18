@@ -59,17 +59,17 @@ footer .small{font-size:15px;opacity:.75;margin-top:8px}
 #view button{position:absolute;background:var(--cream);color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;width:48px;height:48px;font:900 22px/1 "Grandstander",sans-serif;cursor:pointer}
 #v-close{top:12px;right:12px}#v-prev{left:12px;bottom:12px}#v-next{right:12px;bottom:12px}
 #v-cap{position:absolute;bottom:22px;left:72px;right:72px;color:var(--cream);text-align:center;font-size:16px;line-height:1.25}
-.pocket{background:#96D86A;border:10px solid #D8261E;outline:3px solid var(--ink);padding:26px 20px 24px;box-shadow:0 10px 0 rgba(42,26,16,.18)}
+.pocket{background:#93D76A;border:10px solid #D8261E;outline:3px solid var(--ink);padding:26px 20px 24px;box-shadow:0 10px 0 rgba(42,26,16,.18)}
 .pg-sign{background:#1E5A3A;border:3px solid var(--ink);margin:0 auto 14px;max-width:520px;padding:12px 10px 14px;text-align:center}
 .pg-small{display:block;font:900 15px/1 "Grandstander",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#F6D84A}
 .pocket h2{color:#F6D84A;margin:6px 0 0;font-size:clamp(34px,10vw,54px)}
 .pg-q{text-align:center;margin:0 0 16px;font-size:30px;color:#B3141A}
-.pg-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
-@media (max-width:680px){.pg-two{grid-template-columns:1fr}}
-.pg-two>img{width:100%;border:3px solid var(--ink)}
-.pg-text{background:var(--cream);border:3px solid var(--ink);padding:18px 18px 0}
+/* the machine stands on the cream box: its pole runs down behind the box's top edge */
+.pg-two{display:flex;flex-direction:column;align-items:center}
+.pg-machine{display:block;width:78%;max-width:400px;height:auto;margin-bottom:-14px;position:relative;z-index:0}
+.pg-text{position:relative;z-index:1;width:100%;background:var(--cream);border:3px solid var(--ink);padding:18px 18px 0}
 .pg-text p{margin:0 0 12px}
-.pg-robot{width:62%;margin:4px auto 0}
+.pg-robot{width:48%;max-width:210px;margin:6px auto 16px}
 .pg-call{margin-top:18px;background:#F6D84A;border:3px solid var(--ink);padding:18px;text-align:center}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
@@ -88,7 +88,7 @@ footer .small{font-size:15px;opacity:.75;margin-top:8px}
     <div class="pg-sign"><span class="pg-small">The Easton</span><h2 id="pg-h">Pocket Gallery</h2></div>
     <p class="hand pg-q">Who needs candy bars when you’ve got art?</p>
     <div class="pg-two">
-      <img src="/img/artists/patricia-porter/pocket-gallery.jpg" alt="The Easton Pocket Gallery: a red and green art vending machine with three one-dollar coin slots" loading="lazy">
+      <img class="pg-machine" src="/img/artists/patricia-porter/pocket-machine.jpg" alt="The Easton Pocket Gallery: a red and green art vending machine with three one-dollar coin slots" width="957" height="1059" loading="lazy">
       <div class="pg-text">
         <p>Patricia’s art vending machine at the Easton Public Market. Four quarters gets you a tiny original made by an Easton artist.</p>
         <p>They come out in random order, and there are some extra-special surprises hidden in there. Bring quarters.</p>
