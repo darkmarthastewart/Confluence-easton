@@ -87,7 +87,9 @@ textarea{min-height:90px}
   const BKEY = 'littleapple-owner-biz';
   let CUR = ''; try { CUR = sessionStorage.getItem(BKEY) || ''; } catch (e) {}
   const setCur = id => { CUR = id || ''; try { CUR ? sessionStorage.setItem(BKEY, CUR) : sessionStorage.removeItem(BKEY); } catch (e) {} };
-  const api = (path, body) => fetch('/api/owner/' + path + (CUR ? '?listing=' + encodeURIComponent(CUR) : ''), { method: body ? 'POST' : 'GET', headers: { ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined })
+  // what a manager is working on: a business (its id), "space:events", "space:board" or "artist:<id>"
+  const curQ = () => !CUR ? '' : CUR.startsWith('space:') ? '?space=' + CUR.slice(6) : CUR.startsWith('artist:') ? '?space=artist&artist=' + encodeURIComponent(CUR.slice(7)) : '?listing=' + encodeURIComponent(CUR);
+  const api = (path, body) => fetch('/api/owner/' + path + curQ(), { method: body ? 'POST' : 'GET', headers: { ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined })
     .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong. Try again.'), { status: r.status }); return j; });
   const setToken = t => { token = t || ''; try { t ? localStorage.setItem(TKEY, t) : localStorage.removeItem(TKEY); } catch (e) {} };
   const fail = (el, e) => { el.textContent = e.message; el.hidden = false; };
@@ -159,16 +161,45 @@ textarea{min-height:90px}
   /* ---------- logged in ---------- */
   function load(msg) {
     if (!token || /reset=/.test(location.hash)) return renderOut();
-    api('me').then(d => { ME = d; editing = null; if (d.me.manager && !d.listing) { setCur(''); return renderPicker(msg); } renderIn(msg); }).catch(e => { if (e.status === 401 || e.status === 403) { setToken(''); renderOut(e.status === 403 ? e.message : ''); } else $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+    api('me').then(d => { ME = d; editing = null; if (d.me.manager && !d.listing) { setCur(''); return renderPicker(msg); } if (d.me.space === 'board') return renderBoard(msg); renderIn(msg); }).catch(e => { if (e.status === 401 || e.status === 403) { setToken(''); renderOut(e.status === 403 ? e.message : ''); } else $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
   }
   // a manager (like a social media manager) picks which business to work on
   function renderPicker(msg) {
-    $('#main').innerHTML = `<h1 class="glow-pink">Pick a business</h1>
-      <p class="lede">Hi ${esc(ME.me.name.split(' ')[0])}. You can update ${ME.me.scope === 'market' ? 'the Easton Public Market and each vendor inside it' : 'any business in the app'}: listing, photos, hours, events and happy hours. Pick one to start.</p>
+    const pm = ME.me.perms || [], more = pm.length > 0;
+    $('#main').innerHTML = `<h1 class="glow-pink">${more ? 'What are we working on?' : 'Pick a business'}</h1>
+      <p class="lede">Hi ${esc(ME.me.name.split(' ')[0])}. Changes you save are in the app right away, and Little Apple gets a note saying you made them.</p>
       ${msg ? `<p class="ok">${esc(msg)}</p>` : ''}
+      ${pm.includes('events') ? `<section class="card enamel"><h2>Events around town</h2><p class="note" style="margin:0">Add an event anywhere: a gallery, a shop, the Circle, or somewhere not in the app. Change or take down the ones you added.</p><div class="row"><button class="btn" type="button" data-space="events">Add or change events</button></div></section>` : ''}
+      ${pm.includes('artists') ? `<section class="card enamel" id="c-artists"><h2>Artists</h2><p class="note" style="margin:0">Change any artist's page, or add someone new.</p>
+        <div id="new-art-box"><div class="row"><button class="btn" type="button" id="new-art">+ Add a new artist</button></div></div>
+        <label for="art-find" style="margin-top:14px">Find an artist to change</label><input id="art-find" type="search" placeholder="Start typing a name" autocomplete="off"><div class="pick" id="art-pick" style="max-height:320px"></div></section>` : ''}
+      ${pm.includes('board') ? `<section class="card enamel"><h2>The bulletin board</h2><p class="note" style="margin:0">Pin a note or a photo on the board on the app's home screen. It goes up right away.</p><div class="row"><button class="btn" type="button" data-space="board">Pin to the board</button></div></section>` : ''}
+      ${more ? `<h2 style="color:#F4E2CE;margin-top:26px">Businesses</h2><p class="lede" style="margin-top:0">You can update ${ME.me.scope === 'market' ? 'the Easton Public Market and each vendor inside it' : 'any business in the app'}: listing, photos, hours, events and happy hours.</p>` : `<p class="lede" style="margin-top:0">You can update ${ME.me.scope === 'market' ? 'the Easton Public Market and each vendor inside it' : 'any business in the app'}: listing, photos, hours, events and happy hours. Pick one to start.</p>`}
       <div class="card enamel"><label for="biz-find">Find a business</label><input id="biz-find" type="search" placeholder="Start typing a name" autocomplete="off"><div class="pick" id="biz-pick" style="max-height:420px"></div></div>
       <div class="row"><button class="btn sm off" type="button" id="logout" style="color:#F4E2CE;border-color:#F4E2CE">Log out</button></div>`;
-    renderBiz();
+    renderBiz(); if ($('#art-pick')) renderArtPick();
+  }
+  function renderArtPick() {
+    const norm = x => String(x || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, ''), q = norm($('#art-find').value);
+    const hit = (ME.artists || []).filter(b => !q || norm(b.name).includes(q)).slice(0, q ? 60 : 20);
+    $('#art-pick').innerHTML = hit.map(b => `<button type="button" data-art="${esc(b.id)}">${esc(b.name)}${b.sub ? ` <small>· ${esc(b.sub)}</small>` : ''}</button>`).join('') || '<p class="note" style="padding:10px 12px;margin:0">No match. Try another spelling, or add them.</p>';
+  }
+  const newArtForm = () => `<div class="sub-form"><h2 style="font-size:19px">New artist</h2><div class="grid">${F('na-name', 'Name', '', { wide: true })}${F('na-medium', 'What they make or do', '', { ph: 'Painter, potter, muralist' })}${F('na-hire', 'Available for hire', '', { select: [['yes', 'Yes'], ['', 'No']] })}
+    ${F('na-url', 'Website or Instagram', '', { wide: true })}${F('na-see', 'Where to see their work', '', { wide: true, ph: 'Gallery name, or @theirname on Instagram' })}${F('na-bio', 'About them', '', { area: true, wide: true, max: 800 })}</div>
+    <p class="note">Next you can add their photos.</p><div class="row"><button class="btn" type="button" id="na-save">Add the artist</button><button class="btn off" type="button" id="na-cancel">Cancel</button></div><p class="err" id="na-err" hidden></p></div>`;
+  // the bulletin board: what this manager pinned, and a form to pin more
+  function renderBoard(msg) {
+    const N = ME.notes || [];
+    $('#main').innerHTML = `<div class="ok" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 0"><span>Manager view · <b>the bulletin board</b></span><button class="btn sm" type="button" id="switch-biz">Back to the start</button></div>
+      <h1 class="glow-pink">Pin to the board</h1><p class="lede">It goes up on the app's home screen right away, newest first.</p>
+      ${msg ? `<p class="ok" style="margin-top:14px">${esc(msg)}</p>` : ''}
+      <section class="card enamel"><h2>New note</h2><div class="grid">${F('n-text', 'The note (or leave empty and just add a photo)', '', { area: true, wide: true, max: 280 })}
+        <div class="wide"><label for="n-place">About a place (optional)</label><select id="n-place"><option value="">Nowhere in particular</option>${(ME.places || []).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>
+        ${F('n-name', 'Signed', ME.me.name.split(' ')[0])}
+        <div class="wide"><span class="lbl">Photo (optional)</span><input id="n-photo" type="file" accept="image/*"></div></div>
+        <div class="row"><button class="btn" type="button" id="n-save">Pin it</button></div><p class="err" id="n-err" hidden></p></section>
+      <section class="card enamel"><h2>What you pinned</h2>${N.map(n => `<div class="item">${n.photo ? `<img src="${esc(n.photo)}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:4px">` : ''}<b>${esc(n.text || 'A photo')}</b><span>Pinned ${n.listed ? esc(fmtDay(n.listed)) : ''}${n.name ? ' · ' + esc(n.name) : ''}</span><button class="btn sm off" type="button" data-unpin="${esc(n.id)}">Take down</button></div>`).join('') || '<p class="note">Nothing yet.</p>'}</section>
+      <div class="row"><button class="btn sm off" type="button" id="logout" style="color:#F4E2CE;border-color:#F4E2CE">Log out</button></div>`;
   }
   function renderBiz() {
     const norm = x => String(x || '').toLowerCase().normalize('NFKD').replace(/&/g, 'and').replace(/^the /, '').replace(/[^a-z0-9]/g, ''), q = norm($('#biz-find').value);
@@ -176,18 +207,25 @@ textarea{min-height:90px}
     $('#biz-pick').innerHTML = hit.map(b => `<button type="button" data-biz="${esc(b.id)}">${esc(b.name)}${b.sub ? ` <small>· ${esc(b.sub)}</small>` : ''}</button>`).join('') || '<p class="note" style="padding:10px 12px;margin:0">No match. Try another spelling.</p>';
   }
   function renderIn(msg) {
-    const L = ME.listing, place = ME.me.kind === 'place', mgr = ME.me.manager;
-    $('#main').innerHTML = `${mgr ? `<div class="ok" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 0"><span>Manager view · working on <b>${esc(L.name)}</b></span><button class="btn sm" type="button" id="switch-biz">Switch business</button></div>` : ''}<h1 class="glow-pink">${esc(L.name)}</h1>
+    const L = ME.listing, place = ME.me.kind === 'place', mgr = ME.me.manager, sp = ME.me.space;
+    if (sp === 'events') {
+      $('#main').innerHTML = `<div class="ok" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 0"><span>Manager view · <b>events around town</b></span><button class="btn sm" type="button" id="switch-biz">Back to the start</button></div>
+        <h1 class="glow-pink">Events around town</h1><p class="lede">They show on the Events tab right away. Below are the ones you added.</p>${msg ? `<p class="ok" style="margin-top:14px">${esc(msg)}</p>` : ''}
+        <section class="card enamel" id="c-events"><h2>Events you added</h2><div id="evlist"></div></section>
+        <div class="row"><button class="btn sm off" type="button" id="logout" style="color:#F4E2CE;border-color:#F4E2CE">Log out</button></div>`;
+      return renderEvents();
+    }
+    $('#main').innerHTML = `${mgr ? `<div class="ok" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 0"><span>Manager view · working on <b>${esc(L.name)}</b></span><button class="btn sm" type="button" id="switch-biz">${(ME.me.perms || []).length ? 'Back to the start' : 'Switch business'}</button></div>` : ''}<h1 class="glow-pink">${esc(L.name)}</h1>
       <p class="lede">${mgr ? 'Changes you save here are in the app right away, and Little Apple gets a note saying you made them.' : `Hi ${esc(ME.me.name.split(' ')[0])}. Changes you save here are in the app right away.`}</p>
       <div class="row" style="margin-top:6px">${place ? `<a class="btn sm" href="/places/${esc(L.id)}/" target="_blank" rel="noopener" style="border-color:#F4E2CE">${mgr ? 'See its page' : 'See your page'} →</a>` : ''}<button class="btn sm off" type="button" id="logout" style="color:#F4E2CE;border-color:#F4E2CE">Log out</button></div>
       ${msg ? `<p class="ok" style="margin-top:14px">${esc(msg)}</p>` : ''}
       <section class="card enamel" id="c-photos"><h2>Photos</h2><p class="note" style="margin:0">Up to 3 photos${place ? ' and your logo' : ''}. The first photo is the big one. Tap a box to add or replace.</p><div class="pics" id="pics" style="margin-top:12px"></div><p class="err" id="ph-err" hidden></p></section>
       <section class="card enamel" id="c-listing"><h2>Your listing</h2>${listingForm(L, place)}
         <div class="row"><button class="btn" type="button" id="save-listing">Save changes</button></div><p class="err" id="ls-err" hidden></p></section>
-      <section class="card enamel" id="c-events"><h2>Your events</h2><p class="note" style="margin:0">Trivia nights, live music, classes, pop-ups. They show on the Events tab and ${place ? 'on your page' : 'in the app'}.</p><div id="evlist"></div></section>
+      ${mgr && !place ? '' : `<section class="card enamel" id="c-events"><h2>Your events</h2><p class="note" style="margin:0">Trivia nights, live music, classes, pop-ups. They show on the Events tab and ${place ? 'on your page' : 'in the app'}.</p><div id="evlist"></div></section>`}
       ${place ? `<section class="card enamel" id="c-bites"><h2>Happy hours and specials</h2><p class="note" style="margin:0">The ones you already run. They show on the app's home screen while they're on. Drink prices: only what you post for your happy hour.</p><div id="bitelist"></div></section>` : ''}
       <p class="note" style="color:#F4E2CE;margin-top:22px">To change your address or anything else, message Little Apple on Instagram: <a href="https://instagram.com/littleappleeaston" style="color:#F6D86B">@littleappleeaston</a>.</p>`;
-    renderPics(); renderEvents(); if (place) renderBites();
+    renderPics(); if ($('#evlist')) renderEvents(); if (place) renderBites();
   }
   const F = (id, label, v, o = {}) => `<div class="${o.wide ? 'wide' : ''}"><label for="${id}">${label}</label>${o.area ? `<textarea id="${id}" maxlength="${o.max || 600}">${esc(v)}</textarea>` : o.select ? `<select id="${id}">${o.select.map(([a, b]) => `<option value="${esc(a)}"${String(a) === String(v || '') ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>` : `<input id="${id}" type="${o.type || 'text'}" value="${esc(v)}"${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}>`}</div>`;
   function listingForm(L, place) {
@@ -276,7 +314,7 @@ textarea{min-height:90px}
   }
 
   /* ---------- taps ---------- */
-  document.addEventListener('input', e => { if (e.target.id === 'su-find') renderPick(); if (e.target.id === 'biz-find') renderBiz(); });
+  document.addEventListener('input', e => { if (e.target.id === 'su-find') renderPick(); if (e.target.id === 'biz-find') renderBiz(); if (e.target.id === 'art-find') renderArtPick(); });
   document.addEventListener('change', async e => {
     const t = e.target;
     if (t.id === 'e-rep') evSync();
@@ -308,6 +346,18 @@ textarea{min-height:90px}
     if (t.id === 'logout') { setToken(''); setCur(''); ME = null; view = 'login'; return renderOut(); }
     if (t.id === 'switch-biz') { setCur(''); return load(); }
     const bz = t.closest('[data-biz]'); if (bz) { setCur(bz.dataset.biz); window.scrollTo(0, 0); return load(); }
+    const spc = t.closest('[data-space]'); if (spc) { setCur('space:' + spc.dataset.space); window.scrollTo(0, 0); return load(); }
+    const ar = t.closest('[data-art]'); if (ar) { setCur('artist:' + ar.dataset.art); window.scrollTo(0, 0); return load(); }
+    if (t.id === 'new-art') { $('#new-art-box').innerHTML = newArtForm(); return; }
+    if (t.id === 'na-cancel') { $('#new-art-box').innerHTML = '<div class="row"><button class="btn" type="button" id="new-art">+ Add a new artist</button></div>'; return; }
+    if (t.id === 'na-save') { const er = $('#na-err'); er.hidden = true; t.disabled = true;
+      try { const r = await api('new-artist', { name: $('#na-name').value, medium: $('#na-medium').value, hire: $('#na-hire').value === 'yes', url: $('#na-url').value, see: $('#na-see').value, bio: $('#na-bio').value });
+        setCur('artist:' + r.entry.id); window.scrollTo(0, 0); return load(`${r.entry.name} is in the app. Add their photos below.`); } catch (x) { fail(er, x); t.disabled = false; } return; }
+    if (t.id === 'n-save') { const er = $('#n-err'); er.hidden = true; t.disabled = true;
+      try { const f = $('#n-photo').files[0], photo = f ? (await api('photo', { data: await shrink(f) })).url : undefined;
+        await api('save', { kind: 'note', entry: { text: $('#n-text').value, place: $('#n-place').value, name: $('#n-name').value, photo } }); return load('Pinned. It’s on the board now.'); } catch (x) { fail(er, x); t.disabled = false; } return; }
+    const up = t.closest('[data-unpin]'); if (up) { if (!confirm('Take this down from the board?')) return; up.disabled = true;
+      try { await api('save', { kind: 'note', entry: { id: up.dataset.unpin }, remove: true }); return load('Taken down.'); } catch (x) { alert(x.message); up.disabled = false; } return; }
     if (t.id === 'save-listing') { const er = err('#ls-err'); er.hidden = true; t.disabled = true;
       try { const r = await api('save', { kind: 'listing', entry: collectListing() }); ME.listing = r.entry; renderIn('Saved. Your listing is updated in the app.'); } catch (x) { fail(er, x); t.disabled = false; } return; }
     const rm = t.closest('[data-rm]'); if (rm) { if (!confirm('Remove this ' + (rm.dataset.rm === 'logo' ? 'logo' : 'photo') + '?')) return;

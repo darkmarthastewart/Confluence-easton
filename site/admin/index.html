@@ -687,6 +687,7 @@ textarea{min-height:76px}
         ${o.role !== 'manager' && o.status !== 'pending' ? `<div class="note" style="margin-top:2px">${o.welcomed ? `✓ Welcome email sent ${esc(when(o.welcomed))}` : `<b style="color:#941818">Welcome email not sent</b>${o.welcomeErr ? ': ' + esc(o.welcomeErr) : ''}`}</div>` : ''}
         <div class="row" style="margin-top:8px">${o.status === 'pending' ? `<button class="btn sm" type="button" data-own="ok">Approve</button><button class="btn sm off" type="button" data-own="remove">Turn down</button>`
           : `${o.status === 'off' ? '<button class="btn sm" type="button" data-own="ok">Turn back on</button>' : '<button class="btn sm off" type="button" data-own="off">Turn off</button>'}${o.role !== 'manager' ? `<button class="btn sm off" type="button" data-own="welcome">${o.welcomed ? 'Send welcome email again' : 'Send welcome email'}</button>` : ''}<button class="btn sm off" type="button" data-own="reset">New-password link</button><button class="btn sm off" type="button" data-own="remove">Delete account</button>`}</div>
+        ${o.role === 'manager' ? `<div class="note" style="margin-top:8px"><b>Can also:</b> ${[['events', 'add events anywhere in town'], ['artists', 'change and add artists'], ['board', 'pin to the bulletin board']].map(([k, l]) => `<label class="ed-check" style="display:inline-flex;margin-right:14px"><input type="checkbox" data-perm="${k}" ${(o.perms || []).includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}</div>` : ''}
         <p class="note" data-own-out hidden></p></div>`;
     box.innerHTML = `<p class="note" style="margin-top:0">Owners sign up at <a href="/owner/" target="_blank">littleappleeaston.com/owner</a>, pick their listing, and wait for you. Before you approve, check it's really them: call the shop, or ask them to DM from the business's Instagram. Once approved they can change their listing, photos, events and happy hours themselves (not their address), and you get an alert each time. Approving someone sends them the welcome email by itself.</p>
       <details style="margin-top:12px"><summary class="btn sm" style="display:inline-block;list-style:none">+ Add a manager</summary>
@@ -698,6 +699,14 @@ textarea{min-height:76px}
       <div class="sec" style="color:#941818;opacity:1;margin-top:14px">Waiting for you (${wait.length})</div>${wait.map(row).join('') || '<p class="note">No one waiting.</p>'}
       <div class="sec" style="color:#941818;opacity:1">Accounts (${rest.length})</div>${rest.map(row).join('') || '<p class="note">None yet.</p>'}`;
   }
+  // a manager's extra rights, saved the moment a box is ticked
+  document.addEventListener('change', async ev => {
+    const c = ev.target.closest('[data-perm]'); if (!c) return;
+    const box = c.closest('[data-owner]'), id = box.dataset.owner, out = box.querySelector('[data-own-out]');
+    const perms = [...box.querySelectorAll('[data-perm]:checked')].map(x => x.dataset.perm);
+    try { await api('/api/owner/admin/set', { id, perms }); const o = OWNERS.find(x => x.id === id); if (o) o.perms = perms; out.hidden = false; out.textContent = 'Saved. It works the next time they open their page.'; }
+    catch (e) { c.checked = !c.checked; alert(e.message); }
+  });
   document.addEventListener('click', async ev => {
     const go = ev.target.closest('#mg-go'); if (!go) return;
     const err = $('#mg-err'); err.hidden = true; go.disabled = true;

@@ -17,6 +17,10 @@
 //   POST /api/owner/admin/manager { name, email (or a login name), password?, scope: all|market }  a manager account: any business (e.g. a
 //                                            social media manager), or the Easton Public Market and its vendors. No password → a link to set one
 //   POST /api/owner/admin/remove { id }      deletes the account (their listing stays)
+//   POST /api/owner/admin/set   { id, perms: [events, artists, board] }  extra rights for a manager:
+//        events  add events anywhere in town (?space=events), and change or take down the ones they added
+//        artists change any artist (?space=artist&artist=id) and add new ones (POST /api/owner/new-artist)
+//        board   pin notes and photos on the bulletin board (?space=board), and take down their own
 //
 // Store "listings": owner/{id} the account; owner-email/{sha256 of email} → id; owner-reset/{code}; owner-fail/{email hash}.
 // Edits land in live/ just like /admin/ edits (whole: true), so the app, the sitemap and /admin/ all see them.
@@ -52,7 +56,8 @@ function unsign(tok) {
   try { const t = JSON.parse(Buffer.from(body, 'base64url').toString()); return t.exp > Date.now() ? t : null; } catch { return null; }
 }
 const adminOK = req => { const want = adminPw(); const got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''); return !!want && got.length === want.length && crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want)); };
-const pub = a => ({ id: a.id, role: a.role || 'owner', scope: a.scope, name: a.name, email: a.email, phone: a.phone, kind: a.kind, listing: a.listing, listingName: a.listingName, note: a.note, status: a.status, created: a.created, last: a.last, welcomed: a.welcomed, welcomeErr: a.welcomeErr });
+const PERMS = ['events', 'artists', 'board'];
+const pub = a => ({ id: a.id, role: a.role || 'owner', scope: a.scope, perms: a.perms || [], name: a.name, email: a.email, phone: a.phone, kind: a.kind, listing: a.listing, listingName: a.listingName, note: a.note, status: a.status, created: a.created, last: a.last, welcomed: a.welcomed, welcomeErr: a.welcomeErr });
 
 // the app's data, as published: the built-in lists from the site, with fixes, then what's in live/
 async function siteData(origin, store) {
@@ -176,6 +181,7 @@ export default async (req, context, store = getStore({ name: 'listings', consist
     if (path === '/api/owner/admin/set') {
       const was = a.status;
       if (['ok', 'off', 'pending'].includes(body.status)) a.status = body.status;
+      if (Array.isArray(body.perms)) { if (a.role !== 'manager') return json({ error: 'Only manager accounts get these.' }, 400); a.perms = PERMS.filter(p => body.perms.includes(p)); }
       if (body.listing !== undefined) { if (!SAFE_ID.test(body.listing || '') || !['place', 'artist'].includes(body.kind)) return json({ error: 'Pick their listing.' }, 400); a.listing = body.listing; a.kind = body.kind; a.listingName = str(body.listingName, 120) || a.listingName; }
       // the first time an owner is approved, the welcome email goes out by itself (managers get a log-in name, not this)
       if (was !== 'ok' && a.status === 'ok' && a.role !== 'manager' && !a.welcomed) await welcome(a);
@@ -243,21 +249,77 @@ export default async (req, context, store = getStore({ name: 'listings', consist
   if (!a || (a.pwv || 0) !== t.v) return json({ error: 'Please log in again.' }, 401);
   if (a.status !== 'ok') return json({ error: 'This account isn’t turned on.' }, 403);
   const d = await siteData(origin, store), manager = a.role === 'manager';
+  const can = p => manager && (a.perms || []).includes(p), space = url.searchParams.get('space') || '';
+  const today0 = new Date().toISOString().slice(0, 10);
+  const placeList = () => [...d.place.values()].filter(r => !r.entry.hidden && !r.entry.example && r.entry.lat != null).map(r => ({ id: r.entry.id, name: r.entry.name })).sort((x, y) => x.name.localeCompare(y.name));
+  const artistList = () => [...d.artist.values()].filter(r => !r.entry.hidden && !r.entry.example && r.entry.name).map(r => ({ id: r.entry.id, name: r.entry.name, sub: r.entry.medium || '' })).sort((x, y) => x.name.localeCompare(y.name));
+  const meInfo = () => ({ name: a.name, email: a.email, kind: 'place', manager: true, scope: a.scope || 'all', perms: a.perms || [] });
+  // a new artist, from a manager who may add them
+  if (path === '/api/owner/new-artist') {
+    if (!can('artists')) return json({ error: 'This account can’t add artists.' }, 403);
+    if (!body) return json({ error: 'bad request' }, 400);
+    try {
+      const name = str(body.name, 80); if (!name) throw new Error('Give the artist a name.');
+      let id = slug(name); if (d.artist.has(id) || d.place.has(id)) id = (id.slice(0, 54) + '-' + crypto.randomBytes(2).toString('hex'));
+      const entry = cleanListing('artist', body, { id, name }); delete entry.verified; // a manager wrote it, not the artist
+      entry.added = today0;
+      await store.setJSON(`live/artist-${id}`, { kind: 'artist', entry, from: 'owner-' + a.id });
+      await notify({ title: 'A manager added an artist', message: `${a.name} added ${name} to Little Apple.` });
+      return json({ ok: true, entry });
+    } catch (e) { return json({ error: e.message }, 400); }
+  }
+  // the bulletin board: notes and photos this manager pinned
+  if (space === 'board') {
+    if (!can('board')) return json({ error: 'This account can’t pin to the bulletin board.' }, 403);
+    const { blobs } = await store.list({ prefix: 'live/note-' });
+    const mineN = (await Promise.all(blobs.map(b => store.get(b.key, { type: 'json' }).then(v => v && { key: b.key, ...v })))).filter(v => v && v.entry && v.entry.by === a.id);
+    if (path === '/api/owner/me') return json({ me: { ...meInfo(), space }, listing: { id: 'board', name: 'The bulletin board' }, notes: mineN.map(v => v.entry).sort((x, y) => String(y.listed).localeCompare(String(x.listed))), places: placeList() });
+    if (path === '/api/owner/photo') {
+      const m = String(body.data || '').match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+      if (!m) return json({ error: 'That photo didn’t come through. Try a JPG or PNG.' }, 400);
+      const buf = Buffer.from(m[2], 'base64'); if (buf.length > 3e6) return json({ error: 'That photo is too big.' }, 400);
+      const k = `note-${a.id}-${crypto.randomBytes(3).toString('hex')}`;
+      await store.set(`photos/live/${k}`, buf, { metadata: { type: m[1] } });
+      return json({ ok: true, url: `/api/photo/live/${k}?v=${Date.now().toString(36)}` });
+    }
+    if (path === '/api/owner/save' && body.kind === 'note') {
+      if (body.remove) { const v = mineN.find(x => x.entry.id === (body.entry && body.entry.id)); if (!v) return json({ error: 'That isn’t one of your notes.' }, 403); await store.delete(v.key); return json({ ok: true }); }
+      const text = str(body.entry && body.entry.text, 280), photo = body.entry && body.entry.photo;
+      const okPhoto = typeof photo === 'string' && new RegExp(`^/api/photo/live/note-${a.id}-[a-f0-9]{6}\\?v=[a-z0-9]+$`).test(photo);
+      if (!text && !okPhoto) return json({ error: 'Write a note or add a photo.' }, 400);
+      const pl = str(body.entry.place, 120), who = str(body.entry.name, 40);
+      const id = `${today0}-${slug(who || a.name).slice(0, 30)}-${crypto.randomBytes(3).toString('hex')}`;
+      const entry = { kind: 'note', id, listed: today0, by: a.id };
+      if (text) entry.text = text; if (okPhoto) entry.photo = photo; if (who) entry.name = who; if (pl && d.place.has(pl)) entry.place = pl;
+      await store.setJSON(`live/note-${id}`, { kind: 'note', entry, from: 'owner-' + a.id });
+      await notify({ title: 'A manager pinned a note', message: `${a.name} pinned ${text ? `“${text.slice(0, 80)}”` : 'a photo'} on the bulletin board.` });
+      return json({ ok: true, entry });
+    }
+    return json({ error: 'not found' }, 404);
+  }
+  if (space === 'events' && !can('events')) return json({ error: 'This account can’t add events around town.' }, 403);
+  if (space === 'artist' && !can('artists')) return json({ error: 'This account can’t change artists.' }, 403);
   const inScope = e => !e.hidden && !e.example && e.type !== 'creative' && (a.scope !== 'market' || e.id === 'market' || e.inMarket);
   const bizList = () => [...d.place.values()].filter(r => inScope(r.entry)).map(r => ({ id: r.entry.id, name: r.entry.name, sub: r.entry.sub || '' })).sort((x, y) => x.name.localeCompare(y.name));
   // a manager works on one business at a time: the one picked (?listing=), any business in the app
-  if (manager) {
+  let mine;
+  if (manager && space === 'events') { a.kind = 'space'; a.listing = 'mgr-' + a.id; a.listingName = 'events around town'; mine = { entry: { id: a.listing, name: 'Events around town' } }; }
+  else if (manager && space === 'artist') {
+    const pick = url.searchParams.get('artist') || '', it = SAFE_ID.test(pick) ? d.artist.get(pick) : null;
+    if (!it || it.entry.example) return json({ error: 'Pick an artist first.' }, 400);
+    a.kind = 'artist'; a.listing = it.entry.id; a.listingName = it.entry.name;
+  } else if (manager) {
     const pick = url.searchParams.get('listing') || '', it = SAFE_ID.test(pick) ? d.place.get(pick) : null;
     if (!it || !inScope(it.entry)) {
-      if (path === '/api/owner/me') return json({ me: { name: a.name, email: a.email, kind: 'place', manager: true, scope: a.scope || 'all' }, businesses: bizList(), listing: null });
+      if (path === '/api/owner/me') return json({ me: meInfo(), businesses: a.scope === 'none' ? [] : bizList(), artists: can('artists') ? artistList() : undefined, listing: null });
       return json({ error: 'Pick a business first.' }, 400);
     }
     a.kind = 'place'; a.listing = it.entry.id; a.listingName = it.entry.name; // for this request only (not saved)
   }
-  const mine = d[a.kind].get(a.listing);
+  if (!mine) mine = d[a.kind].get(a.listing);
   if (!mine) return json({ error: 'We couldn’t find your listing. Get in touch with Little Apple.' }, 404);
   const isPlace = a.kind === 'place';
-  const myEvent = r => r && ((!manager && r.entry.by === a.id) || (isPlace && r.entry.place === a.listing));
+  const myEvent = r => r && (((!manager || a.kind === 'space') && r.entry.by === a.id) || (isPlace && r.entry.place === a.listing));
   const myBite = r => r && isPlace && r.entry.place === a.listing && !r.entry.example;
   const today = new Date().toISOString().slice(0, 10);
   const lastDay = e => e.repeat ? (e.repeat.until || '9999') : [...(e.dates || []), e.date || ''].sort().pop() || '9999';
@@ -267,7 +329,7 @@ export default async (req, context, store = getStore({ name: 'listings', consist
     const evs = [...d.event.values()].filter(myEvent).filter(r => !r.entry.hidden && lastDay(r.entry) >= today).map(r => ({ ...r.entry, from: r.from }));
     const bites = [...d.bite.values()].filter(myBite).filter(r => !r.entry.hidden).map(r => r.entry);
     const places = [...d.place.values()].filter(r => !r.entry.hidden && !r.entry.example && r.entry.lat != null).map(r => ({ id: r.entry.id, name: r.entry.name })).sort((x, y) => x.name.localeCompare(y.name));
-    return json({ me: { name: a.name, email: a.email, kind: a.kind, manager, scope: a.scope || 'all' }, listing: mine.entry, events: evs, bites, places: isPlace ? [] : places, businesses: manager ? bizList() : undefined });
+    return json({ me: { name: a.name, email: a.email, kind: a.kind, manager, scope: a.scope || 'all', perms: a.perms || [], space }, listing: mine.entry, events: evs, bites, places: isPlace ? [] : places, businesses: manager ? bizList() : undefined });
   }
   if (path === '/api/owner/photo') {
     const slot = { 1: 'o1', 2: 'o2', 3: 'o3', logo: 'ol', flier: 'of' + crypto.randomBytes(3).toString('hex') }[body.slot];
@@ -280,6 +342,7 @@ export default async (req, context, store = getStore({ name: 'listings', consist
   if (path === '/api/owner/save') {
     try {
       let kind, entry, key;
+      if (body.kind === 'listing' && a.kind === 'space') return json({ error: 'bad request' }, 400);
       if (body.kind === 'listing') { kind = a.kind; entry = cleanListing(kind, body.entry || {}, mine.entry); key = `live/${kind}-${a.listing}`; }
       else if (body.kind === 'event') {
         const id = body.entry && body.entry.id, cur = id ? d.event.get(id) : null;
