@@ -15,6 +15,9 @@
 //   POST /api/admin/report-remove   private: { place } turns a report link off
 //   POST /api/admin/geocode         private: { addr } the map spot for an address (US Census geocoder)
 //   POST /api/admin/run-report      private: { place?, from, until } a report right now, for one business or (no place) the whole app
+//   POST /api/admin/merge           private: { kind: place|artist, keep, dup, entry } merges a double into the listing kept: the kept one
+//                                   becomes entry, the double is hidden with movedTo (so links follow), and everything tagged with the double
+//                                   (events, Small Bites, notes, offerings, owner accounts, Polaroid frames, reports) moves to the kept one
 // Private calls need the password set as ADMIN_PASSWORD in Netlify (Site configuration > Environment variables).
 
 import { getStore } from '@netlify/blobs';
@@ -230,12 +233,37 @@ export default async (req, context, store = getStore({ name: 'listings', consist
     await store.delete(`pending/${body.id}`); await dropPics('pending', body.id);
     return json({ ok: true });
   }
+  if (path === '/api/admin/merge') {
+    const { kind, keep, dup, entry } = body;
+    if (!['place', 'artist'].includes(kind) || !SAFE_ID.test(keep || '') || !SAFE_ID.test(dup || '') || keep === dup || !entry || !entry.name) return json({ error: 'Pick two different listings.' }, 400);
+    const was = (await store.get(`live/${kind}-${keep}`, { type: 'json' })) || {};
+    const kept = { ...entry, id: keep, whole: true }; delete kept.hidden; delete kept.movedTo;
+    await store.setJSON(`live/${kind}-${keep}`, { ...was, kind, entry: kept, from: was.from || 'merge', merged: [...new Set([...(was.merged || []), dup])] });
+    await store.setJSON(`live/${kind}-${dup}`, { kind, entry: { id: dup, name: entry.name, hidden: true, whole: true, movedTo: keep }, from: 'merge', mergedAt: new Date().toISOString() });
+    let moved = 0;
+    if (kind === 'place') {
+      // everything tagged with the double now belongs to the listing kept
+      const live = await all(store, 'live/');
+      for (const l of live) if (l.entry && l.entry.place === dup) { const { key, ...rec } = l; rec.entry = { ...rec.entry, place: keep }; await store.setJSON(key, rec); moved++; }
+      const pol = await store.get(`polaroid/${dup}`, { type: 'json' });
+      if (pol) { if (!(await store.get(`polaroid/${keep}`, { type: 'json' }))) await store.setJSON(`polaroid/${keep}`, { ...pol, id: keep, name: entry.name }); await store.delete(`polaroid/${dup}`); }
+      const ask = await store.get(`polaroid-ask/${dup}`, { type: 'json' });
+      if (ask) { await store.setJSON(`polaroid-ask/${keep}`, { ...ask, id: keep, name: entry.name }); await store.delete(`polaroid-ask/${dup}`); }
+      const rep = await store.get(`report/${dup}`, { type: 'json' });
+      if (rep) { if (!(await store.get(`report/${keep}`, { type: 'json' }))) await store.setJSON(`report/${keep}`, { ...rep, place: keep, name: entry.name }); await store.delete(`report/${dup}`); }
+      try { const offers = getStore({ name: 'offers', consistency: 'strong' }); for (const b of (await offers.list({ prefix: 'sub/' })).blobs) { const o = await offers.get(b.key, { type: 'json' }); if (o && o.place === dup) { await offers.setJSON(b.key, { ...o, place: keep }); moved++; } } } catch (e) {}
+    }
+    // owner accounts on the double now look after the listing kept
+    for (const b of (await store.list({ prefix: 'owner/' })).blobs) { const a = await store.get(b.key, { type: 'json' }); if (a && a.listing === dup && a.kind === kind) { await store.setJSON(b.key, { ...a, listing: keep, listingName: entry.name }); moved++; } }
+    return json({ ok: true, moved });
+  }
   if (path === '/api/admin/unpublish') {
     const key = String(body.key || '');
     if (!/^live\/(place|artist|event|bite|note)-[a-z0-9-]+$/.test(key)) return json({ error: 'bad key' }, 400);
     const l = await store.get(key, { type: 'json' });
     await store.delete(key);
-    if (l && l.entry) await dropPics('live', l.entry.id);
+    // a merged double's photos may be on the listing kept, so they stay
+    if (l && l.entry && !l.entry.movedTo && !(l.merged && l.merged.length)) await dropPics('live', l.entry.id);
     return json({ ok: true });
   }
   return json({ error: 'not found' }, 404);

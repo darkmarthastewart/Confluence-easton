@@ -41,6 +41,12 @@ textarea{min-height:76px}
 .pol-row:first-child{border-top:0}
 .pol-row .row{margin:0}
 .btn.sm{padding:9px 14px;font-size:12px}
+.mg-opt{display:flex;gap:10px;align-items:flex-start;margin:6px 0 0;padding:8px 10px;border:1.5px solid #B89A7A;border-radius:6px;background:#FFF9F0;font-family:inherit;font-weight:400;font-size:16px;text-transform:none;letter-spacing:0;color:#2A1A10;cursor:pointer;overflow-wrap:anywhere}
+.mg-opt:has(input:checked){border-color:#941818;background:#FBE3DA}
+.mg-opt input{-webkit-appearance:none;appearance:none;width:22px;height:22px;min-width:22px;margin:1px 0 0;padding:0;border:2px solid #7A5A3A!important;border-radius:50%;background:#FFF9F0!important;display:grid;place-items:center;cursor:pointer}
+.mg-opt input:checked{border-color:#941818!important}
+.mg-opt input:checked::after{content:'';width:12px;height:12px;border-radius:50%;background:#941818}
+.ok{font-size:16px;background:#FFF1C9;color:#2A1A10;padding:9px 11px;border-radius:6px}
 .studio{margin-top:16px;padding-top:14px;border-top:3px solid #2A1A10}
 .studio h3{font-family:var(--head);font-weight:900;font-size:20px;margin:0 0 4px}
 .bases{display:flex;gap:8px;flex-wrap:wrap}
@@ -307,13 +313,14 @@ textarea{min-height:76px}
     const lv = live.map(liveRow);
     $('#main').innerHTML = `<div id="pending">${pending.length ? pending.map(card).join('') : EMPTY}</div>
       <div class="sec">Offerings · New Year's Eve + Restaurant Week</div><div class="card enamel" id="offers"></div>
+      <div class="sec">Doubles · merge listings</div><div class="card enamel" id="merge"></div>
       <div class="sec">Owner accounts</div><div class="card enamel" id="owners"></div>
       <div class="sec">Change anything</div><div class="card enamel" id="edit"></div>
       <div class="sec">Run a report</div><div class="card enamel" id="run"></div>
       <div class="sec">Polaroid frames</div><div class="card enamel" id="pol"></div>
       <div class="sec">Reports for paid spots</div><div class="card enamel" id="reports"></div>
       <div class="sec">Published from here</div><div class="card enamel" id="live"></div>`;
-    renderLive(lv); renderPol(); renderReports(); renderEditor(); renderRun(); renderOwners(); renderOffers();
+    renderLive(lv); renderPol(); renderReports(); renderEditor(); renderRun(); renderOwners(); renderOffers(); renderMerge();
   }
   const liveRow = l => ({ key: l.key, tracker: l.kind === 'bite' && l.track && l.entry ? `/bites/track/?id=${l.entry.id}&k=${l.track}` : '', name: l.kind === 'bite' ? `${l.entry.offer} · ${(allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place}` : l.kind === 'note' ? (l.entry.text || 'Polaroid').slice(0, 50) + (l.entry.place ? ' · @' + ((allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place) : '') : l.entry.name || l.entry.title,
     kind: { place: 'Business', artist: 'Creative', event: 'Event', bite: 'Small Bite', offer: 'Offering', note: l.entry.kind === 'polaroid' ? 'Board Polaroid' : 'Board note' }[l.kind], on: l.entry.listed });
@@ -401,7 +408,7 @@ textarea{min-height:76px}
     const get = (u, fb) => fetch(u).then(r => r.ok ? r.json() : fb).catch(() => fb);
     return Promise.all([get('/data/events.json', []), get('/data/bites.json', {}), get('/data/fixes.json', {}), get('/api/downtown-events', {})]).then(([ev, bi, fx, feed]) => {
       EV = Array.isArray(ev) ? ev : []; BITES = (bi && bi.bites) || []; FIX = fx || {}; FEED = (feed && feed.events) || [];
-      renderEditor();
+      renderEditor(); renderMerge();
     });
   }
   // what the app shows for one kind: the built-in list (with fixes.json), the calendars (events), then what was published here
@@ -746,6 +753,113 @@ textarea{min-height:76px}
       const nb = document.querySelector(`[data-offer="${id}"] [data-off-out]`);
       if (nb) { nb.hidden = false; nb.textContent = act === 'live' ? 'In the app now.' : act === 'save' ? 'Saved.' : 'Taken out of the app.'; }
     } catch (e) { alert(e.message); b.disabled = false; }
+  });
+
+  /* ---------- doubles: two listings for the same business (a ghost listing and the real sign-up) merged into one ----------
+     You keep one listing's id (its link stays the same), pick which version of each detail to keep, and the other one is
+     hidden with a pointer to the kept one: its old link, events, Small Bites, notes, owner account, frame and report all follow. */
+  let MG = { kind: 'place', keep: '', dup: '', pick: {} };
+  const NOTDUP = 'ce-notdup';
+  const notDup = () => { try { return JSON.parse(localStorage.getItem(NOTDUP) || '[]'); } catch (e) { return []; } };
+  const STOP = new Set(['the', 'and', 'easton', 'pa', 'llc', 'inc', 'co', 'of', 'at', 'on', 'restaurant', 'bar', 'cafe', 'shop', 'company', 'studio', 'house', 'pizza', 'grill', 'kitchen', 'salon', 'street', 'st']);
+  const words = n => String(n || '').toLowerCase().normalize('NFKD').replace(/&/g, ' and ').replace(/[’']/g, '').split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w));
+  const addrKey = a => { const m = String(a || '').toLowerCase().match(/^\s*(\d+)\s+(?:[nsew]\.?\s+)?([a-z0-9]+)/); return m ? m[1] + ' ' + m[2] : ''; };
+  const metres = (a, b) => a.lat && b.lat ? Math.hypot((a.lat - b.lat) * 111320, (a.lng - b.lng) * 111320 * Math.cos(a.lat * Math.PI / 180)) : 1e9;
+  const mgList = kind => everything(kind).filter(r => !r.entry.hidden && r.entry.name).map(r => r.entry).sort((a, b) => a.name.localeCompare(b.name));
+  function doubles(kind) {
+    const L = mgList(kind), out = [], skip = new Set(notDup());
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+      const a = L[i], b = L[j], key = [a.id, b.id].sort().join('|'); if (skip.has(key)) continue;
+      const wa = words(a.name), wb = words(b.name), ja = wa.join(''), jb = wb.join('');
+      const sameName = ja && ja === jb, inside = ja.length >= 5 && jb.length >= 5 && (ja.includes(jb) || jb.includes(ja));
+      // close by: the same street address, or under 150 m apart (or one has no map spot yet)
+      const sameAddr = kind === 'place' && addrKey(a.addr) && addrKey(a.addr) === addrKey(b.addr);
+      const close = kind !== 'place' || sameAddr || !a.lat || !b.lat || metres(a, b) < 150;
+      const overlap = new Set(wa.filter(w => wb.includes(w))).size / (new Set([...wa, ...wb]).size || 1);
+      const why = sameName ? 'same name' : inside && close ? 'one name inside the other, close by' : sameAddr && overlap >= .5 ? 'same address, similar name' : '';
+      if (why) out.push({ a, b, key, why });
+    }
+    return out;
+  }
+  const MG_SKIP = new Set(['id', 'whole', 'hidden', 'movedTo', 'listed', 'source', 'lat', 'lng', 'photo', 'photos', 'cardPhoto']);
+  const MG_LABEL = { name: 'Name', type: 'Kind', sub: 'Shown as', area: 'Neighborhood', addr: 'Address', phone: 'Phone', url: 'Website', instagram: 'Instagram', blurb: 'Description', logo: 'Logo', hours: 'Hours', medium: 'Medium', bio: 'Bio', see: 'Where to see it', hire: 'Hire', rate: 'Rates', pics: 'Photos' };
+  const pics = e => [e.photo, ...(e.photos || [])].filter(Boolean);
+  const empty = v => v == null || v === '' || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length);
+  const showVal = (k, v) => {
+    if (empty(v)) return '<i class="note">(empty)</i>';
+    if (k === 'pics') return v.map(u => `<img src="${esc(u)}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:4px;margin:2px">`).join('');
+    if (k === 'logo') return `<img src="${esc(v)}" alt="" style="height:40px;max-width:120px;object-fit:contain;background:#fff;border-radius:4px">`;
+    if (k === 'hours' && typeof v === 'object') return esc(Object.entries(v).map(([d, h]) => d + ' ' + h).join(' · '));
+    const t = typeof v === 'object' ? JSON.stringify(v) : String(v); return esc(t.length > 160 ? t.slice(0, 160) + '…' : t);
+  };
+  function mgFields(A, B) {
+    const keys = [...new Set([...Object.keys(A), ...Object.keys(B)])].filter(k => !MG_SKIP.has(k)).concat('pics');
+    const order = Object.keys(MG_LABEL); keys.sort((x, y) => (order.indexOf(x) + 1 || 99) - (order.indexOf(y) + 1 || 99));
+    return keys.map(k => { const a = k === 'pics' ? pics(A) : A[k], b = k === 'pics' ? pics(B) : B[k];
+      const same = JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
+      const def = MG.pick[k] || (empty(a) && !empty(b) ? 'b' : 'a');
+      return { k, a, b, same, def }; }).filter(f => !(empty(f.a) && empty(f.b)));
+  }
+  function renderMerge() {
+    const box = $('#merge'); if (!box) return;
+    if (!EV) { box.innerHTML = '<p class="note" style="margin-top:0">Loading…</p>'; return; }
+    const L = mgList(MG.kind), byId = Object.fromEntries(L.map(e => [e.id, e])), A = byId[MG.keep], B = byId[MG.dup];
+    const dd = doubles(MG.kind);
+    const opt = (sel, other) => `<option value="">Pick one…</option>` + L.filter(e => e.id !== other).map(e => `<option value="${esc(e.id)}"${e.id === sel ? ' selected' : ''}>${esc(e.name)}${e.addr ? ' · ' + esc(e.addr.split(',')[0]) : ''}</option>`).join('');
+    const rowsHtml = A && B ? mgFields(A, B).map(f => `<div class="live" style="display:block">
+        <div class="kind" style="margin:0">${esc(MG_LABEL[f.k] || f.k)}</div>
+        ${f.same ? `<div style="margin-top:4px">${showVal(f.k, f.a)} <span class="note">(same in both)</span></div>`
+          : `<label class="mg-opt"><input type="radio" name="mg-${esc(f.k)}" value="a"${f.def === 'a' ? ' checked' : ''}><span><b>Kept:</b> ${showVal(f.k, f.a)}</span></label>
+             <label class="mg-opt"><input type="radio" name="mg-${esc(f.k)}" value="b"${f.def === 'b' ? ' checked' : ''}><span><b>Double:</b> ${showVal(f.k, f.b)}</span></label>
+             ${f.k === 'pics' && !empty(f.a) && !empty(f.b) ? `<label class="mg-opt"><input type="radio" name="mg-pics" value="both"${f.def === 'both' ? ' checked' : ''}><span><b>Both</b> (up to 4)</span></label>` : ''}`}
+      </div>`).join('') : '';
+    box.innerHTML = `<p class="note" style="margin-top:0">Two listings for the same place, like a ghost listing you made and the owner's own sign-up? Merge them into one. The one you <b>keep</b> keeps its link. You choose which version of each detail wins. The double comes out of the app, and its old link, events, happy hours, notes, owner account, Polaroid frame and report all move to the one you kept.</p>
+      <div class="row" style="margin-top:10px"><button class="btn sm${MG.kind === 'place' ? '' : ' off'}" type="button" data-mgkind="place">Businesses</button><button class="btn sm${MG.kind === 'artist' ? '' : ' off'}" type="button" data-mgkind="artist">Creatives</button></div>
+      <div class="sec" style="color:#941818;opacity:1;margin-top:14px">Possible doubles (${dd.length})</div>
+      ${dd.length ? dd.slice(0, 40).map(d => `<div class="live" data-pair="${esc(d.key)}"><span><b>${esc(d.a.name)}</b> + <b>${esc(d.b.name)}</b><br><span class="note">${esc(d.why)}${d.a.addr || d.b.addr ? ' · ' + esc([d.a.addr, d.b.addr].filter(Boolean).map(x => x.split(',')[0]).join(' / ')) : ''}</span></span>
+          <span class="row" style="margin:0"><button class="btn sm" type="button" data-mgpair="${esc(d.a.id)}|${esc(d.b.id)}">Compare</button><button class="btn sm off" type="button" data-notdup="${esc(d.key)}">Not a double</button></span></div>`).join('') : '<p class="note">None spotted. You can still pick any two below.</p>'}
+      <div class="sec" style="color:#941818;opacity:1">Merge two listings</div>
+      <div class="grid">
+        <div><label for="mg-keep">Keep this one</label><select id="mg-keep">${opt(MG.keep, MG.dup)}</select></div>
+        <div><label for="mg-dup">Merge this double into it</label><select id="mg-dup">${opt(MG.dup, MG.keep)}</select></div>
+      </div>
+      ${A && B ? `<div class="row"><button class="btn sm off" type="button" id="mg-swap">⇅ Swap which one is kept</button></div>
+        <p class="note">Kept: <b>${esc(A.name)}</b> (littleappleeaston.com/places/${esc(A.id)}) · Double: <b>${esc(B.name)}</b> (its link will open the kept one)</p>
+        <div id="mg-fields">${rowsHtml}</div>
+        <div class="row" style="margin-top:12px"><button class="btn" type="button" id="mg-go">Merge into ${esc(A.name)}</button></div><p class="err" id="mg-err" hidden></p>` : ''}
+      <div id="mg-out"></div>`;
+  }
+  document.addEventListener('change', ev => {
+    const t = ev.target;
+    if (t.id === 'mg-keep' || t.id === 'mg-dup') { MG[t.id === 'mg-keep' ? 'keep' : 'dup'] = t.value; MG.pick = {}; renderMerge(); return; }
+    if (t.name && t.name.startsWith('mg-') && t.type === 'radio') MG.pick[t.name.slice(3)] = t.value;
+  });
+  document.addEventListener('click', async ev => {
+    const t = ev.target;
+    const k = t.closest('[data-mgkind]'); if (k) { MG = { kind: k.dataset.mgkind, keep: '', dup: '', pick: {} }; renderMerge(); return; }
+    const pr = t.closest('[data-mgpair]'); if (pr) { const [a, b] = pr.dataset.mgpair.split('|'), L = Object.fromEntries(mgList(MG.kind).map(e => [e.id, e]));
+      // keep the one with more filled in (usually the owner's own sign-up or the older, linked one)
+      const score = e => Object.values(e).filter(v => !empty(v)).length + pics(e).length * 2;
+      [MG.keep, MG.dup] = score(L[a]) >= score(L[b]) ? [a, b] : [b, a]; MG.pick = {}; renderMerge(); $('#mg-keep').scrollIntoView({ block: 'center' }); return; }
+    const nd = t.closest('[data-notdup]'); if (nd) { try { localStorage.setItem(NOTDUP, JSON.stringify([...notDup(), nd.dataset.notdup])); } catch (e) {} renderMerge(); return; }
+    if (t.id === 'mg-swap') { [MG.keep, MG.dup] = [MG.dup, MG.keep]; MG.pick = Object.fromEntries(Object.entries(MG.pick).map(([x, v]) => [x, v === 'a' ? 'b' : v === 'b' ? 'a' : v])); renderMerge(); return; }
+    if (t.id !== 'mg-go') return;
+    const L = Object.fromEntries(mgList(MG.kind).map(e => [e.id, e])), A = L[MG.keep], B = L[MG.dup], err = $('#mg-err');
+    if (!A || !B) return;
+    const entry = { ...A };
+    mgFields(A, B).forEach(f => { const c = (document.querySelector(`input[name="mg-${f.k}"]:checked`) || {}).value || f.def;
+      if (f.k === 'pics') { const list = c === 'both' ? [...new Set([...pics(A), ...pics(B)])].slice(0, 4) : c === 'b' ? pics(B) : pics(A); delete entry.photo; delete entry.photos; if (list.length) { entry.photo = list[0]; if (list.length > 1) entry.photos = list.slice(1); } return; }
+      if (f.same) return;
+      if (c === 'b') { if (empty(f.b)) delete entry[f.k]; else entry[f.k] = f.b; if (f.k === 'addr') { entry.lat = B.lat; entry.lng = B.lng; } } });
+    if (!confirm(`Merge “${B.name}” into “${A.name}”? “${B.name}” comes out of the app, and everything on it moves over.`)) return;
+    t.disabled = true; err.hidden = true;
+    try {
+      const r = await api('/api/admin/merge', { kind: MG.kind, keep: A.id, dup: B.id, entry });
+      const d = await api('/api/admin/pending'); data.live = d.live; renderLive(d.live.map(liveRow));
+      const done = `Merged. “${B.name}” is out of the app; its link now opens ${A.name}.${r.moved ? ` Moved ${r.moved} thing${r.moved === 1 ? '' : 's'} (events, happy hours, notes, owner accounts) over.` : ''} To undo: find the double under “Published from here” and tap Unpublish.`;
+      MG = { kind: MG.kind, keep: '', dup: '', pick: {} }; renderMerge(); if (typeof renderEditor === 'function') renderEditor();
+      $('#mg-out').innerHTML = `<p class="ok" style="margin-top:12px">${esc(done)}</p>`;
+    } catch (e) { err.textContent = e.message; err.hidden = false; t.disabled = false; }
   });
 
   /* ---------- run a report ----------

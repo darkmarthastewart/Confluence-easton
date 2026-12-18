@@ -55,12 +55,14 @@ async function load(origin) {
   const fix = (list, f) => (f ? list.map(x => f[x.id] && !x.whole ? { ...x, ...f[x.id] } : x) : list).filter(x => x && !x.hidden);
   places = fix(places, fixes.places).filter(p => p && p.id && p.name && !p.example);
   events = fix(events, fixes.events).filter(e => e && e.id && e.title && !e.example);
-  const mv = fixes.moved || {};
+  // doubles removed in fixes.json or merged in /admin/ (movedTo): their events follow, and their pages redirect
+  const mv = { ...(fixes.moved || {}) };
+  ((pub && pub.places) || []).forEach(p => { if (p && p.movedTo) mv[p.id] = p.movedTo; });
   events = events.map(e => mv[e.place] ? { ...e, place: mv[e.place] } : e);
   const P = Object.fromEntries(places.map(p => [p.id, p]));
   const mine = new Set(((pub && pub.events) || []).map(e => e && e.id));
   if (feed && Array.isArray(feed.events)) events = events.concat(feed.events.filter(e => e && e.title && e.date && !mine.has(e.id)));
-  return { places, events: events.filter(e => !e.place || P[e.place]), P };
+  return { places, events: events.filter(e => !e.place || P[e.place]), P, mv };
 }
 
 // ---- hours ----
@@ -270,6 +272,7 @@ export default async req => {
       title: `${name} Easton, PA: restaurants, shops & things to do · Little Apple Easton`, lede: `Restaurants, shops, services and places to visit in ${name} Easton, Pennsylvania, with hours and directions.` })); }
   const pm = path.match(/^\/places\/([a-z0-9-]+)$/);
   if (pm && data.P[pm[1]]) return html(placePage(data.P[pm[1]], data, now));
+  if (pm && data.mv[pm[1]] && data.P[data.mv[pm[1]]]) return Response.redirect(`${url.origin}/places/${data.mv[pm[1]]}/`, 301);
   return html(page({ title: 'Not found · Little Apple Easton', desc: 'That page isn’t here.', path, body: '<section class="card"><h1>That page isn’t here</h1><p>It may have moved. Try one of these:</p></section>' }).replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"'), 404);
 };
 

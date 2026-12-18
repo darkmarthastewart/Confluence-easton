@@ -1253,7 +1253,7 @@
   const BITE_KIND = { happy: 'Happy hour', special: 'Daily special' };
   const biteKind = b => BITE_KIND[b.type] || 'Small Bite';
   const isDeal = b => !BITE_KIND[b.type];
-  let bites = [], notes = [];
+  let bites = [], notes = [], MOVED = {};
   const hm = t => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
   // when a bite can be used today: null if not today, else { now, from, to }.
   // Hours can run past midnight (from 21:00 to 01:00): the early hours belong to the day before.
@@ -2223,7 +2223,7 @@
     if (h === 'tour') { history.replaceState(null, '', '#today'); go('today'); return setTimeout(startTour, 450); }
     if (h === 'safety') { history.replaceState(null, '', '#' + S.tab); return safetySheet(); }
     // a place's own page on the web (/places/<id>/) links here: open that place's card over Today
-    if (h.startsWith('place-')) { const id = h.slice(6); history.replaceState(null, '', '#today'); go('today'); if (P[id]) setTimeout(() => placeSheet(id), 300); return; }
+    if (h.startsWith('place-')) { const id = MOVED[h.slice(6)] || h.slice(6); history.replaceState(null, '', '#today'); go('today'); if (P[id]) setTimeout(() => placeSheet(id), 300); return; }
     if (h === 'pick') return go('map', { pick: true, route: null, sel: null });
     if (h === 'directory-creatives') return go('directory', { seg: 'creatives', q: '' });
     if (h === 'directory-artists') return go('directory', { seg: 'creatives', q: '' });
@@ -2370,10 +2370,13 @@
     });
     if (pub) { pl = mergeById(pl, pub.places); ar = mergeArtists(ar, pub.artists); ev = mergeById(ev, pub.events); ar = [...ar.filter(a => a.source !== 'ace'), ...ar.filter(a => a.source === 'ace')]; }
     // corrections to sign-ups (typos, a wrong time), kept in site/data/fixes.json, laid on top of what they sent
-    if (fixes) { const fix = (list, f) => f ? list.map(x => f[x.id] && !x.whole ? { ...x, ...f[x.id] } : x).filter(x => !x.hidden) : list; pl = fix(pl, fixes.places); ev = fix(ev, fixes.events); ar = fix(ar, fixes.artists);
-      // a listing that moved to a new id (a removed double): events, bites and notes still tagged with the old one follow it
-      const mv = fixes.moved || {}, follow = x => x && mv[x.place] ? { ...x, place: mv[x.place] } : x;
-      ev = ev.map(follow); if (pub) { pub.bites = (pub.bites || []).map(follow); pub.notes = (pub.notes || []).map(follow); } }
+    if (fixes) { const fix = (list, f) => f ? list.map(x => f[x.id] && !x.whole ? { ...x, ...f[x.id] } : x).filter(x => !x.hidden) : list; pl = fix(pl, fixes.places); ev = fix(ev, fixes.events); ar = fix(ar, fixes.artists); }
+    // a listing that moved to a new id (a double removed in fixes.json, or merged in /admin/): events, bites, notes
+    // and offerings still tagged with the old one follow it, and so do links to the old one
+    MOVED = { ...((fixes && fixes.moved) || {}) };
+    pl.concat(ar).forEach(x => { if (x && x.movedTo) MOVED[x.id] = x.movedTo; });
+    { const follow = x => x && MOVED[x.place] ? { ...x, place: MOVED[x.place] } : x;
+      ev = ev.map(follow); if (pub) { pub.bites = (pub.bites || []).map(follow); pub.notes = (pub.notes || []).map(follow); pub.offers = (pub.offers || []).map(follow); } }
     pl = pl.filter(shown); ev = ev.filter(shown); ar = ar.filter(shown);
     heroPhoto = settings.heroPhoto && settings.heroPhoto.src ? settings.heroPhoto : null;
     const keep = x => settings.showExamples || !x.example;
