@@ -1016,8 +1016,9 @@
       <div class="row-end">${end}${o.example ? '<span class="example">Example</span>' : ''}</div>
     </button>`;
   }
-  function laterRow(o) {
+  function laterRow(o, withMonth) {
     const p = P[o.place], d = ymdDate(o.ymd);
+    if (withMonth) return laterRow(o).replace(/<div class="time glow-red">[\s\S]*?<\/div>/, `<div class="time glow-red">${esc(T(MONTHS[d.getUTCMonth()]))}&nbsp;${d.getUTCDate()}<small>${esc(T(DAY_NAMES[d.getUTCDay()]))}${o.start ? ' ' + fmt(o.start) : ''}</small></div>`);
     const end = saved.has(o.key) ? '<span class="tag glow-lime">Saved</span>' : o.free ? '<span class="tag glow-teal">FREE</span>' : '';
     return `<button class="row" type="button" data-ev="${esc(o.key)}">
       <div class="time glow-red">${esc(T(DAY_NAMES[d.getUTCDay()]))}&nbsp;${d.getUTCDate()}${o.start ? `<small>${fmt(o.start)}</small>` : ''}</div>
@@ -1919,7 +1920,7 @@
       <dt>Cost</dt><dd>${o.free ? 'Free' : esc(o.price || 'See details')}</dd>
       ${o.url ? `<dt>More</dt><dd><a href="${esc(o.url)}" target="_blank" rel="noopener">${o.sourceName ? 'See it on ' + esc(o.sourceName) : esc(o.url.replace(/^https?:\/\//, ''))}</a></dd>` : ''}</dl>
       <p class="blurb">${esc(o.desc)}</p>
-      <div class="btns"><button class="tube-btn wide" type="button" data-save="${esc(key)}">${on ? 'Take off my plan' : 'Add to my plan'}</button>
+      <div class="btns">${o.host && P[o.host] ? `<button class="tube-btn wide" type="button" data-place="${esc(o.host)}">${esc(T('See'))} ${esc(P[o.host].name)}</button>` : ''}<button class="tube-btn wide" type="button" data-save="${esc(key)}">${on ? 'Take off my plan' : 'Add to my plan'}</button>
       <a class="tube-btn off" href="${esc(calLink(o))}" data-cal="${esc(o.id)}"${/^https/.test(calLink(o)) ? ' target="_blank" rel="noopener"' : ''}>${esc(T('Add to calendar'))}</a>
       ${p && p.lat != null ? `<button class="tube-btn off" type="button" data-showmap="${esc(p.id)}">On the map</button>` : ''}
       <button class="tube-btn${o.frame && BRANDED[o.frame] ? '' : ' off'}" type="button" data-polaroid-ev="${esc(key)}">${o.frame && BRANDED[o.frame] ? esc(T('Make a Polaroid in their frame')) : 'Make a Polaroid'}</button></div>`);
@@ -1927,7 +1928,7 @@
   function placeSheet(id, adding = false) {
     const p = P[id]; if (!p) return;
     if (!adding) track({ k: 'place', id });
-    const o = openState(p), evs = occurrences.filter(x => x.place === id).slice(0, 4);
+    const o = openState(p), evs = occurrences.concat(later).filter(x => x.place === id || x.host === id).slice(0, 4);
     sheet(`<div class="signboard">${rivets}<div class="name glow-pink">${wear(p.name)}</div>
         <div class="kind glow-yellow">${wear(p.sub.toUpperCase(), 5)}</div></div>
       ${p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:100%;border:3px solid var(--rust-dark);margin-bottom:12px">` : p.logo ? `<img src="${esc(p.logo)}" alt="${esc(p.name)} logo" style="display:block;width:120px;height:120px;margin:4px auto 12px">` : ''}
@@ -1949,7 +1950,7 @@
         ${p.phone ? `<dt>Phone</dt><dd>${telHref(p.phone) ? `<a href="${telHref(p.phone)}" data-call="${esc(p.id)}">${esc(p.phone)}</a>` : esc(p.phone)}</dd>` : ''}
         ${p.url ? `<dt>Web</dt><dd><a href="${esc(p.url)}" target="_blank" rel="noopener" data-pk="web" data-pl="${esc(p.id)}">${esc(p.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a></dd>` : ''}</dl>
       ${id === 'market' && marketVendors().length ? `<div class="sec" style="margin-top:20px">${esc(T('Inside the market'))}</div><div class="list">${marketVendors().map(v => placeRow(v)).join('')}</div>` : ''}
-      ${evs.length ? `<div class="sec" style="margin-top:20px">Coming up here</div><div class="list">${evs.map(evRow).join('')}</div>` : ''}
+      ${evs.length ? `<div class="sec" style="margin-top:20px">${evs.some(x => x.host === id) ? 'Next dates' : 'Coming up here'}</div><div class="list">${evs.map(x => laterRow(x, true)).join('')}</div>` : ''}
       ${stopBlock(p, adding)}
       <div class="btns">${p.addr ? `<a class="tube-btn" href="${dirLink(p.addr)}" target="_blank" rel="noopener" data-pk="dir" data-pl="${esc(p.id)}">Directions</a>` : ''}
         ${telHref(p.phone) ? `<a class="tube-btn off" href="${telHref(p.phone)}" data-call="${esc(p.id)}">${esc(T('Call'))}</a>` : ''}
@@ -2398,6 +2399,9 @@
       }
     }
     if (hit) out.place = hit.id; else delete out.place;
+    // an event put on by someone with their own listing ("Easton Sound Market" at The Sakade): their words, and a link to them
+    const host = !e.civic && places.find(p => p.blurb && norm(p.name) === norm(out.title));
+    if (host && host.id !== out.place) { out.host = host.id; out.desc = host.blurb; }
     return out;
   }
   Promise.all(['settings.json', 'places.json', 'events.json', 'artists.json', 'guides.json'].map(getJSON).concat(getJSON('takeovers.json').catch(() => null), getFeed(), getPublished(), getJSON('bites.json').catch(() => null), getJSON('board.json').catch(() => null), getJSON('polaroids.json').catch(() => null), getJSON('fixes.json').catch(() => null), getJSON('offers.json').catch(() => null))).then(([settings, pl, ev, ar, gu, takeovers, feed, pub, biteData, boardData, pol, fixes, offerData]) => {
