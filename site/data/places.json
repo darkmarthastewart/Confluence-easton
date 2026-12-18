@@ -1098,7 +1098,15 @@
     "phone": "610-438-0887",
     "url": "https://duchesscookies.com",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "instagram": "duchesscookiesnyc",
+    "logo": "/img/biz/duchess-cookies.png",
+    "photo": "/img/featured/duchess-cookies-chip.jpg",
+    "photos": [
+      "/img/featured/duchess-cookies-crunch.jpg",
+      "/img/featured/duchess-cookies-art.jpg"
+    ],
+    "blurb": "Big, beautiful cookies in creative flavors, made with no artificial flavors. A New York-born cookie shop from a family of bakers, right on Northampton Street."
   },
   {
     "id": "fox-bakery",
