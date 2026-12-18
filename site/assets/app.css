@@ -364,18 +364,18 @@ html[data-phase="day"] .wel-rivers .water{filter:none}
 @keyframes wbtn{from{opacity:0}to{opacity:1}}
 
 /* first visit: the whole thing, about four seconds */
-.welcome.full .wel-rivers{animation:wsettle .8s 2.9s both}
-.welcome.full .water.del{animation:wdraw 1.4s cubic-bezier(.5,0,.4,1) both}
-.welcome.full .water.leh{animation:wdraw .9s .6s cubic-bezier(.4,0,.3,1) both}
-.welcome.full .shine{animation:wflow 1.4s linear infinite,wfade .3s 2.4s both}
-.welcome.full .t-del{animation:wfade .5s .3s both}
-.welcome.full .t-leh{animation:wfade .5s .8s both}
-.welcome.full .wel-logo{animation:wflick 1.2s 1.4s ease-out both}
-html[data-phase="day"] .welcome.full .wel-logo{animation:wfade .6s 1.4s both}
-.welcome.full :is(.motto,.wel-where){animation:wfade .6s 2.8s both}
-.welcome.full #comein{animation:wbtn .6s 3.1s ease-out both}
-html[data-phase="day"] .welcome.full #comein{animation:wfade .5s 3.1s both}
-.welcome.full .foot{animation:wfade .6s 3.3s both}
+.welcome.full .wel-rivers{animation:wsettle .7s 2.2s both}
+.welcome.full .water.del{animation:wdraw 1.1s cubic-bezier(.5,0,.4,1) both}
+.welcome.full .water.leh{animation:wdraw .7s .45s cubic-bezier(.4,0,.3,1) both}
+.welcome.full .shine{animation:wflow 1.4s linear infinite,wfade .3s 1.8s both}
+.welcome.full .t-del{animation:wfade .4s .25s both}
+.welcome.full .t-leh{animation:wfade .4s .6s both}
+.welcome.full .wel-logo{animation:wflick .9s 1.05s ease-out both}
+html[data-phase="day"] .welcome.full .wel-logo{animation:wfade .5s 1.05s both}
+.welcome.full :is(.motto,.wel-where){animation:wfade .5s 2.1s both}
+.welcome.full #comein{animation:wbtn .5s 2.35s ease-out both}
+html[data-phase="day"] .welcome.full #comein{animation:wfade .4s 2.35s both}
+.welcome.full .foot{animation:wfade .5s 2.5s both}
 /* a tap skips to the finished screen */
 .welcome.skip *{animation:none!important}
 @media (prefers-reduced-motion:no-preference){.welcome.skip .shine{animation:wflow 1.4s linear infinite!important}}
@@ -384,7 +384,7 @@ html[data-phase="day"] .welcome.full #comein{animation:wfade .5s 3.1s both}
 .welcome.quick #comein,.welcome.quick .foot{visibility:hidden}
 .welcome.quick .wel-logo{animation:wflick .7s .1s ease-out both}
 html[data-phase="day"] .welcome.quick .wel-logo{animation:wfade .4s both}
-.welcome.closing{animation:wout 1s ease-in-out forwards}
+.welcome.closing{animation:wout .7s ease-in-out forwards}
 
 /* season headliner: the big card under the season sign, linking out to the event's own site */
 .headliner{text-decoration:none;margin-top:4px}

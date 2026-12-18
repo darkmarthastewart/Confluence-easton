@@ -2147,7 +2147,7 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
     window.addEventListener('resize', place);
     if (mode === 'quick') {
-      const t = setTimeout(leaveWelcome, 1500);
+      const t = setTimeout(leaveWelcome, 1100);
       el.addEventListener('click', () => { clearTimeout(t); leaveWelcome(); });
     } else {
       el.addEventListener('click', e => { if (!e.target.closest('#comein')) el.classList.add('skip'); });
@@ -2164,12 +2164,12 @@
     setTimeout(() => {
       el.classList.add('closing');
       el.addEventListener('animationend', e => { if (e.target === el) el.remove(); });
-      setTimeout(() => el.remove(), 1200);
-    }, logo ? 1400 : 0);
+      setTimeout(() => el.remove(), 900);
+    }, logo ? 1000 : 0);
   }
   function closeWelcome() {
     let first = false; try { first = localStorage.getItem('confluence-welcomed') !== '1'; localStorage.setItem('confluence-welcomed', '1'); } catch (e) {}
-    if (first) setTimeout(() => offerTour(), 2600);
+    if (first) setTimeout(() => offerTour(), 2000);
     leaveWelcome();
     if (location.hash === '#welcome') history.replaceState(null, '', '#today');
   }
