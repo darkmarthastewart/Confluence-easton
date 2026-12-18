@@ -65,6 +65,7 @@ legend{font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.2e
 .check input{width:20px;height:20px;margin:2px 0 0;accent-color:#D93A30}
 .private{font-size:15px;color:var(--soft);margin:-6px 0 0}
 .count{font-family:var(--block);font-size:16px;color:var(--muted);justify-self:end}
+.count.over{color:#941818;font-weight:700}
 .hp{position:absolute;left:-9999px}
 .types.often{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:560px){.types.often{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -322,8 +323,8 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
           </div>
           <div class="field">
             <label for="f-desc" id="l-desc">Describe it in a sentence or two</label>
-            <textarea id="f-desc" name="description" required maxlength="280"></textarea>
-            <span class="count" id="desc-count">0 / 280</span>
+            <textarea id="f-desc" name="description" required></textarea>
+            <span class="count" id="desc-count">0 / 600</span>
           </div>
           <div class="two">
             <div class="field"><label for="f-web">Website or Instagram</label><input type="text" id="f-web" name="website" maxlength="200" placeholder="instagram.com/yourname"></div>
@@ -507,7 +508,12 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     const pill = $('#pv-pill'); pill.textContent = sign; pill.hidden = !sign;
     $('#pv-desc').textContent = v('description') || 'Your description appears here.';
     $('#pv-meta').innerHTML = meta.map(([k,val]) => `<dt>${esc(k)}</dt><dd>${esc(val).replace(/\n/g,'<br>')}</dd>`).join('');
-    $('#desc-count').textContent = `${v('description').length} / 280`;
+    // no hard cut-off (a long paste used to get chopped mid-word): count, and ask them to trim past 600
+    const DESC_MAX = 600, dl = v('description').length, dc = $('#desc-count'), over = dl - DESC_MAX;
+    const es = document.documentElement.lang === 'es';
+    dc.textContent = over > 0 ? `${dl} / ${DESC_MAX} · ${over} ${es ? 'de más' : 'too many'}` : `${dl} / ${DESC_MAX}`;
+    dc.classList.toggle('over', over > 0);
+    $('#f-desc').setCustomValidity(over <= 0 ? '' : es ? `Sobran ${over} caracter${over === 1 ? '' : 'es'}. Acórtalo a ${DESC_MAX} o menos.` : `That's ${over} character${over === 1 ? '' : 's'} too long. Trim it to ${DESC_MAX} or fewer.`);
   }
   form.addEventListener('input', preview);
   form.addEventListener('change', e => { if (e.target.name === 'listing_type') applyType(); else preview(); });
