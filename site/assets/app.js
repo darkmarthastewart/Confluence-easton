@@ -1244,6 +1244,7 @@
       ${list.length ? `<div class="offer-list">${list.map(offerCard).join('')}</div>`
         : `<p class="empty">${esc(T(nye ? 'The first New Year\'s Eve plans are on their way.' : 'The first Restaurant Week menus are on their way.'))}</p>`}
       <a class="gifts-join" href="/offerings/#${esc(c.hash)}"><span class="gj-k">${esc(T('Own a downtown spot?'))}</span><span class="gj-t">${esc(T(nye ? 'Add your New Year\'s Eve plans' : 'Add your Restaurant Week menu'))} →</span><span class="gj-n">${esc(T('Free'))}</span></a>
+      ${c.url ? `<div class="btns offers-site"><a class="tube-btn" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(T(nye ? 'The official site' : 'All menus on the Restaurant Week site'))} →</a></div>` : ''}
       ${c.kind === 'rw' ? `<p class="offers-fine">${esc(T('Little Apple isn\'t the organizer of Easton Restaurant Week.'))}</p>` : ''}
     </section>`;
   }

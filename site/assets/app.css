@@ -1156,3 +1156,4 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .offer-list + .gifts-join{margin-top:28px}
 .offers-fine{font-size:14px;color:var(--soft);text-align:center;margin:10px 0 0}
 @media (prefers-reduced-motion:reduce){.offer-card{transform:none}}
+.offers-site{margin-top:18px}
