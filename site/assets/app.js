@@ -1300,6 +1300,14 @@
   const biteName = b => (P[b.place] && !b.example ? P[b.place].name : b.name) || '';
   const biteRank = b => { const t = biteToday(b); return t ? (t.now ? 0 : 1) : 2; };
   function biteTicket(b, withName = true) {
+    // an example is a faded "ghost" ticket: plainly not a real business, and a way to add yours
+    if (b.example) return `<a class="bite-ticket ghost" href="/bites/">
+      <span class="bt-stamp">${esc(T('Example'))}</span>
+      ${withName ? `<span class="bt-name">${esc(biteName(b))}</span>` : ''}
+      ${BITE_KIND[b.type] ? `<span class="bt-kind">${esc(T(biteKind(b)))}</span>` : ''}
+      <span class="bt-offer${b.offer.length > 36 ? ' long' : ''}">${esc(b.offer)}</span>
+      <span class="bt-when">${esc([biteDays(b), biteHours(b)].filter(Boolean).join(' · '))}</span>
+      <span class="bt-use">${esc(T('Add yours'))} →</span></a>`;
     const t = biteToday(b);
     return `<button class="bite-ticket${t && t.now ? '' : ' later'}" type="button" data-bite="${esc(b.id)}">
       ${withName ? `<span class="bt-name">${esc(biteName(b))}${b.example ? ' <span class="example">Example</span>' : ''}</span>` : ''}
@@ -1311,11 +1319,13 @@
   // the home screen: what's on right now, then later today, then the rest of the week in the order they come up
   const BITE_SHOW = { now: 6, later: 4, next: 4 };
   function bitesBlock() {
-    let real = bites.filter(b => !b.example);
-    if (real.length < 2) real = real.concat(bites.filter(b => b.example));
+    const real = bites.filter(b => !b.example);
+    // while there are only one or two real ones, a couple of faded examples sit below them, in a section of their own
+    const ghosts = real.length < 3 ? bites.filter(b => b.example).slice(0, 2) : [];
+    const ghostBlock = ghosts.length ? `<div class="bites-h ghost-h">${esc(T('Examples: how yours could look'))}</div><div class="bites ghosts">${ghosts.map(b => biteTicket(b)).join('')}</div>` : '';
     const head = `<div class="sec">${esc(T('Small Bites'))}</div><p class="bites-sub">${esc(T('Happy hours and daily specials around town.'))}</p>`;
     if (!real.length) return head + `<a class="bite-ticket empty" href="/bites/"><span class="bt-offer">${esc(T('Coming soon'))}</span><span class="bt-when">${esc(T('Happy hours and daily specials from downtown.'))}</span>
-      <span class="bt-use">${esc(T('Own a business? Add your happy hour'))} →</span></a>`;
+      <span class="bt-use">${esc(T('Own a business? Add your happy hour'))} →</span></a>` + ghostBlock;
     const now = [], later = [], next = [];
     real.forEach(b => { const t = biteToday(b); if (t && t.now) now.push([b, hm(b.to) ?? 1440]); else if (t) later.push([b, t.from]); else { const n = biteNext(b); if (n) next.push([b, n.i * 1440 + n.from]); } });
     [now, later, next].forEach(g => g.sort((x, y) => x[1] - y[1] || biteName(x[0]).localeCompare(biteName(y[0]))));
@@ -1324,6 +1334,7 @@
     return head + (now.length ? '' : `<p class="bites-none">${esc(T(later.length ? 'Nothing on right now. Here’s what’s later.' : 'No more specials today. Here’s what’s coming up.'))}</p>`)
       + group('On now', now, BITE_SHOW.now, 'on') + group('Later today', later, BITE_SHOW.later) + group('Coming up', next, BITE_SHOW.next)
       + (hidden || all ? `<button class="bites-all" type="button" data-bites-all="1">${esc(all ? T('Show fewer') : T('See all {n} specials').replace('{n}', now.length + later.length + next.length))} ${all ? '↑' : '→'}</button>` : '')
+      + ghostBlock
       + `<p class="bites-more"><a href="/bites/">${esc(T('Own a business? Add your happy hour'))} →</a></p>`;
   }
   // the coupon: full screen, with a ticking watch and the time to the second, so staff can tell it's live, not a screenshot

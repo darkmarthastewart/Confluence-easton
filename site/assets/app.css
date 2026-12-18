@@ -1163,3 +1163,11 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .offers-fine{font-size:14px;color:var(--soft);text-align:center;margin:10px 0 0}
 @media (prefers-reduced-motion:reduce){.offer-card{transform:none}}
 .offers-site{margin-top:18px}
+/* Small Bites examples: faded "ghost" tickets in their own section, plainly not real businesses */
+.bites-h.ghost-h{color:rgba(244,226,206,.6);margin-top:26px}
+.bite-ticket.ghost{background:rgba(244,226,206,.16);color:rgba(244,226,206,.7);filter:none;box-shadow:none}
+.bite-ticket.ghost::before{border-left-color:rgba(244,226,206,.3)}
+.bite-ticket.ghost .bt-name,.bite-ticket.ghost .bt-use{color:rgba(244,226,206,.75)}
+.bite-ticket.ghost .bt-kind{background:transparent;color:rgba(244,226,206,.75);border:1.5px dashed rgba(244,226,206,.55)}
+.bite-ticket.ghost .bt-offer,.bite-ticket.ghost .bt-when{color:rgba(244,226,206,.7)}
+.bt-stamp{display:inline-block;margin:0 0 8px;transform-origin:left center;font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:rgba(244,226,206,.75);border:2px dashed rgba(244,226,206,.6);border-radius:6px;padding:3px 8px;transform:rotate(-4deg);pointer-events:none}
