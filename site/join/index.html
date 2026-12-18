@@ -118,6 +118,19 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 .steps li::before{font-family:var(--head)}
 .slot .when{font-family:var(--head);font-weight:900;text-transform:none}
 .kind .price{font-family:var(--head);font-weight:900}
+.claim{padding:18px 16px 16px;margin:22px 0 6px;color:#2A1A10}
+.claim h2{font-family:var(--head);font-weight:900;font-size:22px;letter-spacing:0;text-transform:none;color:#2A1A10;margin:0 0 6px}
+.claim p{font-size:17px;margin:0 0 12px;color:#4A3424}
+.claim-l{display:block;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7A5A3A;margin-bottom:3px}
+.claim input{width:100%;font:inherit;font-size:17px;padding:10px 12px;border:1.5px solid #B89A7A;border-radius:6px;background:#FFF9F0;color:#2A1A10}
+.claim-hits{display:grid;gap:6px;margin-top:8px}
+.claim-hit,.claim-warn a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:10px 12px;border:1.5px solid #B89A7A;border-radius:8px;background:#FFF9F0;color:#2A1A10;text-decoration:none}
+.claim-hit b{font-size:18px;overflow-wrap:anywhere}.claim-hit small{grid-column:1;font-size:14px;color:#7A5A3A}
+.claim-hit span,.claim-warn a span{grid-column:2;grid-row:1/3;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.12em;text-transform:uppercase;background:#941818;color:#F4E2CE;border-radius:999px;padding:9px 13px;white-space:nowrap}
+.claim-none{font-size:16px!important;margin:10px 0 0!important}
+.claim-warn{margin-top:8px;padding:10px 12px;border-radius:8px;background:#FFF1C9;color:#2A1A10;font-size:16px}
+.claim-warn p{margin:0 0 8px}
+.claim-warn a{margin-top:6px}
 </style>
 <script src="/assets/i18n.js"></script>
 <script src="/assets/tape.js" defer></script>
@@ -171,6 +184,14 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
         </nav>
         <p class="owner-in" style="margin:12px 0 0;font-size:17px">Already on Little Apple? <a href="/owner/"><b>Log in to update your listing, photos and events →</b></a></p>
       </div>
+      <section class="claim enamel" id="claim" aria-labelledby="claim-h">
+        <h2 id="claim-h">Already in the app? Claim it</h2>
+        <p>Lots of Easton businesses and creatives are listed already. Search first. If you're there, claim your listing instead of making a new one: you get your own login to update it, add photos, events and happy hours.</p>
+        <label for="claim-find" class="claim-l">Search your business or name</label>
+        <input type="search" id="claim-find" autocomplete="off" placeholder="Start typing">
+        <div id="claim-hits" class="claim-hits"></div>
+        <p class="claim-none" id="claim-none" hidden>Not there? Fill in the form below to get listed.</p>
+      </section>
       <h2 id="form-title">Tell us about you</h2>
       <form class="enamel" name="listing" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" aria-labelledby="form-title">
         <input type="hidden" name="form-name" value="listing">
@@ -191,6 +212,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
           <div class="field">
             <label for="f-name" id="l-name">Business name</label>
             <input type="text" id="f-name" name="name" required maxlength="80" autocomplete="organization">
+            <div class="claim-warn" id="claim-warn" hidden></div>
           </div>
           <div class="field" data-for="business">
             <label for="f-category">Category</label>
@@ -546,6 +568,48 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
   if (localStorage.getItem('confluence-seen') !== d) { localStorage.setItem('confluence-seen', d); b.n = 1; }
   navigator.sendBeacon('/api/hit', new Blob([JSON.stringify(b)], { type: 'text/plain' }));
 } catch (e) {} })();
+</script>
+<script>
+// Claim your listing: search what's already in the app before making a new one (so owners don't list themselves twice)
+(function(){
+  const $ = s => document.querySelector(s), form = document.forms.listing;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const norm = x => String(x || '').toLowerCase().normalize('NFKD').replace(/&/g, 'and').replace(/['’]/g, '').replace(/^the /, '').replace(/[^a-z0-9]/g, '');
+  const STOP = new Set(['the','and','easton','pa','llc','inc','co','of','at','restaurant','bar','cafe','shop','studio']);
+  const words = n => String(n || '').toLowerCase().normalize('NFKD').replace(/&/g, ' and ').replace(/['’]/g, '').split(/[^a-z0-9]+/).filter(w => w.length > 2 && !STOP.has(w));
+  let places = [], artists = [];
+  const type = () => form ? form.listing_type.value : 'business';
+  const pool = () => type() === 'creative' ? artists : places;
+  const row = x => `<a class="claim-hit" href="/owner/#claim=${encodeURIComponent(x.id)}"><b>${esc(x.name)}</b><small>${esc([x.sub || x.medium, x.addr && x.addr.split(',')[0]].filter(Boolean).join(' · '))}</small><span>Claim it →</span></a>`;
+  // matches for a name: the same name, one inside the other, or most of the words the same
+  function like(q) {
+    const n = norm(q), w = words(q); if (n.length < 3) return [];
+    return pool().map(x => { const xn = norm(x.name), xw = words(x.name);
+      const score = xn === n ? 3 : (xn.length >= 4 && n.length >= 4 && (xn.includes(n) || n.includes(xn))) ? 2 : w.length && xw.length && w.filter(v => xw.includes(v)).length / Math.max(w.length, xw.length) >= .5 ? 1 : 0;
+      return { x, score }; }).filter(r => r.score).sort((a, b) => b.score - a.score || a.x.name.localeCompare(b.x.name)).map(r => r.x);
+  }
+  function search() {
+    const q = $('#claim-find').value, hits = q.trim().length < 2 ? [] : pool().filter(x => norm(x.name).includes(norm(q))).concat(like(q)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 8);
+    $('#claim-hits').innerHTML = hits.map(row).join('');
+    $('#claim-none').hidden = !(q.trim().length >= 3 && !hits.length);
+  }
+  function warn() {
+    const box = $('#claim-warn'); if (!box) return;
+    const hits = type() === 'event' ? [] : like($('#f-name').value).slice(0, 3);
+    box.hidden = !hits.length;
+    box.innerHTML = hits.length ? `<p><b>Already in the app?</b> ${hits.length > 1 ? 'These look close' : 'This looks like you'}. Claim it instead of making a second listing:</p>${hits.map(row).join('')}` : '';
+  }
+  function show() { const c = $('#claim'); if (c) c.hidden = type() === 'event'; search(); warn(); }
+  document.addEventListener('input', e => { if (e.target.id === 'claim-find') search(); if (e.target.id === 'f-name') warn(); });
+  if (form) form.addEventListener('change', e => { if (e.target.name === 'listing_type') show(); });
+  document.addEventListener('click', e => { if (e.target.closest('.signup-tabs [data-st]')) setTimeout(show, 0); });
+  const get = (u, fb) => fetch(u).then(r => r.ok ? r.json() : fb).catch(() => fb);
+  Promise.all([get('/data/places.json', []), get('/data/artists.json', []), get('/api/listings', {}), get('/data/fixes.json', {})]).then(([pl, ar, pub, fx]) => {
+    const merge = (base, extra, f) => { const m = new Map(base.map(x => [x.id, f && f[x.id] ? { ...x, ...f[x.id] } : x])); (extra || []).forEach(x => x && x.id && m.set(x.id, x.whole || !m.has(x.id) ? x : { ...m.get(x.id), ...x })); return [...m.values()].filter(x => x && x.name && !x.example && !x.hidden && !x.movedTo); };
+    places = merge(pl, (pub || {}).places, (fx || {}).places); artists = merge(ar, (pub || {}).artists, (fx || {}).artists);
+    show();
+  });
+})();
 </script>
 </body>
 </html>
