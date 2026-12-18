@@ -1965,6 +1965,9 @@
   // a sponsor's own art (takeovers.json sponsors[].gallery), shown on their artist page and in their spot on Today
   // an artist's own mini website, made by Little Apple (takeovers.json sponsors: site)
   const artSite = id => { const sp = TO.supporters.find(s => s.artist === id && s.site); return sp ? sp.site : ''; };
+  // an email typed in a listing's Web box is saved as https://name@host: show it as an email
+  const mailIn = v => { const s = String(v || '').trim().replace(/^(mailto:|https?:\/\/)/i, '').replace(/\/$/, ''); return /^[^\s@\/:]+@[^\s@\/]+\.[^\s@\/]+$/.test(s) ? s : ''; };
+  const artWhere = id => { const sp = TO.supporters.find(s => s.artist === id && Array.isArray(s.where)); return sp ? sp.where.filter(w => w && P[w.place]) : []; };
   const artGallery = id => { const sp = TO.supporters.find(s => s.artist === id && Array.isArray(s.gallery)); return sp ? sp.gallery.filter(x => x && x.img) : []; };
   function spotlightBlock() {
     const sp = TO.supporters.find(s => s.spotlight && s.artist && artists.some(a => a.id === s.artist)); if (!sp) return '';
@@ -2014,9 +2017,10 @@
       ${artGallery(a.id).length ? `<div class="sec" style="margin-top:6px">${esc(T('The work'))}</div><div class="art-grid">${artGallery(a.id).map((x, i) => `<button type="button" class="sl-art" data-art="${i}" data-artfor="${esc(a.id)}"><img src="${esc(x.img)}" alt="${esc(x.alt || '')}" loading="lazy"></button>`).join('')}</div>` : ''}
       <dl class="meta">${a.hire ? `<dt>Hire</dt><dd>Available for hire${a.rate ? '. ' + esc(a.rate) : ''}</dd>` : ''}
       ${a.see ? `<dt>See the work</dt><dd>${esc(a.see)}</dd>` : ''}
+      ${artWhere(a.id).length ? `<dt>${esc(T('Where to see it'))}</dt><dd>${artWhere(a.id).map(w => `<button class="linkish" type="button" data-place="${esc(w.place)}">${esc(P[w.place].name)}</button>`).join(', ')}</dd>` : ''}
       ${a.phone ? `<dt>Phone</dt><dd>${telHref(a.phone) ? `<a href="${telHref(a.phone)}">${esc(a.phone)}</a>` : esc(a.phone)}</dd>` : ''}
       ${artSite(a.id) ? `<dt>${esc(T('Website'))}</dt><dd><a href="${esc(artSite(a.id))}">littleappleeaston.com${esc(artSite(a.id))}</a></dd>` : ''}
-      ${a.url && /^[^\s@\/]+@[^\s@]+\.[^\s@]+$/.test(a.url) ? `<dt>Email</dt><dd><a href="mailto:${esc(a.url)}">${esc(a.url)}</a></dd>` : a.url ? `<dt>Web</dt><dd><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.url.replace(/^https?:\/\/(www\.)?/, ''))}</a></dd>` : ''}</dl>
+      ${mailIn(a.url) ? `<dt>Email</dt><dd><a href="mailto:${esc(mailIn(a.url))}">${esc(mailIn(a.url))}</a></dd>` : a.url ? `<dt>Web</dt><dd><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.url.replace(/^https?:\/\/(www\.)?/, ''))}</a></dd>` : ''}</dl>
       ${BRANDED[a.id] ? `<div class="btns"><button class="tube-btn" type="button" data-polaroid-artist="${esc(a.id)}">Make a Polaroid</button></div>` : ''}
       ${a.source === 'ace' ? `<p class="blurb" style="text-align:center">Listed from the <a href="https://www.eastonart.org/ace-artists" target="_blank" rel="noopener">ACE artist directory</a>. ${esc(a.name)}, is this you? <a href="${esc(claimLink(a, 'creative'))}">Send your photos, links and a few words</a> and we'll fill in your page and verify it.</p>` : !isVerified(a) && !a.example ? `<p class="v-line off" style="text-align:center">${esc(T('Is this you?'))} <a href="${esc(claimLink(a, 'creative'))}">${esc(T('Get verified'))}</a>. ${esc(T('Add your photos, links and a few words. It’s free.'))}</p>` : ''}`);
   }

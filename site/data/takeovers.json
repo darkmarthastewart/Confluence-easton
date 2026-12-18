@@ -249,6 +249,12 @@
       "from": "2026-12-05",
       "artist": "patricia-porter",
       "site": "/patricia-porter/",
+      "where": [
+        {"place": "terra-cafe", "name": "Terra Cafe"},
+        {"place": "book-and-puppet-co", "name": "Book & Puppet Co."},
+        {"place": "angels-house-of-design-co", "name": "Angel’s House of Design Co."},
+        {"place": "market", "name": "Easton Public Market"}
+      ],
       "pocket": {"title": "The Easton Pocket Gallery", "text": "Her art vending machine at the Easton Public Market: four quarters for a tiny original by an Easton artist.", "img": "/img/artists/patricia-porter/pocket-gallery.jpg", "href": "/patricia-porter/#pocket-gallery"},
       "spotlight": true,
       "spotlightTag": "Our first sponsor",

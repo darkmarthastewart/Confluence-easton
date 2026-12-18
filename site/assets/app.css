@@ -1202,3 +1202,5 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .spotlight .sl-pocket span{font-size:15px;line-height:1.3}
 .spotlight .sl-pocket b{display:block;font-size:17px;margin-bottom:2px}
 .spotlight a.bf-link{text-decoration:none}
+/* a place name inside a sheet line that opens that place */
+.linkish{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
