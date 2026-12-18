@@ -249,6 +249,7 @@
       "from": "2026-12-05",
       "artist": "patricia-porter",
       "site": "/patricia-porter/",
+      "pocket": {"title": "The Easton Pocket Gallery", "text": "Her art vending machine at the Easton Public Market: four quarters for a tiny original by an Easton artist.", "img": "/img/artists/patricia-porter/pocket-gallery.jpg", "href": "/patricia-porter/#pocket-gallery"},
       "spotlight": true,
       "spotlightTag": "Our first sponsor",
       "gallery": [
@@ -259,6 +260,14 @@
         {
           "img": "/img/artists/patricia-porter/work-03.jpg",
           "alt": "A green, yellow and teal heart with a black peace-sign hand, on old sheet music, in a black shadow box"
+        },
+        {
+          "img": "/img/artists/patricia-porter/work-17.jpg",
+          "alt": "A skull covered in collaged tissue in red, blue, green and gold, with flowers for eyes and jeweled teeth"
+        },
+        {
+          "img": "/img/artists/patricia-porter/work-16.jpg",
+          "alt": "Collaged Christmas mantel trees in patchwork colors and gold, with ornaments hung below them on a white tile wall"
         },
         {
           "img": "/img/artists/patricia-porter/work-04.jpg",

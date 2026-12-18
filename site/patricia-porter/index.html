@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Patricia Porter · Yippee Calle Studios · Easton, PA</title>
-<meta name="description" content="Patricia Porter, art adventurer and co-founder of ConneXions Gallery. Collage, paintings and prints from Yippee Calle Studios in Easton, PA.">
+<meta name="description" content="Patricia Porter, art adventurer, co-founder of ConneXions Gallery and keeper of the Easton Pocket Gallery art vending machine. Collage, paintings and prints from Yippee Calle Studios in Easton, PA.">
 <link rel="canonical" href="https://littleappleeaston.com/patricia-porter/">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Patricia Porter · Yippee Calle Studios">
@@ -59,6 +59,18 @@ footer .small{font-size:15px;opacity:.75;margin-top:8px}
 #view button{position:absolute;background:var(--cream);color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;width:48px;height:48px;font:900 22px/1 "Grandstander",sans-serif;cursor:pointer}
 #v-close{top:12px;right:12px}#v-prev{left:12px;bottom:12px}#v-next{right:12px;bottom:12px}
 #v-cap{position:absolute;bottom:22px;left:72px;right:72px;color:var(--cream);text-align:center;font-size:16px;line-height:1.25}
+.pocket{background:#96D86A;border:10px solid #D8261E;outline:3px solid var(--ink);padding:26px 20px 24px;box-shadow:0 10px 0 rgba(42,26,16,.18)}
+.pg-sign{background:#1E5A3A;border:3px solid var(--ink);margin:0 auto 14px;max-width:520px;padding:12px 10px 14px;text-align:center}
+.pg-small{display:block;font:900 15px/1 "Grandstander",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#F6D84A}
+.pocket h2{color:#F6D84A;margin:6px 0 0;font-size:clamp(34px,10vw,54px)}
+.pg-q{text-align:center;margin:0 0 16px;font-size:30px;color:#B3141A}
+.pg-two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media (max-width:680px){.pg-two{grid-template-columns:1fr}}
+.pg-two>img{width:100%;border:3px solid var(--ink)}
+.pg-text{background:var(--cream);border:3px solid var(--ink);padding:18px 18px 0}
+.pg-text p{margin:0 0 12px}
+.pg-robot{width:62%;margin:4px auto 0}
+.pg-call{margin-top:18px;background:#F6D84A;border:3px solid var(--ink);padding:18px;text-align:center}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -70,7 +82,25 @@ footer .small{font-size:15px;opacity:.75;margin-top:8px}
     <div class="studio">YIPPEE CALLE STUDIOS</div>
     <img class="baby" src="/img/artists/patricia-porter/baby.png" alt="" width="112">
   </div>
-  <nav aria-label="On this page"><a href="#work">The work</a><a href="#about">About</a><a href="#hire">Commissions</a></nav>
+  <nav aria-label="On this page"><a href="#pocket-gallery">Pocket Gallery</a><a href="#work">The work</a><a href="#about">About</a><a href="#hire">Commissions</a></nav>
+
+  <section id="pocket-gallery" class="pocket" aria-labelledby="pg-h">
+    <div class="pg-sign"><span class="pg-small">The Easton</span><h2 id="pg-h">Pocket Gallery</h2></div>
+    <p class="hand pg-q">Who needs candy bars when you’ve got art?</p>
+    <div class="pg-two">
+      <img src="/img/artists/patricia-porter/pocket-gallery.jpg" alt="The Easton Pocket Gallery: a red and green art vending machine with three one-dollar coin slots" loading="lazy">
+      <div class="pg-text">
+        <p>Patricia’s art vending machine at the Easton Public Market. Four quarters gets you a tiny original made by an Easton artist.</p>
+        <p>They come out in random order, and there are some extra-special surprises hidden in there. Bring quarters.</p>
+        <img class="pg-robot" src="/img/artists/patricia-porter/pocket-robot.png" alt="The Pocket Gallery robot, a yellow robot in red sneakers holding open a little gallery of art" loading="lazy">
+      </div>
+    </div>
+    <div class="pg-call">
+      <p class="hand" style="font-size:28px;margin:0">Artists: get in the machine!</p>
+      <p style="margin:6px 0 0">Patricia is always looking for small pieces by Easton artists to stock it.</p>
+      <a class="btn pg-mail" href="#" hidden>Email Patricia about it</a>
+    </div>
+  </section>
 
   <section id="work" aria-labelledby="work-h">
     <h2 id="work-h">The work</h2>
@@ -127,7 +157,8 @@ footer .small{font-size:15px;opacity:.75;margin-top:8px}
     if (a.hire === false) $('#rate').textContent = 'Patricia isn’t taking commissions right now.';
     else if (a.rate) $('#rate').textContent = 'Patricia takes commissions. Rates: ' + a.rate;
     const mail = [a.email, a.url].find(v => v && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v).replace(/^mailto:/, '')));
-    if (mail) { const e = $('#email'); e.href = 'mailto:' + String(mail).replace(/^mailto:/, '') + '?subject=' + encodeURIComponent('Hello from your website'); e.hidden = false; }
+    if (mail) { const e = $('#email'); e.href = 'mailto:' + String(mail).replace(/^mailto:/, '') + '?subject=' + encodeURIComponent('Hello from your website'); e.hidden = false;
+      const pm = $('.pg-mail'); pm.href = 'mailto:' + String(mail).replace(/^mailto:/, '') + '?subject=' + encodeURIComponent('The Pocket Gallery'); pm.hidden = false; }
   }).catch(() => {});
 
   const show = i => { at = (i + G.length) % G.length; const x = G[at]; $('#v-img').src = x.img; $('#v-img').alt = x.alt || ''; $('#v-cap').textContent = `${at + 1} of ${G.length}`; };

@@ -1977,6 +1977,7 @@
           <button class="bf-link" type="button" data-artist="${esc(a.id)}">${esc(T('See her work'))} →</button>
           ${artSite(a.id) ? `<a class="bf-link" href="${esc(artSite(a.id))}">${esc(T('Visit her website'))} →</a>` : ''}
           ${BRANDED[a.id] ? `<button class="bf-link" type="button" data-polaroid-artist="${esc(a.id)}">${esc(T('Make a Polaroid in her frame'))} →</button>` : ''}</div></div>
+      ${sp.pocket ? `<a class="sl-pocket" href="${esc(sp.pocket.href)}"><img src="${esc(sp.pocket.img)}" alt="" loading="lazy"><span><b>${esc(T(sp.pocket.title))}</b>${esc(T(sp.pocket.text))}</span></a>` : ''}
       ${g.length ? `<div class="sl-strip" role="region" aria-label="${esc(T('Art by') + ' ' + sp.name)}" tabindex="0">${g.map((x, i) => `<button type="button" class="sl-art" data-art="${i}" data-artfor="${esc(a.id)}"><img src="${esc(x.img)}" alt="${esc(x.alt || '')}" loading="lazy"></button>`).join('')}</div>
         <p class="sl-hint">${esc(T('Swipe for more. Tap one to see it big.'))}</p>` : ''}
     </section>`;
