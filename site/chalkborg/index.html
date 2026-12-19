@@ -100,6 +100,11 @@ nav a:hover,nav a:focus-visible{border-bottom-color:var(--pink)}
 footer{padding:38px 20px 46px;background:var(--ink);color:var(--chalk);text-align:center;font-size:17px}
 footer a{color:var(--yellow)}
 footer .small{font-size:14px;opacity:.7;margin-top:8px}
+/* a stick of chalk for a cursor (mouse and trackpad only); pink chalk over anything you can click */
+@media (hover:hover) and (pointer:fine){
+  html,body{cursor:url(/img/artists/chalkborg/chalk-white.svg) 6 6,url(/img/artists/chalkborg/chalk-white.png) 6 6,auto}
+  a,button,.piece{cursor:url(/img/artists/chalkborg/chalk-pink.svg) 6 6,url(/img/artists/chalkborg/chalk-pink.png) 6 6,pointer}
+}
 #view{position:fixed;inset:0;z-index:50;background:rgba(18,19,17,.96);display:none;align-items:center;justify-content:center;padding:56px 12px 64px}
 #view.on{display:flex}
 #view img{max-width:100%;max-height:100%;object-fit:contain}
