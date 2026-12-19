@@ -132,6 +132,15 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
 .claim-warn{margin-top:8px;padding:10px 12px;border-radius:8px;background:#FFF1C9;color:#2A1A10;font-size:16px}
 .claim-warn p{margin:0 0 8px}
 .claim-warn a{margin-top:6px}
+/* chalkboard cards: each one is a link into the matching form */
+.gets li.chalk{--paper-bg:#2B2A2D url(/img/chalk/board.jpg) center/cover;padding:0}
+.gets li.chalk a{display:block;padding:16px 16px 14px;color:inherit;text-decoration:none;min-height:100%}
+.gets li.chalk b{color:#F3F0E7;text-shadow:0 0 1px rgba(243,240,231,.6)}
+.gets li.chalk span{display:block;color:#D9D6CE}
+.gets li.chalk .go{display:inline-block;margin-top:8px;font-style:normal;font-family:var(--hand);font-size:19px;color:#F4A3B4;border-bottom:2px solid rgba(244,163,180,.55)}
+.gets li.chalk a:hover .go,.gets li.chalk a:focus-visible .go{color:#F4D96A;border-color:#F4D96A}
+.gets li.chalk a:focus-visible{outline:3px solid #F4D96A;outline-offset:3px}
+
 </style>
 <script src="/assets/i18n.js"></script>
 <script src="/assets/tape.js" defer></script>
@@ -156,14 +165,14 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     <div style="min-width:0">
       <h2>What you get</h2>
       <ul class="gets">
-        <li class="enamel"><b>A pin on the downtown map</b><span>Plus one-tap directions, so people can actually find your door.</span></li>
-        <li class="enamel"><b>A live OPEN sign</b><span>Your hours show open or closed in real time. No more "are they open?" calls.</span></li>
-        <li class="enamel"><b>Your events on the calendar</b><span>Shows, sales, classes, open studios. People save them to their plan and show up.</span></li>
-        <li class="enamel"><b>A spot in Day &amp; Night guides</b><span>Date nights, kids' days and art walks send people from one stop to the next. Yours could be one of them.</span></li>
-        <li class="enamel"><b>Creatives get hired</b><span>Photographers, designers, printers and musicians, listed right where local businesses go looking.</span></li>
-        <li class="enamel"><b>Service pros get booked</b><span>No storefront? Stylists, nail techs, cleaners, web designers, lawyers and DJs get their own Services section in Town.</span></li>
-        <li class="enamel"><b>Small Bites</b><span>Put your happy hour or daily special in the app, right when it's on. <a href="/bites/">Add yours</a>.</span></li>
-        <li class="enamel"><b>Artists get featured</b><span>Each month an artist gets the home screen, along with where to see or buy the work.</span></li>
+        <li class="enamel chalk"><a href="/join/#business" data-st="business"><b>A pin on the downtown map</b><span>Plus one-tap directions, so people can actually find your door.</span><i class="go">List your spot &rarr;</i></a></li>
+        <li class="enamel chalk"><a href="/join/#business" data-st="business"><b>A live OPEN sign</b><span>Your hours show open or closed in real time. No more "are they open?" calls.</span><i class="go">List your spot &rarr;</i></a></li>
+        <li class="enamel chalk"><a href="/join/#event" data-st="event"><b>Your events on the calendar</b><span>Shows, sales, classes, open studios. People save them to their plan and show up.</span><i class="go">Add an event &rarr;</i></a></li>
+        <li class="enamel chalk"><a href="/join/#business" data-st="business"><b>A spot in Day &amp; Night guides</b><span>Date nights, kids' days and art walks send people from one stop to the next. Yours could be one of them.</span><i class="go">List your spot &rarr;</i></a></li>
+        <li class="enamel chalk"><a href="/join/#creative" data-st="creative"><b>Creatives get hired</b><span>Photographers, designers, printers and musicians, listed right where local businesses go looking.</span><i class="go">Sign up as a creative &rarr;</i></a></li>
+        <li class="enamel chalk"><a href="/join/#service" data-st="service"><b>Service pros get booked</b><span>No storefront? Stylists, nail techs, cleaners, web designers, lawyers and DJs get their own Services section in Town.</span><i class="go">Sign up as a service pro &rarr;</i></a></li>
+        <li class="enamel chalk"><a href="/bites/"><b>Small Bites</b><span>Put your happy hour or daily special in the app, right when it's on.</span><i class="go">Add yours &rarr;</i></a></li>
+        <li class="enamel chalk"><a href="/join/#creative" data-st="creative"><b>Artists get featured</b><span>Each month an artist gets the home screen, along with where to see or buy the work.</span><i class="go">Sign up as a creative &rarr;</i></a></li>
       </ul>
 
       <h2>How it works</h2>
@@ -431,7 +440,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
     allReq.forEach(id => { $('#'+id).required = required[t].includes(id); });
     $('#l-name').textContent = L.name;
     $('#form-title').textContent = L.title;
-    document.querySelectorAll('.signup-tabs [data-st]').forEach(a => { if (a.dataset.st === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.querySelectorAll('.signup-tabs [data-st], .gets [data-st]').forEach(a => { if (a.dataset.st === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('#l-desc').textContent = L.desc;
     if (L.addr) { $('#l-address').textContent = L.addr; $('#s-address').textContent = L.addrNote; }
     $('#pv-thumb').className = 'plaque ' + L.glow;
@@ -556,7 +565,7 @@ form .tube-btn{justify-self:start;min-height:56px;padding:0 34px;font-size:15px}
   const pre = location.hash.slice(1) === 'artist' ? 'creative' : location.hash.slice(1);
   if (labels[pre]) form.listing_type.value = pre;
   // the tabs up top switch between the business, creative and event forms right here
-  document.querySelectorAll('.signup-tabs [data-st]').forEach(a => { if (!labels[a.dataset.st]) return; a.addEventListener('click', e => {
+  document.querySelectorAll('.signup-tabs [data-st], .gets [data-st]').forEach(a => { if (!labels[a.dataset.st]) return; a.addEventListener('click', e => {
     e.preventDefault(); form.listing_type.value = a.dataset.st; applyType();
     try { history.replaceState(null, '', '#' + a.dataset.st); } catch (er) {}
     $('#form-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
