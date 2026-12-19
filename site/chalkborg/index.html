@@ -86,6 +86,8 @@ nav a:hover,nav a:focus-visible{border-bottom-color:var(--pink)}
 .where a,.where span{display:flex;justify-content:space-between;gap:12px;padding:12px 0;text-decoration:none;font-size:20px}
 .where a:after{content:"\2192";color:#9A3B2A}
 .where-s .note{color:var(--soft)}
+.lantern{position:absolute;right:4%;top:-30px;width:clamp(110px,24vw,190px);transform:rotate(6deg);pointer-events:none}
+@media (max-width:640px){.lantern{top:22px}.where-s h2{padding-right:96px}}
 /* the Pocket Gallery: his bot is on Patricia's machine */
 .pocket{background:var(--door)}
 .pg-grid{display:grid;grid-template-columns:1fr;gap:30px;align-items:center}
@@ -160,7 +162,7 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
       <div class="shop">
         <p>Tom makes:</p>
         <ul class="makes">
-          <li>Hoodies</li><li>Tees</li><li>Prints</li><li>Hand-painted prints</li><li>Canvases</li><li>Postcards</li><li>Stickers</li><li>Little figurines</li>
+          <li>Hoodies</li><li>Tees</li><li>Prints</li><li>Hand-painted prints</li><li>Canvases</li><li>Postcards</li><li>Stickers</li><li>Curios (little figurines)</li>
         </ul>
         <p>He has them on hand. Message him on Instagram to get one.</p>
         <p class="note">The hoodies are printed with the good folks at Good Vibe Ink.</p>
@@ -174,6 +176,7 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
 </section>
 
 <section id="where" class="where-s" aria-labelledby="where-h">
+  <img class="lantern" src="/img/artists/chalkborg/lantern-bot.png" alt="" aria-hidden="true" width="380" height="348">
   <div class="wrap">
     <p class="eyebrow">Keep your eyes open</p>
     <h2 id="where-h">Where to find them</h2>
