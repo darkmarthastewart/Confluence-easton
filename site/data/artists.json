@@ -20,6 +20,16 @@
     "hire": true
   },
   {
+    "id": "chalkborg",
+    "name": "Chalkborg",
+    "medium": "Tom Smaldone · Street art, prints, apparel and toys",
+    "bio": "Born in Easton, Chalkborg is the beloved art project of artist Tom Smaldone. What started as guerilla street art in alleys and on buildings has turned into all kinds of fun apparel, prints, toys and more.",
+    "about": [
+      "Chalkborg was born in Easton and has since become a beloved art project by artist Tom Smaldone.",
+      "What started as guerilla street art in alleys and on buildings has turned into all kinds of fun apparel, prints, toys, and more."
+    ]
+  },
+  {
     "id": "julia-kay-design",
     "name": "Julia Kay Design",
     "medium": "Stationery designer",
