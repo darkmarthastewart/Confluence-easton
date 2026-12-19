@@ -1536,8 +1536,8 @@
       <img class="tease-bot" src="/img/artists/chalkborg/jack-bot-white.png" alt="" aria-hidden="true" width="456" height="900">
       <div class="tease-k">${esc(T('Coming soon'))}</div>
       <div class="tease-name">${esc(a.name)}</div>
-      <p class="tease-t">${esc(T('Chalk robots by Tom Smaldone are taking over Little Apple.'))}</p>
-      <div class="btns tease-btns"><button class="tube-btn" type="button" data-artist="${esc(a.id)}">${esc(T('Meet the bots'))} →</button>${site ? `<a class="tube-btn off" href="${esc(site)}">${esc(T('His website'))}</a>` : ''}</div>
+      <p class="tease-t">${esc(T('Tom Smaldone’s chalk borgs are taking over Little Apple.'))}</p>
+      <div class="btns tease-btns"><button class="tube-btn" type="button" data-artist="${esc(a.id)}">${esc(T('Meet the borgs'))} →</button>${site ? `<a class="tube-btn off" href="${esc(site)}">${esc(T('His website'))}</a>` : ''}</div>
     </section>`;
   }
   function artistBlock() {
