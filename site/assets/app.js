@@ -1259,7 +1259,7 @@
     const c = CAMPS.find(x => x.kind === 'nye' && x.signups && (!x.date || NOW.ymd <= x.date)); if (!c) return '';
     const n = OFFERS.filter(o => o.campaign === c.id).length;
     return `<section class="nye-strip" aria-label="${esc(T('New Year\'s Eve'))}">
-      <img class="nye-ball" src="/img/gifts/disco.webp" alt="" aria-hidden="true">
+      <span class="nye-hang" aria-hidden="true"><img src="/img/nye-disco.png" alt=""></span>
       <div class="nye-k">${esc(T('New Year\'s Eve downtown'))}</div>
       <p class="nye-t">${esc(T('Hosting a dinner, a party, live music or a midnight toast? Add it to Little Apple so people can find it.'))}</p>
       <div class="nye-btns"><a class="nye-go" href="/offerings/#${esc(c.hash)}">${esc(T('Add your New Year\'s Eve plans'))} →</a><span class="nye-free">${esc(T('Free'))}</span>${n ? `<a class="nye-see" href="#${esc(c.hash)}">${esc(T('See the plans'))}</a>` : ''}</div>
