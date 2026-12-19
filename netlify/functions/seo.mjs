@@ -252,6 +252,19 @@ function sitemap(data, now) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${now.ymd}</lastmod></url>`).join('\n')}\n</urlset>\n`;
 }
 
+// The two artist domains (chalkborg.art, yippecallestudio.art) are aliases of this site. Each gets its own one-page
+// sitemap, with the artist's pictures listed so they can show up in image search.
+const ARTIST_HOSTS = { 'chalkborg.art': 'chalkborg', 'yippecallestudio.art': 'patricia-porter' };
+async function artistSitemap(host, origin, now) {
+  const id = ARTIST_HOSTS[host];
+  const get = f => fetch(`${origin}/data/${f}`).then(r => r.json()).catch(() => null);
+  const [artists, takeovers] = await Promise.all([get('artists.json'), get('takeovers.json')]);
+  const a = (artists || []).find(x => x.id === id) || ((takeovers && takeovers.sponsors) || []).find(x => x.artist === id) || {};
+  const imgs = [a.photo, ...(a.gallery || []).map(g => g && g.img)].filter(Boolean).filter((u, i, l) => l.indexOf(u) === i).slice(0, 40);
+  const x = u => u.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n<url><loc>https://${host}/</loc><lastmod>${now.ymd}</lastmod>${imgs.map(u => `<image:image><image:loc>${x(SITE + u)}</image:loc></image:image>`).join('')}</url>\n</urlset>\n`;
+}
+
 const CACHE = { 'Cache-Control': 'public, max-age=0, must-revalidate', 'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=1800, stale-while-revalidate=86400' };
 const html = (s, status = 200) => new Response(s, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...CACHE } });
 
@@ -259,6 +272,7 @@ export default async req => {
   const url = new URL(req.url), path = url.pathname.replace(/\/+$/, '') || '/';
   // one address per page: always with the trailing slash
   if (!url.pathname.endsWith('/') && path !== '/sitemap.xml') return Response.redirect(`${url.origin}${path}/`, 301);
+  if (path === '/sitemap.xml' && ARTIST_HOSTS[url.hostname]) return new Response(await artistSitemap(url.hostname, url.origin, eastonNow()), { headers: { 'Content-Type': 'application/xml; charset=utf-8', ...CACHE } });
   const data = await load(url.origin), now = eastonNow();
   if (path === '/sitemap.xml') return new Response(sitemap(data, now), { headers: { 'Content-Type': 'application/xml; charset=utf-8', ...CACHE } });
   if (path === '/events') return html(eventsPage(data, now));

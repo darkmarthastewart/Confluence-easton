@@ -29,6 +29,12 @@
   to = "https://chalkborg.art/"
   status = 301
   force = true
+# its own robots.txt, pointing at its own sitemap (/sitemap.xml on this host comes from netlify/functions/seo.mjs)
+[[redirects]]
+  from = "https://chalkborg.art/robots.txt"
+  to = "/chalkborg/robots.txt"
+  status = 200
+  force = true
 [[redirects]]
   from = "https://chalkborg.art/"
   to = "/chalkborg/"
@@ -53,6 +59,12 @@
   from = "https://yippecallestudio.art/patricia-porter/"
   to = "https://yippecallestudio.art/"
   status = 301
+  force = true
+# its own robots.txt, pointing at its own sitemap (/sitemap.xml on this host comes from netlify/functions/seo.mjs)
+[[redirects]]
+  from = "https://yippecallestudio.art/robots.txt"
+  to = "/patricia-porter/robots.txt"
+  status = 200
   force = true
 [[redirects]]
   from = "https://yippecallestudio.art/"

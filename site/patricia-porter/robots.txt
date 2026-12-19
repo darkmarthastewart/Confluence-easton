@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yippecallestudio.art/sitemap.xml
