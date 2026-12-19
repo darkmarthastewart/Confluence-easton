@@ -1533,7 +1533,7 @@
     const a = t && artists.find(x => x.id === t.artist); if (!a) return '';
     const site = artSite(a.id);
     return `<section class="tease enamel" aria-label="${esc(T('Coming soon'))}: ${esc(a.name)}">
-      <img class="tease-bot" src="/img/artists/chalkborg/lantern-bot-white.png" alt="" aria-hidden="true" width="380" height="348">
+      <img class="tease-bot" src="/img/artists/chalkborg/jack-bot-white.png" alt="" aria-hidden="true" width="456" height="900">
       <div class="tease-k">${esc(T('Coming soon'))}</div>
       <div class="tease-name">${esc(a.name)}</div>
       <p class="tease-t">${esc(T('Chalk robots by Tom Smaldone are taking over Little Apple.'))}</p>

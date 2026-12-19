@@ -1207,7 +1207,7 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 
 /* Chalkborg: the next artist teased on Today (chalkboard card), and his lantern bot guiding the tour */
 .tease{--paper-bg:#20221E;position:relative;overflow:hidden;color:#F3F0E7;padding:22px 20px 20px;margin-top:6px}
-.tease-bot{position:absolute;right:12px;top:12px;width:112px;height:auto;transform:rotate(6deg);pointer-events:none}
+.tease-bot{position:absolute;right:18px;top:10px;width:76px;height:auto;transform:rotate(4deg);pointer-events:none}
 .tease-k{font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#F4D96A}
 .tease-name{font-family:var(--hand);font-size:60px;line-height:1;margin-top:8px;padding-right:110px;color:#F3F0E7}
 .tease-t{margin:10px 0 0;padding-right:96px;font-size:18px;line-height:1.4;color:#E4E0D6}
