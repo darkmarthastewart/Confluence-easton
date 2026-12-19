@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chalkborg · Chalk robots by Tom Smaldone · Easton, PA</title>
+<meta name="description" content="Chalkborg is the chalk-robot art project of Easton artist Tom Smaldone. It started as street art in alleys and on buildings and turned into hoodies, tees, prints, toys and more.">
+<link rel="canonical" href="https://littleappleeaston.com/chalkborg/">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Chalkborg · Chalk robots by Tom Smaldone">
+<meta property="og:description" content="Born in the alleys of Easton, PA.">
+<meta property="og:url" content="https://littleappleeaston.com/chalkborg/">
+<meta property="og:image" content="https://littleappleeaston.com/img/artists/chalkborg/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#20221E">
+<link rel="icon" href="/img/artists/chalkborg/icon.png">
+<style>
+@font-face{font-family:"Grace";src:url(/assets/fonts/covered-by-your-grace-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Fraunces";src:url(/assets/fonts/fraunces-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(/assets/fonts/fraunces-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(/assets/fonts/fraunces-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"League Spartan";src:url(/assets/fonts/league-spartan-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--board:#20221E;--board2:#2A2D27;--door:#2F6B43;--chalk:#F3F0E7;--dust:#C9C5BA;--pink:#F4A3B4;--yellow:#F4D96A;--blue:#93CDEB;--orange:#F2A76B;--walk:#E4E0D6;--ink:#1B1C19;--soft:#55564F}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--board);color:var(--chalk);font:400 19px/1.6 "Fraunces",Georgia,serif}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px;position:relative}
+section{position:relative;padding:68px 0}
+.eyebrow{font:600 12px/1.2 "League Spartan",system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--yellow);margin:0 0 8px}
+h2{font:400 clamp(44px,10vw,72px)/1 "Grace",cursive;margin:0 0 22px;color:var(--chalk)}
+/* chalk marks: the little crosses that float around his bots, drawn here (decoration only) */
+.marks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.marks svg{position:absolute;opacity:.85}
+/* top: Tom chalking a bot on an alley door */
+.hero{position:relative;min-height:min(92vw,640px);background:url(/img/artists/chalkborg/hero.jpg) 62% 40%/cover var(--board2);display:flex;align-items:flex-end}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(32,34,30,.05) 30%,rgba(32,34,30,.9) 100%)}
+.hero .wrap{width:100%;z-index:1;padding-bottom:30px}
+.hero h1{margin:0;font:400 clamp(76px,19vw,150px)/.9 "Grace",cursive;color:var(--chalk);text-shadow:0 2px 16px rgba(0,0,0,.45);transform:rotate(-2deg);transform-origin:left bottom}
+.hero .by{margin:14px 0 0;font:600 13px/1.4 "League Spartan",sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--chalk)}
+.hero .by b{color:var(--yellow);font-weight:600}
+nav{background:var(--board);border-bottom:2px dashed rgba(243,240,231,.25);position:relative;z-index:3}
+nav .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;padding-top:18px;padding-bottom:16px}
+nav a{font:600 12px/1.2 "League Spartan",sans-serif;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+nav a:hover,nav a:focus-visible{border-bottom-color:var(--pink)}
+/* the story, next to the green door */
+.story-grid{display:grid;grid-template-columns:1fr;gap:34px;align-items:center}
+@media (min-width:820px){.story-grid{grid-template-columns:1.25fr 1fr;gap:54px}}
+.story p{margin:0 0 16px;font-size:clamp(19px,2.6vw,22px)}
+.story .big{font:italic 400 clamp(26px,5.6vw,34px)/1.3 "Fraunces",serif;color:var(--yellow)}
+.door{position:relative;justify-self:center;max-width:360px;width:100%}
+.door img{width:100%;border:10px solid var(--chalk);box-shadow:0 18px 30px rgba(0,0,0,.4);transform:rotate(2deg)}
+.door .cap{font:400 26px/1.1 "Grace",cursive;color:var(--dust);text-align:center;margin-top:16px}
+/* the work */
+.work{background:var(--board2)}
+.grid{columns:2;column-gap:12px}@media (min-width:760px){.grid{columns:3;column-gap:18px}}
+.piece{break-inside:avoid;margin:0 0 12px;width:100%;padding:0;border:0;background:var(--board);cursor:zoom-in;display:block}
+.piece img{width:100%;height:auto}
+/* get one: the hoodie, and the list of what he makes */
+.shop-grid{display:grid;grid-template-columns:1fr;gap:34px;align-items:start}
+@media (min-width:820px){.shop-grid{grid-template-columns:1fr 1.1fr;gap:54px}}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.pair .cap{grid-column:1/-1;font:400 24px/1.1 "Grace",cursive;color:var(--dust);text-align:center;margin-top:4px}
+.makes{list-style:none;margin:0 0 22px;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.makes li{font:400 25px/1 "Grace",cursive;padding:10px 16px 8px;border:2px solid currentColor;border-radius:999px}
+.makes li:nth-child(4n+1){color:var(--pink)}.makes li:nth-child(4n+2){color:var(--yellow)}.makes li:nth-child(4n+3){color:var(--blue)}.makes li:nth-child(4n){color:var(--orange)}
+.shop p{margin:0 0 14px}
+.note{font-size:16px;color:var(--dust)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 13px/1 "League Spartan",sans-serif;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--ink);background:var(--chalk);padding:17px 22px;border:2px solid var(--chalk)}
+.btn.alt{background:transparent;color:var(--chalk)}
+.btn svg{flex:none}
+/* where: the sidewalk, light, so the list is easy to read */
+.where-s{background:var(--walk);color:var(--ink)}
+.where-s h2{color:var(--ink)}
+.where-s .eyebrow{color:#9A3B2A}
+.where-grid{display:grid;grid-template-columns:1fr;gap:34px}
+@media (min-width:820px){.where-grid{grid-template-columns:1fr 1fr;gap:54px}}
+.where-s h3{font:600 14px/1.2 "League Spartan",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);margin:0 0 10px}
+.where{list-style:none;margin:0 0 14px;padding:0}
+.where li{border-top:1px solid rgba(27,28,25,.18)}
+.where li:last-child{border-bottom:1px solid rgba(27,28,25,.18)}
+.where a,.where span{display:flex;justify-content:space-between;gap:12px;padding:12px 0;text-decoration:none;font-size:20px}
+.where a:after{content:"\2192";color:#9A3B2A}
+.where-s .note{color:var(--soft)}
+/* the Pocket Gallery: his bot is on Patricia's machine */
+.pocket{background:var(--door)}
+.pg-grid{display:grid;grid-template-columns:1fr;gap:30px;align-items:center}
+@media (min-width:760px){.pg-grid{grid-template-columns:auto 1fr;gap:48px}}
+.pg-bot{width:min(240px,60vw);justify-self:center;transform:rotate(-6deg);filter:drop-shadow(0 12px 14px rgba(0,0,0,.35))}
+.pocket p{margin:0 0 14px;font-size:clamp(19px,2.6vw,21px)}
+footer{padding:38px 20px 46px;background:var(--ink);color:var(--chalk);text-align:center;font-size:17px}
+footer a{color:var(--yellow)}
+footer .small{font-size:14px;opacity:.7;margin-top:8px}
+#view{position:fixed;inset:0;z-index:50;background:rgba(18,19,17,.96);display:none;align-items:center;justify-content:center;padding:56px 12px 64px}
+#view.on{display:flex}
+#view img{max-width:100%;max-height:100%;object-fit:contain}
+#view button{position:absolute;background:var(--chalk);color:var(--ink);border:0;width:46px;height:46px;font:400 26px/1 "Fraunces",serif;cursor:pointer}
+#v-close{top:12px;right:12px}#v-prev{left:12px;bottom:12px}#v-next{right:12px;bottom:12px}
+#v-cap{position:absolute;bottom:24px;left:72px;right:72px;color:var(--chalk);text-align:center;font:600 12px/1.3 "League Spartan",sans-serif;letter-spacing:.16em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<header class="hero" role="img" aria-label="Tom Smaldone crouched in an Easton alley, writing chalkborg in chalk under a robot he drew on a brown door">
+  <div class="wrap">
+    <h1>Chalkborg</h1>
+    <p class="by">Chalk robots by <b>Tom Smaldone</b> · Easton, Pennsylvania</p>
+  </div>
+</header>
+<nav aria-label="On this page"><div class="wrap"><a href="#story">The story</a><a href="#work">The bots</a><a href="#get-one">Get one</a><a href="#where">Where to find them</a><a href="#pocket-gallery">Pocket Gallery</a></div></nav>
+
+<section id="story" aria-labelledby="story-h">
+  <div class="marks" aria-hidden="true">
+    <svg style="left:4%;top:28px" width="34" height="34" viewBox="0 0 34 34"><path d="M6 7 L28 27 M27 6 L8 28" stroke="#F4A3B4" stroke-width="4" stroke-linecap="round"/></svg>
+    <svg style="right:7%;top:46px" width="26" height="26" viewBox="0 0 26 26"><path d="M13 2 V24 M2 13 H24" stroke="#93CDEB" stroke-width="4" stroke-linecap="round"/></svg>
+    <svg style="right:44%;bottom:30px" width="24" height="24" viewBox="0 0 24 24"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#F4D96A" stroke-width="4" stroke-linecap="round"/></svg>
+  </div>
+  <div class="wrap">
+    <p class="eyebrow">Born in Easton</p>
+    <h2 id="story-h">How the bots got here</h2>
+    <div class="story-grid">
+      <div class="story">
+        <p class="big">Chalkborg was born in Easton and has since become a beloved art project by artist Tom Smaldone.</p>
+        <p>It started during the pandemic as chalk sketches on alleys, buildings and trails. Playful, and made to wash off.</p>
+        <p>What started as guerilla street art has turned into all kinds of fun apparel, prints, toys, and more.</p>
+      </div>
+      <figure class="door" style="margin:0">
+        <img src="/img/artists/chalkborg/door-green.jpg" alt="A green door on a brick wall covered in pink, yellow, blue and white chalk robots and little crosses" width="272" height="333">
+        <figcaption class="cap">A whole door of bots</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="work" class="work" aria-labelledby="work-h">
+  <div class="wrap">
+    <p class="eyebrow">Chalk, ink and cotton</p>
+    <h2 id="work-h">The bots</h2>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section id="get-one" aria-labelledby="get-h">
+  <div class="marks" aria-hidden="true">
+    <svg style="right:5%;top:40px" width="34" height="34" viewBox="0 0 34 34"><path d="M6 7 L28 27 M27 6 L8 28" stroke="#F2A76B" stroke-width="4" stroke-linecap="round"/></svg>
+    <svg style="left:46%;top:30px" width="24" height="24" viewBox="0 0 24 24"><path d="M12 2 V22 M2 12 H22" stroke="#F4A3B4" stroke-width="4" stroke-linecap="round"/></svg>
+  </div>
+  <div class="wrap">
+    <p class="eyebrow">Take a bot home</p>
+    <h2 id="get-h">Get one</h2>
+    <div class="shop-grid">
+      <div class="pair">
+        <img src="/img/artists/chalkborg/tom-front.jpg" alt="Tom in a black hoodie printed with a big white robot covered in tiny climbing bots" width="1100" height="1350" loading="lazy">
+        <img src="/img/artists/chalkborg/tom-back.jpg" alt="The back of the hoodie: one small white bot running near the hem" width="1100" height="1239" loading="lazy">
+        <div class="cap">The “Runaway Bots” hoodie</div>
+      </div>
+      <div class="shop">
+        <p>Tom makes:</p>
+        <ul class="makes">
+          <li>Hoodies</li><li>Tees</li><li>Prints</li><li>Hand-painted prints</li><li>Canvases</li><li>Postcards</li><li>Stickers</li><li>Little figurines</li>
+        </ul>
+        <p>He has them on hand. Message him on Instagram to get one.</p>
+        <p class="note">The hoodies are printed with the good folks at Good Vibe Ink.</p>
+        <div class="btns">
+          <a class="btn" href="https://www.instagram.com/chalkborg/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.4" fill="currentColor"/></svg>Message @chalkborg</a>
+          <a class="btn alt" href="/#artist-chalkborg">See him in the app</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="where" class="where-s" aria-labelledby="where-h">
+  <div class="wrap">
+    <p class="eyebrow">Keep your eyes open</p>
+    <h2 id="where-h">Where to find them</h2>
+    <div class="where-grid">
+      <div>
+        <h3>Bots have turned up at</h3>
+        <ul class="where" id="where-list"></ul>
+        <p class="note">It’s chalk, so bots come and go. Check the alleys.</p>
+      </div>
+      <div>
+        <h3>Find Tom at pop-ups like</h3>
+        <ul class="where">
+          <li><a href="/places/market/">Easton Public Market</a></li>
+          <li><span>Easton Winter Village</span></li>
+          <li><span>Witches Walk</span></li>
+          <li><span>Clam Jam</span></li>
+          <li><span>Bacon Fest</span></li>
+        </ul>
+        <p class="note">Where he’ll be next goes up on <a href="https://www.instagram.com/chalkborg/" target="_blank" rel="noopener">@chalkborg</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pocket-gallery" class="pocket" aria-labelledby="pg-h">
+  <div class="wrap">
+    <div class="pg-grid">
+      <img class="pg-bot" src="/img/artists/patricia-porter/pocket-robot.png" alt="A yellow Chalkborg robot in red sneakers holding open a little gallery of art" width="381" height="520" loading="lazy">
+      <div>
+        <p class="eyebrow">At the Easton Public Market</p>
+        <h2 id="pg-h">Spot the yellow bot?</h2>
+        <p>That’s a Chalkborg on the front of the Easton Pocket Gallery, Patricia Porter’s art vending machine. Four quarters gets you a tiny original by an Easton artist.</p>
+        <div class="btns"><a class="btn" href="/patricia-porter/#pocket-gallery">See the Pocket Gallery</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>Chalkborg is <a href="/">Little Apple Easton</a>’s first artist takeover.</div>
+  <div class="small"><a href="/">Open Little Apple Easton</a>, the free guide to downtown Easton, PA.</div>
+</footer>
+
+<div id="view" role="dialog" aria-modal="true" aria-label="Artwork">
+  <img id="v-img" alt="">
+  <div id="v-cap"></div>
+  <button id="v-close" type="button" aria-label="Close">×</button>
+  <button id="v-prev" type="button" aria-label="Previous">‹</button>
+  <button id="v-next" type="button" aria-label="Next">›</button>
+</div>
+
+<script>
+(() => {
+  const ID = 'chalkborg', $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let G = [], at = 0, lastFocus = null;
+  // the pictures and spots: the same lists the app shows (site/data/artists.json)
+  fetch('/data/artists.json').then(r => r.json()).then(d => {
+    const a = d.find(x => x.id === ID) || {};
+    G = (a.gallery || []).filter(x => x && x.img);
+    $('#grid').innerHTML = G.map((x, i) => `<button class="piece" type="button" data-i="${i}"><img src="${esc(x.img)}" alt="${esc(x.alt || '')}" loading="lazy"></button>`).join('');
+    $('#where-list').innerHTML = (a.where || []).map(w => w.place ? `<li><a href="/places/${esc(w.place)}/">${esc(w.name)}</a></li>` : `<li><span>${esc(w.name)}</span></li>`).join('');
+  }).catch(() => {});
+
+  const show = i => { at = (i + G.length) % G.length; const x = G[at]; $('#v-img').src = x.img; $('#v-img').alt = x.alt || ''; $('#v-cap').textContent = `${at + 1} of ${G.length}`; };
+  const open = i => { lastFocus = document.activeElement; show(i); $('#view').classList.add('on'); document.body.style.overflow = 'hidden'; $('#v-close').focus(); };
+  const close = () => { $('#view').classList.remove('on'); document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); };
+  document.addEventListener('click', e => {
+    const p = e.target.closest('.piece'); if (p) return open(+p.dataset.i);
+    if (e.target.id === 'v-close' || e.target.id === 'view') return close();
+    if (e.target.id === 'v-prev') return show(at - 1);
+    if (e.target.id === 'v-next') return show(at + 1);
+  });
+  document.addEventListener('keydown', e => {
+    if (!$('#view').classList.contains('on')) return;
+    if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1);
+  });
+  let sx = null;
+  $('#view').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  $('#view').addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) show(at + (dx < 0 ? 1 : -1)); });
+})();
+</script>
+</body>
+</html>

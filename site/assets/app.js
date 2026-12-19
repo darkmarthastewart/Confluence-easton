@@ -1964,11 +1964,12 @@
   }
   // a sponsor's own art (takeovers.json sponsors[].gallery), shown on their artist page and in their spot on Today
   // an artist's own mini website, made by Little Apple (takeovers.json sponsors: site)
-  const artSite = id => { const sp = TO.supporters.find(s => s.artist === id && s.site); return sp ? sp.site : ''; };
+  const artOwn = id => artists.find(a => a.id === id) || {}; // an artist entry can carry its own site, where and gallery
+  const artSite = id => { const sp = TO.supporters.find(s => s.artist === id && s.site); return sp ? sp.site : (artOwn(id).site || ''); };
   // an email typed in a listing's Web box is saved as https://name@host: show it as an email
   const mailIn = v => { const s = String(v || '').trim().replace(/^(mailto:|https?:\/\/)/i, '').replace(/\/$/, ''); return /^[^\s@\/:]+@[^\s@\/]+\.[^\s@\/]+$/.test(s) ? s : ''; };
-  const artWhere = id => { const sp = TO.supporters.find(s => s.artist === id && Array.isArray(s.where)); return sp ? sp.where.filter(w => w && P[w.place]) : []; };
-  const artGallery = id => { const sp = TO.supporters.find(s => s.artist === id && Array.isArray(s.gallery)); return sp ? sp.gallery.filter(x => x && x.img) : []; };
+  const artWhere = id => { const sp = TO.supporters.find(s => s.artist === id && Array.isArray(s.where)); return (sp ? sp.where : artOwn(id).where || []).filter(w => w && P[w.place]); };
+  const artGallery = id => { const sp = TO.supporters.find(s => s.artist === id && Array.isArray(s.gallery)); return (sp ? sp.gallery : artOwn(id).gallery || []).filter(x => x && x.img); };
   function spotlightBlock() {
     const sp = TO.supporters.find(s => s.spotlight && s.artist && artists.some(a => a.id === s.artist)); if (!sp) return '';
     const a = artists.find(x => x.id === sp.artist), g = artGallery(a.id);

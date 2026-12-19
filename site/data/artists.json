@@ -27,6 +27,57 @@
     "about": [
       "Chalkborg was born in Easton and has since become a beloved art project by artist Tom Smaldone.",
       "What started as guerilla street art in alleys and on buildings has turned into all kinds of fun apparel, prints, toys, and more."
+    ],
+    "photo": "/img/artists/chalkborg/card.jpg",
+    "site": "/chalkborg/",
+    "see": "@chalkborg on Instagram, and in Easton’s alleys",
+    "url": "https://www.instagram.com/chalkborg/",
+    "where": [
+      {
+        "place": "quadrant-book-mart-and-coffee-house",
+        "name": "Quadrant Book Mart & Coffee House"
+      },
+      {
+        "place": "terra-cafe",
+        "name": "Terra Cafe"
+      },
+      {
+        "place": "connexions-gallery",
+        "name": "Connexions Gallery"
+      },
+      {
+        "name": "Spectracolor Coffee Roasters"
+      },
+      {
+        "place": "stirner",
+        "name": "Karl Stirner Arts Trail"
+      }
+    ],
+    "gallery": [
+      {
+        "img": "/img/artists/chalkborg/door-green.jpg",
+        "alt": "A green door on a brick wall covered in pink, yellow, blue and white chalk robots"
+      },
+      {
+        "img": "/img/artists/chalkborg/hero.jpg",
+        "alt": "Tom signing chalkborg under a robot he drew on a brown alley door"
+      },
+      {
+        "img": "/img/artists/chalkborg/hoodies-fence.jpg",
+        "alt": "Two black Chalkborg hoodies hanging on a chain-link fence"
+      },
+      {
+        "img": "/img/artists/chalkborg/hoodie-detail.jpg",
+        "alt": "Close-up of a hoodie print: tiny bots climbing a big white robot"
+      },
+      {
+        "img": "/img/artists/chalkborg/tom-front.jpg",
+        "alt": "Tom wearing the Runaway Bots hoodie"
+      },
+      {
+        "img": "/img/artists/chalkborg/tom-back.jpg",
+        "alt": "The back of the Runaway Bots hoodie, with one small running bot"
+      }
     ]
   },
   {
