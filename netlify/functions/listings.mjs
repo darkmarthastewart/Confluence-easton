@@ -15,6 +15,8 @@
 //   POST /api/admin/report-remove   private: { place } turns a report link off
 //   POST /api/admin/geocode         private: { addr } the map spot for an address (US Census geocoder)
 //   POST /api/admin/run-report      private: { place?, from, until } a report right now, for one business or (no place) the whole app
+//   GET  /api/admin/tape            private: the notes Aerin taped up on /admin/ (just for her, never shown in the app)
+//   POST /api/admin/tape            private: { text, tape: 1-11, sticker: ''|borg|apple } tapes up a note;  /api/admin/tape-remove { id } peels one off
 //   POST /api/admin/merge           private: { kind: place|artist, keep, dup, entry } merges a double into the listing kept: the kept one
 //                                   becomes entry, the double is hidden with movedTo (so links follow), and everything tagged with the double
 //                                   (events, Small Bites, notes, offerings, owner accounts, Polaroid frames, reports) moves to the kept one
@@ -141,8 +143,23 @@ export default async (req, context, store = getStore({ name: 'listings', consist
     pending.sort((a, b) => String(b.received).localeCompare(String(a.received)));
     return json({ pending, live, polaroids, asks, reports });
   }
+  if (path === '/api/admin/tape' && req.method === 'GET') return json({ notes: (await store.get('admin-tape', { type: 'json' })) || [] });
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
   let body; try { body = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
+  // tape notes on /admin/: a few words on a scrap of paper, for fun. Kept in one small list.
+  if (path === '/api/admin/tape' || path === '/api/admin/tape-remove') {
+    let notes = (await store.get('admin-tape', { type: 'json' })) || [];
+    if (path === '/api/admin/tape') {
+      const text = String(body.text || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120);
+      if (!text) return json({ error: 'Write something first.' }, 400);
+      const tape = Math.min(11, Math.max(1, parseInt(body.tape, 10) || 7));
+      const sticker = ['borg', 'apple'].includes(body.sticker) ? body.sticker : '';
+      notes.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, tape, sticker, tilt: Math.round(Math.random() * 10 - 5), at: new Date().toISOString() });
+      notes = notes.slice(0, 30);
+    } else notes = notes.filter(n => n.id !== body.id);
+    await store.setJSON('admin-tape', notes);
+    return json({ ok: true, notes });
+  }
 
   const dropPics = (where, id) => Promise.all(['', '-2', '-3', '-logo'].map(x => store.delete(`photos/${where}/${id}${x}`)));
   if (path === '/api/admin/publish') {
