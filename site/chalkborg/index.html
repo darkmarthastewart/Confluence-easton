@@ -32,9 +32,12 @@ img{display:block;max-width:100%;height:auto}
 section{position:relative;padding:68px 0}
 .eyebrow{font:600 12px/1.2 "League Spartan",system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--yellow);margin:0 0 8px}
 h2{font:400 clamp(44px,10vw,72px)/1 "Grace",cursive;margin:0 0 22px;color:var(--chalk)}
-/* chalk marks: the little crosses that float around his bots, drawn here (decoration only) */
-.marks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.marks svg{position:absolute;opacity:.85}
+/* chalkboard sections: the board photo, with old doodles half erased (decoration only) */
+.board{background:linear-gradient(rgba(32,34,30,.28),rgba(32,34,30,.28)),url(/img/chalk/board.jpg) center/cover no-repeat,var(--board)}
+.doodles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.doodles img{position:absolute;height:auto;opacity:.17;mix-blend-mode:screen;filter:saturate(.75) blur(.5px)}
+@media (max-width:640px){.doodles img{opacity:.13}}
+
 /* top: Tom chalking a bot on an alley door */
 .hero{position:relative;min-height:min(92vw,640px);background:url(/img/artists/chalkborg/hero.jpg) 62% 40%/cover var(--board2);display:flex;align-items:flex-end}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(32,34,30,.05) 30%,rgba(32,34,30,.9) 100%)}
@@ -42,8 +45,10 @@ h2{font:400 clamp(44px,10vw,72px)/1 "Grace",cursive;margin:0 0 22px;color:var(--
 .hero h1{margin:0;max-width:100%;font:400 clamp(64px,18vw,150px)/.9 "Grace",cursive;color:var(--chalk);text-shadow:0 2px 16px rgba(0,0,0,.45);transform:rotate(-2deg);transform-origin:left bottom}
 .hero .by{margin:14px 0 0;font:600 13px/1.4 "League Spartan",sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--chalk)}
 .hero .by b{color:var(--yellow);font-weight:600}
-.hero .borg{position:absolute;z-index:1;right:5%;top:7%;width:clamp(120px,30vw,250px);transform:rotate(8deg);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7)) drop-shadow(0 0 14px rgba(0,0,0,.45))}
-@media (max-width:640px){.hero .borg{z-index:4;top:auto;bottom:-44px;right:12px;width:96px;transform:rotate(4deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}.hero .by{padding-right:96px}}
+.hero .borg{position:absolute;z-index:4;right:3%;top:auto;bottom:-64px;width:clamp(170px,30vw,360px);transform:rotate(4deg);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7)) drop-shadow(0 0 14px rgba(0,0,0,.45))}
+.hero .borg2{position:absolute;z-index:1;right:4%;top:5%;width:clamp(64px,11vw,140px);transform:rotate(-6deg);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+@media (min-width:641px){.hero .by,nav .wrap{padding-right:clamp(170px,30vw,360px)}}
+@media (max-width:640px){.hero .borg{bottom:-12px;right:4px;width:92px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}.hero .by{padding-right:100px}.hero .borg2{display:none}}
 nav{background:var(--board);border-bottom:2px dashed rgba(243,240,231,.25);position:relative;z-index:3}
 nav .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;padding-top:18px;padding-bottom:16px}
 nav a{font:600 12px/1.2 "League Spartan",sans-serif;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
@@ -58,6 +63,8 @@ nav a:hover,nav a:focus-visible{border-bottom-color:var(--pink)}
 .door .cap{font:400 26px/1.1 "Grace",cursive;color:var(--dust);text-align:center;margin-top:16px}
 /* the work */
 .work{background:var(--board2)}
+/* brick, like the Little Apple app */
+.work.brick{background:linear-gradient(rgba(12,6,4,.5),rgba(12,6,4,.5)),url(/img/brick.jpg) center top/270px auto repeat,#211714}
 .grid{columns:2;column-gap:12px}@media (min-width:760px){.grid{columns:3;column-gap:18px}}
 .piece{break-inside:avoid;margin:0 0 12px;width:100%;padding:0;border:0;background:var(--board);cursor:zoom-in;display:block}
 .piece img{width:100%;height:auto}
@@ -120,15 +127,12 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
     <p class="by">Chalkborgs by <b>Tom Smaldone</b> · Easton, Pennsylvania</p>
   </div>
   <img class="borg" src="/img/artists/chalkborg/lantern-bot-white.png" alt="" aria-hidden="true" width="380" height="348">
+  <img class="borg2" src="/img/artists/chalkborg/jack-bot-white.png" alt="" aria-hidden="true" width="456" height="900">
 </header>
 <nav aria-label="On this page"><div class="wrap"><a href="#story">The story</a><a href="#work">The Chalkborgs</a><a href="#get-one">Get one</a><a href="#where">Where to find them</a><a href="#pocket-gallery">Pocket Gallery</a></div></nav>
 
-<section id="story" aria-labelledby="story-h">
-  <div class="marks" aria-hidden="true">
-    <svg style="left:4%;top:28px" width="34" height="34" viewBox="0 0 34 34"><path d="M6 7 L28 27 M27 6 L8 28" stroke="#F4A3B4" stroke-width="4" stroke-linecap="round"/></svg>
-    <svg style="right:7%;top:46px" width="26" height="26" viewBox="0 0 26 26"><path d="M13 2 V24 M2 13 H24" stroke="#93CDEB" stroke-width="4" stroke-linecap="round"/></svg>
-    <svg style="right:44%;bottom:30px" width="24" height="24" viewBox="0 0 24 24"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#F4D96A" stroke-width="4" stroke-linecap="round"/></svg>
-  </div>
+<section id="story" class="board" aria-labelledby="story-h">
+  <div class="doodles" aria-hidden="true"><img src="/img/artists/chalkborg/doodles/apple.png" alt="" style="left:-30px;top:20px;width:200px;transform:rotate(-12deg)"><img src="/img/artists/chalkborg/doodles/spark1.png" alt="" style="right:6%;top:30px;width:120px"><img src="/img/artists/chalkborg/doodles/star.png" alt="" style="left:42%;bottom:26px;width:64px;transform:rotate(14deg)"><img src="/img/artists/chalkborg/doodles/camera.png" alt="" style="right:3%;bottom:40px;width:84px;transform:rotate(-8deg)"></div>
   <div class="wrap">
     <p class="eyebrow">Born in Easton</p>
     <h2 id="story-h">How Chalkborg got here</h2>
@@ -146,7 +150,7 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
   </div>
 </section>
 
-<section id="work" class="work" aria-labelledby="work-h">
+<section id="work" class="work brick" aria-labelledby="work-h">
   <div class="wrap">
     <p class="eyebrow">Chalk, ink and cotton</p>
     <h2 id="work-h">The Chalkborgs</h2>
@@ -154,11 +158,8 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
   </div>
 </section>
 
-<section id="get-one" aria-labelledby="get-h">
-  <div class="marks" aria-hidden="true">
-    <svg style="right:5%;top:40px" width="34" height="34" viewBox="0 0 34 34"><path d="M6 7 L28 27 M27 6 L8 28" stroke="#F2A76B" stroke-width="4" stroke-linecap="round"/></svg>
-    <svg style="left:46%;top:30px" width="24" height="24" viewBox="0 0 24 24"><path d="M12 2 V22 M2 12 H22" stroke="#F4A3B4" stroke-width="4" stroke-linecap="round"/></svg>
-  </div>
+<section id="get-one" class="board" aria-labelledby="get-h">
+  <div class="doodles" aria-hidden="true"><img src="/img/artists/chalkborg/doodles/smile.png" alt="" style="right:-24px;top:18px;width:170px;transform:rotate(10deg)"><img src="/img/artists/chalkborg/doodles/spark2.png" alt="" style="left:2%;bottom:30px;width:120px"><img src="/img/artists/chalkborg/doodles/mic.png" alt="" style="left:44%;top:26px;width:70px;transform:rotate(-10deg)"><img src="/img/artists/chalkborg/doodles/apple2.png" alt="" style="right:8%;bottom:24px;width:100px;transform:rotate(8deg)"></div>
   <div class="wrap">
     <p class="eyebrow">Take a Chalkborg home</p>
     <h2 id="get-h">Get one</h2>
