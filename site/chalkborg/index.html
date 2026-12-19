@@ -133,7 +133,7 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
     <p class="eyebrow">Born in Easton</p>
     <h2 id="story-h">How Chalkborg got here</h2>
     <div class="story-grid">
-      <div class="story">
+      <div class="story" id="story-text">
         <p class="big">Chalkborg was born in Easton and has since become a beloved art project by artist Tom Smaldone.</p>
         <p>It started during the pandemic as chalk sketches on alleys, buildings and trails. Playful, and made to wash off.</p>
         <p>What started as guerilla street art has turned into all kinds of fun apparel, prints, toys, and more.</p>
@@ -248,6 +248,13 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
     G = (a.gallery || []).filter(x => x && x.img);
     $('#grid').innerHTML = G.map((x, i) => `<button class="piece" type="button" data-i="${i}"><img src="${esc(x.img)}" alt="${esc(x.alt || '')}" loading="lazy"></button>`).join('');
     $('#where-list').innerHTML = (a.where || []).map(w => w.place ? `<li><a href="https://littleappleeaston.com/places/${esc(w.place)}/">${esc(w.name)}</a></li>` : `<li><span>${esc(w.name)}</span></li>`).join('');
+  }).catch(() => {});
+
+  // Chalkborg's listing in the app: when Tom changes the About from his manager login, this page follows
+  fetch('/api/listings', { cache: 'no-store' }).then(r => r.json()).then(d => {
+    const a = (d.artists || []).find(x => x.id === ID); if (!a || !a.bio) return;
+    const ps = String(a.bio).split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
+    if (ps.length) $('#story-text').innerHTML = ps.map((t, i) => `<p${i ? '' : ' class="big"'}>${esc(t)}</p>`).join('');
   }).catch(() => {});
 
   const show = i => { at = (i + G.length) % G.length; const x = G[at]; $('#v-img').src = x.img; $('#v-img').alt = x.alt || ''; $('#v-cap').textContent = `${at + 1} of ${G.length}`; };
