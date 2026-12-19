@@ -1240,3 +1240,18 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .tease .tease-join{display:inline-flex;margin-top:14px;position:relative;z-index:1}
 /* side by side on wide screens the honors photos run a little shorter, so the two columns end together */
 @media (min-width:760px){.honor-img:not(.honor-logo){aspect-ratio:16/10;object-position:50% 30%}}
+
+/* Send Easton home: a few cards fanned out, overlapping like a little pile on the table */
+.ks-pile{position:relative;margin:0 auto 12px}
+.ks-pile img{filter:drop-shadow(0 8px 12px rgba(0,0,0,.55))}
+.ks-pile .ks-back{position:absolute;display:block;height:auto;margin:0}
+.ks-pile-pc{max-width:100%;padding:20% 12% 0 0}
+.ks-pile-pc .ks-back{top:0;right:0;width:86%;transform:rotate(5deg)}
+.ks-pile-pc .ks-card{position:relative;width:100%;margin:0}
+.ks-pile-pol{width:100%;max-width:330px;aspect-ratio:330/218}
+.ks-pile-pol img{position:absolute;display:block;width:44%;height:auto;margin:0;max-width:none}
+.ks-pile-pol .ks-l{left:0;top:9%;transform:rotate(-9deg)}
+.ks-pile-pol .ks-r{right:0;top:9%;transform:rotate(8deg)}
+.ks-pile-pol .ks-polaroid{left:28%;top:0;z-index:2;transform:rotate(1.5deg)}
+@media (max-width:759px){.keepsakes{grid-template-columns:minmax(0,1fr);max-width:360px;margin:0 auto}}
+@media (min-width:760px){.ks-pile-pc{max-width:380px}.ks-pile-pol{max-width:360px}}

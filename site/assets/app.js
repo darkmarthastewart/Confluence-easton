@@ -376,12 +376,17 @@
     return `<div class="sec">Send Easton home</div>
       <section class="keepsakes">
         <div class="ks">
-          <div class="ks-card"><img class="ks-postcard" src="/img/postcard-small.jpg" alt="A Little Apple Easton postcard" loading="lazy" width="900" height="600"><span class="ks-note" translate="no">${esc(T('you + me'))}<br>📍Easton</span></div>
+          <div class="ks-pile ks-pile-pc"><img class="ks-back" src="/img/postcard-day.jpg" alt="A Little Apple postcard with a day of plans on the back" loading="lazy" width="900" height="600">
+          <div class="ks-card"><img class="ks-postcard" src="/img/postcard-small.jpg" alt="A Little Apple Easton postcard" loading="lazy" width="900" height="600"><span class="ks-note" translate="no">${esc(T('you + me'))}<br>📍Easton</span></div></div>
           <b>Postcards</b><p>${esc(T('Skip the boring text invite. Plan the day and send it as a digital postcard.'))}</p>
           <button class="tube-btn" type="button" data-ks="postcard">Make a postcard</button>
         </div>
         <div class="ks">
-          <img class="ks-polaroid" src="/img/polaroid/sample.png" alt="A Polaroid selfie made with Little Apple Easton" loading="lazy" width="560" height="697">
+          <div class="ks-pile ks-pile-pol">
+            <img class="ks-back ks-l" src="/img/polaroid/sample-patricia.jpg" alt="A Polaroid in Patricia Porter's frame" loading="lazy" width="560" height="681">
+            <img class="ks-back ks-r" src="/img/polaroid/sample-dms.jpg" alt="A Polaroid in Dark Martha Stewart's frame" loading="lazy" width="560" height="672">
+            <img class="ks-polaroid" src="/img/polaroid/sample.png" alt="A Polaroid selfie made with Little Apple Easton" loading="lazy" width="560" height="697">
+          </div>
           <b>Polaroids</b><p>${esc(T("Instafamous! Document your day or night in the Little Apple and share your adventures with your people. After all… it's a great day."))}</p>
           <button class="tube-btn" type="button" data-ks="polaroid">Make a Polaroid</button>
         </div>
