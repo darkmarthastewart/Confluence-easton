@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your site, your controls · Chalkborg</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#20221E">
+<link rel="icon" href="/img/artists/chalkborg/icon.png">
+<!-- For Tom: what each box in his manager login changes on chalkborg.art, and what to text Aerin for.
+     Link-only (not in the sitemap, noindex). Keep it in step with the script at the bottom of /chalkborg/index.html. -->
+<style>
+@font-face{font-family:"Grace";src:url(/assets/fonts/covered-by-your-grace-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Fraunces";src:url(/assets/fonts/fraunces-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(/assets/fonts/fraunces-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"League Spartan";src:url(/assets/fonts/league-spartan-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--board:#20221E;--chalk:#F3F0E7;--dust:#C9C5BA;--pink:#F4A3B4;--yellow:#F4D96A;--blue:#93CDEB;--walk:#E4E0D6;--ink:#1B1C19}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden;max-width:100%}
+body{margin:0;color:var(--chalk);font:400 19px/1.6 "Fraunces",Georgia,serif;background:var(--board)}
+.top{background:linear-gradient(rgba(32,34,30,0) 60%,var(--board)),url(/img/chalk/board.jpg) center/cover no-repeat,var(--board)}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header{padding:48px 0 18px;position:relative}
+.k{font:600 12px/1.2 "League Spartan",sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--yellow);margin:0 0 8px}
+h1{font:400 clamp(48px,12vw,84px)/.95 "Grace",cursive;margin:0 0 14px}
+h2{font:400 clamp(34px,8vw,48px)/1 "Grace",cursive;margin:40px 0 14px}
+.lede{font-size:20px;margin:0;max-width:40ch}
+header img{position:absolute;right:0;top:34px;width:clamp(76px,16vw,120px);transform:rotate(5deg)}
+@media (max-width:560px){header .lede{padding-right:72px}}
+a{color:var(--yellow)}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:2px dashed rgba(243,240,231,.18)}
+ol.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;border:2px solid var(--chalk);display:grid;place-items:center;font:600 15px/1 "League Spartan",sans-serif}
+.login{display:inline-block;background:rgba(0,0,0,.28);padding:2px 10px;border-radius:6px;font-weight:600}
+.box{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:18px;margin:0 0 16px;background:rgba(16,17,15,.55);border:2px solid rgba(243,240,231,.22);border-radius:10px}
+@media (min-width:680px){.box{grid-template-columns:240px minmax(0,1fr);align-items:start}}
+.box img{width:100%;height:auto;border-radius:6px;border:2px solid rgba(243,240,231,.3)}
+.box .name{font:600 12px/1.3 "League Spartan",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--pink);margin:0 0 4px}
+.box h3{font:600 23px/1.2 "Fraunces",serif;margin:0 0 6px}
+.box p{margin:0 0 8px}
+.tip{font-size:16px;color:var(--dust)}
+.tip b{color:var(--chalk)}
+.nopic .ph{display:grid;place-items:center;min-height:120px;border-radius:6px;border:2px dashed rgba(243,240,231,.3);font:400 26px/1.1 "Grace",cursive;color:var(--dust);text-align:center;padding:12px}
+ul.text{margin:0;padding:0 0 0 22px}
+ul.text li{margin:0 0 6px}
+.walk{background:var(--walk);color:var(--ink);border-radius:10px;padding:20px 22px;margin:8px 0 0}
+.walk h2{color:var(--ink);margin-top:0}
+.walk a{color:#9B2C1F}
+footer{padding:40px 0 56px;font-size:16px;color:var(--dust)}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+<header>
+  <p class="k">chalkborg.art</p>
+  <h1>Your site, your controls</h1>
+  <p class="lede">Here’s what you can change yourself, any time, and what to text Aerin for.</p>
+  <img src="/img/artists/chalkborg/lantern-bot-white.png" alt="" width="380" height="348">
+</header>
+
+<h2>Getting in</h2>
+<ol class="steps">
+  <li><div>Go to <a href="https://littleappleeaston.com/owner/">littleappleeaston.com/owner</a>.</div></li>
+  <li><div>Log in. Login: <span class="login">chalkborg</span> Password: the one you made.</div></li>
+  <li><div>Find the <b>Artists</b> box. In <b>Find an artist to change</b>, type <b>Chalkborg</b> and tap it.</div></li>
+  <li><div>You’ll see a <b>Photos</b> box and a <b>Your listing</b> box. Change what you want, then tap <b>Save changes</b>. Photos save as soon as you add them.</div></li>
+  <li><div>Open <a href="https://chalkborg.art/">chalkborg.art</a> and reload. Your changes are there.</div></li>
+</ol>
+</div></div>
+<div class="wrap">
+
+<h2>What each box changes</h2>
+
+<div class="box">
+  <img src="/chalkborg/controls/grid.jpg" alt="The grid of Chalkborg photos on chalkborg.art" width="640" height="491" loading="lazy">
+  <div>
+    <p class="name">Photos box · Main photo, Photo 2, Photo 3</p>
+    <h3>Your newest pictures</h3>
+    <p>They go first in <b>The Chalkborgs</b>, ahead of the rest.</p>
+    <p class="tip"><b>Tip:</b> up to 3 at a time. Tap <b>Replace</b> to swap one for something newer. The same photos show on Chalkborg’s page in the app.</p>
+  </div>
+</div>
+
+<div class="box">
+  <img src="/chalkborg/controls/story.jpg" alt="The How Chalkborg got here story on chalkborg.art" width="640" height="491" loading="lazy">
+  <div>
+    <p class="name">Your listing · About</p>
+    <h3>The story</h3>
+    <p>Whatever you save here becomes <b>How Chalkborg got here</b>.</p>
+    <p class="tip"><b>Tip:</b> leave a blank line between paragraphs. The first paragraph shows big and yellow. The box starts with a short version of the story, so if you save it, write the whole thing you want.</p>
+  </div>
+</div>
+
+<div class="box">
+  <img src="/chalkborg/controls/makes.jpg" alt="The bubbles listing what Tom makes, on chalkborg.art" width="640" height="298" loading="lazy">
+  <div>
+    <p class="name">Your listing · What you make or do</p>
+    <h3>The “Tom makes” bubbles</h3>
+    <p>Each thing you list gets its own bubble under <b>Get one</b>.</p>
+    <p class="tip"><b>Tip:</b> separate them with commas, like <b>Hoodies, tees, prints, stickers, Curios</b>.</p>
+  </div>
+</div>
+
+<div class="box nopic">
+  <div class="ph">Prices: Prints from $20</div>
+  <div>
+    <p class="name">Your listing · Rates</p>
+    <h3>A prices line</h3>
+    <p>Shows under the bubbles, starting with “Prices:”. Leave it empty and there’s no prices line.</p>
+  </div>
+</div>
+
+<div class="box">
+  <img src="/chalkborg/controls/where.jpg" alt="The list of places Chalkborgs have turned up, on chalkborg.art" width="640" height="447" loading="lazy">
+  <div>
+    <p class="name">Your listing · Where to see your work</p>
+    <h3>Where to find you now</h3>
+    <p>A line under <b>Chalkborgs have turned up at</b>.</p>
+    <p class="tip"><b>Tip:</b> keep it current, like <b>Saturday at the Easton Public Market</b>. The list of spots above it changes when you text Aerin.</p>
+  </div>
+</div>
+
+<div class="box nopic">
+  <div class="ph">Message @chalkborg</div>
+  <div>
+    <p class="name">Your listing · Website</p>
+    <h3>Where the Message buttons go</h3>
+    <p>Put your Instagram link here, like <b>instagram.com/chalkborg</b>, and the <b>Message @chalkborg</b> buttons point there.</p>
+  </div>
+</div>
+
+<h2>Also yours</h2>
+<ul class="text">
+  <li><b>Events around town:</b> put your pop-ups and market days on the app’s Events tab.</li>
+  <li><b>The bulletin board:</b> pin a note or a photo on the app’s first screen.</li>
+  <li>Everything you save is in the app right away, and Aerin gets a little note each time.</li>
+</ul>
+
+<div class="walk">
+  <h2>Text Aerin for</h2>
+  <ul class="text">
+    <li>Colors, the layout, or the Chalkborg drawings on the page</li>
+    <li>The banner photo and the hoodie photos</li>
+    <li>Adding or removing spots in <b>Chalkborgs have turned up at</b>, or the pop-ups</li>
+    <li>A new section, or anything that isn’t on this page</li>
+  </ul>
+  <p style="margin:14px 0 0">Lost your password? Text Aerin for a link to make a new one.</p>
+</div>
+
+<footer><a href="https://chalkborg.art/">← Back to chalkborg.art</a> · Made with Little Apple Easton</footer>
+</div>
+</body>
+</html>

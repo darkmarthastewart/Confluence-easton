@@ -122,6 +122,8 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
 .sq.y{background-image:url(/img/artists/chalkborg/squiggle-yellow.png)}
 .sq.w{background-image:url(/img/artists/chalkborg/squiggle-white.png)}
 .sq.flip{transform:translateY(-50%) scaleX(-1)}
+.rate-line{margin:0 0 8px;font-size:17px;color:var(--chalk)}
+.see-now{margin:14px 0 0;font-size:19px}
 </style>
 </head>
 <body>
@@ -177,10 +179,11 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
       </div>
       <div class="shop">
         <p>Tom makes:</p>
-        <ul class="makes">
+        <ul class="makes" id="makes">
           <li>Hoodies</li><li>Tees</li><li>Prints</li><li>Hand-painted prints</li><li>Canvases</li><li>Postcards</li><li>Stickers</li><li>Curios (little figurines)</li>
         </ul>
         <p>He has them on hand. Message him on Instagram to get one.</p>
+        <p class="rate-line" id="rate-line" hidden></p>
         <p class="note">The hoodies are printed with the good folks at Good Vibe Ink.</p>
         <div class="btns">
           <a class="btn" href="https://www.instagram.com/chalkborg/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.4" fill="currentColor"/></svg>Message @chalkborg</a>
@@ -199,6 +202,7 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
       <div>
         <h3>Chalkborgs have turned up at</h3>
         <ul class="where" id="where-list"></ul>
+        <p class="see-now" id="see-now" hidden></p>
         <p class="note">It’s chalk, so the little guys come and go. Check the alleys.</p>
       </div>
       <div>
@@ -248,22 +252,35 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
   const ID = 'chalkborg', $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let G = [], at = 0, lastFocus = null;
-  // the pictures and spots: the same lists the app shows (site/data/artists.json)
-  fetch('/data/artists.json').then(r => r.json()).then(d => {
-    const a = d.find(x => x.id === ID) || {};
-    // the hero and the hoodie photos are already on this page, so the grid skips them (each picture once)
-    const onPage = ['/hero.jpg', '/tom-front.jpg', '/tom-back.jpg'];
-    G = (a.gallery || []).filter(x => x && x.img && !onPage.some(f => x.img.endsWith(f)));
-    $('#grid').innerHTML = G.map((x, i) => `<button class="piece" type="button" data-i="${i}"><img src="${esc(x.img)}" alt="${esc(x.alt || '')}" loading="lazy"></button>`).join('');
+  // The page starts from site/data/artists.json. Tom's manager login (Artists > Chalkborg) can change some of it:
+  // a box only takes over here once he has changed it, so saving his listing as it is leaves this page alone.
+  //   Photos (Main photo, Photo 2, Photo 3)  go first in the grid        About                  the story
+  //   What you make or do (a list)           the "Tom makes" chips       Where to see your work  a line under the spots
+  //   Website (an Instagram link)            the Message buttons         Rates                   a line under the chips
+  // See /chalkborg/controls/ for the version written for Tom.
+  const onPage = ['/hero.jpg', '/tom-front.jpg', '/tom-back.jpg', '/headshot.jpg']; // already on this page: each picture once
+  const drawGrid = () => { $('#grid').innerHTML = G.map((x, i) => `<button class="piece" type="button" data-i="${i}"><img src="${esc(x.img)}" alt="${esc(x.alt || '')}" loading="lazy"></button>`).join(''); };
+  Promise.all([fetch('/data/artists.json').then(r => r.json()).catch(() => []), fetch('/api/listings', { cache: 'no-store' }).then(r => r.json()).catch(() => ({}))]).then(([base, pub]) => {
+    const a = base.find(x => x.id === ID) || {}, L = (pub.artists || []).find(x => x.id === ID) || {};
+    const changed = k => L[k] != null && String(L[k]).trim() !== '' && String(L[k]).trim() !== String(a[k] || '').trim();
+    const baseFile = u => String(u || '').split('?')[0];
+    const mine = [L.photo, ...(L.photos || [])].filter(u => u && u !== a.photo && !onPage.some(f => baseFile(u).endsWith(f)))
+      .map(u => ({ img: u, alt: 'A Chalkborg photo from Tom' }));
+    G = [...mine, ...(a.gallery || []).filter(x => x && x.img && !onPage.some(f => x.img.endsWith(f)))];
+    drawGrid();
     $('#where-list').innerHTML = (a.where || []).map(w => w.place ? `<li><a href="https://littleappleeaston.com/places/${esc(w.place)}/">${esc(w.name)}</a></li>` : `<li><span>${esc(w.name)}</span></li>`).join('');
-  }).catch(() => {});
-
-  // Chalkborg's listing in the app: when Tom changes the About from his manager login, this page follows
-  fetch('/api/listings', { cache: 'no-store' }).then(r => r.json()).then(d => {
-    const a = (d.artists || []).find(x => x.id === ID); if (!a || !a.bio) return;
-    const ps = String(a.bio).split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
-    if (ps.length) $('#story-text').innerHTML = ps.map((t, i) => `<p${i ? '' : ' class="big"'}>${esc(t)}</p>`).join('');
-  }).catch(() => {});
+    if (changed('bio')) {
+      const ps = String(L.bio).split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
+      if (ps.length) $('#story-text').innerHTML = ps.map((t, i) => `<p${i ? '' : ' class="big"'}>${esc(t)}</p>`).join('');
+    }
+    if (changed('medium')) {
+      const items = String(L.medium).replace(/^.*·\s*/, '').split(/\s*(?:,|;|\band\b|&)\s*/i).map(t => t.trim()).filter(Boolean).slice(0, 14);
+      if (items.length) $('#makes').innerHTML = items.map(t => `<li>${esc(t.charAt(0).toUpperCase() + t.slice(1))}</li>`).join('');
+    }
+    if (changed('rate')) { $('#rate-line').textContent = 'Prices: ' + L.rate; $('#rate-line').hidden = false; }
+    if (changed('see')) { $('#see-now').textContent = L.see; $('#see-now').hidden = false; }
+    if (changed('url') && /instagram\.com\/[A-Za-z0-9_.]+/i.test(L.url)) document.querySelectorAll('a[href^="https://www.instagram.com/chalkborg"]').forEach(x => { x.href = L.url; });
+  });
 
   const show = i => { at = (i + G.length) % G.length; const x = G[at]; $('#v-img').src = x.img; $('#v-img').alt = x.alt || ''; $('#v-cap').textContent = `${at + 1} of ${G.length}`; };
   const open = i => { lastFocus = document.activeElement; show(i); $('#view').classList.add('on'); document.body.style.overflow = 'hidden'; $('#v-close').focus(); };

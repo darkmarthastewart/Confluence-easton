@@ -35,6 +35,16 @@
   status = 200
   force = true
 [[redirects]]
+  from = "https://chalkborg.art/controls/*"
+  to = "/chalkborg/controls/:splat"
+  status = 200
+  force = true
+[[redirects]]
+  from = "https://chalkborg.art/controls"
+  to = "https://chalkborg.art/controls/"
+  status = 301
+  force = true
+[[redirects]]
   from = "https://www.yippecallestudio.art/*"
   to = "https://yippecallestudio.art/:splat"
   status = 301
