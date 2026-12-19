@@ -138,6 +138,43 @@ function eventLD(e, P) {
 const crumbs = list => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + url })) });
 const ld = obj => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
 
+
+// ---- what makes each place page its own: walking times, open days, and a short "about" built only from listing facts ----
+const LANDMARKS = [['centre-square', 'Centre Square'], ['market', 'the Easton Public Market'], ['state', 'the State Theatre']];
+const meters = (a, b) => { const R = 6371000, t = x => x * Math.PI / 180, dl = t(b.lat - a.lat), dn = t(b.lng - a.lng);
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+// a walk on city streets: about 80 m a minute, and streets aren't straight lines (x1.3)
+const walkMin = (a, b) => (a && b && a.lat && b.lat && a.lng && b.lng) ? Math.max(1, Math.round(meters(a, b) * 1.3 / 80)) : null;
+const walkTxt = m => m == null ? '' : m <= 1 ? 'about a 1-minute walk' : `about a ${m}-minute walk`;
+// lower-case a category for a sentence, but keep cuisines that are proper names (Mexican, Peruvian…)
+const lc = t => String(t).split(' ').map(w => /^(Mexican|Chinese|Italian|Peruvian|Mediterranean|Thai|Japanese|Indian|Puerto|Rican|Dominican|Brazilian|Korean|Vietnamese|Greek|Middle|Eastern|Jamaican|Caribbean|American|Latin|Asian|Turkish|Lebanese|Salvadoran|Colombian|Cuban|Spanish|French|German|Irish|Polish|Filipino|Ethiopian|Haitian|Venezuelan|Ecuadorian|Honduran|Guatemalan|African|Nepali|Pakistani|Afghan|Halal)$/.test(w) ? w : w.toLowerCase()).join(' ');
+const joinAnd = l => l.length < 2 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+function openDays(p) {
+  if (!p.hours) return '';
+  const order = [1, 2, 3, 4, 5, 6, 0], open = order.filter(d => (rangesFor(p, d) || []).length), shut = order.filter(d => !open.includes(d));
+  if (!open.length) return '';
+  if (open.length === 7) return 'It’s open every day of the week.';
+  // a run of days in a row reads as "Wednesday through Sunday"
+  const idx = open.map(d => order.indexOf(d)), run = idx.every((v, i) => !i || v === idx[i - 1] + 1);
+  const days = run && open.length > 2 ? `${DAY_NAMES[open[0]]} through ${DAY_NAMES[open[open.length - 1]]}` : joinAnd(open.map(d => DAY_NAMES[d]));
+  return `It’s open ${days}${shut.length && shut.length < 4 ? ` and closed ${joinAnd(shut.map(d => DAY_NAMES[d]))}` : ''}.`;
+}
+// a page with nothing on it but a name: kept out of search (noindex, not in the sitemap) until the business adds something
+const thin = (p, data) => !p.blurb && !p.hours && !p.phone && !p.url && !p.instagram && !photosOf(p).length && !p.logo
+  && !data.events.some(e => e.place === p.id);
+function aboutPara(p, data, evCount) {
+  const area = AREAS[p.area || 'downtown'] || 'Downtown', bits = [];
+  const kind = p.sub && !['Service', 'Shop'].includes(p.sub) ? ` It’s listed under ${lc(p.sub)} in Little Apple.` : '';
+  const street = String(p.addr || '').replace(/,?\s*Easton\b.*$/i, '').trim();
+  const at = p.inMarket ? ', inside the Easton Public Market at 325 Northampton St' : street && street !== p.name ? `, at ${street}` : '';
+  bits.push(`${p.name} is in ${area === 'Downtown' ? 'downtown' : area} Easton, Pennsylvania${at}`.replace(/\.$/, '') + `.${kind}`);
+  const walks = LANDMARKS.filter(([id]) => id !== p.id && !(p.inMarket && id === 'market')).map(([id, name]) => [walkMin(p, data.P[id]), name]).filter(([m]) => m != null && m <= 25);
+  if (walks.length) bits.push(`From here it’s ${walks.map(([m, n], i) => `${i ? m + ' minutes' : walkTxt(m)} to ${n}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`);
+  const od = openDays(p); if (od) bits.push(od);
+  if (evCount) bits.push(`There ${evCount === 1 ? 'is 1 event' : `are ${evCount} events`} coming up here, listed below.`);
+  return bits.join(' ');
+}
+
 // ---- the page ----
 const CSS = `@font-face{font-family:Grandstander;src:url(/assets/fonts/grandstander-latin-900-normal.woff2) format("woff2");font-weight:900;font-display:swap}
 @font-face{font-family:Grandstander;src:url(/assets/fonts/grandstander-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -204,9 +241,13 @@ function placePage(p, data, now) {
   const topic = Object.entries(TOPICS).find(([s, t]) => s !== 'market' && t.has(p)) || ['places', { short: 'All places' }];
   const pics = photosOf(p).slice(0, 3);
   const evs = upcoming(data.events.filter(e => e.place === p.id), 30, now).slice(0, 6);
-  const near = data.places.filter(q => q.id !== p.id && q.type === p.type && (q.area || 'downtown') === (p.area || 'downtown')).slice(0, 60)
-    .map(q => [q, p.lat && q.lat ? (q.lat - p.lat) ** 2 + ((q.lng - p.lng) * 0.76) ** 2 : 1]).sort((a, b) => a[1] - b[1]).slice(0, 6).map(x => x[0]);
-  const desc = (p.blurb ? p.blurb + ' ' : '') + `${p.name}${p.addr ? ', ' + p.addr : ', Easton, PA'}: hours, photos, directions${p.phone ? ' and phone' : ''}.`;
+  // the same kind of place, closest first; then whatever else is right around the corner
+  const dist = q => p.lat && q.lat ? meters(p, q) : 1e9;
+  const near = data.places.filter(q => q.id !== p.id && q.type === p.type && (q.area || 'downtown') === (p.area || 'downtown')).sort((a, b) => dist(a) - dist(b)).slice(0, 6);
+  const corner = p.lat ? data.places.filter(q => q.id !== p.id && q.type !== p.type && q.lat && walkMin(p, q) <= 4 && !thin(q, data)).sort((a, b) => dist(a) - dist(b)).slice(0, 4) : [];
+  const about = aboutPara(p, data, evs.length);
+  const desc = (p.blurb ? p.blurb + ' ' : about.split('. ').slice(0, 2).join('. ').replace(/\.?$/, '. ')) + `Hours, directions${p.phone ? ', phone' : ''} and more on Little Apple Easton.`;
+  const rowW = q => row(q).replace('</div></li>', `${walkMin(p, q) != null && walkMin(p, q) <= 25 ? `<small>${esc(walkTxt(walkMin(p, q)))}</small>` : ''}</div></li>`);
   const order = [1, 2, 3, 4, 5, 6, 0];
   const body = `<article class="card">
 <p class="crumb"><a href="/">Little Apple Easton</a> › <a href="/${topic[0]}/">${esc(topic[1].short)}</a></p>
@@ -214,6 +255,7 @@ ${p.logo ? `<img class="logo" src="${esc(p.logo)}" alt="${esc(p.name)} logo" wid
 <h1>${esc(p.name)}</h1><p class="sub">${esc(where(p))}${p.inMarket ? ' · Inside the Easton Public Market' : ''}</p>
 <span id="status" class="status" hidden></span>
 ${p.blurb ? `<p class="lede">${esc(p.blurb)}</p>` : ''}
+<p>${esc(about)}</p>
 ${pics.length ? `<div class="pics">${pics.map((u, i) => `<img src="${esc(u)}" alt="${esc(p.name)}${i ? '' : ' in Easton, PA'}" loading="${i ? 'lazy' : 'eager'}">`).join('')}</div>` : ''}
 <dl>${p.addr ? `<dt>Address</dt><dd><a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.lat && p.lng ? p.lat + ',' + p.lng : p.addr)}" rel="noopener">${esc(p.addr)}</a></dd>` : ''}
 ${p.phone ? `<dt>Phone</dt><dd><a href="tel:${esc(String(p.phone).replace(/[^0-9+]/g, ''))}">${esc(p.phone)}</a></dd>` : ''}
@@ -224,14 +266,25 @@ ${p.hours ? `<h2>Hours</h2><table>${order.map(d => `<tr data-d="${d}"><td>${DAY_
 <div class="btns"><a class="cta" href="/#place-${esc(p.id)}">See it in Little Apple</a>${p.addr ? `<a class="cta lime" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.lat && p.lng ? p.lat + ',' + p.lng : p.addr)}" rel="noopener">Directions</a>` : ''}</div>
 </article>
 ${evs.length ? `<section class="card"><h2 style="margin-top:0">Coming up at ${esc(p.name)}</h2><ul class="list">${evs.map(e => evRow({ ...e, title: e.title + ' · ' + longDate(e.ymd) }, data.P)).join('')}</ul></section>` : ''}
-${near.length ? `<section class="card"><h2 style="margin-top:0">More nearby</h2><ul class="list">${near.map(row).join('')}</ul></section>` : ''}`;
+${near.length ? `<section class="card"><h2 style="margin-top:0">Similar spots nearby</h2><ul class="list">${near.map(rowW).join('')}</ul></section>` : ''}
+${corner.length ? `<section class="card"><h2 style="margin-top:0">Right around the corner</h2><ul class="list">${corner.map(rowW).join('')}</ul></section>` : ''}`;
   return page({ title: `${p.name}, ${p.inMarket ? 'Easton Public Market' : 'Easton, PA'}: hours & directions · Little Apple Easton`, desc, path: `/places/${p.id}/`, image: pics[0] || p.logo,
-    body, head: ld(placeLD(p)) + ld(crumbs([['Little Apple Easton', '/'], [topic[1].short, `/${topic[0]}/`], [p.name, `/places/${p.id}/`]])), foot: statusScript(p) });
+    body, head: (thin(p, data) ? '<meta name="robots" content="noindex, follow">' : '') + ld(placeLD(p)) + ld(crumbs([['Little Apple Easton', '/'], [topic[1].short, `/${topic[0]}/`], [p.name, `/places/${p.id}/`]])), foot: statusScript(p) });
 }
 
+function listIntro(list) {
+  const areas = Object.keys(AREAS).map(a => [AREAS[a], list.filter(p => (p.area || 'downtown') === a).length]).filter(([, n]) => n);
+  const subs = {}; list.forEach(p => { if (p.sub && !['Service', 'Shop'].includes(p.sub)) subs[p.sub] = (subs[p.sub] || 0) + 1; });
+  const top = Object.entries(subs).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k]) => lc(k));
+  const hrs = list.filter(p => p.hours).length, wk = list.filter(p => p.hours && ((rangesFor(p, 6) || []).length || (rangesFor(p, 0) || []).length)).length;
+  return [areas.length > 1 ? `They’re spread across ${joinAnd(areas.map(([a, n]) => `${a} (${n})`))}.` : '',
+    top.length > 1 ? `You’ll find ${top.join(', ')} and more.` : '',
+    hrs >= list.length / 3 ? `${hrs} list their hours here${wk ? `, and ${wk} are open on the weekend` : ''}. Each page has the address, directions and what’s nearby.` : 'Each page has the address, directions and what’s nearby.'].filter(Boolean).join(' ');
+}
 function listPage({ path, h1, lede, list, title, crumb }) {
   const byName = list.slice().sort((a, b) => a.name.localeCompare(b.name));
   const body = `<section class="card"><p class="crumb"><a href="/">Little Apple Easton</a> › ${esc(crumb)}</p><h1>${esc(h1)}</h1><p class="lede">${esc(lede)}</p>
+<p>${esc(listIntro(byName))}</p>
 <p class="hand">${byName.length} places, all free to browse in Little Apple.</p><ul class="list">${byName.map(row).join('')}</ul></section>`;
   const itemList = { '@context': 'https://schema.org', '@type': 'ItemList', name: h1, itemListElement: byName.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/places/${p.id}/`, name: p.name })) };
   return page({ title, desc: lede, path, body, head: ld(itemList) + ld(crumbs([['Little Apple Easton', '/'], [crumb, path]])) });
@@ -248,7 +301,7 @@ ${days.length ? days.map(d => `<p class="day">${esc(longDate(d))}</p><ul class="
 }
 
 function sitemap(data, now) {
-  const urls = ['/', '/events/', '/places/', ...Object.keys(TOPICS).map(s => `/${s}/`), ...Object.values(AREA_SLUG).map(s => `/neighborhoods/${s}/`), ...data.places.map(p => `/places/${p.id}/`), '/takeovers/', '/join/'];
+  const urls = ['/', '/events/', '/places/', ...Object.keys(TOPICS).map(s => `/${s}/`), ...Object.values(AREA_SLUG).map(s => `/neighborhoods/${s}/`), ...data.places.filter(p => !thin(p, data)).map(p => `/places/${p.id}/`), '/takeovers/', '/join/'];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${now.ymd}</lastmod></url>`).join('\n')}\n</urlset>\n`;
 }
 
