@@ -150,7 +150,10 @@
     "phone": "610-438-0754",
     "url": "https://www.albanesiwithgusto.com/",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "hours": {"default": "17:00-21:30", "fri": "17:00-22:30", "sat": "16:00-22:30", "sun": "closed", "mon": "closed", "tue": "closed"},
+    "blurb": "Albanian family cooking with Balkan and Mediterranean dishes, served as a four-course family-style dinner. Book on Resy.",
+    "logo": "/img/biz/albanesi.png"
   },
   {
     "id": "amans-artisan-indian-cuisine",
@@ -403,7 +406,10 @@
     "phone": "610-252-5081",
     "url": "https://www.josiesnewyorkdeli.com/",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "hours": {"default": "11:00-17:00", "sun": "closed"},
+    "blurb": "Women-owned deli on Centre Square. Overstuffed sandwiches, homemade salads and soups.",
+    "logo": "/img/biz/josies-new-york-deli.png"
   },
   {
     "id": "love-pho-and-pl-cafe",
@@ -1200,7 +1206,10 @@
     "phone": "610-252-0711",
     "url": "https://www.lafayettebarjazz.com",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "hours": {"default": "12:00-00:00", "fri": "12:00-02:00", "sat": "12:00-02:00", "sun": "closed", "mon": "closed"},
+    "blurb": "Billed as the original home of jazz in Easton. Live music inside Hotel Lafayette, no reservations.",
+    "logo": "/img/biz/lafayette-bar.png"
   },
   {
     "id": "presleys-cocktail-bar",
@@ -1266,7 +1275,8 @@
     "phone": "484-544-3627",
     "url": "https://www.homebase610.com",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "blurb": "Retro vintage clothes and pop culture collectibles."
   },
   {
     "id": "angels-house-of-design-co",
@@ -1947,7 +1957,8 @@
     "lng": -75.206973,
     "url": "https://sigalmuseum.org/visit/",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "blurb": "Built in 1753, home to Northampton County’s first court. Inside now: General Happiness of the People, a guided exhibit on Easton as a revolutionary capital."
   },
   {
     "id": "bank-street-annex",
@@ -2153,7 +2164,8 @@
     "phone": "610-330-5000",
     "url": "https://www.lafayette.edu",
     "source": "shopdowntowneaston",
-    "area": "college-hill"
+    "area": "college-hill",
+    "logo": "/img/biz/lafayette-college.png"
   },
   {
     "id": "lifestyle-barber-academy",
@@ -2280,7 +2292,9 @@
     "lng": -75.208693,
     "phone": "(610) 438-1994",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "hours": {"default": "10:00-19:00", "fri": "09:00-19:00", "sat": "09:00-19:00", "sun": "closed", "wed": "closed"},
+    "blurb": "Classic barbering with a relaxed lounge feel. Walk-ins welcome, good for kids."
   },
   {
     "id": "lift-easton-studio-yoga-and-massage",
@@ -3030,7 +3044,10 @@
     "lng": -75.220724,
     "phone": "610-253-5353",
     "source": "westwardeaston",
-    "area": "west-ward"
+    "area": "west-ward",
+    "hours": {"default": "09:00-20:00", "sat": "09:00-18:00", "sun": "09:00-17:00", "mon": "closed"},
+    "blurb": "Mom-and-pop Mexican kitchen and bakery. Birria tacos with consommé, tres leches cakes and flan.",
+    "logo": "/img/biz/la-bamba-mexican-restaurant-and-pasteleria.png"
   },
   {
     "id": "lasheens-restaurant",
@@ -3214,7 +3231,9 @@
     "lng": -75.226608,
     "phone": "610-559-0100",
     "source": "westwardeaston",
-    "area": "west-ward"
+    "area": "west-ward",
+    "hours": {"default": "09:00-18:00", "sat": "10:00-16:00", "sun": "10:00-16:00"},
+    "blurb": "West Ward corner store for quick grocery runs and household basics. Takes SNAP/EBT."
   },
   {
     "id": "a-to-z-convenience",
@@ -3752,7 +3771,9 @@
     "phone": "610-559-7280",
     "blurb": "Traditional Chinese bodywork and reflexology, plus herbal teas and natural remedies.",
     "source": "westwardeaston",
-    "area": "west-ward"
+    "area": "west-ward",
+    "hours": {"default": "09:00-20:00", "mon": "09:00-12:00"},
+    "url": "https://kimshealing.com"
   },
   {
     "id": "neighborhood-health-centers-of-the-lehigh-valley",
