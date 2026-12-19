@@ -23,7 +23,8 @@
 :root{--board:#20221E;--board2:#2A2D27;--door:#2F6B43;--chalk:#F3F0E7;--dust:#C9C5BA;--pink:#F4A3B4;--yellow:#F4D96A;--blue:#93CDEB;--orange:#F2A76B;--walk:#E4E0D6;--ink:#1B1C19;--soft:#55564F}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-html,body{overflow-x:clip}
+html,body{overflow-x:hidden;max-width:100%}
+@supports (overflow:clip){html,body{overflow-x:clip}}
 body{margin:0;background:var(--board);color:var(--chalk);font:400 19px/1.6 "Fraunces",Georgia,serif}
 a{color:inherit}
 img{display:block;max-width:100%;height:auto}
@@ -38,11 +39,11 @@ h2{font:400 clamp(44px,10vw,72px)/1 "Grace",cursive;margin:0 0 22px;color:var(--
 .hero{position:relative;min-height:min(92vw,640px);background:url(/img/artists/chalkborg/hero.jpg) 62% 40%/cover var(--board2);display:flex;align-items:flex-end}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(32,34,30,.05) 30%,rgba(32,34,30,.9) 100%)}
 .hero .wrap{width:100%;z-index:1;padding-bottom:30px}
-.hero h1{margin:0;font:400 clamp(76px,19vw,150px)/.9 "Grace",cursive;color:var(--chalk);text-shadow:0 2px 16px rgba(0,0,0,.45);transform:rotate(-2deg);transform-origin:left bottom}
+.hero h1{margin:0;max-width:100%;font:400 clamp(64px,18vw,150px)/.9 "Grace",cursive;color:var(--chalk);text-shadow:0 2px 16px rgba(0,0,0,.45);transform:rotate(-2deg);transform-origin:left bottom}
 .hero .by{margin:14px 0 0;font:600 13px/1.4 "League Spartan",sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--chalk)}
 .hero .by b{color:var(--yellow);font-weight:600}
 .hero .borg{position:absolute;z-index:1;right:5%;top:7%;width:clamp(120px,30vw,250px);transform:rotate(8deg);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7)) drop-shadow(0 0 14px rgba(0,0,0,.45))}
-@media (max-width:640px){.hero .borg{z-index:4;top:auto;bottom:-44px;right:2%;width:100px;transform:rotate(4deg)}.hero .by{padding-right:96px}}
+@media (max-width:640px){.hero .borg{z-index:4;top:auto;bottom:-44px;right:12px;width:96px;transform:rotate(4deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}.hero .by{padding-right:96px}}
 nav{background:var(--board);border-bottom:2px dashed rgba(243,240,231,.25);position:relative;z-index:3}
 nav .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;padding-top:18px;padding-bottom:16px}
 nav a{font:600 12px/1.2 "League Spartan",sans-serif;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
