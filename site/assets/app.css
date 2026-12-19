@@ -1217,3 +1217,15 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .tour-bot{position:absolute;right:10px;top:-40px;width:66px;height:auto;transform:rotate(6deg);pointer-events:none}
 .tour.center .tour-bot{position:static;display:block;margin:-6px auto 8px;width:96px;transform:rotate(-3deg)}
 .tease-btns .tube-btn{font-size:12px;padding:0 14px;min-height:42px;white-space:nowrap}
+
+/* New Year's Eve strip under the season on Today: midnight blue, champagne glow, a disco ball */
+.nye-strip{position:relative;margin-top:22px;padding:20px 20px 18px 20px;border-radius:16px;color:#F7EBD3;overflow:visible;
+  background:radial-gradient(circle at 85% 15%,rgba(255,214,140,.22),transparent 45%),radial-gradient(circle at 10% 110%,rgba(150,120,255,.22),transparent 50%),linear-gradient(160deg,#141a3a,#0b0e22);
+  border:2px solid rgba(240,200,120,.55);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 18px rgba(240,200,120,.25),inset 0 0 30px rgba(0,0,0,.35)}
+.nye-ball{position:absolute;right:-12px;top:4px;width:80px;height:auto;transform:rotate(8deg);filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));pointer-events:none}
+.nye-k{font:400 30px/1.05 "Grandstander","Fraunces",serif;font-weight:900;color:#FFE9B8;text-shadow:0 0 2px #FFF6E0,0 0 8px rgba(255,200,90,.8),0 0 20px rgba(255,170,60,.45);padding-right:64px}
+.nye-t{margin:10px 0 14px;font-size:16px;line-height:1.45;color:#E9E1F2;max-width:34em}
+.nye-btns{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+.nye-go{display:inline-block;padding:12px 16px;border-radius:999px;background:linear-gradient(180deg,#FFE3A1,#E9B95A);color:#1d1530;font:700 15px/1.1 system-ui,-apple-system,sans-serif;text-decoration:none;box-shadow:0 0 14px rgba(255,200,90,.45)}
+.nye-free{font:700 11px/1 system-ui,-apple-system,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#FFE9B8;border:1.5px solid rgba(255,233,184,.6);border-radius:999px;padding:6px 9px}
+.nye-see{color:#FFE9B8;font-size:15px}

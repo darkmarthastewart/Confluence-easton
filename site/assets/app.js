@@ -1253,6 +1253,18 @@
       </div>
     </article>`;
   }
+  // New Year's Eve strip under the season on Today: asks downtown spots to add their NYE plans (offers.json, kind "nye")
+  // Shows while sign-ups are open, through the night itself; once plans are approved it also opens the NYE screen.
+  function nyeStrip() {
+    const c = CAMPS.find(x => x.kind === 'nye' && x.signups && (!x.date || NOW.ymd <= x.date)); if (!c) return '';
+    const n = OFFERS.filter(o => o.campaign === c.id).length;
+    return `<section class="nye-strip" aria-label="${esc(T('New Year\'s Eve'))}">
+      <img class="nye-ball" src="/img/gifts/disco.webp" alt="" aria-hidden="true">
+      <div class="nye-k">${esc(T('New Year\'s Eve downtown'))}</div>
+      <p class="nye-t">${esc(T('Hosting a dinner, a party, live music or a midnight toast? Add it to Little Apple so people can find it.'))}</p>
+      <div class="nye-btns"><a class="nye-go" href="/offerings/#${esc(c.hash)}">${esc(T('Add your New Year\'s Eve plans'))} →</a><span class="nye-free">${esc(T('Free'))}</span>${n ? `<a class="nye-see" href="#${esc(c.hash)}">${esc(T('See the plans'))}</a>` : ''}</div>
+    </section>`;
+  }
   function offersScreen() {
     const c = campOf(S.camp); if (!c) return today();
     const list = OFFERS.filter(o => o.campaign === c.id).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (hm(a.from) ?? 9999) - (hm(b.from) ?? 9999) || String(a.title).localeCompare(String(b.title)));
@@ -1574,6 +1586,7 @@
     <div class="tb">${skyBox()}</div>
     <div class="tb">${riversBox()}</div>
     <div class="tb">${seasonBlock()}</div>
+    ${nyeStrip() ? `<div class="tb">${nyeStrip()}</div>` : ''}
     <div class="tb"><h2 class="title glow-pink">${wear(hello)}</h2><p class="subtitle">${esc(dayLabel(NOW.ymd).replace('Today · ', ''))} · Here's what's on downtown</p>
     ${mine.length ? `<div class="sec">Your plan</div><div class="list">${mine.map(planRow).join('')}</div>` : ''}
     <div class="enamel board" style="margin-top:20px">
