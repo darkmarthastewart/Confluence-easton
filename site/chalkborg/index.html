@@ -41,6 +41,8 @@ h2{font:400 clamp(44px,10vw,72px)/1 "Grace",cursive;margin:0 0 22px;color:var(--
 .hero h1{margin:0;font:400 clamp(76px,19vw,150px)/.9 "Grace",cursive;color:var(--chalk);text-shadow:0 2px 16px rgba(0,0,0,.45);transform:rotate(-2deg);transform-origin:left bottom}
 .hero .by{margin:14px 0 0;font:600 13px/1.4 "League Spartan",sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--chalk)}
 .hero .by b{color:var(--yellow);font-weight:600}
+.hero .borg{position:absolute;z-index:1;right:5%;top:7%;width:clamp(120px,30vw,250px);transform:rotate(8deg);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7)) drop-shadow(0 0 14px rgba(0,0,0,.45))}
+@media (max-width:640px){.hero .borg{z-index:4;top:auto;bottom:-44px;right:2%;width:100px;transform:rotate(4deg)}.hero .by{padding-right:96px}}
 nav{background:var(--board);border-bottom:2px dashed rgba(243,240,231,.25);position:relative;z-index:3}
 nav .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;padding-top:18px;padding-bottom:16px}
 nav a{font:600 12px/1.2 "League Spartan",sans-serif;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
@@ -111,6 +113,7 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
     <h1>Chalkborg</h1>
     <p class="by">Chalk robots by <b>Tom Smaldone</b> · Easton, Pennsylvania</p>
   </div>
+  <img class="borg" src="/img/artists/chalkborg/lantern-bot-white.png" alt="" aria-hidden="true" width="380" height="348">
 </header>
 <nav aria-label="On this page"><div class="wrap"><a href="#story">The story</a><a href="#work">The bots</a><a href="#get-one">Get one</a><a href="#where">Where to find them</a><a href="#pocket-gallery">Pocket Gallery</a></div></nav>
 
