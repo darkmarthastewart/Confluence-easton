@@ -124,7 +124,7 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
         <img class="pg-robot" src="/img/artists/patricia-porter/pocket-robot.png" alt="The Pocket Gallery robot by Chalkborg, a yellow robot in red sneakers holding open a little gallery of art" loading="lazy">
         <h3>Artists: get in the machine.</h3>
         <p>Patricia is always looking for small pieces by Easton artists to stock it.</p>
-        <p class="pg-credit">The yellow borg is by <a href="/chalkborg/">Chalkborg</a>.</p>
+        <p class="pg-credit">The yellow borg is by <a href="https://littleappleeaston.com/chalkborg/">Chalkborg</a>.</p>
         <div class="btns"><a class="btn yel pg-mail" href="#" hidden>Email Patricia about it</a></div>
       </div>
     </div>
@@ -159,13 +159,13 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
       <p class="eyebrow">Made for you</p>
       <h2 id="hire-h">Commissions</h2>
       <p id="rate">Patricia takes commissions. Rates: let’s chat!</p>
-      <div class="btns"><a class="btn" id="email" href="#" hidden>Email Patricia</a><a class="btn alt" href="/#artist-patricia-porter">Make a Polaroid in her frame</a></div>
+      <div class="btns"><a class="btn" id="email" href="#" hidden>Email Patricia</a><a class="btn alt" href="https://littleappleeaston.com/#artist-patricia-porter">Make a Polaroid in her frame</a></div>
     </div>
   </div>
 </section>
 <footer>
-  <div>Patricia is <a href="/">Little Apple Easton</a>’s first sponsor. Thank you for helping keep the app free for Easton.</div>
-  <div class="small"><a href="/">Open Little Apple Easton</a>, the free guide to downtown Easton, PA.</div>
+  <div>Patricia is <a href="https://littleappleeaston.com/">Little Apple Easton</a>’s first sponsor. Thank you for helping keep the app free for Easton.</div>
+  <div class="small"><a href="https://littleappleeaston.com/">Open Little Apple Easton</a>, the free guide to downtown Easton, PA.</div>
 </footer>
 
 <div id="view" role="dialog" aria-modal="true" aria-label="Artwork">
@@ -185,7 +185,7 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
   fetch('/data/takeovers.json').then(r => r.json()).then(d => {
     const sp = (d.sponsors || []).find(s => s.artist === ID);
     G = (sp && sp.gallery || []).filter(x => x && x.img);
-    $('#where').innerHTML = (sp && sp.where || []).map(w => `<li><a href="/places/${esc(w.place)}/">${esc(w.name)}</a></li>`).join('');
+    $('#where').innerHTML = (sp && sp.where || []).map(w => `<li><a href="https://littleappleeaston.com/places/${esc(w.place)}/">${esc(w.name)}</a></li>`).join('');
     $('#grid').innerHTML = G.map((x, i) => `<button class="piece" type="button" data-i="${i}"><img src="${esc(x.img)}" alt="${esc(x.alt || '')}" loading="lazy"></button>`).join('');
   }).catch(() => {});
   // her listing in the app: when she changes her bio or rates there, this page follows

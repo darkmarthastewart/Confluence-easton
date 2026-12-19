@@ -17,3 +17,35 @@
   for = "/manifest.webmanifest"
   [headers.values]
     Content-Type = "application/manifest+json"
+
+# Artists' own domains (aliases of this site): the bare domain shows their page, www and the long path come back to it
+[[redirects]]
+  from = "https://www.chalkborg.art/*"
+  to = "https://chalkborg.art/:splat"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://chalkborg.art/chalkborg/"
+  to = "https://chalkborg.art/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://chalkborg.art/"
+  to = "/chalkborg/"
+  status = 200
+  force = true
+[[redirects]]
+  from = "https://www.yippecallestudio.art/*"
+  to = "https://yippecallestudio.art/:splat"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://yippecallestudio.art/patricia-porter/"
+  to = "https://yippecallestudio.art/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://yippecallestudio.art/"
+  to = "/patricia-porter/"
+  status = 200
+  force = true

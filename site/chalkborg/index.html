@@ -177,7 +177,7 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
         <p class="note">The hoodies are printed with the good folks at Good Vibe Ink.</p>
         <div class="btns">
           <a class="btn" href="https://www.instagram.com/chalkborg/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.4" fill="currentColor"/></svg>Message @chalkborg</a>
-          <a class="btn alt" href="/#artist-chalkborg">See him in the app</a>
+          <a class="btn alt" href="https://littleappleeaston.com/#artist-chalkborg">See him in the app</a>
         </div>
       </div>
     </div>
@@ -198,7 +198,7 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
       <div>
         <h3>Find Tom at pop-ups like</h3>
         <ul class="where">
-          <li><a href="/places/market/">Easton Public Market</a></li>
+          <li><a href="https://littleappleeaston.com/places/market/">Easton Public Market</a></li>
           <li><span>Easton Winter Village</span></li>
           <li><span>Witches Walk</span></li>
           <li><span>Clam Jam</span></li>
@@ -218,15 +218,15 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
         <p class="eyebrow">At the Easton Public Market</p>
         <h2 id="pg-h">Spot the yellow borg?</h2>
         <p>That’s a Chalkborg on the front of the Easton Pocket Gallery, Patricia Porter’s art vending machine. Four quarters gets you a tiny original by an Easton artist.</p>
-        <div class="btns"><a class="btn" href="/patricia-porter/#pocket-gallery">See the Pocket Gallery</a></div>
+        <div class="btns"><a class="btn" href="https://littleappleeaston.com/patricia-porter/#pocket-gallery">See the Pocket Gallery</a></div>
       </div>
     </div>
   </div>
 </section>
 
 <footer>
-  <div>Chalkborg is <a href="/">Little Apple Easton</a>’s first artist takeover.</div>
-  <div class="small"><a href="/">Open Little Apple Easton</a>, the free guide to downtown Easton, PA.</div>
+  <div>Chalkborg is <a href="https://littleappleeaston.com/">Little Apple Easton</a>’s first artist takeover.</div>
+  <div class="small"><a href="https://littleappleeaston.com/">Open Little Apple Easton</a>, the free guide to downtown Easton, PA.</div>
 </footer>
 
 <div id="view" role="dialog" aria-modal="true" aria-label="Artwork">
@@ -247,7 +247,7 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
     const a = d.find(x => x.id === ID) || {};
     G = (a.gallery || []).filter(x => x && x.img);
     $('#grid').innerHTML = G.map((x, i) => `<button class="piece" type="button" data-i="${i}"><img src="${esc(x.img)}" alt="${esc(x.alt || '')}" loading="lazy"></button>`).join('');
-    $('#where-list').innerHTML = (a.where || []).map(w => w.place ? `<li><a href="/places/${esc(w.place)}/">${esc(w.name)}</a></li>` : `<li><span>${esc(w.name)}</span></li>`).join('');
+    $('#where-list').innerHTML = (a.where || []).map(w => w.place ? `<li><a href="https://littleappleeaston.com/places/${esc(w.place)}/">${esc(w.name)}</a></li>` : `<li><span>${esc(w.name)}</span></li>`).join('');
   }).catch(() => {});
 
   const show = i => { at = (i + G.length) % G.length; const x = G[at]; $('#v-img').src = x.img; $('#v-img').alt = x.alt || ''; $('#v-cap').textContent = `${at + 1} of ${G.length}`; };
