@@ -120,6 +120,11 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
 #view button{position:absolute;background:var(--chalk);color:var(--ink);border:0;width:46px;height:46px;font:400 26px/1 "Fraunces",serif;cursor:pointer}
 #v-close{top:12px;right:12px}#v-prev{left:12px;bottom:12px}#v-next{right:12px;bottom:12px}
 #v-cap{position:absolute;bottom:24px;left:72px;right:72px;color:var(--chalk);text-align:center;font:600 12px/1.3 "League Spartan",sans-serif;letter-spacing:.16em;text-transform:uppercase}
+/* chalk squiggles where one background meets the next */
+.sq{position:absolute;left:-2%;right:-2%;top:0;height:clamp(26px,5.5vw,60px);transform:translateY(-50%);background:center/100% 100% no-repeat;z-index:3;pointer-events:none}
+.sq.y{background-image:url(/img/artists/chalkborg/squiggle-yellow.png)}
+.sq.w{background-image:url(/img/artists/chalkborg/squiggle-white.png)}
+.sq.flip{transform:translateY(-50%) scaleX(-1)}
 </style>
 </head>
 <body>
@@ -153,6 +158,7 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
 </section>
 
 <section id="work" class="work brick" aria-labelledby="work-h">
+  <div class="sq y" aria-hidden="true"></div>
   <div class="wrap">
     <p class="eyebrow">Chalk, ink and cotton</p>
     <h2 id="work-h">The Chalkborgs</h2>
@@ -161,6 +167,7 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
 </section>
 
 <section id="get-one" class="board" aria-labelledby="get-h">
+  <div class="sq w flip" aria-hidden="true"></div>
   <div class="doodles" aria-hidden="true"><img src="/img/artists/chalkborg/doodles/smile.png" alt="" style="right:-24px;top:18px;width:170px;transform:rotate(10deg)"><img src="/img/artists/chalkborg/doodles/spark2.png" alt="" style="left:2%;bottom:30px;width:120px"><img src="/img/artists/chalkborg/doodles/mic.png" alt="" style="left:44%;top:26px;width:70px;transform:rotate(-10deg)"><img src="/img/artists/chalkborg/doodles/apple2.png" alt="" style="right:8%;bottom:24px;width:100px;transform:rotate(8deg)"></div>
   <div class="wrap">
     <p class="eyebrow">Take a Chalkborg home</p>
@@ -189,6 +196,7 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
 </section>
 
 <section id="where" class="where-s" aria-labelledby="where-h">
+  <div class="sq y flip" aria-hidden="true"></div>
   <img class="lantern" src="/img/artists/chalkborg/lantern-bot.png" alt="" aria-hidden="true" width="380" height="348">
   <div class="wrap">
     <p class="eyebrow">Keep your eyes open</p>
@@ -215,6 +223,7 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
 </section>
 
 <section id="pocket-gallery" class="pocket" aria-labelledby="pg-h">
+  <div class="sq y" aria-hidden="true"></div>
   <div class="wrap">
     <div class="pg-grid">
       <img class="pg-bot" src="/img/artists/patricia-porter/pocket-robot.png" alt="A yellow Chalkborg robot in red sneakers holding open a little gallery of art" width="381" height="520" loading="lazy">
