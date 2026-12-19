@@ -28,7 +28,7 @@
       "Chalkborg was born in Easton and has since become a beloved art project by artist Tom Smaldone.",
       "What started as guerilla street art in alleys and on buildings has turned into all kinds of fun apparel, prints, toys, and more."
     ],
-    "photo": "/img/artists/chalkborg/card.jpg",
+    "photo": "/img/artists/chalkborg/headshot.jpg",
     "site": "https://chalkborg.art/",
     "see": "@chalkborg on Instagram, and in Easton’s alleys",
     "url": "https://www.instagram.com/chalkborg/",
@@ -71,12 +71,16 @@
         "alt": "A yellow Chalkborg Curio figurine sitting on its kraft box, next to a card that says Reach for the intangible"
       },
       {
+        "img": "/img/artists/chalkborg/studio-table.jpg",
+        "alt": "Tom's table: little borg drawings on colored squares and triangles around a big borg painting on black"
+      },
+      {
         "img": "/img/artists/chalkborg/hoodies-fence.jpg",
         "alt": "Two black Chalkborg hoodies hanging on a chain-link fence"
       },
       {
-        "img": "/img/artists/chalkborg/hoodie-detail.jpg",
-        "alt": "Close-up of a hoodie print: tiny bots climbing a big white robot"
+        "img": "/img/artists/chalkborg/hoodie-print.jpg",
+        "alt": "The Runaway Bots hoodie print: a big white borg covered in tiny climbing borgs"
       },
       {
         "img": "/img/artists/chalkborg/tom-front.jpg",
