@@ -103,6 +103,25 @@ nav a:hover,nav a:focus-visible{border-bottom-color:var(--pink)}
 @media (min-width:760px){.pg-grid{grid-template-columns:auto 1fr;gap:48px}}
 .pg-bot{width:min(240px,60vw);justify-self:center;transform:rotate(-6deg);filter:drop-shadow(0 12px 14px rgba(0,0,0,.35))}
 .pocket p{margin:0 0 14px;font-size:clamp(19px,2.6vw,21px)}
+/* from @chalkborg: his posts in a swipeable row, dark like the Instagram app */
+.ig{background:#0B0F14;padding-top:78px}
+.ig .sit{position:absolute;z-index:4;right:5%;top:0;width:clamp(120px,17vw,190px);transform:translateY(-62%);pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.ig-head{display:flex;align-items:center;gap:14px;margin:0 0 22px}
+.ig-head img{width:58px;height:58px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#F4D96A,#F2A76B,#F4A3B4,#B98AE0)}
+.ig-head h2{margin:0}
+.ig-row{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 18px;margin:0 -20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ig-row::-webkit-scrollbar{display:none}
+.post{flex:0 0 min(82vw,330px);scroll-snap-align:center;background:#141A21;border:1px solid #232B34;border-radius:14px;overflow:hidden;color:#F3F0E7;text-decoration:none;display:flex;flex-direction:column}
+.post .who{display:flex;align-items:center;gap:10px;padding:10px 12px;font:600 15px/1 system-ui,-apple-system,sans-serif}
+.post .who img{width:30px;height:30px;border-radius:50%}
+.post .pic img{width:100%;height:auto}
+.post .acts{display:flex;gap:16px;padding:12px 12px 4px}
+.post .txt{padding:4px 12px 16px;font:400 15px/1.4 system-ui,-apple-system,sans-serif}
+.post .txt b{font-weight:600;margin-right:6px}
+.ig-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+.ig-arrows{display:flex;gap:10px}
+.ig-arrows button{width:46px;height:46px;border-radius:50%;border:2px solid var(--chalk);background:transparent;color:var(--chalk);display:flex;align-items:center;justify-content:center;cursor:pointer}
+@media (max-width:640px){.ig .sit{width:104px;right:12px;transform:translateY(-58%)}}
 footer{padding:38px 20px 46px;background:var(--ink);color:var(--chalk);text-align:center;font-size:17px}
 footer a{color:var(--yellow)}
 footer .small{font-size:14px;opacity:.7;margin-top:8px}
@@ -234,6 +253,18 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
   </div>
 </section>
 
+<section id="ig" class="ig" aria-labelledby="ig-h">
+  <img class="sit" src="/img/artists/chalkborg/yellow-borg-sit.png" alt="" aria-hidden="true" width="429" height="392" loading="lazy">
+  <div class="wrap">
+    <div class="ig-head"><img src="/img/artists/chalkborg/icon.png" alt="" width="58" height="58"><div><p class="eyebrow">Fresh off the feed</p><h2 id="ig-h">@chalkborg</h2></div></div>
+    <div class="ig-row" id="ig-row" tabindex="0" aria-label="Posts from @chalkborg, swipe sideways"></div>
+    <div class="ig-nav">
+      <a class="btn" href="https://www.instagram.com/chalkborg/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.4" fill="currentColor"/></svg>Follow @chalkborg</a>
+      <div class="ig-arrows"><button type="button" id="ig-prev" aria-label="Previous post"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="ig-next" aria-label="Next post"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    </div>
+  </div>
+</section>
+
 <footer>
   <div>Chalkborg is <a href="https://littleappleeaston.com/">Little Apple Easton</a>’s first artist takeover.</div>
   <div class="small"><a href="https://littleappleeaston.com/">Open Little Apple Easton</a>, the free guide to downtown Easton, PA.</div>
@@ -259,15 +290,29 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
   //   Website (an Instagram link)            the Message buttons         Rates                   a line under the chips
   // See /chalkborg/controls/ for the version written for Tom.
   const onPage = ['/hero.jpg', '/tom-front.jpg', '/tom-back.jpg', '/headshot.jpg']; // already on this page: each picture once
+  const shuffle = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; }; // a new order on every visit
   const drawGrid = () => { $('#grid').innerHTML = G.map((x, i) => `<button class="piece" type="button" data-i="${i}"><img src="${esc(x.img)}" alt="${esc(x.alt || '')}" loading="lazy"></button>`).join(''); };
+  const icon = '/img/artists/chalkborg/icon.png';
+  const heart = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  const bubble = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+  const plane = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+  const drawFeed = list => {
+    $('#ig-row').innerHTML = list.map(x => `<a class="post" href="https://www.instagram.com/chalkborg/" target="_blank" rel="noopener"><div class="who"><img src="${icon}" alt="">chalkborg</div><div class="pic"><img src="${esc(x.img)}" alt="${esc(x.alt || '')}" loading="lazy"></div><div class="acts" aria-hidden="true">${heart}${bubble}${plane}</div><div class="txt"><b>chalkborg</b>${esc(x.ig)}</div></a>`).join('');
+    if (!list.length) $('#ig').hidden = true;
+  };
+  const step = d => { const r = $('#ig-row'), c = r.querySelector('.post'); if (c) r.scrollBy({ left: d * (c.offsetWidth + 16), behavior: 'smooth' }); };
+  $('#ig-prev').addEventListener('click', () => step(-1));
+  $('#ig-next').addEventListener('click', () => step(1));
   Promise.all([fetch('/data/artists.json').then(r => r.json()).catch(() => []), fetch('/api/listings', { cache: 'no-store' }).then(r => r.json()).catch(() => ({}))]).then(([base, pub]) => {
     const a = base.find(x => x.id === ID) || {}, L = (pub.artists || []).find(x => x.id === ID) || {};
     const changed = k => L[k] != null && String(L[k]).trim() !== '' && String(L[k]).trim() !== String(a[k] || '').trim();
     const baseFile = u => String(u || '').split('?')[0];
     const mine = [L.photo, ...(L.photos || [])].filter(u => u && u !== a.photo && !onPage.some(f => baseFile(u).endsWith(f)))
       .map(u => ({ img: u, alt: 'A Chalkborg photo from Tom' }));
-    G = [...mine, ...(a.gallery || []).filter(x => x && x.img && !onPage.some(f => x.img.endsWith(f)))];
+    const gal = (a.gallery || []).filter(x => x && x.img && !onPage.some(f => x.img.endsWith(f)));
+    G = [...mine, ...shuffle(gal.filter(x => !x.ig))]; // Tom's own uploads first, then the rest mixed up
     drawGrid();
+    drawFeed(shuffle(gal.filter(x => x.ig))); // pieces marked "ig" in artists.json live in the @chalkborg row, not the grid
     $('#where-list').innerHTML = (a.where || []).map(w => w.place ? `<li><a href="https://littleappleeaston.com/places/${esc(w.place)}/">${esc(w.name)}</a></li>` : `<li><span>${esc(w.name)}</span></li>`).join('');
     if (changed('bio')) {
       const ps = String(L.bio).split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
