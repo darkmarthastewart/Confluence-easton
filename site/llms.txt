@@ -1,0 +1,37 @@
+# Little Apple Easton
+
+> A free guide to Easton, Pennsylvania: what's open, what's on and where to go downtown and in the West Ward, College Hill and the South Side. It works in the browser with no download, in English and Spanish.
+
+Little Apple Easton lists local restaurants, shops, services, landmarks, artists and events. Businesses add and update their own listings for free. Hours, addresses and events come from the businesses themselves, the downtown calendars and local organizers.
+
+## Main pages
+
+- [Little Apple Easton](https://littleappleeaston.com/): the app itself, with what's on today, the map and every listing
+- [Events this week](https://littleappleeaston.com/events/): music, markets, art and family events over the next two weeks
+- [Every place, A–Z](https://littleappleeaston.com/places/): every listed place, each with its own page of hours, address and directions
+- [Eat & drink](https://littleappleeaston.com/eat/): restaurants, coffee, sweets and bars
+- [Shop](https://littleappleeaston.com/shop/): independent shops and boutiques
+- [Services](https://littleappleeaston.com/services/): salons, wellness, studios and other local services
+- [Things to do](https://littleappleeaston.com/things-to-do/): museums, landmarks and places to explore
+- [Easton Public Market](https://littleappleeaston.com/market/): the vendors inside the market at 325 Northampton St.
+
+## Neighborhoods
+
+- [Downtown](https://littleappleeaston.com/neighborhoods/downtown/)
+- [West Ward](https://littleappleeaston.com/neighborhoods/west-ward/)
+- [College Hill](https://littleappleeaston.com/neighborhoods/college-hill/)
+- [South Side](https://littleappleeaston.com/neighborhoods/south-side/)
+
+## Artists
+
+- [Chalkborg by Tom Smaldone](https://chalkborg.art/): chalk robot street art from Easton's alleys
+- [Patricia Porter, Yippee Calle Studios](https://yippecallestudio.art/): collage, paintings and prints, and the Easton Pocket Gallery art vending machine
+
+## For businesses
+
+- [Get listed](https://littleappleeaston.com/join/): add a business, event, artist or service, free
+
+## Optional
+
+- [Privacy](https://littleappleeaston.com/privacy/)
+- [Sitemap](https://littleappleeaston.com/sitemap.xml)

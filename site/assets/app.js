@@ -1923,7 +1923,7 @@
   let trackedTab = null;
   function sheet(html) {
     if (++sheetsOpened === 3) setTimeout(homeScreenTip, 1500);
-    $('#sheetroot').innerHTML = `<div class="scrim" id="scrim"><div class="sheet enamel" role="dialog" aria-modal="true"><button class="sheet-close" type="button" id="sheetclose" aria-label="Close">×</button><div class="sheet-body"><div class="grab"></div>${html}</div></div></div>`;
+    $('#sheetroot').innerHTML = slim(`<div class="scrim" id="scrim"><div class="sheet enamel" role="dialog" aria-modal="true"><button class="sheet-close" type="button" id="sheetclose" aria-label="Close">×</button><div class="sheet-body"><div class="grab"></div>${html}</div></div></div>`);
     const f = $('#sheetroot .sheet button, #sheetroot .sheet a'); f && f.focus({ preventScroll: true });
   }
   const closeSheet = () => { $('#sheetroot').innerHTML = ''; };
@@ -2301,6 +2301,12 @@
     el.remove(); $('#screen').scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
   }
 
+  /* ---------- lighter pages: photos businesses upload come full size, so they go through Netlify's image
+     resizer (smaller, and WebP where the phone takes it), and pictures load as they scroll into view ---------- */
+  const EAGER = /class="(?:hero-logo|wel-logo|hs-mega|tour-bot)[ "]/;
+  const slim = html => String(html)
+    .replace(/src="(\/api\/photo\/[^"]+)"/g, (m, u) => `src="/.netlify/images?url=${encodeURIComponent(u.replace(/&amp;/g, '&'))}&amp;w=800"`)
+    .replace(/<img (?![^>]*\bloading=)([^>]*)>/g, (m, a) => EAGER.test(m) ? m : `<img loading="lazy" decoding="async" ${a}>`);
   /* ---------- render & routing ---------- */
   function renderTabs() {
     // during a season with a gift guide, its tab sits after Events, with a little bow
@@ -2322,7 +2328,7 @@
     if (isMap) { renderMap(fitMap); if (map) setTimeout(() => map.invalidateSize(), 0); }
     else {
       const top = scr.scrollTop;
-      scr.innerHTML = { today, events: eventsScreen, gifts: giftsScreen, offers: offersScreen, directory, guides: guidesScreen }[S.tab]();
+      scr.innerHTML = slim({ today, events: eventsScreen, gifts: giftsScreen, offers: offersScreen, directory, guides: guidesScreen }[S.tab]());
       scr.scrollTop = keepScroll ? top : 0;
     }
     renderTabs();
