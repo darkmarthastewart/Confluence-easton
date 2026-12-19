@@ -1216,7 +1216,7 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 
 /* New Year's Eve strip under the season on Today: midnight blue, champagne glow, a disco ball */
 .nye-strip{position:relative;margin-top:22px;padding:20px 20px 18px 20px;border-radius:16px;color:#F7EBD3;overflow:visible;
-  background:radial-gradient(circle at 85% 15%,rgba(255,214,140,.22),transparent 45%),radial-gradient(circle at 10% 110%,rgba(150,120,255,.22),transparent 50%),linear-gradient(160deg,#141a3a,#0b0e22);
+  background:radial-gradient(circle at 85% 15%,rgba(255,214,140,.16),transparent 45%),radial-gradient(circle at 10% 110%,rgba(255,214,140,.08),transparent 50%),linear-gradient(160deg,#1a1714,#0a0908);
   border:2px solid rgba(240,200,120,.55);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 18px rgba(240,200,120,.25),inset 0 0 30px rgba(0,0,0,.35)}
 .nye-hang{position:absolute;right:16px;top:0;width:72px;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 .nye-hang::before{content:"";width:2px;height:20px;background:linear-gradient(#F0C878,#B8914A)}
