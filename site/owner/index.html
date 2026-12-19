@@ -166,6 +166,8 @@ textarea{min-height:90px}
   // a manager (like a social media manager) picks which business to work on
   function renderPicker(msg) {
     const pm = ME.me.perms || [], more = pm.length > 0;
+    const bizBox = () => `${more ? `<h2 style="color:#F4E2CE;margin-top:26px">Businesses</h2><p class="lede" style="margin-top:0">You can update ${ME.me.scope === 'market' ? 'the Easton Public Market and each vendor inside it' : 'any business in the app'}: listing, photos, hours, events and happy hours.</p>` : `<p class="lede" style="margin-top:0">You can update ${ME.me.scope === 'market' ? 'the Easton Public Market and each vendor inside it' : 'any business in the app'}: listing, photos, hours, events and happy hours. Pick one to start.</p>`}
+      <div class="card enamel"><label for="biz-find">Find a business</label><input id="biz-find" type="search" placeholder="Start typing a name" autocomplete="off"><div class="pick" id="biz-pick" style="max-height:420px"></div></div>`;
     $('#main').innerHTML = `<h1 class="glow-pink">${more ? 'What are we working on?' : 'Pick a business'}</h1>
       <p class="lede">Hi ${esc(ME.me.name.split(' ')[0])}. Changes you save are in the app right away, and Little Apple gets a note saying you made them.</p>
       ${msg ? `<p class="ok">${esc(msg)}</p>` : ''}
@@ -174,8 +176,7 @@ textarea{min-height:90px}
         <div id="new-art-box"><div class="row"><button class="btn" type="button" id="new-art">+ Add a new artist</button></div></div>
         <label for="art-find" style="margin-top:14px">Find an artist to change</label><input id="art-find" type="search" placeholder="Start typing a name" autocomplete="off"><div class="pick" id="art-pick" style="max-height:320px"></div></section>` : ''}
       ${pm.includes('board') ? `<section class="card enamel"><h2>The bulletin board</h2><p class="note" style="margin:0">Pin a note or a photo on the board on the app's home screen. It goes up right away.</p><div class="row"><button class="btn" type="button" data-space="board">Pin to the board</button></div></section>` : ''}
-      ${more ? `<h2 style="color:#F4E2CE;margin-top:26px">Businesses</h2><p class="lede" style="margin-top:0">You can update ${ME.me.scope === 'market' ? 'the Easton Public Market and each vendor inside it' : 'any business in the app'}: listing, photos, hours, events and happy hours.</p>` : `<p class="lede" style="margin-top:0">You can update ${ME.me.scope === 'market' ? 'the Easton Public Market and each vendor inside it' : 'any business in the app'}: listing, photos, hours, events and happy hours. Pick one to start.</p>`}
-      <div class="card enamel"><label for="biz-find">Find a business</label><input id="biz-find" type="search" placeholder="Start typing a name" autocomplete="off"><div class="pick" id="biz-pick" style="max-height:420px"></div></div>
+      ${ME.me.scope === 'none' ? '' : bizBox()}
       <div class="row"><button class="btn sm off" type="button" id="logout" style="color:#F4E2CE;border-color:#F4E2CE">Log out</button></div>`;
     renderBiz(); if ($('#art-pick')) renderArtPick();
   }
@@ -202,7 +203,7 @@ textarea{min-height:90px}
       <div class="row"><button class="btn sm off" type="button" id="logout" style="color:#F4E2CE;border-color:#F4E2CE">Log out</button></div>`;
   }
   function renderBiz() {
-    const norm = x => String(x || '').toLowerCase().normalize('NFKD').replace(/&/g, 'and').replace(/^the /, '').replace(/[^a-z0-9]/g, ''), q = norm($('#biz-find').value);
+    if (!$('#biz-find')) return; const norm = x => String(x || '').toLowerCase().normalize('NFKD').replace(/&/g, 'and').replace(/^the /, '').replace(/[^a-z0-9]/g, ''), q = norm($('#biz-find').value);
     const hit = (ME.businesses || []).filter(b => !q || norm(b.name).includes(q)).slice(0, q ? 60 : 25);
     $('#biz-pick').innerHTML = hit.map(b => `<button type="button" data-biz="${esc(b.id)}">${esc(b.name)}${b.sub ? ` <small>· ${esc(b.sub)}</small>` : ''}</button>`).join('') || '<p class="note" style="padding:10px 12px;margin:0">No match. Try another spelling.</p>';
   }

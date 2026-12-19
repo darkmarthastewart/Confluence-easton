@@ -14,7 +14,7 @@
 //   POST /api/owner/admin/set   { id, status: ok|off|pending, listing?, kind? }  approve, turn off, or change their listing
 //   POST /api/owner/admin/welcome { id }     sends (or re-sends) the welcome email. Approving an owner sends it once by itself.
 //   POST /api/owner/admin/reset { id }       → a one-time link to set a new password (good for 7 days)
-//   POST /api/owner/admin/manager { name, email (or a login name), password?, scope: all|market }  a manager account: any business (e.g. a
+//   POST /api/owner/admin/manager { name, email (or a login name), password?, scope: all|market }  (scope none, set by hand: no businesses)  a manager account: any business (e.g. a
 //                                            social media manager), or the Easton Public Market and its vendors. No password → a link to set one
 //   POST /api/owner/admin/remove { id }      deletes the account (their listing stays)
 //   POST /api/owner/admin/set   { id, perms: [events, artists, board] }  extra rights for a manager:
@@ -299,7 +299,7 @@ export default async (req, context, store = getStore({ name: 'listings', consist
   }
   if (space === 'events' && !can('events')) return json({ error: 'This account can’t add events around town.' }, 403);
   if (space === 'artist' && !can('artists')) return json({ error: 'This account can’t change artists.' }, 403);
-  const inScope = e => !e.hidden && !e.example && e.type !== 'creative' && (a.scope !== 'market' || e.id === 'market' || e.inMarket);
+  const inScope = e => a.scope !== 'none' && !e.hidden && !e.example && e.type !== 'creative' && (a.scope !== 'market' || e.id === 'market' || e.inMarket); // scope none: artists/events/board only, no businesses
   const bizList = () => [...d.place.values()].filter(r => inScope(r.entry)).map(r => ({ id: r.entry.id, name: r.entry.name, sub: r.entry.sub || '' })).sort((x, y) => x.name.localeCompare(y.name));
   // a manager works on one business at a time: the one picked (?listing=), any business in the app
   let mine;
@@ -329,7 +329,7 @@ export default async (req, context, store = getStore({ name: 'listings', consist
     const evs = [...d.event.values()].filter(myEvent).filter(r => !r.entry.hidden && lastDay(r.entry) >= today).map(r => ({ ...r.entry, from: r.from }));
     const bites = [...d.bite.values()].filter(myBite).filter(r => !r.entry.hidden).map(r => r.entry);
     const places = [...d.place.values()].filter(r => !r.entry.hidden && !r.entry.example && r.entry.lat != null).map(r => ({ id: r.entry.id, name: r.entry.name })).sort((x, y) => x.name.localeCompare(y.name));
-    return json({ me: { name: a.name, email: a.email, kind: a.kind, manager, scope: a.scope || 'all', perms: a.perms || [], space }, listing: mine.entry, events: evs, bites, places: isPlace ? [] : places, businesses: manager ? bizList() : undefined });
+    return json({ me: { name: a.name, email: a.email, kind: a.kind, manager, scope: a.scope || 'all', perms: a.perms || [], space }, listing: mine.entry, events: evs, bites, places: isPlace ? [] : places, businesses: manager && a.scope !== 'none' ? bizList() : undefined });
   }
   if (path === '/api/owner/photo') {
     const slot = { 1: 'o1', 2: 'o2', 3: 'o3', logo: 'ol', flier: 'of' + crypto.randomBytes(3).toString('hex') }[body.slot];
