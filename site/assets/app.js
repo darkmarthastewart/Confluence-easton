@@ -1531,13 +1531,12 @@
     const month = NOW.ymd.slice(0, 7);
     const t = ((TO.data && TO.data.artists) || []).find(x => x.teaseFrom && NOW.ymd >= x.teaseFrom && x.month > month);
     const a = t && artists.find(x => x.id === t.artist); if (!a) return '';
-    const site = artSite(a.id);
+    // no links here: his profile and website live under Creatives
     return `<section class="tease enamel" aria-label="${esc(T('Coming soon'))}: ${esc(a.name)}">
       <img class="tease-bot" src="/img/artists/chalkborg/jack-bot-white.png" alt="" aria-hidden="true" width="456" height="900">
       <div class="tease-k">${esc(T('Coming soon'))}</div>
       <div class="tease-name">${esc(a.name)}</div>
       <p class="tease-t">${esc(T('Tom Smaldone’s Chalkborgs are taking over Little Apple.'))}</p>
-      <div class="btns tease-btns"><button class="tube-btn" type="button" data-artist="${esc(a.id)}">${esc(T('Meet the Chalkborgs'))} →</button>${site ? `<a class="tube-btn off" href="${esc(site)}">${esc(T('His website'))}</a>` : ''}</div>
     </section>`;
   }
   function artistBlock() {
