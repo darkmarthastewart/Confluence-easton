@@ -1204,3 +1204,16 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .spotlight a.bf-link{text-decoration:none}
 /* a place name inside a sheet line that opens that place */
 .linkish{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* Chalkborg: the next artist teased on Today (chalkboard card), and his lantern bot guiding the tour */
+.tease{--paper-bg:#20221E;position:relative;overflow:hidden;color:#F3F0E7;padding:22px 20px 20px;margin-top:6px}
+.tease-bot{position:absolute;right:12px;top:12px;width:112px;height:auto;transform:rotate(6deg);pointer-events:none}
+.tease-k{font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#F4D96A}
+.tease-name{font-family:var(--hand);font-size:60px;line-height:1;margin-top:8px;padding-right:110px;color:#F3F0E7}
+.tease-t{margin:10px 0 0;padding-right:96px;font-size:18px;line-height:1.4;color:#E4E0D6}
+.tease-btns{margin-top:16px}
+.tease .tube-btn.off{color:#F3F0E7;border-color:rgba(243,240,231,.6)}
+.tour-card{overflow:visible}
+.tour-bot{position:absolute;right:10px;top:-40px;width:66px;height:auto;transform:rotate(6deg);pointer-events:none}
+.tour.center .tour-bot{position:static;display:block;margin:-6px auto 8px;width:96px;transform:rotate(-3deg)}
+.tease-btns .tube-btn{font-size:12px;padding:0 14px;min-height:42px;white-space:nowrap}

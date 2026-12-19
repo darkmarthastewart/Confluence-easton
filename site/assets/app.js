@@ -1526,6 +1526,20 @@
           <span class="winner-go">${esc(T('Submit your art →'))}</span></div>
       </a>`;
   }
+  // next month's artist, teased on Today from the entry's teaseFrom date until their month starts
+  function teaseBlock() {
+    const month = NOW.ymd.slice(0, 7);
+    const t = ((TO.data && TO.data.artists) || []).find(x => x.teaseFrom && NOW.ymd >= x.teaseFrom && x.month > month);
+    const a = t && artists.find(x => x.id === t.artist); if (!a) return '';
+    const site = artSite(a.id);
+    return `<section class="tease enamel" aria-label="${esc(T('Coming soon'))}: ${esc(a.name)}">
+      <img class="tease-bot" src="/img/artists/chalkborg/lantern-bot-white.png" alt="" aria-hidden="true" width="380" height="348">
+      <div class="tease-k">${esc(T('Coming soon'))}</div>
+      <div class="tease-name">${esc(a.name)}</div>
+      <p class="tease-t">${esc(T('Chalk robots by Tom Smaldone are taking over Little Apple.'))}</p>
+      <div class="btns tease-btns"><button class="tube-btn" type="button" data-artist="${esc(a.id)}">${esc(T('Meet the bots'))} →</button>${site ? `<a class="tube-btn off" href="${esc(site)}">${esc(T('His website'))}</a>` : ''}</div>
+    </section>`;
+  }
   function artistBlock() {
     const t = TO.artist, a = t && artists.find(x => x.id === t.artist);
     if (!a) { const f = artists.find(x => x.featured) || artists[0]; return f ? `<div class="sec">Someone you should know</div>${artistCard(f, true)}` : ''; }
@@ -1574,6 +1588,7 @@
     </div>
     ${TO.featured ? `<div class="tb-wide">${featuredBusinessBlock()}</div>` : ''}
     ${spotlightBlock() ? `<div class="tb-wide">${spotlightBlock()}</div>` : ''}
+    ${teaseBlock() ? `<div class="tb-wide">${teaseBlock()}</div>` : ''}
     <div class="today-cols" data-balance>
     <div class="tcol">
     <div class="tb">${openNow.length ? `<div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div>`
@@ -2203,7 +2218,7 @@
     const el = document.createElement('aside');
     el.className = 'a2hs tour-offer enamel'; el.id = 'touroffer'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T('New here?'));
     el.innerHTML = `<button class="a2hs-x" type="button" id="touroffer-x" aria-label="${esc(T('No thanks'))}">×</button>
-      <img src="/img/martha-mancha.png" alt="" width="52" height="62" style="border-radius:0;object-fit:contain">
+      <img src="/img/artists/chalkborg/lantern-bot.png" alt="" width="52" height="48" style="border-radius:0;object-fit:contain">
       <div><b>${esc(T('New here?'))}</b><p>${esc(T('Let us show you around. It takes about 30 seconds.'))}</p>
         <div class="tour-offer-btns"><button class="tube-btn" type="button" id="touroffer-go">${esc(T('Show me around'))}</button><button class="tour-skip" type="button" id="touroffer-no">${esc(T('No thanks'))}</button></div></div>`;
     document.querySelector('.app').appendChild(el);
@@ -2220,6 +2235,7 @@
     if (!el) {
       el = document.createElement('div'); el.id = 'tour'; el.className = 'tour' + (calm() ? ' calm' : '');
       el.innerHTML = `<div class="tour-spot" aria-hidden="true"></div><div class="tour-card enamel" role="dialog" aria-modal="true" aria-labelledby="tour-title" tabindex="-1">
+        <img class="tour-bot" src="/img/artists/chalkborg/lantern-bot.png" alt="" aria-hidden="true" width="380" height="348">
         <div class="tour-count" id="tour-count"></div><h2 class="tour-title" id="tour-title"></h2><p class="tour-text" id="tour-text" aria-live="polite"></p>
         <div class="tour-btns"><button class="tour-skip" type="button" id="tour-skip">${esc(T('Skip'))}</button><span class="tour-dots" id="tour-dots" aria-hidden="true"></span>
         <button class="tour-back" type="button" id="tour-back">${esc(T('Back'))}</button><button class="tube-btn" type="button" id="tour-next"></button></div></div>`;
