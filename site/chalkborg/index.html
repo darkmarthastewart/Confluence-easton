@@ -74,6 +74,8 @@ nav a:hover,nav a:focus-visible{border-bottom-color:var(--pink)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pair img{width:100%;aspect-ratio:4/5;object-fit:cover}
 .pair .cap{grid-column:1/-1;font:400 24px/1.1 "Grace",cursive;color:var(--dust);text-align:center;margin-top:4px}
+/* the jack-in-the-box Chalkborg, chalked on the board under the hoodies */
+.pair .jack{grid-column:1/-1;justify-self:center;width:clamp(110px,14vw,150px);aspect-ratio:auto;object-fit:contain;height:auto;margin-top:18px;transform:rotate(-4deg);opacity:.92;filter:blur(.2px) drop-shadow(0 0 1px rgba(243,240,231,.35))}
 .makes{list-style:none;margin:0 0 22px;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .makes li{font:400 25px/1 "Grace",cursive;padding:10px 16px 8px;border:2px solid currentColor;border-radius:999px}
 .makes li:nth-child(4n+1){color:var(--pink)}.makes li:nth-child(4n+2){color:var(--yellow)}.makes li:nth-child(4n+3){color:var(--blue)}.makes li:nth-child(4n){color:var(--orange)}
@@ -168,6 +170,7 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
         <img src="/img/artists/chalkborg/tom-front.jpg" alt="Tom in a black hoodie printed with a big white robot covered in tiny climbing bots" width="1100" height="1350" loading="lazy">
         <img src="/img/artists/chalkborg/tom-back.jpg" alt="The back of the hoodie: one small white bot running near the hem" width="1100" height="1239" loading="lazy">
         <div class="cap">The “Runaway Bots” hoodie</div>
+        <img class="jack" src="/img/artists/chalkborg/jack-bot-white.png" alt="A jack-in-the-box Chalkborg springing out of its box, drawn in white chalk" width="456" height="900" loading="lazy">
       </div>
       <div class="shop">
         <p>Tom makes:</p>
