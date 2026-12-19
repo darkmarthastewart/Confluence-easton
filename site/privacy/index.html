@@ -32,10 +32,10 @@ h1{font-family:var(--head);font-weight:900;font-size:clamp(36px,8vw,56px);line-h
   <p class="lede">Little Apple Easton is a free guide to downtown. It doesn't need to know who you are, so it mostly doesn't.</p>
 
   <ul class="short">
-    <li><b>No accounts.</b> Nobody signs up or logs in.</li>
+    <li><b>No accounts for visitors.</b> You never sign up or log in to use the app. (Business owners who manage a listing have a login, covered below.)</li>
     <li><b>No ads, no trackers.</b> Nothing from ad networks or social media runs in the app.</li>
     <li><b>No cookies.</b> None, from us or anyone else.</li>
-    <li><b>Your photos stay on your phone.</b> Polaroids and postcards are made on your device and never uploaded.</li>
+    <li><b>Your photos stay on your phone</b> unless you pin one to the bulletin board. Polaroids and postcards are made on your device.</li>
   </ul>
 
   <section class="note enamel">
@@ -46,6 +46,8 @@ h1{font-family:var(--head);font-weight:900;font-size:clamp(36px,8vw,56px);line-h
       <li>Whether you chose English or Spanish</li>
       <li>That you've seen the welcome screen, and today's date (so the visitor count below counts you once a day)</li>
       <li>A note of where the weather comes from, so it loads faster</li>
+      <li>Whether you took the tour, how many comment-box tokens you have, and which Small Bites coupons you used today (so a coupon can only be used as often as the business allows)</li>
+      <li>A comment card you sent with no signal, until it can go out</li>
     </ul>
     <p>Clearing your browser's data for this site removes all of it.</p>
   </section>
@@ -58,13 +60,16 @@ h1{font-family:var(--head);font-weight:900;font-size:clamp(36px,8vw,56px);line-h
 
   <section class="note enamel">
     <h2>Polaroids and postcards</h2>
-    <p>When you make a Polaroid, the photo is framed right on your phone. It isn't sent to us or anyone else unless you choose to share it yourself. The app only counts that a Polaroid or postcard was made, and for which event or place.</p>
+    <p>When you make a Polaroid, the photo is framed right on your phone. It isn't sent to us or anyone else unless you choose to share it yourself, or pin it to the bulletin board. The app only counts that a Polaroid or postcard was made, and for which event or place.</p>
+    <p><b>The bulletin board is public.</b> A note or Polaroid you pin is sent to us, checked, and then shown to everyone who opens the app. Don't pin anything you wouldn't want on a real bulletin board downtown. Want one taken down? Ask (see Questions below) and it comes down.</p>
   </section>
 
   <section class="note enamel">
     <h2>Forms you send us</h2>
     <p>The Get Listed and Takeover forms are sent through Netlify, which hosts the site. What you write about your business, art or event is meant to be shown in the app once it's approved. Your contact name, email and phone are only used to reach you about that listing or request. They're never shown in the app, shared or sold.</p>
     <p>Comment cards from the comment box on Today are sent the same way and read by Martha, who makes the app. They're never shown in the app, shared or sold. If you ask to be contacted, the email or phone you leave is only used to answer your card.</p>
+    <p>Business owners who manage their listing sign in with an email and a password. The email is only used to sign in and to reach you about your listing; the password is stored scrambled (hashed), so nobody can read it, us included.</p>
+    <p>When a form comes in, a short alert goes to Martha's phone through ntfy, a free notification service. The alert only says that something arrived (for example, "New listing to review"), never your email, phone or message.</p>
     <p>Photos sent with a listing are kept with the site so they can be shown once the listing is approved. A listing that's turned down is deleted, photo and all.</p>
   </section>
 
@@ -75,17 +80,19 @@ h1{font-family:var(--head);font-weight:900;font-size:clamp(36px,8vw,56px);line-h
       <li><b>WJRH radio</b> (Lafayette College's student station) streams from Lafayette's server, only if you tap play.</li>
       <li><b>The National Weather Service</b> provides the weather. Your phone asks it for Easton's forecast directly.</li>
       <li><b>OpenStreetMap</b> provides the map. Your phone loads the map pictures from its servers.</li>
-      <li><b>Events and river levels</b> are fetched by our server from the public calendars of Shop Downtown Easton, the Easton Public Market and the Easton Farmers' Market, and from NOAA's river gauges. Your phone doesn't contact those sites unless you tap a link to them.</li>
+      <li><b>Events and river levels</b> are fetched by our server from the public calendars of Shop Downtown Easton, the City of Easton, the Easton Public Market, the Easton Farmers' Market and Discover Lehigh Valley, and from NOAA's river gauges. Your phone doesn't contact those sites unless you tap a link to them.</li>
+      <li><b>Stripe</b> handles payments for takeovers, day-plan spots and sponsorships. Card details go straight to Stripe and never touch our server. We see your name, email and what you bought, so we can set it up.</li>
+      <li><b>The US Census Bureau's address lookup</b> turns a listing's street address into a spot on the map. Only the business address is sent.</li>
     </ul>
     <p>Links out to websites, menus and tickets take you to other sites with their own privacy rules.</p>
   </section>
 
   <section class="note enamel">
     <h2>Questions</h2>
-    <p>Little Apple Easton is made in Easton by Dark Martha Stewart. Questions about privacy, or a listing you want changed or taken down: get in touch through <a href="https://marthathinkstoomuch.com" target="_blank" rel="noopener">marthathinkstoomuch.com</a>.</p>
+    <p>Little Apple Easton is made in Easton by Dark Martha Stewart. Questions about privacy, or a listing you want changed or taken down: get in touch through <a href="https://marthathinkstoomuch.com" target="_blank" rel="noopener">marthathinkstoomuch.com</a>. See also the <a href="/terms/">terms</a> and the <a href="/refunds/">refund policy</a>.</p>
   </section>
 
-  <p class="fine">Last updated December 1, 2026. If this changes, the date above changes with it.</p>
+  <p class="fine">Last updated December 19, 2026. If this changes, the date above changes with it.</p>
   <footer class="dms-foot">
   <div class="dms-card">
     <img class="dms-art" src="/img/martha-mancha.png" alt="Martha painting, with Mancha holding a paintbrush in her mouth" width="472" height="560" loading="lazy">

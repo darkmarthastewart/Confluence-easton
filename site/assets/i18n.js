@@ -386,7 +386,7 @@
     "The first New Year's Eve plans are on their way.": 'Los primeros planes de Fin de Año ya vienen.', 'The first Restaurant Week menus are on their way.': 'Los primeros menús de la Semana de Restaurantes ya vienen.', "Little Apple isn't the organizer of Easton Restaurant Week.": 'Little Apple no organiza la Semana de Restaurantes de Easton.',
     'Dinners, parties, live music and a toast at midnight, all around downtown.': 'Cenas, fiestas, música en vivo y un brindis a medianoche, por todo el centro.', 'Fixed-price menus at downtown restaurants, all week long.': 'Menús a precio fijo en restaurantes del centro, toda la semana.',
     'Good now': 'Vale ahora', 'until': 'hasta', 'from': 'desde', 'Later today': 'Más tarde hoy', 'Starts': 'Empieza',
-    'Good from': 'Vale desde', 'today': 'hoy', 'through': 'hasta el',
+    'Good from': 'Vale desde', 'today': 'hoy', 'Swipe for all three.': 'Desliza para ver los tres.', 'through': 'hasta el',
     'Show this screen at the counter': 'Muestra esta pantalla en el mostrador',
     'Used today. Come back tomorrow for another.': 'Ya lo usaste hoy. Vuelve mañana por otro.',
     'You used this one already. Thanks for coming by!': 'Ya usaste este. ¡Gracias por venir!',

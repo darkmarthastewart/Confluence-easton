@@ -446,7 +446,7 @@
           ${x ? `${x.img ? `<img class="honor-img${x.imgFit === 'contain' ? ' honor-logo' : ''}" src="${esc(x.img)}" alt="${esc(x.imgAlt || x.name)}" loading="lazy">` : ''}${x.tag ? `<span class="honor-tag">${esc(T(x.tag))}</span>` : ''}<div class="honor-name">${esc(x.name)}</div>${x.where ? `<div class="honor-where">${esc(x.where)}</div>` : ''}${x.blurb ? `<p>${esc(x.blurb)}</p>` : ''}${x.url ? `<a class="honor-link" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.urlText || x.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}&nbsp;→</a>` : ''}`
             : `<p>${esc(T(h.ask))}</p>`}
           <button class="honor-go" type="button" data-cbox="${h.k}">${esc(T(x ? 'Nominate the next one' : 'Nominate on a comment card'))} →</button>
-        </div>`; }).join('')}</div>`;
+        </div>`; }).join('')}</div><p class="honors-swipe">${esc(T('Swipe for all three.'))}</p>`;
   }
   /* ---------- the bulletin board: notes from patrons, and Polaroids people pin and tag to a spot (so the spot can repost
      them, when the person said that's OK). Everything is checked on /admin/ before it goes up. ---------- */
@@ -487,7 +487,7 @@
       <figcaption>${n.name ? `<span class="slip-by">— ${esc(n.name)}</span>` : ''}${p ? `<button class="slip-at" type="button" data-place="${esc(p.id)}">@ ${esc(p.name)}</button>` : ''}${n.example ? '<span class="example">Example</span>' : ''}${likeBtn(n)}</figcaption></figure>`;
   }
   function boardBlock() {
-    const few = notes.slice(0, 6);
+    const few = notes.slice(0, 4);
     return `<div class="sec">${esc(T('Bulletin board'))}</div>
       <div class="pinboard"><div class="pb-head"><p>${esc(T('Notes from people downtown. A kindness you saw, your go-to order, a deal you loved.'))}</p>
         <div class="pb-btns"><button class="tube-btn" type="button" data-note="1">${esc(T('Pin a note'))}</button><button class="tube-btn off" type="button" data-ks="polaroid">${esc(T('Pin a Polaroid'))}</button></div></div>
@@ -1571,7 +1571,7 @@
     const hello = h < 5 ? 'Still up, Easton?' : h < 12 ? 'Morning, Easton.' : h < 17 ? 'Afternoon, Easton.' : h < 22 ? 'Evening, Easton.' : 'Still up, Easton?';
     const fun = occurrences.filter(o => !o.civic), todays = fun.filter(o => o.ymd === NOW.ymd);
     // the board: what's on today, then the next few days, each day under its own date
-    const upcoming = fun.slice(0, Math.max(5, todays.length));
+    const BOARD_MAX = 6, upcoming = fun.slice(0, todays.length > BOARD_MAX ? BOARD_MAX : Math.max(5, todays.length)), moreToday = todays.length - upcoming.filter(o => o.ymd === NOW.ymd).length;
     const boardDays = [...new Set(upcoming.map(o => o.ymd))];
     const mine = planItems();
     const openNow = places.filter(p => (p.type === 'food' || p.type === 'shop') && openState(p)?.open).slice(0, 4);
@@ -1585,49 +1585,49 @@
     <div class="slice-anchor"><a class="slice-btn tour-btn" href="#tour"><span class="tb-big">${esc(T('New here?'))}</span>${esc(T('Take the tour'))}&nbsp;→</a><a class="slice-btn" href="/takeovers/#sponsor">${esc(T('Own a little slice of the apple and help keep this app free for Easton + friends'))}</a></div>
     <p class="home-motto">${esc(T('All the good stuff… in one bite.'))}</p>
     ${sponsorLine()}
-    <div class="radio-row">${radioButton()}</div>
-    <div class="tb-wide to-wide">${businessBlock()}</div>
     <div class="today-cols" data-balance>
     <div class="tcol">
-    <div class="tb">${skyBox()}</div>
-    <div class="tb">${riversBox()}</div>
-    <div class="tb">${seasonBlock()}</div>
-    ${nyeStrip() ? `<div class="tb">${nyeStrip()}</div>` : ''}
     <div class="tb"><h2 class="title glow-pink">${wear(hello)}</h2><p class="subtitle">${esc(dayLabel(NOW.ymd).replace('Today · ', ''))} · Here's what's on downtown</p>
     ${mine.length ? `<div class="sec">Your plan</div><div class="list">${mine.map(planRow).join('')}</div>` : ''}
     <div class="enamel board" style="margin-top:20px">
       <div class="board-head glow-yellow">${wear(todays.length ? 'ON TODAY' : 'COMING UP', 3)}</div>
       ${upcoming.length ? boardDays.map(d => `<div class="board-day">${esc(dayLabel(d))}</div>${upcoming.filter(o => o.ymd === d).map(evRow).join('')}`).join('') : '<p class="empty">Quiet week on the calendar so far. Wander anyway; downtown has a way of surprising you.</p>'}
     </div>
-    <p style="text-align:right;margin:8px 0 0"><a href="#events" class="tag" style="text-decoration:none">See everything →</a></p></div>
-    <div class="tb"><div class="notice">We're just getting started, so you'll see a few <span class="example">Example</span> listings while the real ones come in. Run a business, make things or put on events? <a href="/join/">Get on the map, free</a>.</div></div>
-    </div>
-    <div class="tcol"></div>
-    </div>
-    ${TO.featured ? `<div class="tb-wide">${featuredBusinessBlock()}</div>` : ''}
-    ${spotlightBlock() ? `<div class="tb-wide">${spotlightBlock()}</div>` : ''}
-    ${teaseBlock() ? `<div class="tb-wide">${teaseBlock()}</div>` : ''}
-    <div class="today-cols" data-balance>
-    <div class="tcol">
+    <p style="text-align:right;margin:8px 0 0"><a href="#events" class="tag" style="text-decoration:none">${moreToday > 0 ? esc(T('See all') + ' ' + todays.length + ' ' + T('today')) : esc(T('See everything'))} →</a></p></div>
     <div class="tb">${openNow.length ? `<div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div>`
       : firstTomorrow.length ? `<div class="sec">${esc(T('Open first tomorrow'))} <a href="#directory">Around town</a></div><div class="list">${firstTomorrow.map(x => placeRow(x.p, T('Opens') + ' ' + fmt(x.at))).join('')}</div>`
       : `<div class="sec">Open right now <a href="#directory">Around town</a></div>`}
 
     <a class="opennote" href="/join/#business"><b>${esc(T('Open right now and not on this list?'))}</b>${esc(T('Tell us your hours and your OPEN sign lights up here.'))}<span>${esc(T('Add your hours →'))}</span></a></div>
     <div class="tb">${marketButton()}</div>
+    <div class="tb">${bitesBlock()}</div>
+    <div class="tb">${skyBox()}</div>
+    </div>
+    <div class="tcol"></div>
+    </div>
+    <div class="tb-wide to-wide">${businessBlock()}</div>
+    <div class="today-cols" data-balance>
+    <div class="tcol">
+    <div class="tb">${riversBox()}</div>
+    <div class="tb">${seasonBlock()}</div>
+    ${nyeStrip() ? `<div class="tb">${nyeStrip()}</div>` : ''}
+    <div class="tb"><div class="radio-row">${radioButton()}</div></div>
+    <div class="tb"><div class="notice">We're just getting started, so you'll see a few <span class="example">Example</span> listings while the real ones come in. Run a business, make things or put on events? <a href="/join/">Get on the map, free</a>.</div></div>
     <div class="tb">${honorsBlock()}</div>
     <div class="tb">${artistBlock()}</div>
-    <div class="tb">${bitesBlock()}</div>
     <div class="tb">${commentBlock()}</div>
     </div>
     <div class="tcol"></div>
     </div>
+    ${TO.featured ? `<div class="tb-wide">${featuredBusinessBlock()}</div>` : ''}
+    ${spotlightBlock() ? `<div class="tb-wide">${spotlightBlock()}</div>` : ''}
+    ${teaseBlock() ? `<div class="tb-wide">${teaseBlock()}</div>` : ''}
     <div class="tb-wide">
     ${guides.length ? `<div class="tb"><div class="sec">Make a day of it <a href="#guides">See all</a></div><a class="sec-pill wide" href="/takeovers/#dayplan">${esc(T('New day plans every month. $20 secures your business a spot (limited availability).'))}</a><div class="hcards">${guides.map(guideCard).join('')}</div></div>` : ''}
     </div>
     <div class="tb-wide">${boardBlock()}</div>
     <div class="tb-wide">${keepsakesBlock()}</div>
-    <div class="today-foot">${keptFree()}<p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#safety">${esc(T('Out late? Good to know'))}&nbsp;→</a></p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#tour">${esc(T('New here? Take the tour'))}</a></p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a></p></div>
+    <div class="today-foot">${keptFree()}<p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#safety">${esc(T('Out late? Good to know'))}&nbsp;→</a></p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#tour">${esc(T('New here? Take the tour'))}</a></p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a> · <a href="/terms/">Terms</a> · <a href="/refunds/">Refunds</a></p></div>
     ${MAKERS}`;
   }
 

@@ -171,16 +171,32 @@ async function load(src, today, opts = {}) {
     .map(e => ({ ...e, source: src.id, sourceName: src.name, place: src.place && (!e.where || /market/i.test(e.where)) ? src.place : undefined }));
 }
 
+// "Center at thePublic Library" -> "Center at the Public Library", and stray spaces
+const tidyTitle = t => String(t || '').replace(/\b(the|at|of|and|with)([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim();
+const STOP = new Set(['the', 'a', 'an', 'at', 'of', 'and', 'in', 'on', 'with', 'by', 'for', 'to', 'easton', 'state', 'theatre', 'theater', 'starring', 'featuring', 'presents', 'event', 'eve', 'new', 'years', 'year']);
+const words = t => t.toLowerCase().replace(/’/g, "'").replace(/'s\b/g, '').replace(/&/g, ' and ').split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w));
+function sameShow(a, b) {
+  const A = words(a), B = words(b); if (!A.length || !B.length) return false;
+  const [short, long] = A.length <= B.length ? [A, new Set(B)] : [B, new Set(A)];
+  return short.filter(w => long.has(w)).length / short.length >= 0.75;
+}
+
 export default async (req, context, opts = {}) => {
   const today = eastonYmd();
   const results = await Promise.allSettled(SOURCES.map(s => load(s, today, opts)));
-  const seen = new Set(), events = [];
+  const seen = new Set(), events = [], byDay = new Map();
   results.forEach(r => {
     if (r.status !== 'fulfilled') return;
     for (const e of r.value) {
+      e.title = tidyTitle(e.title);
+      if (!e.title) continue; // a calendar entry with no name isn't worth showing
       const key = [e.title.toLowerCase().replace(/[^a-z0-9]+/g, ''), e.date, e.start].join('|');
       if (seen.has(key)) continue; // the same event on two calendars
-      seen.add(key); events.push(e);
+      // the same show often has a slightly different name on each calendar ("Swan Lake" and "Swan Lake by the
+      // United European Ballet Company at the State Theatre"), so on the same day and time, compare the words
+      const day = byDay.get(e.date) || []; byDay.set(e.date, day);
+      if (day.some(o => o.source !== e.source && (o.start || '') === (e.start || '') && sameShow(o.title, e.title))) continue;
+      seen.add(key); events.push(e); day.push(e);
     }
   });
   events.sort((a, b) => (a.date + (a.start || '00:00')).localeCompare(b.date + (b.start || '00:00')));

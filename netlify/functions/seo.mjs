@@ -8,6 +8,9 @@ const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const AREAS = { downtown: 'Downtown', 'west-ward': 'West Ward', 'college-hill': 'College Hill', southside: 'South Side' };
 const AREA_SLUG = { downtown: 'downtown', 'west-ward': 'west-ward', 'college-hill': 'college-hill', southside: 'south-side' };
+// Phillipsburg spots sit across the free bridge in New Jersey, so they never get called Easton
+const isNJ = p => p.area === 'pburg' || /,\s*NJ\b/.test(String(p.addr || ''));
+const town = p => isNJ(p) ? 'Phillipsburg, NJ' : 'Easton, PA';
 const SLUG_AREA = Object.fromEntries(Object.entries(AREA_SLUG).map(([a, s]) => [s, a]));
 
 // the topic pages: what people search for, and which places belong on each
@@ -163,11 +166,11 @@ function openDays(p) {
 const thin = (p, data) => !p.blurb && !p.hours && !p.phone && !p.url && !p.instagram && !photosOf(p).length && !p.logo
   && !data.events.some(e => e.place === p.id);
 function aboutPara(p, data, evCount) {
-  const area = AREAS[p.area || 'downtown'] || 'Downtown', bits = [];
+  const area = AREAS[p.area || 'downtown'] || 'Downtown', bits = [], nj = isNJ(p);
   const kind = p.sub && !['Service', 'Shop'].includes(p.sub) ? ` It’s listed under ${lc(p.sub)} in Little Apple.` : '';
-  const street = String(p.addr || '').replace(/,?\s*Easton\b.*$/i, '').trim();
+  const street = String(p.addr || '').replace(/,?\s*(Easton|Phillipsburg)\b.*$/i, '').trim();
   const at = p.inMarket ? ', inside the Easton Public Market at 325 Northampton St' : street && street !== p.name ? `, at ${street}` : '';
-  bits.push(`${p.name} is in ${area === 'Downtown' ? 'downtown' : area} Easton, Pennsylvania${at}`.replace(/\.$/, '') + `.${kind}`);
+  bits.push((nj ? `${p.name} is in downtown Phillipsburg, New Jersey, just over the free bridge from Easton${at}` : `${p.name} is in ${area === 'Downtown' ? 'downtown' : area} Easton, Pennsylvania${at}`).replace(/\.$/, '') + `.${kind}`);
   const walks = LANDMARKS.filter(([id]) => id !== p.id && !(p.inMarket && id === 'market')).map(([id, name]) => [walkMin(p, data.P[id]), name]).filter(([m]) => m != null && m <= 25);
   if (walks.length) bits.push(`From here it’s ${walks.map(([m, n], i) => `${i ? m + ' minutes' : walkTxt(m)} to ${n}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`);
   const od = openDays(p); if (od) bits.push(od);
@@ -229,7 +232,7 @@ function page({ title, desc, path, image, body, head = '', foot = '' }) {
 <footer>Little Apple Easton: what’s open, what’s on and where to go in Easton, Pennsylvania. Free, in English and Spanish, no download. <a href="/privacy/">Privacy</a> · <a href="/join/">Get listed</a></footer>${foot}
 </body></html>`;
 }
-const where = p => [p.sub, AREAS[p.area] && `${AREAS[p.area]} Easton`].filter(Boolean).join(' · ');
+const where = p => [p.sub, isNJ(p) ? 'Phillipsburg, NJ' : AREAS[p.area] && `${AREAS[p.area]} Easton`].filter(Boolean).join(' · ');
 const row = p => { const ph = photosOf(p)[0] || p.logo; return `<li>${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" width="72" height="72">` : ''}<div><b><a href="/places/${esc(p.id)}/">${esc(p.name)}</a></b><small>${esc(where(p))}</small>${p.addr ? `<small>${esc(p.addr)}</small>` : ''}</div></li>`; };
 const evRow = (e, P) => { const pl = e.place && P[e.place]; return `<li><div><b>${pl ? `<a href="/places/${esc(pl.id)}/">${esc(e.title)}</a>` : esc(e.title)}</b><small>${esc([e.start && (fmt(toMin(e.start)) + (e.end ? ' – ' + fmt(toMin(e.end)) : '')), pl ? pl.name : e.where, e.free && 'Free'].filter(Boolean).join(' · '))}</small>${e.url ? `<small><a href="${esc(e.url)}" rel="noopener">Details</a></small>` : ''}</div></li>`; };
 // "Open now" is worked out in the visitor's browser from the hours, so a cached page is never wrong about it
@@ -246,7 +249,7 @@ function placePage(p, data, now) {
   const near = data.places.filter(q => q.id !== p.id && q.type === p.type && (q.area || 'downtown') === (p.area || 'downtown')).sort((a, b) => dist(a) - dist(b)).slice(0, 6);
   const corner = p.lat ? data.places.filter(q => q.id !== p.id && q.type !== p.type && q.lat && walkMin(p, q) <= 4 && !thin(q, data)).sort((a, b) => dist(a) - dist(b)).slice(0, 4) : [];
   const about = aboutPara(p, data, evs.length);
-  const desc = (p.blurb ? p.blurb + ' ' : about.split('. ').slice(0, 2).join('. ').replace(/\.?$/, '. ')) + `Hours, directions${p.phone ? ', phone' : ''} and more on Little Apple Easton.`;
+  const desc = (p.blurb ? p.blurb + ' ' : about.split('. ').slice(0, 2).join('. ').replace(/\.?$/, '. ')) + `${p.hours ? 'Hours, directions' : 'Address, directions'}${p.phone ? ', phone' : ''} and more on Little Apple Easton.`;
   const rowW = q => row(q).replace('</div></li>', `${walkMin(p, q) != null && walkMin(p, q) <= 25 ? `<small>${esc(walkTxt(walkMin(p, q)))}</small>` : ''}</div></li>`);
   const order = [1, 2, 3, 4, 5, 6, 0];
   const body = `<article class="card">
@@ -256,7 +259,7 @@ ${p.logo ? `<img class="logo" src="${esc(p.logo)}" alt="${esc(p.name)} logo" wid
 <span id="status" class="status" hidden></span>
 ${p.blurb ? `<p class="lede">${esc(p.blurb)}</p>` : ''}
 <p>${esc(about)}</p>
-${pics.length ? `<div class="pics">${pics.map((u, i) => `<img src="${esc(u)}" alt="${esc(p.name)}${i ? '' : ' in Easton, PA'}" loading="${i ? 'lazy' : 'eager'}">`).join('')}</div>` : ''}
+${pics.length ? `<div class="pics">${pics.map((u, i) => `<img src="${esc(u)}" alt="${esc(p.name)}${i ? '' : ' in ' + town(p)}" loading="${i ? 'lazy' : 'eager'}">`).join('')}</div>` : ''}
 <dl>${p.addr ? `<dt>Address</dt><dd><a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.lat && p.lng ? p.lat + ',' + p.lng : p.addr)}" rel="noopener">${esc(p.addr)}</a></dd>` : ''}
 ${p.phone ? `<dt>Phone</dt><dd><a href="tel:${esc(String(p.phone).replace(/[^0-9+]/g, ''))}">${esc(p.phone)}</a></dd>` : ''}
 ${p.url ? `<dt>Website</dt><dd><a href="${esc(p.url)}" rel="noopener">${esc(String(p.url).replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a></dd>` : ''}
@@ -268,7 +271,7 @@ ${p.hours ? `<h2>Hours</h2><table>${order.map(d => `<tr data-d="${d}"><td>${DAY_
 ${evs.length ? `<section class="card"><h2 style="margin-top:0">Coming up at ${esc(p.name)}</h2><ul class="list">${evs.map(e => evRow({ ...e, title: e.title + ' · ' + longDate(e.ymd) }, data.P)).join('')}</ul></section>` : ''}
 ${near.length ? `<section class="card"><h2 style="margin-top:0">Similar spots nearby</h2><ul class="list">${near.map(rowW).join('')}</ul></section>` : ''}
 ${corner.length ? `<section class="card"><h2 style="margin-top:0">Right around the corner</h2><ul class="list">${corner.map(rowW).join('')}</ul></section>` : ''}`;
-  return page({ title: `${p.name}, ${p.inMarket ? 'Easton Public Market' : 'Easton, PA'}: hours & directions · Little Apple Easton`, desc, path: `/places/${p.id}/`, image: pics[0] || p.logo,
+  return page({ title: `${p.name}, ${p.inMarket ? 'Easton Public Market' : town(p)}: ${p.hours ? 'hours & directions' : 'address & directions'} · Little Apple Easton`, desc, path: `/places/${p.id}/`, image: pics[0] || p.logo,
     body, head: (thin(p, data) ? '<meta name="robots" content="noindex, follow">' : '') + ld(placeLD(p)) + ld(crumbs([['Little Apple Easton', '/'], [topic[1].short, `/${topic[0]}/`], [p.name, `/places/${p.id}/`]])), foot: statusScript(p) });
 }
 

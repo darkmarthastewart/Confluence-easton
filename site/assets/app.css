@@ -1255,3 +1255,18 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .ks-pile-pol .ks-polaroid{left:28%;top:0;z-index:2;transform:rotate(1.5deg)}
 @media (max-width:759px){.keepsakes{grid-template-columns:minmax(0,1fr);max-width:360px;margin:0 auto}}
 @media (min-width:760px){.ks-pile-pc{max-width:380px}.ks-pile-pol{max-width:360px}}
+/* Easton honors: swipe through the three instead of scrolling past them */
+.honors{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 12px;scrollbar-width:none}
+.honors::-webkit-scrollbar{display:none}
+.honors .honor{flex:0 0 84%;scroll-snap-align:center}
+.honors .honor-img{aspect-ratio:16/10}
+@media (min-width:760px){.honors{margin:0;padding:4px 0 12px}.honors .honor{flex-basis:88%}}
+.honors-swipe{font-family:var(--hand);font-size:15px;color:var(--soft);text-align:center;margin:2px 0 0}
+/* practical details (where, until when, address, hours, phone) in a plain, readable face; the fun fonts stay on names and headlines */
+:root{--plain:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.row-sub{font-family:var(--plain);font-size:15px;font-weight:500;color:var(--soft);letter-spacing:0}
+.row-sub .walk{font-weight:700}
+.time small{font-family:var(--plain);font-size:13px;font-weight:600;color:var(--soft);letter-spacing:0}
+.meta dd{font-family:var(--plain);font-size:17px;line-height:1.4}
+.bite-ticket .bt-when{font-family:var(--plain);font-size:14px;font-weight:600;opacity:1;letter-spacing:0}
+.stop-hours,.mkt-hours,.oc-when{font-family:var(--plain)}
