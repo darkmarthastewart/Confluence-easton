@@ -47,7 +47,7 @@
       'Easton lo hace desde 1752: es el mercado al aire libre más antiguo del país que nunca ha parado. Llega temprano para escoger lo mejor.',
     'The midweek market on the Circle, June through September. A good way to end a workday.': 'El mercado de mitad de semana en el Círculo, de junio a septiembre. Una buena manera de terminar el día de trabajo.',
     'Takeover': 'Promoción', 'Trade': 'Intercambio', "This week's takeover": 'La promoción de esta semana', 'Paid spots': 'Espacios pagados',
-    'Featured artist': 'Artista destacado', 'Featured business': 'Negocio destacado', 'Someone you should know': 'Alguien que debes conocer', 'SOMEONE YOU SHOULD KNOW': 'ALGUIEN QUE DEBES CONOCER',
+    'Featured artist': 'Artista destacado', 'Woman behind the madness': 'La mujer detrás de la locura', 'Get your art listed!': '¡Pon tu arte en la app!', 'Four quarters, tiny art': 'Cuatro monedas, arte chiquito', 'Featured business': 'Negocio destacado', 'Someone you should know': 'Alguien que debes conocer', 'SOMEONE YOU SHOULD KNOW': 'ALGUIEN QUE DEBES CONOCER',
     'Where this app was made, one table at a time.': 'Donde se hizo esta app, una mesa a la vez.',
     'Dark Martha Stewart draws the town': 'Dark Martha Stewart dibuja la ciudad',
     'We\'re just getting started, so you\'ll see a few': 'Apenas estamos empezando, así que verás algunos anuncios de',

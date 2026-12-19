@@ -1549,6 +1549,7 @@
       <div class="tease-k">${esc(T('Coming soon'))}</div>
       <div class="tease-name">${esc(a.name)}</div>
       <p class="tease-t">${esc(T('Tom Smaldone’s Chalkborgs are taking over Little Apple.'))}</p>
+      <a class="tube-btn tease-join" href="/join/#artist">${esc(T('Get your art listed!'))}</a>
     </section>`;
   }
   function artistBlock() {
@@ -1608,11 +1609,11 @@
       : `<div class="sec">Open right now <a href="#directory">Around town</a></div>`}
 
     <a class="opennote" href="/join/#business"><b>${esc(T('Open right now and not on this list?'))}</b>${esc(T('Tell us your hours and your OPEN sign lights up here.'))}<span>${esc(T('Add your hours →'))}</span></a></div>
-    <div class="tb">${winnerBlock()}</div>
     <div class="tb">${marketButton()}</div>
     <div class="tb">${honorsBlock()}</div>
     <div class="tb">${artistBlock()}</div>
     <div class="tb">${bitesBlock()}</div>
+    <div class="tb">${commentBlock()}</div>
     </div>
     <div class="tcol"></div>
     </div>
@@ -1621,7 +1622,6 @@
     </div>
     <div class="tb-wide">${boardBlock()}</div>
     <div class="tb-wide">${keepsakesBlock()}</div>
-    <div class="tb-wide">${commentBlock()}</div>
     <div class="today-foot">${keptFree()}<p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#safety">${esc(T('Out late? Good to know'))}&nbsp;→</a></p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#tour">${esc(T('New here? Take the tour'))}</a></p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a></p></div>
     ${MAKERS}`;
   }
@@ -2007,8 +2007,8 @@
           <p>${esc(T('Thank you for helping keep Little Apple free for Easton.'))}</p>
           <button class="bf-link" type="button" data-artist="${esc(a.id)}">${esc(T('See her work'))} →</button>
           ${artSite(a.id) ? `<a class="bf-link" href="${esc(artSite(a.id))}">${esc(T('Visit her website'))} →</a>` : ''}
-          ${BRANDED[a.id] ? `<button class="bf-link" type="button" data-polaroid-artist="${esc(a.id)}">${esc(T('Make a Polaroid in her frame'))} →</button>` : ''}</div></div>
-      ${sp.pocket ? `<a class="sl-pocket" href="${esc(sp.pocket.href)}"><img src="${esc(sp.pocket.img)}" alt="" loading="lazy"><span><b>${esc(T(sp.pocket.title))}</b>${esc(T(sp.pocket.text))}</span></a>` : ''}
+          ${BRANDED[a.id] ? `<button class="bf-link" type="button" data-polaroid-artist="${esc(a.id)}">${esc(T('Make a Polaroid in her frame'))} →</button>` : ''}</div>
+        ${sp.pocket ? `<a class="sl-pocket" href="${esc(sp.pocket.href)}" aria-label="${esc(T(sp.pocket.title))}: ${esc(T(sp.pocket.text))}"><img src="${esc(sp.pocket.img)}" alt="" loading="lazy"><b>${esc(T(sp.pocket.title))}</b><span>${esc(T('Four quarters, tiny art'))} →</span></a>` : ''}</div>
       ${g.length ? `<div class="sl-strip" role="region" aria-label="${esc(T('Art by') + ' ' + sp.name)}" tabindex="0">${g.map((x, i) => `<button type="button" class="sl-art" data-art="${i}" data-artfor="${esc(a.id)}"><img src="${esc(x.img)}" alt="${esc(x.alt || '')}" loading="lazy"></button>`).join('')}</div>
         <p class="sl-hint">${esc(T('Swipe for more. Tap one to see it big.'))}</p>` : ''}
     </section>`;
