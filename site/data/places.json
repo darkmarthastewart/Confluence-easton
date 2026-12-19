@@ -711,6 +711,7 @@
   },
   {
     "id": "tapestry-lounge-and-cafe",
+    "url": "http://tapestryloungecafe.com/",
     "name": "Tapestry Lounge & Cafe",
     "type": "food",
     "sub": "Restaurant",
@@ -863,6 +864,7 @@
   },
   {
     "id": "mia-and-maddies-bakery",
+    "phone": "484-548-2045",
     "name": "Mia & Maddie’s Bakery",
     "type": "food",
     "sub": "Coffee",
@@ -2853,6 +2855,7 @@
   },
   {
     "id": "college-hill-cafe",
+    "url": "https://www.collegehillcafe.com/",
     "name": "College Hill Cafe",
     "type": "food",
     "sub": "Breakfast & lunch",
@@ -2865,6 +2868,8 @@
   },
   {
     "id": "college-hill-tavern",
+    "phone": "610-829-5470",
+    "url": "http://cht.bar/",
     "name": "College Hill Tavern",
     "type": "food",
     "sub": "Pub",
@@ -2924,6 +2929,7 @@
   },
   {
     "id": "1001-thai",
+    "url": "https://www.facebook.com/1001Thai/",
     "name": "1001 Thai",
     "type": "food",
     "sub": "Thai",
@@ -2950,6 +2956,7 @@
   },
   {
     "id": "daddys-place",
+    "url": "http://daddysplaceeaston.com/",
     "name": "Daddy’s Place",
     "type": "food",
     "sub": "Mediterranean & American",
@@ -3039,6 +3046,7 @@
   },
   {
     "id": "lutzis-restaurant",
+    "url": "http://lutzisrestaurant.com/",
     "name": "Lutzi’s Restaurant",
     "type": "food",
     "sub": "Family restaurant",
@@ -3064,6 +3072,7 @@
   },
   {
     "id": "my-new-place-pizzeria-and-italian-restaurant",
+    "url": "http://mynewplacepizzeria.com/",
     "name": "My New Place Pizzeria & Italian Restaurant",
     "type": "food",
     "sub": "Pizza & Italian",
@@ -3076,6 +3085,7 @@
   },
   {
     "id": "pesca-peru",
+    "url": "https://pescaperueaston.com/",
     "name": "Pesca Peru",
     "type": "food",
     "sub": "Peruvian",
@@ -3126,6 +3136,7 @@
   },
   {
     "id": "tierra-de-fuego",
+    "url": "https://tierradefuegoeaston.com/",
     "name": "Tierra de Fuego",
     "type": "food",
     "sub": "Colombian",
@@ -3181,6 +3192,7 @@
   },
   {
     "id": "faouzis-talk-of-the-town-ice-cream-and-more",
+    "url": "https://totticecream.com/",
     "name": "Faouzi’s Talk of the Town Ice Cream & More",
     "type": "food",
     "sub": "Ice cream",
@@ -3782,6 +3794,8 @@
   },
   {
     "id": "pinos-pizzeria",
+    "phone": "610-253-2944",
+    "url": "https://www.pinospizzashops.com/",
     "name": "Pino’s Pizzeria",
     "type": "food",
     "sub": "Pizza & Italian",
@@ -4010,6 +4024,7 @@
   },
   {
     "id": "plants-and-coffee",
+    "url": "https://plantsandcoffee.com/",
     "name": "Plants + Coffee",
     "type": "food",
     "sub": "Coffee",
