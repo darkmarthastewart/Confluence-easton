@@ -24,7 +24,8 @@
       "sat": "09:00-20:00",
       "sun": "09:00-17:00",
       "mon": "closed",
-      "tue": "closed"
+      "tue": "closed",
+      "dates": {"2026-12-22": "09:00-17:00", "2026-12-23": "09:00-19:00", "2026-12-24": "09:00-15:00", "2026-12-25": "closed", "2026-12-26": "09:00-20:00", "2026-12-27": "09:00-17:00"}
     },
     "blurb": "Lunch with options. Local food vendors under one roof, so everyone at the table gets what they want.",
     "phone": "610-330-9942",
