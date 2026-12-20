@@ -1280,3 +1280,10 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .spons .sl-strip .sl-art img{height:150px}
 .spons .spotlight .sl-pocket{width:140px}
 .pinboard .pb-btns{flex-wrap:wrap}
+
+/* the sponsor line at the foot of Today: small type on the wall, no card */
+.spons-mini{text-align:center;margin:18px auto 0;max-width:520px;font-family:var(--body);font-size:15px;line-height:1.5;color:var(--muted)}
+.spons-mini .sm-k{display:block;font-family:var(--caps);font-weight:800;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);opacity:.85;margin-bottom:2px}
+.spons-mini .sm-name{font:inherit;color:var(--soft);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.spons-mini i{font-style:normal;opacity:.6}
+.spons-mini .sm-join{color:var(--muted);text-underline-offset:3px}

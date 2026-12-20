@@ -2018,9 +2018,11 @@
   const artWhere = id => { const sp = TO.supporters.find(s => s.artist === id && Array.isArray(s.where)); return (sp ? sp.where : artOwn(id).where || []).filter(w => w && P[w.place]); };
   const artGallery = id => { const sp = TO.supporters.find(s => s.artist === id && Array.isArray(s.gallery)); return (sp ? sp.gallery : artOwn(id).gallery || []).filter(x => x && x.img); };
   // every sponsor in one card: the spotlight sponsor up top, then the whole thank-you list and the way to join it
+  // a single small line on the wall, no card: who keeps the app free, and the way to join them
   function sponsorsCard() {
-    return `<div class="sec" id="sponsors">${esc(T('Our sponsors'))} <a href="/takeovers/#sponsor">${esc(T('Own a slice'))}</a></div>
-      <section class="spons enamel">${spotlightBlock()}${keptFree()}</section>`;
+    const names = TO.supporters.filter(x => !x.house).map(x => spName(x, 'sm-name'));
+    return `<p class="spons-mini" id="sponsors"><span class="sm-k">${esc(T('Kept free by'))}</span>
+      ${names.length ? names.join('<i> · </i>') + '<i> · </i>' : ''}<a class="sm-join" href="/takeovers/#sponsor">${esc(T(names.length ? 'Own a slice' : 'Own a slice and keep Little Apple free'))} →</a></p>`;
   }
   function spotlightBlock() {
     const sp = TO.supporters.find(s => s.spotlight && s.artist && artists.some(a => a.id === s.artist)); if (!sp) return '';
