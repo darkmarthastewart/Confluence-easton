@@ -64,14 +64,18 @@
           "offerFine": "Through Dec 24. One per visit."
         }
       ],
-      "headliner": {
+      "headliners": [{
         "name": "Easton Winter Village",
         "when": "Fri–Sun · Nov 27–Dec 20",
         "hours": "Fri 4–8 PM · Sat noon–8 PM · Sun noon–5 PM",
         "place": "centre-square",
         "desc": "Dozens of local vendors in huts around the Circle (Centre Square), a new artist market, live music, Santa, firepits in the Winter Garden and Sunday movie matinees. Free to wander.",
-        "url": "https://eastonwintervillage.com"
-      }
+        "url": "https://eastonwintervillage.com",
+        "free": true,
+        "until": "2026-12-20 17:00"
+      },
+      {"name": "New Year's Eve downtown", "when": "Thursday night", "desc": "Dinners, parties, live music and a toast at midnight, all around downtown. See who's hosting what.", "url": "#nye", "from": "2026-12-20 17:00", "until": "2027-01-01"},
+      {"name": "Easton Restaurant Week", "when": "Coming soon", "desc": "Fixed-price menus at downtown restaurants, all week long. Menus land here as restaurants send them in.", "url": "#restaurant-week", "from": "2026-12-20 17:00"}]
     }
   ],
   "artists": [
@@ -108,6 +112,10 @@
     }
   ],
   "businesses": [
+    {"weekOf": "2026-12-21", "place": "black-and-blue", "until": "2026-12-27"},
+    {"weekOf": "2026-12-21", "place": "raven-color-and-hair-design", "until": "2026-12-27"},
+    {"weekOf": "2026-12-21", "place": "duchess-cookies", "until": "2026-12-27"},
+    {"weekOf": "2026-12-21", "place": "fort-arrow", "until": "2026-12-27"},
     {
       "weekOf": "2026-11-30",
       "place": "porters-pub",
@@ -170,9 +178,11 @@
     }
   ],
   "featuredBusinesses": [
+    {"place": "angels-house-of-design-co", "from": "2026-12-21", "until": "2026-12-27", "title": "Business of the week"},
     {
       "place": "ceces-house",
       "from": "2026-12-14",
+      "until": "2026-12-20",
       "title": "Business of the week",
       "posts": [
         {
@@ -200,6 +210,7 @@
     {
       "place": "tolino-vineyards",
       "from": "2026-12-08",
+      "until": "2026-12-13",
       "title": "Business of the week",
       "posts": [
         {

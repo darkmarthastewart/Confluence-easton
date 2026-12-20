@@ -1168,14 +1168,22 @@
     const banner = z.art && z.art.banner
       ? `<img class="season-art" src="${esc(z.art.banner)}" alt="${esc(z.art.alt || z.name)}">`
       : `<div class="season-sign"><div class="season-name">${wear(z.name, 9)}</div></div>`;
-    const hl = z.headliner, xmas = z.theme === 'christmas';
-    const head = hl ? `${xmas ? '' : '<div class="sec">Headliner</div>'}
-      <a class="takeover enamel headliner" href="${esc(hl.url)}" target="_blank" rel="noopener">${rivets}${xmas ? WINTER_CARD : ''}
+    const xmas = z.theme === 'christmas';
+    // headliners take turns: each can carry from/until, a date ("2026-12-20") or a date and Easton time ("2026-12-20 17:00")
+    const stamp = NOW.ymd + ' ' + String(Math.floor(NOW.min / 60)).padStart(2, '0') + ':' + String(NOW.min % 60).padStart(2, '0');
+    const onNow = x => (!x.from || (x.from.length > 10 ? stamp >= x.from : NOW.ymd >= x.from)) && (!x.until || (x.until.length > 10 ? stamp < x.until : NOW.ymd <= x.until));
+    const hls = (z.headliners || (z.headliner ? [z.headliner] : [])).filter(onNow);
+    const card = (hl, i) => {
+      const out = /^https?:/.test(hl.url || '');
+      const foot = [hl.free ? '<span class="tag glow-teal">FREE</span>' : '', hl.hours ? `<span class="tag">${esc(hl.hours)}</span>` : ''].join('');
+      return `<a class="takeover enamel headliner" href="${esc(hl.url || '#events')}"${out ? ' target="_blank" rel="noopener"' : ''}>${rivets}${xmas && !i ? WINTER_CARD : ''}
         <span class="name glow-pink">${wear(hl.name)}</span>
-        <span class="kind">${xmas ? 'Headliner · ' : ''}${esc(hl.when)}</span>
-        <span class="offer">${esc(hl.desc)}</span>
-        <span class="foot"><span class="tag glow-teal">FREE</span><span class="tag">${esc(hl.hours)}</span></span>
-      </a>` : '';
+        <span class="kind">${xmas ? 'Headliner · ' : ''}${esc(hl.when || '')}</span>
+        <span class="offer">${esc(hl.desc || '')}</span>
+        ${foot ? `<span class="foot">${foot}</span>` : ''}
+      </a>`;
+    };
+    const head = hls.length ? `${xmas ? '' : '<div class="sec">Headliner</div>'}${hls.map(card).join('')}` : '';
     // while the gift guide is on, the season sign is a button to it
     const sign = giftsOn() ? `<a class="season-go" href="#gifts" aria-label="${esc(z.name)}: ${esc(T('Gift ideas'))}">${banner}<span class="season-cta">${esc(T('Gift ideas'))} →</span></a>` : banner;
     return `<section class="season" aria-label="${esc(z.name)}">${xmas ? WINTER_SIGN : ''}${sign}
