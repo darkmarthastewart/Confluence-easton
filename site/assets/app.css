@@ -1287,3 +1287,19 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .spons-mini .sm-name{font:inherit;color:var(--soft);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .spons-mini i{font-style:normal;opacity:.6}
 .spons-mini .sm-join{color:var(--muted);text-underline-offset:3px}
+
+/* Easton honors: three slim rows on a phone, three across on a wide screen; the full story opens in a sheet */
+.honors{display:grid!important;grid-template-columns:minmax(0,1fr);gap:12px;overflow:visible!important;margin:0!important;padding:0 0 4px!important}
+.honors .honor{flex:none;display:flex;flex-direction:row;align-items:flex-start;gap:14px;padding:14px}
+.honors .honor-img{flex:0 0 92px;width:92px;height:92px;aspect-ratio:1/1;margin:4px 0 0;object-fit:cover;object-position:50% 30%;border-radius:3px}
+.honors .honor-img.honor-logo{object-fit:contain;padding:6px}
+.honor-body{min-width:0;flex:1;display:flex;flex-direction:column;align-items:flex-start}
+.honors .honor-name{font-size:19px;margin-top:8px}
+.honors .honor-where{font-size:11px}
+.honors .honor-p{font-size:17px;line-height:1.28;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.honors .honor-go{margin-top:6px;padding-top:4px}
+@media (min-width:760px){.honors{grid-template-columns:repeat(3,minmax(0,1fr))}.honors .honor{flex-direction:column}.honors .honor-img,.honors .honor-img:not(.honor-logo){flex:none;width:100%;height:auto;aspect-ratio:4/3}}
+.honor-sheet-img{display:block;width:100%;max-height:46vh;object-fit:cover;border-radius:4px;margin:14px 0 4px}
+.honor-sheet-img.honor-logo{object-fit:contain;background:#fff}
+.honor-sheet-p{margin:10px 0 0;font-family:var(--hand);font-size:20px;line-height:1.35;color:#2A1A10;text-shadow:none}
+@media (min-width:760px){.honors .honor-body{align-self:stretch}.honors .honor-go{margin-top:auto;padding-top:12px}}

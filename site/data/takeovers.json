@@ -278,8 +278,6 @@
         {"place": "market", "name": "Easton Public Market"}
       ],
       "pocket": {"title": "The Easton Pocket Gallery", "text": "Her art vending machine at the Easton Public Market: four quarters for a tiny original by an Easton artist.", "img": "/img/artists/patricia-porter/pocket-gallery.jpg", "href": "/patricia-porter/#pocket-gallery"},
-      "spotlight": true,
-      "spotlightTag": "Our first sponsor",
       "gallery": [
         {
           "img": "/img/artists/patricia-porter/work-02.jpg",
