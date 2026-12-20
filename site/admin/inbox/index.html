@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inbox · Little Apple Easton</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#211714">
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/assets/base.css">
+<style>
+/* The review inbox: events and specials gathered from calendars, uploads and (later) Instagram wait here for a person.
+   During the pilot nothing here is published: Approve keeps the exact record the app would get. */
+.page{max-width:760px;margin:0 auto;padding-block:max(28px, env(safe-area-inset-top, 0px)) 64px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+h1{font-family:var(--head);font-weight:900;font-size:clamp(32px,7vw,48px);line-height:1.05;margin:28px 0 6px}
+.lede{font-size:19px;color:#F4E2CE;margin:0 0 18px}
+.back{font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#F4E2CE}
+.sec{font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:#F4E2CE;opacity:.85;margin:34px 0 8px}
+.card{padding:18px 16px 14px;margin-top:22px;color:#2A1A10}
+.card h2{font-family:var(--head);font-weight:900;font-size:22px;margin:2px 0 0;color:#2A1A10;overflow-wrap:anywhere}
+.kind{font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#941818}
+.when{font-size:17px;color:#5A3E28;margin-top:4px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 14px;margin-top:12px}
+@media (min-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .wide{grid-column:1/-1}}
+label{display:block;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7A5A3A;margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;font-size:17px;padding:8px 10px;border:1.5px solid #B89A7A;border-radius:6px;background:#FFF9F0;color:#2A1A10}
+textarea{min-height:76px}
+input.unsure,select.unsure,textarea.unsure{border-color:#C9A227;background:#FFF1C9}
+.wk{display:flex;flex-wrap:wrap;gap:6px}
+.wk label{display:flex;align-items:center;gap:5px;margin:0;padding:6px 9px;border:1.5px solid #B89A7A;border-radius:999px;background:#FFF9F0;font-size:11px;cursor:pointer}
+.wk input{width:auto;margin:0}
+.wk label:has(input:checked){border-color:#941818;background:#FBE3DA;color:#941818}
+.check{display:flex;gap:10px;align-items:flex-start;font-family:inherit;font-weight:400;font-size:16px;letter-spacing:0;text-transform:none;color:#2A1A10}
+.check input{width:22px;height:22px;min-width:22px;margin:1px 0 0}
+.thumb{display:block;max-width:100%;max-height:340px;border:3px solid #6E2E14;margin-top:12px;background:#3A2418}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btn{font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:12px 18px;border-radius:999px;border:2px solid #2A1A10;background:#941818;color:#F4E2CE;cursor:pointer}
+.btn.off{background:transparent;color:#2A1A10}
+.btn.sm{padding:9px 14px;font-size:12px}
+.btn[disabled]{opacity:.5;cursor:default}
+.note{font-size:16px;color:#7A5A3A;margin-top:6px}
+.err{color:#C42020;font-family:var(--head);font-weight:900;font-size:14px;margin-top:8px}
+.flag{font-size:16px;background:#FFF1C9;color:#2A1A10;padding:9px 11px;border-radius:6px;margin-top:10px}
+.flag.red{background:#FBE3DA}
+.src{font-size:15px;margin-top:6px;color:#5A3E28;overflow-wrap:anywhere}
+.preview{font-size:15px;color:#5A3E28;background:rgba(122,90,58,.08);border-radius:6px;padding:8px 10px;margin-top:12px}
+.preview b{font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7A5A3A;display:block;margin-bottom:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{padding:12px 14px;color:#2A1A10}
+.stat .k{font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7A5A3A}
+.stat .v{font-size:22px;font-weight:700;margin-top:2px}
+.stat .s{font-size:14px;color:#5A3E28}
+.list{padding:6px 16px;color:#2A1A10}
+.li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px dashed rgba(42,26,16,.25);font-size:17px}
+.li:first-child{border-top:0}
+.li small{display:block;font-size:14px;color:#5A3E28}
+.tag{font-family:var(--head);font-weight:900;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:4px 8px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap;align-self:flex-start}
+.tag.go{color:#1F6B3A}.tag.no{color:#941818}.tag.wait{color:#7A5A3A}
+.login{padding:20px 16px;margin-top:24px;color:#2A1A10}
+.empty{font-size:19px;color:#F4E2CE;opacity:.85}
+.busy{opacity:.6;pointer-events:none}
+</style>
+</head>
+<body class="night">
+<div class="page">
+  <a class="back" href="/admin/">&larr; Admin</a>
+  <h1>Inbox</h1>
+  <p class="lede">Events and specials gathered for the pilot businesses wait here for you. Pilot: nothing here is published, even after Approve.</p>
+  <form class="login enamel" id="login" hidden>
+    <label for="pw">Admin password</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <div class="row"><button class="btn" type="submit">Open the inbox</button></div>
+    <p class="err" id="loginerr" hidden></p>
+  </form>
+  <div id="main"></div>
+</div>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const DAYS = ['mon','tue','wed','thu','fri','sat','sun'], DAY_L = { mon:'Mon', tue:'Tue', wed:'Wed', thu:'Thu', fri:'Fri', sat:'Sat', sun:'Sun' };
+  let pw = ''; try { pw = sessionStorage.getItem('ce-admin') || ''; } catch (e) {}
+  let D = null;
+  const api = (path, body) => fetch(path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + pw, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined })
+    .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || r.status), { status: r.status }); return j; });
+
+  function showLogin(msg) { $('#login').hidden = false; $('#main').innerHTML = ''; const e = $('#loginerr'); e.hidden = !msg; e.textContent = msg || ''; $('#pw').focus(); }
+  $('#login').addEventListener('submit', e => { e.preventDefault(); pw = $('#pw').value; try { sessionStorage.setItem('ce-admin', pw); } catch (er) {} load(); });
+
+  const bizName = id => (D.registry.find(r => r.place === id) || {}).name || id || 'No business picked';
+  const t12 = hm => { if (!hm) return ''; let [h, m] = hm.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2,'0')} ${ap}` : `${h} ${ap}`; };
+  const day = ymd => { const d = new Date(ymd + 'T12:00:00Z'); return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); };
+  const money = n => '$' + (Number(n) || 0).toFixed(2);
+  function when(c) {
+    const t = c.start ? t12(c.start) + (c.end ? '–' + t12(c.end) : '') : '';
+    const d = c.weekdays && c.weekdays.length ? 'Every ' + c.weekdays.map(x => DAY_L[x]).join(', ') : (c.dates || []).map(day).join(', ');
+    return [d || 'No day yet', t].filter(Boolean).join(' · ');
+  }
+  function preview(c) {
+    const l = c.live, e = l.entry;
+    if (l.kind === 'bite') return `A ${e.type === 'happy' ? 'happy hour' : 'daily special'} at ${bizName(e.place)}: “${e.offer || ''}”${e.days ? ', ' + e.days.map(x => DAY_L[x]).join(', ') : ''}${e.from ? ', ' + t12(e.from) + (e.to ? '–' + t12(e.to) : '') : ''}. Shows ${day(e.start)} to ${day(e.end)}.`;
+    const span = e.repeat ? `every ${e.repeat.weekdays.map(x => DAY_L[x]).join(', ')}, until ${day(e.repeat.until)}` : e.dates ? e.dates.map(day).join(', ') : e.date ? day(e.date) : 'no day yet';
+    return `An event at ${bizName(e.place)}: “${e.title || ''}”, ${span}${(e.repeat ? e.repeat.start : e.start) ? ' at ' + t12(e.repeat ? e.repeat.start : e.start) : ''}. Leaves the app on its own after that.`;
+  }
+  const srcLine = c => {
+    const name = c.source === 'upload' ? 'Uploaded flyer or screenshot' : c.source === 'instagram' ? 'Instagram' : (c.sourceName || 'Calendar');
+    return esc(name) + (c.sourceUrl ? ` · <a href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">original post</a>` : '');
+  };
+  // the same show on many dates (a weekly music night) is one line, soonest date first
+  const calGroups = cal => {
+    const m = new Map();
+    for (const c of [...cal].sort((a, b) => String(a.dates?.[0] || '').localeCompare(String(b.dates?.[0] || '')))) {
+      const k = (c.place || '') + '|' + String(c.title || '').toLowerCase().trim();
+      if (!m.has(k)) m.set(k, []); m.get(k).push(c);
+    }
+    return [...m.values()];
+  };
+  const un = (c, f) => (c.unsure || []).includes(f) || (c.unsure || []).includes('everything') ? ' unsure' : '';
+
+  function card(c) {
+    const ev = c.kind === 'event';
+    const opts = D.registry.map(r => `<option value="${esc(r.place)}"${r.place === c.place ? ' selected' : ''}>${esc(r.name)}</option>`).join('');
+    return `<section class="card enamel" data-id="${esc(c.id)}">
+      <div class="kind">${ev ? 'Event' : 'Special'} · ${esc(bizName(c.place))}</div>
+      <h2>${esc(c.title || c.offer || 'Nothing read yet')}</h2>
+      <div class="when">${esc(when(c))}</div>
+      <div class="src">${srcLine(c)}${typeof c.confidence === 'number' && c.source !== 'calendar' ? ` · AI sure: ${Math.round(c.confidence * 100)}%` : ''}</div>
+      ${c.needsHuman ? `<div class="flag red">${esc(c.needsHuman)}. Fill it in from the image, or reject it.</div>` : ''}
+      ${c.dupOf ? `<div class="flag">Looks like the same thing as “${esc(c.dupOf.title)}”, already ${c.dupOf.from === 'calendar' ? 'on a calendar the app shows' : c.dupOf.from === 'app' ? 'in the app' : 'in this inbox'}. Merge it unless it’s different.</div>` : ''}
+      ${c.aiNote ? `<div class="note">AI note: ${esc(c.aiNote)}</div>` : ''}
+      ${c.rawKey && c.source === 'upload' ? `<img class="thumb" data-raw="${esc(c.rawKey)}" alt="The uploaded image">` : ''}
+      <div class="grid">
+        <div><label>Kind</label><select name="kind"><option value="event"${ev ? ' selected' : ''}>Event</option><option value="special"${!ev ? ' selected' : ''}>Special</option></select></div>
+        <div><label>Business</label><select name="place">${opts}</select></div>
+        <div class="wide"><label>Title</label><input name="title" class="${un(c,'title')}" value="${esc(c.title || '')}"></div>
+        ${!ev ? `<div class="wide"><label>Offer</label><input name="offer" class="${un(c,'offer')}" value="${esc(c.offer || '')}"></div>` : ''}
+        <div class="wide"><label>Details (one line)</label><input name="details" class="${un(c,'details')}" value="${esc(c.details || '')}"></div>
+        <div class="wide"><label>Dates (YYYY-MM-DD, commas)</label><input name="dates" class="${un(c,'dates')}" value="${esc((c.dates || []).join(', '))}"></div>
+        <div class="wide"><label>Or every week on</label><div class="wk">${DAYS.map(d => `<label><input type="checkbox" name="wk" value="${d}"${(c.weekdays || []).includes(d) ? ' checked' : ''}>${DAY_L[d]}</label>`).join('')}</div></div>
+        <div><label>Starts</label><input name="start" type="time" class="${un(c,'start')}" value="${esc(c.start || '')}"></div>
+        <div><label>Ends</label><input name="end" type="time" class="${un(c,'end')}" value="${esc(c.end || '')}"></div>
+        <div><label>Runs until (optional)</label><input name="until" type="date" class="${un(c,'until')}" value="${esc(c.until || '')}"></div>
+        <div><label>Price</label><input name="price" class="${un(c,'price')}" value="${esc(c.price || '')}"></div>
+        ${!ev ? `<div class="wide"><label class="check"><input type="checkbox" name="happyHour"${c.happyHour ? ' checked' : ''}> A happy hour (discount only during posted hours)</label></div>` : ''}
+      </div>
+      <div class="preview"><b>What the app would show</b>${esc(preview(c))}</div>
+      ${c.problems.length ? `<div class="flag red">Before Approve: ${esc(c.problems.join('; '))}.</div>` : ''}
+      <div class="row">
+        <button class="btn" type="button" data-act="approve">Approve</button>
+        ${c.dupOf ? '<button class="btn off" type="button" data-act="merge">Merge</button>' : ''}
+        <button class="btn off" type="button" data-act="save">Save edits</button>
+        <button class="btn off" type="button" data-act="reject">Reject</button>
+      </div>
+      <p class="err" hidden></p>
+    </section>`;
+  }
+
+  function render() {
+    const waiting = D.candidates.filter(c => c.status === 'waiting');
+    const decided = D.candidates.filter(c => ['approved', 'rejected', 'merged'].includes(c.status));
+    const cal = D.candidates.filter(c => c.status === 'calendar');
+    const s = D.spend, src = D.sources.calendars;
+    const broken = src && src.failsInARow >= 3;
+    $('#main').innerHTML = `
+      <div class="stats">
+        <div class="stat enamel"><div class="k">AI this month</div><div class="v">${money(s.month)}</div><div class="s">cap ${money(s.caps.month)} · ${s.calls} reads</div></div>
+        <div class="stat enamel"><div class="k">AI today</div><div class="v">${money(s.today)}</div><div class="s">cap ${money(s.caps.day)}</div></div>
+        <div class="stat enamel"><div class="k">Calendars</div><div class="v">${src ? (src.ok ? 'OK' : broken ? 'Broken' : 'Failed') : 'Not run'}</div><div class="s">${src ? `${src.matched} for pilot · ${new Date(src.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : 'press Check calendars'}</div></div>
+      </div>
+      <div class="row"><button class="btn sm off" type="button" id="runfeeds" style="color:#F4E2CE;border-color:#F4E2CE">Check calendars now</button></div>
+      ${broken ? `<div class="flag red">The calendars have failed ${src.failsInARow} times in a row: ${esc(src.error || '')}</div>` : ''}
+
+      <div class="sec">Add a flyer or screenshot</div>
+      <form class="card enamel" id="up">
+        <div class="grid">
+          <div class="wide"><label for="up-place">Business</label><select id="up-place" name="place"><option value="">Pick one</option>${D.registry.map(r => `<option value="${esc(r.place)}">${esc(r.name)}</option>`).join('')}</select></div>
+          <div class="wide"><label for="up-img">Image (flyer, menu board or screenshot)</label><input id="up-img" name="img" type="file" accept="image/*"></div>
+          <div class="wide"><label for="up-text">Or paste the post’s words</label><textarea id="up-text" name="text"></textarea></div>
+          <div class="wide"><label for="up-url">Link to the original post (optional)</label><input id="up-url" name="url" type="url" placeholder="https://"></div>
+          <div class="wide"><label class="check"><input type="checkbox" name="attest"> I made this, or the business gave permission to post it.</label></div>
+        </div>
+        <div class="row"><button class="btn" type="submit">Read it</button><span class="note" id="up-status"></span></div>
+        <p class="err" hidden></p>
+      </form>
+
+      <div class="sec">Waiting for you · ${waiting.length}</div>
+      ${waiting.length ? waiting.map(card).join('') : '<p class="empty">Nothing waiting.</p>'}
+
+      <div class="sec">Decided · ${decided.length}</div>
+      ${decided.length ? `<div class="list enamel">${decided.map(c => `<div class="li"><div>${esc(c.title || c.offer || '(untitled)')}<small>${esc(bizName(c.place))} · ${esc(when(c))}${c.status === 'approved' ? ' · would leave the app ' + esc(day(c.ends || D.today)) : ''}</small></div><div class="row" style="margin:0"><span class="tag ${c.status === 'approved' ? 'go' : 'no'}">${c.status === 'approved' ? 'Approved, not published' : c.status === 'merged' ? 'Merged' : 'Rejected'}</span><button class="btn sm off" type="button" data-reopen="${esc(c.id)}">Reopen</button></div></div>`).join('')}</div>` : '<p class="empty">Nothing decided yet.</p>'}
+
+      <div class="sec">Already in the app from calendars · ${cal.length}</div>
+      ${cal.length ? `<div class="list enamel">${calGroups(cal).map(g => { const c = g[0]; return `<div class="li"><div>${esc(c.title)}<small>${esc(bizName(c.place))} · ${g.length > 1 ? `${g.length} dates, next ${esc(when(c))}` : esc(when(c))} · ${srcLine(c)}</small></div><span class="tag wait">Reference</span></div>`; }).join('')}</div>` : '<p class="empty">None found for the pilot businesses yet.</p>'}
+
+      <div class="sec">Pilot businesses</div>
+      <div class="list enamel">${D.registry.map(r => { const p = r.permissions || {}; const on = k => p[k] && p[k].on; return `<div class="li"><div>${esc(r.name)}<small>${r.instagram ? '@' + esc(r.instagram) : 'No Instagram handle yet'}${r.website ? ' · ' + esc(r.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) : ''} · tests ${esc(r.tests)}</small></div><span class="tag ${on('readPosts') ? 'go' : 'wait'}">${on('readPosts') ? 'Agreed' : 'Not asked yet'}</span></div>`; }).join('')}</div>
+      <p class="note" style="color:#F4E2CE">${D.local ? 'Running on the local pilot store. ' : ''}Approve keeps the exact record the app would get. Publishing turns on only after you say so.</p>`;
+    loadThumbs();
+  }
+
+  function loadThumbs() {
+    document.querySelectorAll('img[data-raw]').forEach(img => {
+      fetch('/api/ingest/image/' + img.dataset.raw, { headers: { Authorization: 'Bearer ' + pw } }).then(r => r.ok ? r.blob() : null).then(b => { if (b) img.src = URL.createObjectURL(b); else img.remove(); }).catch(() => img.remove());
+    });
+  }
+
+  function fieldsOf(sec) {
+    const v = n => { const el = sec.querySelector(`[name="${n}"]`); return el ? (el.type === 'checkbox' ? el.checked : el.value) : undefined; };
+    const f = { kind: v('kind'), place: v('place'), title: v('title'), details: v('details'), dates: v('dates'), weekdays: [...sec.querySelectorAll('[name="wk"]:checked')].map(x => x.value), start: v('start'), end: v('end'), until: v('until'), price: v('price') };
+    if (sec.querySelector('[name="offer"]')) f.offer = v('offer');
+    if (sec.querySelector('[name="happyHour"]')) f.happyHour = v('happyHour');
+    return f;
+  }
+
+  // a phone photo can be 5 MB; shrink it to at most 1600 px on the long side before sending
+  function shrink(file) {
+    return new Promise((res, rej) => {
+      const img = new Image(), u = URL.createObjectURL(file);
+      img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.85)); };
+      img.onerror = () => rej(new Error('That file isn’t an image this browser can open'));
+      img.src = u;
+    });
+  }
+
+  document.addEventListener('click', async e => {
+    const t = e.target;
+    if (t.id === 'runfeeds') { t.disabled = true; t.textContent = 'Checking…'; try { await api('/api/ingest/run-feeds', {}); } catch (er) {} return load(); }
+    if (t.dataset.reopen) { await api('/api/ingest/decide', { id: t.dataset.reopen, action: 'reopen' }).catch(() => {}); return load(); }
+    const act = t.dataset.act; if (!act) return;
+    const sec = t.closest('[data-id]'), err = sec.querySelector('.err'); err.hidden = true; sec.classList.add('busy');
+    try { await api('/api/ingest/decide', { id: sec.dataset.id, action: act, fields: fieldsOf(sec) }); await load(); }
+    catch (er) { sec.classList.remove('busy'); err.textContent = er.message; err.hidden = false; }
+  });
+
+  document.addEventListener('submit', async e => {
+    if (e.target.id !== 'up') return;
+    e.preventDefault();
+    const f = e.target, err = f.querySelector('.err'), st = $('#up-status'); err.hidden = true;
+    try {
+      if (!f.place.value) throw new Error('Pick the business');
+      if (!f.attest.checked) throw new Error('Tick the permission box first');
+      const file = f.img.files[0];
+      if (!file && !f.text.value.trim()) throw new Error('Add an image or paste the post’s words');
+      f.classList.add('busy'); st.textContent = 'Reading it… (about 10 to 30 seconds)';
+      const r = await api('/api/ingest/upload', { place: f.place.value, image: file ? await shrink(file) : null, text: f.text.value.trim() || null, sourceUrl: f.url.value.trim() || null, attest: true });
+      st.textContent = r.duplicateUpload ? 'Already read this one.' : `Found ${r.candidates.length} item${r.candidates.length === 1 ? '' : 's'}${r.usd != null ? ' · cost ' + money(r.usd) : ''}.`;
+      await load(); $('#up-status') && ($('#up-status').textContent = st.textContent);
+    } catch (er) { f.classList.remove('busy'); st.textContent = ''; err.textContent = er.message; err.hidden = false; }
+  });
+
+  function load() {
+    return api('/api/ingest/inbox').then(j => { D = j; $('#login').hidden = true; render(); })
+      .catch(er => er.status === 401 ? showLogin(pw ? 'That password didn’t work.' : '') : ($('#main').innerHTML = `<p class="empty">${esc(er.message)}</p>`));
+  }
+  pw ? load() : showLogin();
+})();
+</script>
+</body>
+</html>
