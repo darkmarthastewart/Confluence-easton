@@ -1602,8 +1602,11 @@
     <div class="slice-anchor"><a class="slice-btn tour-btn" href="#tour"><span class="tb-big">${esc(T('New here?'))}</span>${esc(T('Take the tour'))}&nbsp;→</a><a class="slice-btn" href="/takeovers/#sponsor">${esc(T('Own a little slice of the apple and help keep this app free for Easton + friends'))}</a></div>
     <p class="home-motto">${esc(T('All the good stuff… in one bite.'))}</p>
     ${sponsorLine()}
+    <div class="radio-row">${radioButton()}</div>
     <div class="today-cols" data-balance>
     <div class="tcol">
+    <div class="tb">${skyBox()}</div>
+    <div class="tb">${riversBox()}</div>
     <div class="tb"><h2 class="title glow-pink">${wear(hello)}</h2><p class="subtitle">${esc(dayLabel(NOW.ymd).replace('Today · ', ''))} · Here's what's on downtown</p>
     ${mine.length ? `<div class="sec">Your plan</div><div class="list">${mine.map(planRow).join('')}</div>` : ''}
     <div class="enamel board" style="margin-top:20px">
@@ -1618,7 +1621,6 @@
 
     <a class="opennote" href="/join/#business"><b>${esc(T('Open right now and not on this list?'))}</b>${esc(T('Tell us your hours and your OPEN sign lights up here.'))}<span>${esc(T('Add your hours →'))}</span></a></div>
     <div class="tb">${marketButton()}</div>
-    <div class="tb">${skyBox()}</div>
     </div>
     <div class="tcol"></div>
     </div>
@@ -1628,10 +1630,8 @@
     </div>
     <div class="today-cols" data-balance>
     <div class="tcol">
-    <div class="tb">${riversBox()}</div>
     <div class="tb">${seasonBlock()}</div>
     ${nyeStrip() ? `<div class="tb">${nyeStrip()}</div>` : ''}
-    <div class="tb"><div class="radio-row">${radioButton()}</div></div>
     <div class="tb"><div class="notice">We're just getting started, so you'll see a few <span class="example">Example</span> listings while the real ones come in. Run a business, make things or put on events? <a href="/join/">Get on the map, free</a>.</div></div>
     <div class="tb">${honorsBlock()}</div>
     <div class="tb">${artistBlock()}</div>
