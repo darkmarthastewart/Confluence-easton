@@ -561,7 +561,7 @@ html[data-phase="day"] .sputter,:is(.enamel,.tin,.shoppe) .sputter{animation:non
 @media (min-width:760px){.keepsakes{gap:24px 40px;max-width:760px;margin:0 auto;align-items:end}.ks-postcard{max-width:340px}.ks-polaroid{max-width:210px}.ks p{font-size:18px}}
 
 /* on iPad the sticky note sits beside Open right now */
-@media (min-width:760px){.today-cols .opennote{margin:46px auto 6px 0}}
+@media (min-width:760px){.today-cols .opennote{margin:22px auto 6px 0}}
 
 /* Send Easton home: the postcard carries a handwritten note */
 .ks-card{position:relative;max-width:100%}
@@ -1298,8 +1298,15 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .honors .honor-where{font-size:11px}
 .honors .honor-p{font-size:17px;line-height:1.28;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .honors .honor-go{margin-top:6px;padding-top:4px}
-@media (min-width:760px){.honors{grid-template-columns:repeat(3,minmax(0,1fr))}.honors .honor{flex-direction:column}.honors .honor-img,.honors .honor-img:not(.honor-logo){flex:none;width:100%;height:auto;aspect-ratio:4/3}}
+@media (min-width:760px){.tb-wide .honors{grid-template-columns:repeat(3,minmax(0,1fr))}.tb-wide .honors .honor{flex-direction:column}.tb-wide .honors .honor-img,.tb-wide .honors .honor-img:not(.honor-logo){flex:none;width:100%;height:auto;aspect-ratio:4/3}}
 .honor-sheet-img{display:block;width:100%;max-height:46vh;object-fit:cover;border-radius:4px;margin:14px 0 4px}
 .honor-sheet-img.honor-logo{object-fit:contain;background:#fff}
 .honor-sheet-p{margin:10px 0 0;font-family:var(--hand);font-size:20px;line-height:1.35;color:#2A1A10;text-shadow:none}
-@media (min-width:760px){.honors .honor-body{align-self:stretch}.honors .honor-go{margin-top:auto;padding-top:12px}}
+@media (min-width:760px){.tb-wide .honors .honor-body{align-self:stretch}.tb-wide .honors .honor-go{margin-top:auto;padding-top:12px}}
+
+/* the board on Today: two notes on a phone, three across on a wide screen, stretched so no empty slot is left */
+.pinboard:not(.in-sheet) .slips{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+@media (max-width:759px){.pinboard:not(.in-sheet) .slips > .slip:nth-child(n+3){display:none}}
+
+/* on a wide screen the row of notes are all the same height, so a tall Polaroid doesn't leave an empty patch of cork */
+@media (min-width:760px){.pinboard:not(.in-sheet) .slips{align-items:stretch}.pinboard:not(.in-sheet) .slips > .slip{display:flex;flex-direction:column}.pinboard:not(.in-sheet) .slips > .slip > figcaption{margin-top:auto}}

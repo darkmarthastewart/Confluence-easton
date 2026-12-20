@@ -507,12 +507,13 @@
       <figcaption>${n.name ? `<span class="slip-by">— ${esc(n.name)}</span>` : ''}${p ? `<button class="slip-at" type="button" data-place="${esc(p.id)}">@ ${esc(p.name)}</button>` : ''}${n.example ? '<span class="example">Example</span>' : ''}${likeBtn(n)}</figcaption></figure>`;
   }
   function boardBlock() {
-    const few = notes.slice(0, 2);
+    // text notes first so a row stays even (Polaroids are on the whole board); a phone shows two, a wide screen three
+    const few = [...notes.filter(n => !n.photo), ...notes.filter(n => n.photo)].slice(0, 3);
     return `<div class="sec">${esc(T('Bulletin board'))}</div>
       <div class="pinboard"><div class="pb-head"><p>${esc(T('Notes from people downtown. A kindness you saw, your go-to order, a deal you loved.'))}</p>
         <div class="pb-btns"><button class="tube-btn" type="button" data-note="1">${esc(T('Pin a note'))}</button><button class="tube-btn off" type="button" data-ks="polaroid">${esc(T('Make a Polaroid'))}</button><button class="tube-btn off" type="button" data-ks="postcard">${esc(T('Send a postcard'))}</button><button class="tube-btn off" type="button" data-cbox="1">${esc(T('Comment card'))}${tokenCount() ? ` · ${tokenCount()}` : ''}</button></div></div>
         ${few.length ? `<div class="slips">${few.map(noteSlip).join('')}</div>` : ''}
-        ${notes.length > few.length ? `<button class="pb-more" type="button" data-board="1">${esc(T('See the whole board'))} →</button>` : ''}</div>`;
+        ${notes.length > 2 ? `<button class="pb-more" type="button" data-board="1">${esc(T('See the whole board'))} →</button>` : ''}</div>`;
   }
   function boardSheet() {
     sheet(`<h2 class="title glow-pink">${wear(T('Bulletin board'))}</h2><div class="pinboard in-sheet"><div class="slips">${notes.map(noteSlip).join('')}</div></div>
@@ -1626,32 +1627,19 @@
     </div>
     <p style="text-align:right;margin:8px 0 0"><a href="#events" class="tag" style="text-decoration:none">${moreToday > 0 ? esc(T('See all') + ' ' + todays.length + ' ' + T('today')) : esc(T('See everything'))} →</a></p></div>
     <div class="tb">${bitesBlock()}</div>
-    </div>
-    <div class="tcol"></div>
-    </div>
-    <div class="tb-wide to-wide">${businessBlock()}</div>
-    <div class="today-cols" data-balance>
-    <div class="tcol">
+    ${businessBlock() ? `<div class="tb">${businessBlock()}</div>` : ''}
     <div class="tb">${openNow.length ? `<div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div>`
       : firstTomorrow.length ? `<div class="sec">${esc(T('Open first tomorrow'))} <a href="#directory">Around town</a></div><div class="list">${firstTomorrow.map(x => placeRow(x.p, T('Opens') + ' ' + fmt(x.at))).join('')}</div>`
       : `<div class="sec">Open right now <a href="#directory">Around town</a></div>`}
-
     <a class="opennote" href="/join/#business"><b>${esc(T('Open right now and not on this list?'))}</b>${esc(T('Tell us your hours and your OPEN sign lights up here.'))}<span>${esc(T('Add your hours →'))}</span></a></div>
     <div class="tb">${marketButton()}</div>
-    </div>
-    <div class="tcol"></div>
-    </div>
-    <div class="tb-wide">
     ${guides.length ? `<div class="tb"><div class="sec">Make a day of it <a href="#guides">See all</a></div><a class="sec-pill wide" href="/takeovers/#dayplan">${esc(T('New day plans every month. $20 secures your business a spot (limited availability).'))}</a><div class="hcards">${guides.map(guideCard).join('')}</div></div>` : ''}
-    </div>
-    <div class="today-cols" data-balance>
-    <div class="tcol">
     <div class="tb">${seasonBlock()}</div>
     ${nyeStrip() ? `<div class="tb">${nyeStrip()}</div>` : ''}
+    <div class="tb">${honorsBlock()}</div>
     </div>
     <div class="tcol"></div>
     </div>
-    <div class="tb-wide">${honorsBlock()}</div>
     ${TO.featured ? `<div class="tb-wide">${featuredBusinessBlock()}</div>` : ''}
     <div class="tb-wide">${teaseBlock() || artistBlock()}</div>
     <div class="tb-wide">${boardBlock()}</div>
