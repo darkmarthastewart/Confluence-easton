@@ -94,16 +94,22 @@
   }
 
   /* ---------- hours ---------- */
-  function rangesFor(p, dow) {
+  // hours.dates holds one-off days ({"2026-12-24": "09:00-15:00", "2026-12-25": "closed"}): holiday hours win over
+  // the weekly ones on that date
+  function rangesFor(p, dow, ymd) {
     if (!p.hours) return null;
-    const s = p.hours[DAYS[dow]] ?? p.hours.default;
+    const s = (ymd && p.hours.dates && p.hours.dates[ymd]) ?? p.hours[DAYS[dow]] ?? p.hours.default;
     if (!s || s === 'closed') return [];
-    return s.split(',').map(r => { const [a, b] = r.trim().split('-'); let o = toMin(a), c = toMin(b); if (c <= o) c += 1440; return [o, c]; });
+    const own = s.split(',').map(r => { const [a, b] = r.trim().split('-'); let o = toMin(a), c = toMin(b); if (c <= o) c += 1440; return [o, c]; });
+    // a vendor inside the Public Market can't be open while the market's doors are shut on a holiday
+    const mkt = p.inMarket && ymd && P.market && P.market.hours && P.market.hours.dates && P.market.hours.dates[ymd] ? rangesFor(P.market, dow, ymd) : null;
+    if (!mkt) return own;
+    return own.flatMap(([o, c]) => mkt.map(([mo, mc]) => [Math.max(o, mo), Math.min(c, mc)])).filter(([o, c]) => c > o);
   }
   function openState(p) {
-    const today = rangesFor(p, NOW.dow);
+    const today = rangesFor(p, NOW.dow, NOW.ymd);
     if (today === null) return null;
-    const yest = rangesFor(p, (NOW.dow + 6) % 7) || [];
+    const yest = rangesFor(p, (NOW.dow + 6) % 7, addDays(NOW.ymd, -1)) || [];
     for (const [, c] of yest) if (c > 1440 && NOW.min < c - 1440) return { open: true, txt: 'Open till ' + fmt(c - 1440) };
     for (const [o, c] of today) if (NOW.min >= o && NOW.min < c) return { open: true, txt: 'Open till ' + fmt(c) };
     const next = today.find(([o]) => o > NOW.min);
@@ -113,7 +119,7 @@
   // when a closed spot opens next: "5 PM" (later today), "Tomorrow · 4 PM", or "Tue 5 PM"
   function nextOpenWhen(p) {
     for (let d = 0; d < 8; d++) {
-      const hit = (rangesFor(p, (NOW.dow + d) % 7) || []).find(([o]) => d > 0 || o > NOW.min);
+      const hit = (rangesFor(p, (NOW.dow + d) % 7, addDays(NOW.ymd, d)) || []).find(([o]) => d > 0 || o > NOW.min);
       if (hit) return d === 0 ? fmt(hit[0]) : d === 1 ? 'Tomorrow · ' + fmt(hit[0]) : `${DAY_NAMES[(NOW.dow + d) % 7]} ${fmt(hit[0])}`;
     }
     return '';
@@ -138,6 +144,9 @@
         start = order[i]; prev = cur;
       }
     }
+    // holiday hours in the next two weeks, under the usual ones
+    const soon = [...new Set([...Object.keys(p.hours.dates || {}), ...Object.keys(p.inMarket && P.market && P.market.hours && P.market.hours.dates || {})])].filter(d => d >= NOW.ymd && d <= addDays(NOW.ymd, 14)).sort();
+    if (soon.length) lines.push(`<b>${esc(T('Holiday hours'))}</b>`, ...soon.map(d => { const r = rangesFor(p, dowOf(d), d); return `${esc(dayLabel(d))}: ${r.length ? r.map(([o, c]) => `${fmt(o)}–${fmt(c)}`).join(', ') : T('Closed')}`; }));
     return lines.join('<br>');
   }
 
@@ -1578,7 +1587,7 @@
     // after closing time: the first places to open tomorrow, so the section is never empty
     const tmw = (NOW.dow + 1) % 7;
     const firstTomorrow = openNow.length ? [] : places.filter(p => p.type === 'food' || p.type === 'shop')
-      .map(p => { const r = rangesFor(p, tmw); return r && r.length ? { p, at: r[0][0] } : null; }).filter(Boolean)
+      .map(p => { const r = rangesFor(p, tmw, addDays(NOW.ymd, 1)); return r && r.length ? { p, at: r[0][0] } : null; }).filter(Boolean)
       .sort((a, b) => a.at - b.at).slice(0, 4);
     // wrapped in blocks so a wide screen (iPad) can set them in two columns without splitting one in half
     return `${heroSign()}
@@ -2061,9 +2070,9 @@
      Only checked facts: 911, Easton police non-emergency through county dispatch (City of Easton FAQ), the city's
      S. 3rd Street Garage (easton-pa.com/589). */
   function closesAt(p) {
-    const yest = rangesFor(p, (NOW.dow + 6) % 7) || [];
+    const yest = rangesFor(p, (NOW.dow + 6) % 7, addDays(NOW.ymd, -1)) || [];
     for (const [, c] of yest) if (c > 1440 && NOW.min < c - 1440) return c - 1440;
-    for (const [o, c] of rangesFor(p, NOW.dow) || []) if (NOW.min >= o && NOW.min < c) return c;
+    for (const [o, c] of rangesFor(p, NOW.dow, NOW.ymd) || []) if (NOW.min >= o && NOW.min < c) return c;
     return 0;
   }
   function safetySheet() {
@@ -2091,13 +2100,13 @@
   // your own stop at a business: pick a day (the next four weeks) and a time; we say if they're open then
   const DAY_CHOICES = 28;
   function dayHours(p, ymd) {
-    const r = rangesFor(p, dowOf(ymd));
+    const r = rangesFor(p, dowOf(ymd), ymd);
     if (r === null) return '';
     if (!r.length) return T('Closed that day');
     return T('Open') + ' ' + r.map(([a, b]) => `${fmt(a)}–${fmt(b % 1440)}`).join(', ');
   }
   function defaultStopTime(p, ymd) {
-    const r = rangesFor(p, dowOf(ymd)) || [];
+    const r = rangesFor(p, dowOf(ymd), ymd) || [];
     let m = r.length ? r[0][0] : 12 * 60;
     if (ymd === NOW.ymd) { const next = Math.ceil((NOW.min + 15) / 15) * 15; const now = r.find(([a, b]) => next < b); m = now ? Math.max(now[0], next) : Math.max(m, next); }
     m = Math.min(m, 23 * 60 + 45);
@@ -2121,7 +2130,7 @@
     const f = $('#stopform'); if (!f) return;
     const p = P[f.dataset.stopPlace], ymd = $('#stop-day').value, hm = $('#stop-time').value, el = $('#stop-hours');
     let txt = dayHours(p, ymd);
-    const r = rangesFor(p, dowOf(ymd));
+    const r = rangesFor(p, dowOf(ymd), ymd);
     if (r && hm) { const m = toMin(hm); if (!r.some(([a, b]) => m >= a && m < b)) txt += (txt ? ' · ' : '') + T('they may be closed then'); }
     el.textContent = txt;
   }
