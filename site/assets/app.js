@@ -496,10 +496,10 @@
       <figcaption>${n.name ? `<span class="slip-by">— ${esc(n.name)}</span>` : ''}${p ? `<button class="slip-at" type="button" data-place="${esc(p.id)}">@ ${esc(p.name)}</button>` : ''}${n.example ? '<span class="example">Example</span>' : ''}${likeBtn(n)}</figcaption></figure>`;
   }
   function boardBlock() {
-    const few = notes.slice(0, 4);
+    const few = notes.slice(0, 2);
     return `<div class="sec">${esc(T('Bulletin board'))}</div>
       <div class="pinboard"><div class="pb-head"><p>${esc(T('Notes from people downtown. A kindness you saw, your go-to order, a deal you loved.'))}</p>
-        <div class="pb-btns"><button class="tube-btn" type="button" data-note="1">${esc(T('Pin a note'))}</button><button class="tube-btn off" type="button" data-ks="polaroid">${esc(T('Pin a Polaroid'))}</button></div></div>
+        <div class="pb-btns"><button class="tube-btn" type="button" data-note="1">${esc(T('Pin a note'))}</button><button class="tube-btn off" type="button" data-ks="polaroid">${esc(T('Make a Polaroid'))}</button><button class="tube-btn off" type="button" data-ks="postcard">${esc(T('Send a postcard'))}</button><button class="tube-btn off" type="button" data-cbox="1">${esc(T('Comment card'))}${tokenCount() ? ` · ${tokenCount()}` : ''}</button></div></div>
         ${few.length ? `<div class="slips">${few.map(noteSlip).join('')}</div>` : ''}
         ${notes.length > few.length ? `<button class="pb-more" type="button" data-board="1">${esc(T('See the whole board'))} →</button>` : ''}</div>`;
   }
@@ -1611,18 +1611,21 @@
       ${upcoming.length ? boardDays.map(d => `<div class="board-day">${esc(dayLabel(d))}</div>${upcoming.filter(o => o.ymd === d).map(evRow).join('')}`).join('') : '<p class="empty">Quiet week on the calendar so far. Wander anyway; downtown has a way of surprising you.</p>'}
     </div>
     <p style="text-align:right;margin:8px 0 0"><a href="#events" class="tag" style="text-decoration:none">${moreToday > 0 ? esc(T('See all') + ' ' + todays.length + ' ' + T('today')) : esc(T('See everything'))} →</a></p></div>
+    <div class="tb">${bitesBlock()}</div>
     <div class="tb">${openNow.length ? `<div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div>`
       : firstTomorrow.length ? `<div class="sec">${esc(T('Open first tomorrow'))} <a href="#directory">Around town</a></div><div class="list">${firstTomorrow.map(x => placeRow(x.p, T('Opens') + ' ' + fmt(x.at))).join('')}</div>`
       : `<div class="sec">Open right now <a href="#directory">Around town</a></div>`}
 
     <a class="opennote" href="/join/#business"><b>${esc(T('Open right now and not on this list?'))}</b>${esc(T('Tell us your hours and your OPEN sign lights up here.'))}<span>${esc(T('Add your hours →'))}</span></a></div>
     <div class="tb">${marketButton()}</div>
-    <div class="tb">${bitesBlock()}</div>
     <div class="tb">${skyBox()}</div>
     </div>
     <div class="tcol"></div>
     </div>
     <div class="tb-wide to-wide">${businessBlock()}</div>
+    <div class="tb-wide">
+    ${guides.length ? `<div class="tb"><div class="sec">Make a day of it <a href="#guides">See all</a></div><a class="sec-pill wide" href="/takeovers/#dayplan">${esc(T('New day plans every month. $20 secures your business a spot (limited availability).'))}</a><div class="hcards">${guides.map(guideCard).join('')}</div></div>` : ''}
+    </div>
     <div class="today-cols" data-balance>
     <div class="tcol">
     <div class="tb">${riversBox()}</div>
@@ -1632,19 +1635,14 @@
     <div class="tb"><div class="notice">We're just getting started, so you'll see a few <span class="example">Example</span> listings while the real ones come in. Run a business, make things or put on events? <a href="/join/">Get on the map, free</a>.</div></div>
     <div class="tb">${honorsBlock()}</div>
     <div class="tb">${artistBlock()}</div>
-    <div class="tb">${commentBlock()}</div>
     </div>
     <div class="tcol"></div>
     </div>
     ${TO.featured ? `<div class="tb-wide">${featuredBusinessBlock()}</div>` : ''}
-    ${spotlightBlock() ? `<div class="tb-wide">${spotlightBlock()}</div>` : ''}
     ${teaseBlock() ? `<div class="tb-wide">${teaseBlock()}</div>` : ''}
-    <div class="tb-wide">
-    ${guides.length ? `<div class="tb"><div class="sec">Make a day of it <a href="#guides">See all</a></div><a class="sec-pill wide" href="/takeovers/#dayplan">${esc(T('New day plans every month. $20 secures your business a spot (limited availability).'))}</a><div class="hcards">${guides.map(guideCard).join('')}</div></div>` : ''}
-    </div>
     <div class="tb-wide">${boardBlock()}</div>
-    <div class="tb-wide">${keepsakesBlock()}</div>
-    <div class="today-foot">${keptFree()}<p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#safety">${esc(T('Out late? Good to know'))}&nbsp;→</a></p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#tour">${esc(T('New here? Take the tour'))}</a></p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a> · <a href="/terms/">Terms</a> · <a href="/refunds/">Refunds</a></p></div>
+    <div class="tb-wide">${sponsorsCard()}</div>
+    <div class="today-foot"><p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#safety">${esc(T('Out late? Good to know'))}&nbsp;→</a></p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#tour">${esc(T('New here? Take the tour'))}</a></p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a> · <a href="/terms/">Terms</a> · <a href="/refunds/">Refunds</a></p></div>
     ${MAKERS}`;
   }
 
@@ -2019,6 +2017,11 @@
   const mailIn = v => { const s = String(v || '').trim().replace(/^(mailto:|https?:\/\/)/i, '').replace(/\/$/, ''); return /^[^\s@\/:]+@[^\s@\/]+\.[^\s@\/]+$/.test(s) ? s : ''; };
   const artWhere = id => { const sp = TO.supporters.find(s => s.artist === id && Array.isArray(s.where)); return (sp ? sp.where : artOwn(id).where || []).filter(w => w && P[w.place]); };
   const artGallery = id => { const sp = TO.supporters.find(s => s.artist === id && Array.isArray(s.gallery)); return (sp ? sp.gallery : artOwn(id).gallery || []).filter(x => x && x.img); };
+  // every sponsor in one card: the spotlight sponsor up top, then the whole thank-you list and the way to join it
+  function sponsorsCard() {
+    return `<div class="sec" id="sponsors">${esc(T('Our sponsors'))} <a href="/takeovers/#sponsor">${esc(T('Own a slice'))}</a></div>
+      <section class="spons enamel">${spotlightBlock()}${keptFree()}</section>`;
+  }
   function spotlightBlock() {
     const sp = TO.supporters.find(s => s.spotlight && s.artist && artists.some(a => a.id === s.artist)); if (!sp) return '';
     const a = artists.find(x => x.id === sp.artist), g = artGallery(a.id);

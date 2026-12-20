@@ -1270,3 +1270,13 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .meta dd{font-family:var(--plain);font-size:17px;line-height:1.4}
 .bite-ticket .bt-when{font-family:var(--plain);font-size:14px;font-weight:600;opacity:1;letter-spacing:0}
 .stop-hours,.mkt-hours,.oc-when{font-family:var(--plain)}
+
+/* the sponsors card: the spotlight and the thank-you list share one sheet of paper */
+.spons{padding:22px 18px 18px;margin-top:14px;color:var(--ink)}
+.spons .spotlight,.spons .thanks{margin:0;padding:0;transform:none;max-width:none;filter:none}
+.spons .spotlight::before,.spons .spotlight::after,.spons .thanks::before,.spons .thanks::after{display:none}
+.spons .thanks{margin-top:10px;padding-top:4px}
+.spons .thanks .ty-head{display:none}
+.spons .sl-strip .sl-art img{height:150px}
+.spons .spotlight .sl-pocket{width:140px}
+.pinboard .pb-btns{flex-wrap:wrap}
