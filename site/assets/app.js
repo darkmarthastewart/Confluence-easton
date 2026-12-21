@@ -881,56 +881,40 @@
   }
 
   /* ---------- put it on your home screen ----------
-     A one-time tip, shown once someone has been looking around for a bit. Android and desktop Chrome get a real
-     Install button; iPhone gets the two taps to do it from Safari's share menu. Never shown once the app is already
-     on the home screen, or after it's been closed. */
+     The app's only pop-up after the welcome: a slim strip at the bottom, on someone's second visit (a visit is a new
+     tab or a fresh open), shown once ever. Android and desktop Chrome get a real Add button; iPhone gets the two taps
+     from Safari's share menu. Never shown once the app is already on the home screen. */
   let installPrompt = null;
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
   const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  function homeScreenTip() {
-    if (standalone() || $('#a2hs') || $('#welcome') || $('#scrim') || $('#listtip')) return;
+  let visitN = 1;
+  try {
+    visitN = Number(localStorage.getItem('littleapple-visits') || 0);
+    if (!sessionStorage.getItem('littleapple-visit')) { visitN += 1; localStorage.setItem('littleapple-visits', String(visitN)); sessionStorage.setItem('littleapple-visit', '1'); }
+  } catch (e) {}
+  function homeScreenTip(tries = 0) {
+    if (standalone() || $('#a2hs') || visitN < 2) return;
     try { if (localStorage.getItem('confluence-a2hs')) return; } catch (e) { return; }
+    // wait for a quiet moment: no welcome, sheet, coupon or tour open
+    if ($('#welcome') || $('#scrim') || $('#tour') || $('#biteroot')) return tries < 6 && setTimeout(() => homeScreenTip(tries + 1), 10000);
     const ios = isIOS();
     if (!ios && !installPrompt) return;
+    try { localStorage.setItem('confluence-a2hs', 'shown'); } catch (e) {}
     const el = document.createElement('aside');
-    el.className = 'a2hs enamel'; el.id = 'a2hs'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Put Little Apple Easton on your home screen');
-    el.innerHTML = `<button class="a2hs-x" type="button" id="a2hs-close" aria-label="No thanks">×</button>
-      <img src="/icon-192.png" alt="" width="52" height="52">
-      <div><b>Keep Easton in your pocket</b>
-        <p>${ios ? 'Tap <span class="a2hs-share" aria-label="the Share button">Share <svg viewBox="0 0 16 20" width="13" height="16" aria-hidden="true"><path d="M8 1v12M3.5 5.5 8 1l4.5 4.5M2 9v9h12V9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>, then <b>Add to Home Screen</b>. It opens like an app, no download.'
-          : 'Put it on your home screen. It opens like an app, no download.'}</p>
-        ${ios ? '' : '<button class="tube-btn" type="button" id="a2hs-install">Add it</button>'}</div>`;
+    el.className = 'a2hs-strip'; el.id = 'a2hs'; el.setAttribute('role', 'note'); el.setAttribute('aria-label', T('Put Little Apple Easton on your home screen'));
+    el.innerHTML = `<img src="/icon-192.png" alt="" width="30" height="30">
+      <p><b>${esc(T('Keep Easton in your pocket'))}.</b> ${ios ? esc(T('Tap')) + ' <span class="a2hs-share" aria-label="' + esc(T('the Share button')) + '">' + esc(T('Share')) + ' <svg viewBox="0 0 16 20" width="12" height="15" aria-hidden="true"><path d="M8 1v12M3.5 5.5 8 1l4.5 4.5M2 9v9h12V9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' + esc(T(', then')) + ' <b>' + esc(T('Add to Home Screen')) + '</b>.' : esc(T('It opens like an app, no download.'))}</p>
+      ${ios ? '' : `<button class="a2hs-add" type="button" id="a2hs-install">${esc(T('Add it'))}</button>`}
+      <button class="a2hs-sx" type="button" id="a2hs-close" aria-label="${esc(T('No thanks'))}">×</button>`;
     document.querySelector('.app').appendChild(el);
   }
   function closeHomeScreenTip(done) {
     const el = $('#a2hs'); if (el) el.remove();
     try { localStorage.setItem('confluence-a2hs', done ? 'added' : 'no-thanks'); } catch (e) {}
   }
-  // after a minute of looking around, or after opening a few things
-  let sheetsOpened = 0;
-  setTimeout(homeScreenTip, 60000);
+  setTimeout(homeScreenTip, 20000);
 
-  /* "Get listed" card: once someone's looked around for half a minute, a small card asks business owners, makers and
-     event hosts to get on the app, free. Waits its turn behind the welcome, the tour and any open sheet or coupon.
-     "Get listed" hides it for good; × or "Not now" hides it for 30 days. */
-  const LIST_KEY = 'littleapple-listed';
-  function listedTip(tries = 0) {
-    try { const v = localStorage.getItem(LIST_KEY); if (v === 'yes' || (v && Date.now() - Number(v) < 30 * 864e5)) return; } catch (e) { return; }
-    if ($('#welcome') || $('#scrim') || $('#tour') || $('#touroffer') || $('#a2hs') || $('#biteroot') || $('#listtip')) return tries < 8 && setTimeout(() => listedTip(tries + 1), 15000);
-    const el = document.createElement('aside');
-    el.className = 'a2hs list-tip enamel'; el.id = 'listtip'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T('Get listed on Little Apple'));
-    el.innerHTML = `<button class="a2hs-x" type="button" id="listtip-x" aria-label="${esc(T('Not now'))}">×</button>
-      <img src="/img/logo-bite.png" alt="" width="52" height="52" style="object-fit:contain;border-radius:0">
-      <div><b>${esc(T('Own a business or make things?'))}</b><p>${esc(T('Get on Little Apple, free. Shops, restaurants, bars, artists, events and deals.'))}</p>
-        <div class="tour-offer-btns"><a class="tube-btn" href="/join/" id="listtip-go">${esc(T('Get listed free'))}</a><button class="tour-skip" type="button" id="listtip-no">${esc(T('Not now'))}</button></div>
-        <a class="list-tip-bite" href="/bites/" id="listtip-bite">${esc(T('Or add your happy hour to Small Bites'))} →</a></div>`;
-    document.querySelector('.app').appendChild(el);
-    const done = v => { try { localStorage.setItem(LIST_KEY, v); } catch (e) {} el.remove(); };
-    el.querySelector('#listtip-x').onclick = el.querySelector('#listtip-no').onclick = () => done(String(Date.now()));
-    el.querySelector('#listtip-go').onclick = el.querySelector('#listtip-bite').onclick = () => { try { localStorage.setItem(LIST_KEY, 'yes'); } catch (e) {} };
-  }
-  setTimeout(listedTip, 30000);
 
   /* ---------- helpers ---------- */
   const T = s => (window.I18N ? I18N.t(s) : s);   // Spanish when it's chosen (site/assets/i18n.js)
@@ -1950,7 +1934,6 @@
 
   let trackedTab = null;
   function sheet(html) {
-    if (++sheetsOpened === 3) setTimeout(homeScreenTip, 1500);
     $('#sheetroot').innerHTML = slim(`<div class="scrim" id="scrim"><div class="sheet enamel" role="dialog" aria-modal="true"><button class="sheet-close" type="button" id="sheetclose" aria-label="Close">×</button><div class="sheet-body"><div class="grab"></div>${html}</div></div></div>`);
     const f = $('#sheetroot .sheet button, #sheetroot .sheet a'); f && f.focus({ preventScroll: true });
   }
@@ -2231,8 +2214,7 @@
     }, logo ? 1000 : 0);
   }
   function closeWelcome() {
-    let first = false; try { first = localStorage.getItem('confluence-welcomed') !== '1'; localStorage.setItem('confluence-welcomed', '1'); } catch (e) {}
-    if (first) setTimeout(() => offerTour(), 2000);
+    try { localStorage.setItem('confluence-welcomed', '1'); } catch (e) {}
     leaveWelcome();
     if (location.hash === '#welcome') history.replaceState(null, '', '#today');
   }
@@ -2259,20 +2241,6 @@
   const tq = sel => { try { return document.querySelector(sel); } catch (e) { return null; } };   // :has() is new; older browsers just skip that stop
   function tourSeen(v) { try { if (v) localStorage.setItem(TOUR_KEY, v); return localStorage.getItem(TOUR_KEY); } catch (e) { return 'x'; } }
   // after the first welcome: a small card asking if they'd like the tour
-  function offerTour(tries = 0) {
-    if ($('#welcome') && tries < 8) return setTimeout(() => offerTour(tries + 1), 700);
-    if (tourSeen() || $('#welcome') || $('#scrim') || $('#tour') || $('#touroffer') || S.tab !== 'today') return;
-    const el = document.createElement('aside');
-    el.className = 'a2hs tour-offer enamel'; el.id = 'touroffer'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T('New here?'));
-    el.innerHTML = `<button class="a2hs-x" type="button" id="touroffer-x" aria-label="${esc(T('No thanks'))}">×</button>
-      <img src="/img/artists/chalkborg/lantern-bot.png" alt="" width="52" height="48" style="border-radius:0;object-fit:contain">
-      <div><b>${esc(T('New here?'))}</b><p>${esc(T('Let us show you around. It takes about 30 seconds.'))}</p>
-        <div class="tour-offer-btns"><button class="tube-btn" type="button" id="touroffer-go">${esc(T('Show me around'))}</button><button class="tour-skip" type="button" id="touroffer-no">${esc(T('No thanks'))}</button></div></div>`;
-    document.querySelector('.app').appendChild(el);
-    const done = v => { tourSeen(v); el.remove(); };
-    el.querySelector('#touroffer-x').onclick = el.querySelector('#touroffer-no').onclick = () => done('no');
-    el.querySelector('#touroffer-go').onclick = () => { el.remove(); startTour(); };
-  }
   function startTour() {
     $('#touroffer') && $('#touroffer').remove();
     if (S.tab !== 'today') { go('today'); return setTimeout(startTour, 450); }

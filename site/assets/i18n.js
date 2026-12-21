@@ -176,7 +176,7 @@
     'Greetings from': 'Saludos desde', 'D O W N T O W N   E A S T O N ,   P A': 'C E N T R O   D E   E A S T O N ,   P A', 'See you downtown.': 'Nos vemos en el centro.',
     'Downtown Easton': 'Centro de Easton',
     // home-screen tip
-    'Keep Easton in your pocket': 'Lleva Easton en el bolsillo', 'Share': 'Compartir', ', then': ', y luego', 'Add to Home Screen': 'Agregar a inicio',
+    'Keep Easton in your pocket': 'Lleva Easton en el bolsillo', 'Tap': 'Toca', 'It opens like an app, no download.': 'Se abre como una app, sin descargar nada.', 'Share': 'Compartir', ', then': ', y luego', 'Add to Home Screen': 'Agregar a inicio',
     '. It opens like an app, no download.': '. Se abre como una app, sin descargar nada.', 'Put it on your home screen. It opens like an app, no download.': 'Ponla en tu pantalla de inicio. Se abre como una app, sin descargar nada.',
     'Add it': 'Agregarla', 'No thanks': 'No, gracias', 'Put Little Apple Easton on your home screen': 'Pon Little Apple Easton en tu pantalla de inicio', 'the Share button': 'el botón Compartir',
 
