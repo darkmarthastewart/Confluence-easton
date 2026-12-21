@@ -1310,3 +1310,13 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 
 /* on a wide screen the row of notes are all the same height, so a tall Polaroid doesn't leave an empty patch of cork */
 @media (min-width:760px){.pinboard:not(.in-sheet) .slips{align-items:stretch}.pinboard:not(.in-sheet) .slips > .slip{display:flex;flex-direction:column}.pinboard:not(.in-sheet) .slips > .slip > figcaption{margin-top:auto}}
+
+/* New Year's: the season sign burns gold with one tube gone, a silver-blue flicker, a gold button, and the collage re-dressed for midnight */
+.season-nye .season-name{color:#FFF6DA;text-shadow:0 0 2px #FFF6DA,0 0 7px #FFD76B,0 0 18px #E0A800,0 0 32px rgba(224,168,0,.45)}
+.season-nye .season-name .flicker2{color:#EAF6FF;text-shadow:0 0 2px #FFFFFF,0 0 7px #8FD3FF,0 0 18px #2E9BFF}
+.season-nye .season-cta{background:linear-gradient(#FFE08A,#E9B949);color:#1E1408;box-shadow:0 0 14px rgba(255,205,80,.55),0 3px 0 #8A5A00}
+.season-nye .headliner{margin-top:84px;margin-bottom:24px}
+.season-nye > .nye-deco .w-music{right:-34px;top:-14px;width:84px;z-index:-1;transform:rotate(6deg)}
+.season-nye > .nye-deco .n-disco{left:-10px;top:-34px;width:66px;z-index:2;transform:rotate(-6deg)}
+@media (min-width:760px){.season-nye > .nye-deco .w-music{right:-16px}}
+.season-nye .season-name .sputter,html[data-phase] .season-nye .season-name .sputter{animation:none;color:#6B5A3A;text-shadow:none;opacity:.7}

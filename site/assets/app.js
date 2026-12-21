@@ -1175,6 +1175,9 @@
   // two hands dangle a disco-ball ornament and a gold star over the headliner card's corners, with a bow, a snowflake and a candy cane
   const WINTER_SIGN = '<span class="winter" aria-hidden="true"><img class="w-music" src="/img/winter/music.png" alt=""><img class="w-flake2" src="/img/winter/snowflake-b.png" alt=""></span>';
   const WINTER_CARD = '<span class="winter" aria-hidden="true"><img class="w-orn" src="/img/winter/hand-ornament.png" alt=""><img class="w-star" src="/img/winter/hand-star.png" alt=""><img class="w-bow" src="/img/winter/bow.png" alt=""><img class="w-flake" src="/img/winter/snowflake-a.png" alt=""></span>';
+  // New Year's: the same collage as Christmas, re-dressed: sheet music behind, the disco ball hanging, a hand with a disco ornament and a hand with a gold star
+  const NYE_SIGN = '<span class="winter nye-deco" aria-hidden="true"><img class="w-music" src="/img/winter/music.png" alt=""><img class="n-disco" src="/img/nye-disco.png" alt=""></span>';
+  const NYE_CARD = '<span class="winter" aria-hidden="true"><img class="w-orn" src="/img/winter/hand-ornament.png" alt=""><img class="w-star" src="/img/winter/hand-star.png" alt=""></span>';
   function seasonBlock() {
     const z = TO.season; if (!z) return '';
     const banner = z.art && z.art.banner
@@ -1188,17 +1191,19 @@
     const card = (hl, i) => {
       const out = /^https?:/.test(hl.url || '');
       const foot = [hl.free ? '<span class="tag glow-teal">FREE</span>' : '', hl.hours ? `<span class="tag">${esc(hl.hours)}</span>` : ''].join('');
-      return `<a class="takeover enamel headliner" href="${esc(hl.url || '#events')}"${out ? ' target="_blank" rel="noopener"' : ''}>${rivets}${xmas && !i ? WINTER_CARD : ''}
+      return `<a class="takeover enamel headliner" href="${esc(hl.url || '#events')}"${out ? ' target="_blank" rel="noopener"' : ''}>${rivets}${xmas && !i ? WINTER_CARD : z.theme === 'nye' && !i ? NYE_CARD : ''}
         <span class="name glow-pink">${wear(hl.name)}</span>
         <span class="kind">${xmas ? 'Headliner · ' : ''}${esc(hl.when || '')}</span>
         <span class="offer">${esc(hl.desc || '')}</span>
         ${foot ? `<span class="foot">${foot}</span>` : ''}
       </a>`;
     };
-    const head = hls.length ? `${xmas ? '' : '<div class="sec">Headliner</div>'}${hls.map(card).join('')}` : '';
+    const head = hls.length ? `${xmas || z.theme === 'nye' ? '' : '<div class="sec">Headliner</div>'}${hls.map(card).join('')}` : '';
     // while the gift guide is on, the season sign is a button to it
-    const sign = giftsOn() ? `<a class="season-go" href="#gifts" aria-label="${esc(z.name)}: ${esc(T('Gift ideas'))}">${banner}<span class="season-cta">${esc(T('Gift ideas'))} →</span></a>` : banner;
-    return `<section class="season" aria-label="${esc(z.name)}">${xmas ? WINTER_SIGN : ''}${sign}
+    // while the gift guide is on, the season sign is a button to it; a season can also carry its own button (cta: label + url)
+    const cta = giftsOn() ? { label: 'Gift ideas', url: '#gifts' } : z.cta && z.cta.url ? z.cta : null;
+    const sign = cta ? `<a class="season-go" href="${esc(cta.url)}" aria-label="${esc(z.name)}: ${esc(T(cta.label))}">${banner}<span class="season-cta">${esc(T(cta.label))} →</span></a>` : banner;
+    return `<section class="season season-${esc(z.theme || 'plain')}" aria-label="${esc(z.name)}">${xmas ? WINTER_SIGN : z.theme === 'nye' ? NYE_SIGN : ''}${sign}
       ${head}
     </section>`;
   }
@@ -1635,7 +1640,7 @@
     <div class="tb">${marketButton()}</div>
     ${guides.length ? `<div class="tb"><div class="sec">Make a day of it <a href="#guides">See all</a></div><a class="sec-pill wide" href="/takeovers/#dayplan">${esc(T('New day plans every month. $20 secures your business a spot (limited availability).'))}</a><div class="hcards">${guides.map(guideCard).join('')}</div></div>` : ''}
     <div class="tb">${seasonBlock()}</div>
-    ${nyeStrip() ? `<div class="tb">${nyeStrip()}</div>` : ''}
+    ${nyeStrip() && !(TO.season && TO.season.theme === 'nye') ? `<div class="tb">${nyeStrip()}</div>` : ''}
     <div class="tb">${honorsBlock()}</div>
     </div>
     <div class="tcol"></div>
