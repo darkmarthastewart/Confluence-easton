@@ -106,6 +106,38 @@ textarea{min-height:76px}
 .tape-form input:focus-visible + .sw,.tape-form input:focus-visible + .st{outline-color:#fff}
 .tape-form button[type=submit]{margin-left:auto;font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;background:#941818;color:#F4E2CE;border:2px solid #F4E2CE;border-radius:22px;min-height:44px;padding:0 18px;cursor:pointer}
 .tape-form .terr{color:#FF8A80;font-size:15px;margin:8px 0 0}
+/* sections fold shut: a short list of headings */
+.fold{margin-top:10px;border:2px solid rgba(244,226,206,.28);border-radius:12px;background:rgba(0,0,0,.18)}
+.fold>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:14px 44px 14px 16px;position:relative}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:'';position:absolute;right:18px;top:50%;width:10px;height:10px;border:solid #F4E2CE;border-width:0 3px 3px 0;transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.fold[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.fold-t{font-family:var(--head);font-weight:900;font-size:17px;color:#F4E2CE}
+.fold-s{font-size:15px;color:#F4E2CE;opacity:.7}
+.fold>.card{margin:0 8px 8px}
+.fold-find{margin-bottom:6px}
+.fold-more{margin-top:10px}
+/* the takeovers, Business of the week and honors editor */
+.sp-h{font-family:var(--head);font-weight:900;font-size:20px;margin:20px 0 4px;color:#2A1A10}
+.sp-h:first-child{margin-top:0}
+.sp-hon{margin-top:30px;padding-top:18px;border-top:3px solid #2A1A10}
+.sp-weeks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:8px}
+.sp-htabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sp-weeks button{font-family:var(--head);font-weight:900;font-size:13px;padding:9px 3px;border:2px solid #2A1A10;border-radius:8px;background:#FFF9F0;color:#2A1A10;cursor:pointer;line-height:1.15}
+.sp-weeks button small{display:block;font-family:inherit;font-weight:400;font-size:11px;margin-top:3px;opacity:.8}
+.sp-weeks button[aria-selected=true]{background:#941818;color:#F4E2CE;border-color:#941818}
+.sp-pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+@media (max-width:560px){.sp-pics{grid-template-columns:minmax(0,1fr)}}
+.sp-slot{display:flex;flex-direction:column;gap:6px}
+.sp-slot input{font-size:15px;padding:7px 8px}
+.sp-frame{position:relative;aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:#EADCC8;border:2px solid #2A1A10;display:grid;place-items:center}
+.sp-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.sp-frame span{font-size:14px;color:#7A5A3A}
+.sp-frame em{position:absolute;left:6px;bottom:6px;font-style:normal;font-family:var(--head);font-weight:900;font-size:10px;letter-spacing:.08em;text-transform:uppercase;background:#FFF1C9;color:#2A1A10;padding:3px 6px;border-radius:4px}
+.sp-acts{display:flex;gap:6px;flex-wrap:wrap}
+.sp-up{display:inline-block;margin:0;color:#2A1A10;letter-spacing:.14em}
+.sp-hpic{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:start}
+.sp-hpic .sp-frame{aspect-ratio:1}
 </style>
 <script src="/assets/tape.js" defer></script>
 </head>
@@ -179,7 +211,7 @@ textarea{min-height:76px}
     api('/api/admin/tape-remove', { id: b.dataset.peel }).then(j => drawTape(j.notes)).catch(() => {}); });
   function load() {
     Promise.all([api('/api/admin/pending'), fetch('/data/places.json').then(r => r.json()), fetch('/data/artists.json').then(r => r.json())])
-      .then(([d, pl, ar]) => { data = d; places = pl; artists = ar; fetch('/data/polaroids.json').then(r => r.json()).then(j => { repoFrames = j.frames || []; if (!studio) renderPol(); }).catch(() => {}); fetch('/data/takeovers.json').then(r => r.json()).then(j => { TOS = j; renderReports(); }).catch(() => {}); $('#login').hidden = true; $('#loginerr').hidden = true; render(); loadTape(); loadEditorData(); loadOwners(); loadOffers(); })
+      .then(([d, pl, ar]) => { data = d; places = pl; artists = ar; fetch('/data/polaroids.json').then(r => r.json()).then(j => { repoFrames = j.frames || []; if (!studio) renderPol(); }).catch(() => {}); fetch('/data/takeovers.json').then(r => r.json()).then(j => { TOS = j; renderReports(); renderSpots(); }).catch(() => {}); $('#login').hidden = true; $('#loginerr').hidden = true; render(); loadTape(); loadEditorData(); loadOwners(); loadOffers(); })
       .catch(e => showLogin(e.status === 401 ? 'That password didn\'t work.' : e.status === 503 ? 'Set ADMIN_PASSWORD in Netlify first (see the README).' : 'Couldn\'t load: ' + e.message));
   }
 
@@ -291,8 +323,7 @@ textarea{min-height:76px}
     if (d.topic) return `<section class="card enamel" data-i="${i}"><div class="kind">Nomination · ${esc(d.topic)}${d.lang === 'es' ? ' · in Spanish' : ''}</div><h2>${esc(d.nominee || '(no name)')}</h2>
       <div class="when">Sent ${esc(received)} on a comment card · Contact them? ${esc(d.contact_me || 'No')}${d.contact ? ' · ' + esc(d.contact) : ''}</div>
       <div class="sent">${esc(d.comment || '')}</div>
-      <p class="note">To feature them, add them under "honors" in site/data/takeovers.json (or ask Claude to).</p>
-      <div class="row"><button class="btn off" type="button" data-reject="${i}" data-quiet="1">Mark read</button></div><p class="err" hidden></p></section>`;
+      <div class="row"><button class="btn" type="button" data-feature="${i}">Feature them</button><button class="btn off" type="button" data-reject="${i}" data-quiet="1">Mark read</button></div><p class="err" hidden></p></section>`;
     return `<section class="card enamel" data-i="${i}"><div class="kind">Comment card${d.card_no ? ' · No. ' + esc(d.card_no) : ''}${d.lang === 'es' ? ' · in Spanish' : ''}</div><h2>${esc(apples)}</h2>
       <div class="when">Sent ${esc(received)} · Contact them? ${esc(d.contact_me || 'No')}${d.contact ? ' · ' + esc(d.contact) : ''}</div>
       <div class="sent">${esc(d.comment || '(no comment, just a rating)')}</div>
@@ -397,23 +428,44 @@ textarea{min-height:76px}
   function render() {
     const { pending, live } = data;
     const lv = live.map(liveRow);
-    $('#main').innerHTML = `<div id="pending">${pending.length ? pending.map(card).join('') : EMPTY}</div>
-      <div class="sec">Offerings · New Year's Eve + Restaurant Week</div><div class="card enamel" id="offers"></div>
-      <div class="sec">Doubles · merge listings</div><div class="card enamel" id="merge"></div>
-      <div class="sec">Owner accounts</div><div class="card enamel" id="owners"></div>
-      <div class="sec">Change anything</div><div class="card enamel" id="edit"></div>
-      <div class="sec">Run a report</div><div class="card enamel" id="run"></div>
-      <div class="sec">Polaroid frames</div><div class="card enamel" id="pol"></div>
-      <div class="sec">Reports for paid spots</div><div class="card enamel" id="reports"></div>
-      <div class="sec">Published from here</div><div class="card enamel" id="live"></div>`;
-    renderLive(lv); renderPol(); renderReports(); renderEditor(); renderRun(); renderOwners(); renderOffers(); renderMerge();
+    // every section folds shut, so the page is a short list of headings; tap one to open it (it stays open while you work)
+    const fold = (id, title, sub) => `<details class="fold" data-fold="${id}"${openFolds().includes(id) ? ' open' : ''}><summary><span class="fold-t">${title}</span><span class="fold-s">${sub}</span></summary><div class="card enamel" id="${id}"></div></details>`;
+    $('#main').innerHTML = `<div class="sec">Waiting for you · ${pending.length}</div><div id="pending">${pending.length ? pending.map(card).join('') : EMPTY}</div>
+      <div class="sec">Everything else</div>
+      ${fold('spots', 'Takeovers · Business of the week · Honors', 'Who’s on the home screen each week')}
+      ${fold('offers', 'Offerings', 'New Year’s Eve + Restaurant Week')}
+      ${fold('edit', 'Change anything', 'Edit any listing, event or deal')}
+      ${fold('live', 'Published from here', lv.length + ' things')}
+      ${fold('merge', 'Doubles', 'Merge two listings into one')}
+      ${fold('owners', 'Owner accounts', 'Who can edit their own page')}
+      ${fold('run', 'Run a report', 'Visits for any business, any dates')}
+      ${fold('reports', 'Reports for paid spots', 'Private report links')}
+      ${fold('pol', 'Polaroid frames', 'Business frames for the Polaroid maker')}`;
+    renderLive(lv); renderPol(); renderReports(); renderEditor(); renderRun(); renderOwners(); renderOffers(); renderMerge(); renderSpots();
   }
   const liveRow = l => ({ key: l.key, tracker: l.kind === 'bite' && l.track && l.entry ? `/bites/track/?id=${l.entry.id}&k=${l.track}` : '', name: l.kind === 'bite' ? `${l.entry.offer} · ${(allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place}` : l.kind === 'note' ? (l.entry.text || 'Polaroid').slice(0, 50) + (l.entry.place ? ' · @' + ((allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place) : '') : l.entry.name || l.entry.title,
     kind: { place: 'Business', artist: 'Creative', event: 'Event', bite: 'Small Bite', offer: 'Offering', note: l.entry.kind === 'polaroid' ? 'Board Polaroid' : 'Board note' }[l.kind], on: l.entry.listed });
   const EMPTY = '<p class="empty">Nothing waiting. New listings show up here the moment they\'re sent.</p>';
+  let liveAll = false, liveQ = '';
   function renderLive(lv) {
-    $('#live').innerHTML = lv.length ? lv.map(l => `<div class="live"><span><b>${esc(l.name)}</b> · ${esc(l.kind)}${l.on ? ' · ' + esc(l.on) : ''}</span>${l.tracker ? `<button class="btn off" type="button" data-copy="${esc(location.origin + l.tracker)}">Copy tracker link</button>` : ''}<button class="btn off" type="button" data-unpub="${esc(l.key)}">Unpublish</button></div>`).join('') : '<p class="note">Nothing yet.</p>';
+    if (lv) renderLive.lv = lv; else lv = renderLive.lv || [];
+    if (!$('#live')) return;
+    if (!lv.length) { $('#live').innerHTML = '<p class="note">Nothing yet.</p>'; return; }
+    $('#live').innerHTML = (lv.length > 10 ? `<input class="fold-find" type="search" data-livefind placeholder="Find one of ${lv.length}" value="${esc(liveQ)}" aria-label="Find a published listing">` : '') + '<div id="live-list"></div>';
+    drawLiveList();
   }
+  function drawLiveList() {
+    const lv = renderLive.lv || [], q = liveQ.toLowerCase(), hit = q ? lv.filter(l => (l.name + ' ' + l.kind).toLowerCase().includes(q)) : lv, shown = liveAll || q ? hit : hit.slice(0, 10);
+    const box = $('#live-list'); if (!box) return;
+    box.innerHTML = (shown.map(l => `<div class="live"><span><b>${esc(l.name)}</b> · ${esc(l.kind)}${l.on ? ' · ' + esc(l.on) : ''}</span>${l.tracker ? `<button class="btn off" type="button" data-copy="${esc(location.origin + l.tracker)}">Copy tracker link</button>` : ''}<button class="btn off" type="button" data-unpub="${esc(l.key)}">Unpublish</button></div>`).join('') || '<p class="note">Nothing matches that.</p>')
+      + (!liveAll && !q && hit.length > 10 ? `<button class="btn off sm fold-more" type="button" data-liveall>Show all ${hit.length}</button>` : '');
+  }
+  document.addEventListener('input', ev => { if (ev.target.matches('[data-livefind]')) { liveQ = ev.target.value.trim(); drawLiveList(); } });
+  document.addEventListener('click', ev => { if (ev.target.closest('[data-liveall]')) { liveAll = true; drawLiveList(); } });
+  // which sections are open, kept for this visit so a re-draw doesn't snap them shut
+  const openFolds = () => { try { return JSON.parse(sessionStorage.getItem('ce-folds') || '[]'); } catch (e) { return []; } };
+  document.addEventListener('toggle', ev => { const d = ev.target; if (!d.matches || !d.matches('details[data-fold]')) return;
+    const set = new Set(openFolds()); d.open ? set.add(d.dataset.fold) : set.delete(d.dataset.fold); try { sessionStorage.setItem('ce-folds', JSON.stringify([...set])); } catch (e) {} }, true);
   // after publishing or rejecting one, only that card goes away, so edits in the others are kept
   function done(box) {
     box.remove();
@@ -426,7 +478,7 @@ textarea{min-height:76px}
   function paidSpots() {
     const out = [], name = id => (allPlaces().find(p => p.id === id) || {}).name, today = new Date().toISOString().slice(0, 10);
     const old = d => d && d < new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
-    (TOS.businesses || []).forEach(b => { if (b.place && name(b.place) && !old(b.until)) out.push({ place: b.place, name: name(b.place), spot: 'Takeover week', from: b.weekOf, until: b.until || '' }); });
+    spotBusinesses().forEach(b => { if (b.place && name(b.place) && !old(b.until)) out.push({ place: b.place, name: name(b.place), spot: 'Takeover week', from: b.weekOf, until: b.until || '' }); });
     (TOS.sponsors || []).forEach(sp => { if (old(sp.until)) return; const id = spSlug(sp); out.push({ place: id, name: name(id) || sp.name, spot: { apple: 'Whole Apple sponsor', slice: 'Slice sponsor', seed: 'Seed sponsor' }[sp.tier] || 'Sponsor', from: sp.from || today, until: sp.until || '', sp: spSlug(sp) }); });
     (TOS.seasons || []).forEach(se => (se.vendors || []).forEach(v => { if (v.place && name(v.place) && !old(v.until)) out.push({ place: v.place, name: name(v.place), spot: 'Gift tab vendor', from: v.from || se.from || today, until: v.until || se.until || '' }); }));
     return out;
@@ -1033,6 +1085,149 @@ textarea{min-height:76px}
       runOut = { r: res.report, place }; showRun(res.report, place);
     } catch (e) { err.textContent = e.message; err.hidden = false; }
     go.disabled = false; go.textContent = 'Run report';
+  });
+
+  /* ---------- Takeovers, Business of the week, Honors ----------
+     Pick a week, choose up to four takeovers and the Business of the week (three photos: upload your own, or empty
+     spots fill from their listing), and set the three Easton honors. Saving puts it in the app right away. What's set
+     here sits on top of site/data/takeovers.json, so weeks booked there still show until you change them here. */
+  const ymdAdd = (ymd, n) => { const d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const monOf = ymd => ymdAdd(ymd, -((new Date(ymd + 'T12:00:00Z').getUTCDay() + 6) % 7));
+  const eastToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  const dayLabel = ymd => new Date(ymd + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const SPOTS = () => data.spots || (data.spots = {});
+  let spWeek = '', spHonor = 'story', spMsg = '', spFresh = null;
+  const HON = [['story', 'Feel-good story', 'week'], ['musician', 'Musician', 'month'], ['employee', 'Employee', 'month']];
+  function weekTakeovers(w) { const s = SPOTS().weeks || {}; return w in s ? s[w] : (TOS.businesses || []).filter(b => b.weekOf === w).map(b => b.place); }
+  function weekBotw(w) {
+    const s = SPOTS().botw || {}; if (w in s) return s[w];
+    const f = (TOS.featuredBusinesses || []).find(f => f.from && monOf(f.from) === w);
+    return f ? { place: f.place, note: f.note || '', instagram: f.instagram || '', posts: (f.posts || []).map(x => ({ img: x.img, caption: x.caption || '', url: x.url || '' })) } : null;
+  }
+  function honorSet(k) { const s = SPOTS().honors || {}; return k in s ? s[k] : (TOS.honors || {})[k] || null; }
+  // the takeovers each week, with what's set here on top, for the paid-spot reports
+  function spotBusinesses() {
+    const weeks = SPOTS().weeks || {};
+    return [...Object.entries(weeks).flatMap(([w, ids]) => ids.map(place => ({ weekOf: w, place, until: ymdAdd(w, 6) }))), ...(TOS.businesses || []).filter(b => !(b.weekOf in weeks))];
+  }
+  const spPlaceOpts = (sel, none) => `<option value="">${none}</option>` + (sel && !allPlaces().some(p => p.id === sel) ? `<option value="${esc(sel)}" selected>${esc(sel)}</option>` : '') + allPlaces().filter(p => !p.movedTo).sort((a, b) => a.name.localeCompare(b.name))
+    .map(p => `<option value="${esc(p.id)}"${p.id === sel ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
+  const listingPics = id => { const p = allPlaces().find(x => x.id === id); return p ? [p.photo, ...(p.photos || [])].filter(Boolean) : []; };
+  function slotsHtml(place, posts) {
+    const own = (posts || []).filter(x => x && x.img), fill = listingPics(place).filter(src => !own.some(x => x.img === src));
+    return [0, 1, 2].map(i => {
+      const x = own[i] || {}, fb = !x.img ? fill[i - own.length] || '' : '';
+      return `<div class="sp-slot" data-slot="${i}"><div class="sp-frame">${x.img || fb ? `<img src="${esc(x.img || fb)}" alt="">` : '<span>No photo yet</span>'}${fb ? '<em>From their listing</em>' : ''}</div>
+        <input type="hidden" data-img value="${esc(x.img || '')}">
+        <div class="sp-acts"><label class="btn off sm sp-up">${x.img ? 'Replace' : 'Upload'}<input type="file" accept="image/*" data-spup hidden></label>${x.img ? '<button class="btn off sm" type="button" data-spclear>Remove</button>' : ''}</div>
+        <input data-cap placeholder="Caption (optional)" value="${esc(x.caption || '')}" aria-label="Caption for photo ${i + 1}">
+        <input data-url placeholder="Link (optional)" value="${esc(x.url || '')}" aria-label="Link for photo ${i + 1}"></div>`;
+    }).join('');
+  }
+  function honorStatus(h) {
+    const t = eastToday(); if (!h || !h.name) return 'Nothing up. The app asks people to nominate someone.';
+    if (h.until && h.until < t) return `Ended ${dayLabel(h.until)}. The app asks people to nominate someone.`;
+    if (h.from && h.from > t) return `Goes up ${dayLabel(h.from)}.`;
+    return `Showing in the app now${h.until ? ' through ' + dayLabel(h.until) : ''}.`;
+  }
+  const honorTab = h => { const t = eastToday(); return !h || !h.name ? 'Nothing up' : h.until && h.until < t ? 'Ended ' + dayLabel(h.until) : h.from && h.from > t ? 'Starts ' + dayLabel(h.from) : 'Up' + (h.until ? ' through ' + dayLabel(h.until) : ''); };
+  function renderSpots() {
+    const box = $('#spots'); if (!box) return;
+    const t = eastToday(), w0 = monOf(t); if (!spWeek) spWeek = w0;
+    const weeks = [-1, 0, 1, 2, 3].map(i => ymdAdd(w0, 7 * i)), to = weekTakeovers(spWeek), b = weekBotw(spWeek) || {};
+    const k = spHonor, cur = honorSet(k), h = spFresh || (cur && !(cur.until && cur.until < t) ? cur : {}), per = HON.find(x => x[0] === k)[2];
+    const defFrom = k === 'story' ? w0 : t, defUntil = k === 'story' ? ymdAdd(w0, 6) : t.slice(0, 8) + new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7), 0)).getUTCDate();
+    box.innerHTML = `<h3 class="sp-h">Pick a week</h3>
+      <div class="sp-weeks" role="tablist">${weeks.map(w => `<button type="button" role="tab" data-spw="${w}" aria-selected="${w === spWeek}">${w === w0 ? 'This week' : w < w0 ? 'Last week' : dayLabel(w)}<small>${dayLabel(w)}–${dayLabel(ymdAdd(w, 6))}</small></button>`).join('')}</div>
+      <h3 class="sp-h">Takeovers</h3><p class="note">Up to four. They switch on at midnight Monday and off Sunday night.</p>
+      <div class="grid">${[0, 1, 2, 3].map(i => `<div><label for="sp-to${i}">Takeover ${i + 1}</label><select id="sp-to${i}" data-spto>${spPlaceOpts(to[i], 'Open spot (shows “Your business here”)')}</select></div>`).join('')}</div>
+      <h3 class="sp-h">Business of the week</h3>
+      <div class="grid"><div class="wide"><label for="sp-bp">Business</label><select id="sp-bp">${spPlaceOpts(b.place, 'None this week')}</select></div>
+        <div class="wide"><label for="sp-note">One line about them</label><input id="sp-note" maxlength="300" value="${esc(b.note || '')}" placeholder="A brand-new bakeshop and curated market…"></div>
+        <div><label for="sp-ig">Instagram</label><input id="sp-ig" maxlength="60" value="${esc(b.instagram ? '@' + b.instagram : '')}" placeholder="@theirhandle"></div></div>
+      <label style="margin-top:14px">Three photos</label><p class="note" style="margin-top:0">Upload your own, or empty spots use photos from their listing.</p>
+      <div class="sp-pics" id="sp-pics">${slotsHtml(b.place, b.posts)}</div>
+      <div class="row"><button class="btn" type="button" data-spsave>Save this week</button></div>
+      <p class="ok" id="sp-ok"${spMsg ? '' : ' hidden'}>${esc(spMsg)}</p><p class="err" id="sp-err" hidden></p>
+      <h3 class="sp-h sp-hon">Easton honors</h3>
+      <div class="sp-weeks sp-htabs" role="tablist">${HON.map(([hk, label]) => `<button type="button" role="tab" data-sph="${hk}" aria-selected="${hk === k}">${label}<small>${esc(honorTab(honorSet(hk)))}</small></button>`).join('')}</div>
+      <p class="note">${esc(honorStatus(honorSet(k)))} ${per === 'week' ? 'One story a week.' : 'One a month.'}</p>
+      <div class="grid" id="sp-honor">
+        <div class="wide"><label for="sh-name">${k === 'story' ? 'Headline' : 'Name'}</label><input id="sh-name" maxlength="140" value="${esc(h.name || '')}" placeholder="${k === 'story' ? 'A salvaged doll house brightens Easton' : k === 'musician' ? 'Musician or band' : 'Their name'}"></div>
+        <div class="wide"><label for="sh-where">${k === 'story' ? 'Where' : k === 'musician' ? 'Nominated by / where they play' : 'Where they work · who nominated them'}</label><input id="sh-where" maxlength="160" value="${esc(h.where || '')}"></div>
+        <div class="wide"><label for="sh-blurb">The story</label><textarea id="sh-blurb" maxlength="1200" rows="5">${esc(h.blurb || '')}</textarea></div>
+        <div class="wide sp-hpic"><div class="sp-frame">${h.img ? `<img src="${esc(h.img)}" alt="">` : '<span>No photo yet</span>'}</div><input type="hidden" id="sh-img" value="${esc(h.img || '')}">
+          <div><label class="btn off sm sp-up">${h.img ? 'Replace photo' : 'Upload photo'}<input type="file" accept="image/*" data-shup hidden></label>
+          <label for="sh-alt" style="margin-top:10px">What's in the photo</label><input id="sh-alt" maxlength="200" value="${esc(h.imgAlt || '')}" placeholder="For people using screen readers"></div></div>
+        <div><label for="sh-url">Link</label><input id="sh-url" maxlength="400" value="${esc(h.url || '')}" placeholder="https://"></div>
+        <div><label for="sh-urlt">Link words</label><input id="sh-urlt" maxlength="80" value="${esc(h.urlText || '')}" placeholder="Read the story"></div>
+        <div><label for="sh-from">Goes up</label><input id="sh-from" type="date" value="${esc(h.from || defFrom)}"></div>
+        <div><label for="sh-until">Comes down</label><input id="sh-until" type="date" value="${esc(h.until || defUntil)}"></div>
+      </div>
+      <div class="row"><button class="btn" type="button" data-shsave>Save honor</button>${(honorSet(k) || {}).name ? '<button class="btn off" type="button" data-shdown>Take it down</button>' : ''}</div>
+      <p class="ok" id="sh-ok" hidden></p><p class="err" id="sh-err" hidden></p>`;
+    spMsg = ''; spFresh = null;
+  }
+  async function saveSpots(next, okEl, errEl) {
+    errEl.hidden = true;
+    try { const r = await api('/api/admin/spots', { spots: next }); data.spots = r.spots; return true; }
+    catch (x) { errEl.textContent = 'Couldn’t save: ' + x.message; errEl.hidden = false; return false; }
+  }
+  async function uploadPic(file) {
+    const src = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(file); });
+    const r = await api('/api/admin/spot-photo', { photo: await shrink(src) }); return r.src;
+  }
+  document.addEventListener('change', async ev => {
+    const el = ev.target; if (!el.closest || !el.closest('#spots')) return;
+    if (el.id === 'sp-bp') { const posts = [...document.querySelectorAll('#sp-pics .sp-slot')].map(sl => ({ img: sl.querySelector('[data-img]').value, caption: sl.querySelector('[data-cap]').value, url: sl.querySelector('[data-url]').value })); $('#sp-pics').innerHTML = slotsHtml(el.value, posts); }
+    if (el.matches('[data-spup]') && el.files[0]) {
+      const sl = el.closest('.sp-slot'), lab = el.closest('label'); lab.firstChild.textContent = 'Uploading…';
+      try { const src = await uploadPic(el.files[0]); sl.querySelector('[data-img]').value = src; sl.querySelector('.sp-frame').innerHTML = `<img src="${esc(src)}" alt="">`; lab.firstChild.textContent = 'Replace'; }
+      catch (x) { lab.firstChild.textContent = 'Upload'; const e = $('#sp-err'); e.textContent = 'That photo didn’t upload: ' + x.message; e.hidden = false; }
+    }
+    if (el.matches('[data-shup]') && el.files[0]) {
+      const lab = el.closest('label'); lab.firstChild.textContent = 'Uploading…';
+      try { const src = await uploadPic(el.files[0]); $('#sh-img').value = src; document.querySelector('.sp-hpic .sp-frame').innerHTML = `<img src="${esc(src)}" alt="">`; lab.firstChild.textContent = 'Replace photo'; }
+      catch (x) { lab.firstChild.textContent = 'Upload photo'; const e = $('#sh-err'); e.textContent = 'That photo didn’t upload: ' + x.message; e.hidden = false; }
+    }
+  });
+  document.addEventListener('click', async ev => {
+    const t = ev.target.closest('[data-spw],[data-sph],[data-spclear],[data-spsave],[data-shsave],[data-shdown],[data-feature]'); if (!t) return;
+    if (t.dataset.spw) { spWeek = t.dataset.spw; renderSpots(); return; }
+    if (t.dataset.sph) { spHonor = t.dataset.sph; renderSpots(); return; }
+    if (t.hasAttribute('data-spclear')) { const sl = t.closest('.sp-slot'); sl.querySelector('[data-img]').value = ''; const posts = [...document.querySelectorAll('#sp-pics .sp-slot')].map(s => ({ img: s.querySelector('[data-img]').value, caption: s.querySelector('[data-cap]').value, url: s.querySelector('[data-url]').value })); $('#sp-pics').innerHTML = slotsHtml($('#sp-bp').value, posts); return; }
+    if (t.hasAttribute('data-feature')) {
+      const d = (data.pending[+t.dataset.feature] || {}).data || {}, tp = String(d.topic || '').toLowerCase();
+      spHonor = tp.includes('music') ? 'musician' : tp.includes('employee') ? 'employee' : 'story';
+      // a fresh form with their nomination in it; nothing changes in the app until you save
+      spFresh = { name: d.nominee || '', blurb: d.comment || '' };
+      const f = document.querySelector('details[data-fold="spots"]'); f.open = true; renderSpots();
+      $('#sp-honor').scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
+    }
+    const S = SPOTS(), base = { weeks: { ...(S.weeks || {}) }, botw: { ...(S.botw || {}) }, honors: { ...(S.honors || {}) } };
+    if (t.hasAttribute('data-spsave')) {
+      const ids = [...new Set([...document.querySelectorAll('[data-spto]')].map(s => s.value).filter(Boolean))], place = $('#sp-bp').value;
+      const posts = [...document.querySelectorAll('#sp-pics .sp-slot')].map(sl => ({ img: sl.querySelector('[data-img]').value, caption: sl.querySelector('[data-cap]').value.trim(), url: sl.querySelector('[data-url]').value.trim() })).filter(x => x.img);
+      base.weeks[spWeek] = ids; base.botw[spWeek] = place ? { place, note: $('#sp-note').value.trim(), instagram: $('#sp-ig').value.trim(), posts } : null;
+      t.disabled = true; t.textContent = 'Saving…';
+      if (await saveSpots(base, $('#sp-ok'), $('#sp-err'))) { spMsg = `Saved. The week of ${dayLabel(spWeek)} is set: ${ids.length} takeover${ids.length === 1 ? '' : 's'}${place ? ', ' + (allPlaces().find(p => p.id === place) || {}).name + ' as Business of the week' : ', no Business of the week'}.`; renderSpots(); renderReports(); }
+      else { t.disabled = false; t.textContent = 'Save this week'; }
+      return;
+    }
+    if (t.hasAttribute('data-shsave') || t.hasAttribute('data-shdown')) {
+      const err = $('#sh-err');
+      if (t.hasAttribute('data-shdown')) base.honors[spHonor] = null;
+      else {
+        const v = id => $(id).value.trim(), h = { name: v('#sh-name'), where: v('#sh-where'), blurb: v('#sh-blurb'), img: v('#sh-img'), imgAlt: v('#sh-alt'), url: v('#sh-url'), urlText: v('#sh-urlt'), from: v('#sh-from'), until: v('#sh-until') };
+        const old = honorSet(spHonor); if (old && old.tag) h.tag = old.tag;
+        if (!h.name) { err.textContent = 'Give it a name first.'; err.hidden = false; return; }
+        if (h.from && h.until && h.until < h.from) { err.textContent = '“Comes down” is before “Goes up”.'; err.hidden = false; return; }
+        base.honors[spHonor] = h;
+      }
+      t.disabled = true;
+      if (await saveSpots(base, $('#sh-ok'), err)) { renderSpots(); const ok = $('#sh-ok'); ok.textContent = t.hasAttribute('data-shdown') ? 'Taken down. The app asks people to nominate someone.' : 'Saved. ' + honorStatus(honorSet(spHonor)); ok.hidden = false; }
+      else t.disabled = false;
+    }
   });
 
   // shrink a photo to 1200px on the longest side before publishing it

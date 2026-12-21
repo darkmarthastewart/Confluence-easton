@@ -39,6 +39,11 @@ td{padding:5px 0;border-top:1px dashed rgba(42,26,16,.25)}
 .fine{font-size:16px;color:var(--soft);margin-top:24px}
 .fine a{color:inherit}
 details summary{cursor:pointer;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#7A5A3A;margin-top:10px}
+.range{margin:-4px 0 14px}
+.range-btn{font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.14em;text-transform:uppercase;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid #F4E2CE;background:transparent;color:#F4E2CE;cursor:pointer;box-shadow:0 0 12px rgba(120,170,255,.35)}
+.range-btn[disabled]{opacity:.6;cursor:default}
+.chart.long{gap:1px}
+.chart:not(.long) .bar{justify-content:center}.chart:not(.long) .bar i{max-width:56px}
 </style>
 <script src="/assets/tape.js" defer></script>
 </head>
@@ -47,25 +52,26 @@ details summary{cursor:pointer;font-family:var(--head);font-weight:900;font-size
   <a class="wordmark" href="/"><img class="wordmark-logo" src="/img/logo-small.png" alt="Little Apple Easton" width="480" height="169"></a>
   <h1 class="glow-pink">Who's coming through</h1>
   <p class="lede" id="lede">Counting…</p>
+  <div class="range"><button class="range-btn" type="button" id="range-btn" hidden>See since birth</button></div>
 
   <div class="tiles">
     <div class="tile enamel"><div class="k">Today</div><div class="v" id="t-today">–</div><div class="s" id="s-today">visitors</div></div>
     <div class="tile enamel"><div class="k">Last 7 days</div><div class="v" id="t-7">–</div><div class="s" id="s-7">visitors</div></div>
     <div class="tile enamel"><div class="k">Last 30 days</div><div class="v" id="t-30">–</div><div class="s" id="s-30">visitors</div></div>
-    <div class="tile enamel"><div class="k">Last 90 days</div><div class="v" id="t-90">–</div><div class="s" id="s-90">visitors</div></div>
+    <div class="tile enamel"><div class="k">Since birth</div><div class="v" id="t-all">–</div><div class="s" id="s-all">visitors</div></div>
   </div>
 
   <div class="card enamel">
     <h2>Visitors each day</h2>
-    <p class="note">The last 30 days. Hover or tap a bar for the day.</p>
-    <div class="chart" id="chart" role="img" aria-label="Visitors each day for the last 30 days"></div>
+    <p class="note"><span class="span-note">The last 7 days</span>. Hover or tap a bar for the day.</p>
+    <div class="chart" id="chart" role="img" aria-label="Visitors each day"></div>
     <div class="axis"><span id="ax-start"></span><span id="ax-end"></span></div>
     <details><summary>As a table</summary><table id="daily-table"><thead><tr><th>Day</th><th>Visitors</th><th>Screens viewed</th></tr></thead><tbody></tbody></table></details>
   </div>
 
   <div class="card enamel">
     <h2>What people opened</h2>
-    <p class="note">The last 30 days.</p>
+    <p class="note"><span class="span-note">The last 7 days</span>.</p>
     <div class="cols">
       <div><table id="t-place"><thead><tr><th>Businesses</th><th>Opens</th></tr></thead><tbody></tbody></table></div>
       <div><table id="t-event"><thead><tr><th>Events</th><th>Opens</th></tr></thead><tbody></tbody></table></div>
@@ -94,8 +100,13 @@ details summary{cursor:pointer;font-family:var(--head);font-weight:900;font-size
   const n = x => Number(x || 0).toLocaleString('en-US');
   const SCREEN_NAMES = { today: 'Today', events: 'Events', map: 'Map', directory: 'Town', guides: 'Day/Night', welcome: 'Welcome', join: 'Get Listed', takeovers: 'Takeovers', thanks: 'Thanks page', stats: 'This page', bites: 'Small Bites form', links: 'IG links page' };
 
+  // the last 7 days first; "See since birth" shows every day since the counter went in
+  let range = '7';
+  const btn = $('#range-btn');
+  btn.addEventListener('click', () => { range = range === 'all' ? '7' : 'all'; btn.disabled = true; btn.textContent = 'Counting…'; load(); });
+  function load() {
   Promise.all([
-    fetch('/api/stats', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    fetch('/api/stats' + (range === 'all' ? '?range=all' : ''), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
     fetch('/data/places.json').then(r => r.json()).catch(() => []),
     fetch('/data/artists.json').then(r => r.json()).catch(() => []),
     fetch('/data/events.json').then(r => r.json()).catch(() => []),
@@ -107,8 +118,12 @@ details summary{cursor:pointer;font-family:var(--head);font-weight:900;font-size
       event: Object.fromEntries(events.concat(feed.events || []).map(e => [e.id, e.title])),
     };
     const T = s.totals;
-    $('#lede').textContent = T.last90.visitors ? `Counting since the counter went in. Today is ${label(s.today)}.` : 'Nobody counted yet. Numbers show up here as people use the app.';
-    [['today', T.today], ['7', T.last7], ['30', T.last30], ['90', T.last90]].forEach(([k, v]) => {
+    const all = T.all || T.last90, since = s.since ? label(s.since) + ', ' + s.since.slice(0, 4) : '';
+    $('#lede').textContent = all.visitors ? `Counting since ${since || 'the counter went in'}. Today is ${label(s.today)}.` : 'Nobody counted yet. Numbers show up here as people use the app.';
+    const isAll = s.range === 'all';
+    document.querySelectorAll('.span-note').forEach(el => { el.textContent = isAll ? `Every day since ${since || 'the start'}` : 'The last 7 days'; });
+    btn.hidden = false; btn.disabled = false; btn.textContent = isAll ? 'Back to the last 7 days' : 'See since birth';
+    [['today', T.today], ['7', T.last7], ['30', T.last30], ['all', all]].forEach(([k, v]) => {
       $('#t-' + k).textContent = n(v.visitors);
       $('#s-' + k).textContent = `visitors · ${n(v.views)} screens`;
     });
@@ -116,6 +131,7 @@ details summary{cursor:pointer;font-family:var(--head);font-weight:900;font-size
     // daily visitors: one series, bars from the baseline
     const days = s.daily, max = Math.max(1, ...days.map(d => d.visitors));
     const chart = $('#chart'), tip = document.createElement('div'); tip.className = 'tip';
+    chart.classList.toggle('long', days.length > 45);
     chart.innerHTML = days.map((d, i) => `<div class="bar" tabindex="0" data-i="${i}" aria-label="${label(d.day)}: ${d.visitors} visitors"><i style="height:${d.visitors / max * 100}%"></i></div>`).join('');
     chart.appendChild(tip);
     const show = el => { const d = days[+el.dataset.i], r = el.getBoundingClientRect(), c = chart.getBoundingClientRect();
@@ -143,7 +159,9 @@ details summary{cursor:pointer;font-family:var(--head);font-weight:900;font-size
     fill('#t-sponsor', s.top.sponsor, id => id === 'open-spot' ? '"Your name here?" (open spot)' : (names.place[id] || id));
     const scr = Object.entries(s.screens).sort((a, b) => b[1] - a[1]).map(([id, v]) => ({ id, n: v }));
     fill('#t-screens', scr, id => SCREEN_NAMES[id] || id);
-  }).catch(() => { $('#lede').textContent = "The counter didn't answer just now. Try again in a minute."; });
+  }).catch(() => { $('#lede').textContent = "The counter didn't answer just now. Try again in a minute."; btn.disabled = false; btn.textContent = range === 'all' ? 'See since birth' : 'Back to the last 7 days'; range = range === 'all' ? '7' : 'all'; });
+  }
+  load();
 })();
 </script>
 </body>

@@ -103,7 +103,7 @@ export default async (req, context, store = getStore({ name: 'listings', consist
   // ---- public ----
   if (path === '/api/listings') {
     const live = await all(store, 'live/');
-    const out = { places: [], artists: [], events: [], bites: [], notes: [], offers: [], polaroids: await all(store, 'polaroid/') };
+    const out = { places: [], artists: [], events: [], bites: [], notes: [], offers: [], polaroids: await all(store, 'polaroid/'), spots: (await store.get('spots', { type: 'json' })) || {} };
     live.forEach(l => { if (KINDS[l.kind]) out[KINDS[l.kind]].push(l.entry); });
     out.polaroids.forEach(f => delete f.key);
     return json(out, 200, { 'Cache-Control': 'public, max-age=0, must-revalidate' });
@@ -139,9 +139,9 @@ export default async (req, context, store = getStore({ name: 'listings', consist
   if (!ok) return json({ error: 'Wrong password.' }, 401);
 
   if (path === '/api/admin/pending' && req.method === 'GET') {
-    const [pending, live, polaroids, asks, reports] = await Promise.all([all(store, 'pending/'), all(store, 'live/'), all(store, 'polaroid/'), all(store, 'polaroid-ask/'), all(store, 'report/')]);
+    const [pending, live, polaroids, asks, reports, spots] = await Promise.all([all(store, 'pending/'), all(store, 'live/'), all(store, 'polaroid/'), all(store, 'polaroid-ask/'), all(store, 'report/'), store.get('spots', { type: 'json' })]);
     pending.sort((a, b) => String(b.received).localeCompare(String(a.received)));
-    return json({ pending, live, polaroids, asks, reports });
+    return json({ pending, live, polaroids, asks, reports, spots: spots || {} });
   }
   if (path === '/api/admin/tape' && req.method === 'GET') return json({ notes: (await store.get('admin-tape', { type: 'json' })) || [] });
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
@@ -159,6 +159,40 @@ export default async (req, context, store = getStore({ name: 'listings', consist
     } else notes = notes.filter(n => n.id !== body.id);
     await store.setJSON('admin-tape', notes);
     return json({ ok: true, notes });
+  }
+
+  // weekly takeovers, Business of the week and Easton honors, set from /admin/. They sit on top of site/data/takeovers.json:
+  // a week saved here replaces that week's takeovers there (an empty week means none), and an honor saved here replaces that honor.
+  if (path === '/api/admin/spots') {
+    const DAY = /^\d{4}-\d{2}-\d{2}$/, str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+    const url = v => { const u = str(v, 400); return /^(https?:\/\/|\/)/.test(u) ? u : ''; };
+    const img = v => { const u = str(v, 400); return /^\/(api\/photo\/live\/|img\/)/.test(u) ? u : ''; };
+    const src = body.spots || {}, out = { weeks: {}, botw: {}, honors: {} };
+    Object.entries(src.weeks || {}).slice(0, 80).forEach(([w, ids]) => { if (DAY.test(w) && Array.isArray(ids)) out.weeks[w] = ids.filter(i => SAFE_ID.test(i)).slice(0, 4); });
+    Object.entries(src.botw || {}).slice(0, 80).forEach(([w, b]) => {
+      if (!DAY.test(w)) return;
+      if (!b || !SAFE_ID.test(b.place || '')) { out.botw[w] = null; return; }
+      const posts = (Array.isArray(b.posts) ? b.posts : []).map(x => ({ img: img(x && x.img), caption: str(x && x.caption, 160), url: url(x && x.url) })).filter(x => x.img).slice(0, 3);
+      out.botw[w] = { place: b.place, note: str(b.note, 300), instagram: str(b.instagram, 60).replace(/^@/, '').replace(/[^A-Za-z0-9_.]/g, ''), posts };
+    });
+    ['story', 'musician', 'employee'].forEach(k => {
+      if (!(k in (src.honors || {}))) return;
+      const h = src.honors[k];
+      if (!h || !str(h.name, 140)) { out.honors[k] = null; return; }
+      out.honors[k] = { name: str(h.name, 140), where: str(h.where, 160), tag: str(h.tag, 30), blurb: str(h.blurb, 1200), img: img(h.img), imgAlt: str(h.imgAlt, 200),
+        url: url(h.url), urlText: str(h.urlText, 80), from: DAY.test(h.from || '') ? h.from : '', until: DAY.test(h.until || '') ? h.until : '' };
+    });
+    await store.setJSON('spots', out);
+    return json({ ok: true, spots: out });
+  }
+  // a photo for a Business of the week post or an honor, kept like listing photos
+  if (path === '/api/admin/spot-photo') {
+    const m = String(body.photo || '').match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+    if (!m) return json({ error: 'That photo didn’t come through. Try a JPG or PNG.' }, 400);
+    const buf = Buffer.from(m[2], 'base64'); if (buf.length > 4e6) return json({ error: 'That photo is too big.' }, 400);
+    const id = 'spot-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    await store.set(`photos/live/${id}`, buf, { metadata: { type: m[1] } });
+    return json({ ok: true, src: `/api/photo/live/${id}` });
   }
 
   const dropPics = (where, id) => Promise.all(['', '-2', '-3', '-logo'].map(x => store.delete(`photos/${where}/${id}${x}`)));

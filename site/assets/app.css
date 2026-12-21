@@ -1329,3 +1329,13 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .a2hs-strip .a2hs-share{font-size:13px}
 .a2hs-add{flex:none;border:0;border-radius:999px;background:#941818;color:#fff;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;cursor:pointer}
 .a2hs-sx{flex:none;width:36px;height:36px;border:0;background:none;font-family:var(--head);font-weight:900;font-size:22px;color:#2A1A10;opacity:.65;cursor:pointer}
+
+/* the Chalkborg teaser is only a teaser: a slim chalkboard strip */
+.tease{padding:14px 16px 14px}
+.tease-bot{width:48px;right:14px;top:10px}
+.tease-name{font-size:34px;margin-top:4px;padding-right:60px}
+.tease-t{font-size:15px;margin-top:6px;padding-right:56px}
+.tease-btns{margin-top:10px}
+.tease .tease-join{margin-top:8px}
+.tease-btns .tube-btn{min-height:38px;font-size:11px}
+.tease .tube-btn.tease-join{min-height:36px;padding:0 14px;font-size:11px;letter-spacing:.14em;border-width:2px}

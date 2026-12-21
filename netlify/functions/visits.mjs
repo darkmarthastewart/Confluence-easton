@@ -46,15 +46,19 @@ export async function hit(store, body, day = eastonDay()) {
   return true;
 }
 
-export async function stats(store, days = 90) {
+// range '7' (the default) is the last week; 'all' is every day since the counter went in ("since birth")
+export async function stats(store, range = '7') {
   const today = eastonDay();
-  const keys = [];
+  const { blobs } = await store.list({ prefix: 'day/' });
+  const first = blobs.map(b => b.key.slice(4)).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today).sort()[0] || today;
+  const span = Math.min(1000, Math.max(1, Math.round((Date.parse(today) - Date.parse(first)) / 864e5) + 1));
+  const days = Math.max(span, 30), keys = [];
   for (let i = 0; i < days; i++) keys.push('day/' + eastonDay(new Date(Date.now() - i * 864e5)));
   const docs = await Promise.all(keys.map(k => store.get(k, { type: 'json' }).catch(() => null)));
   const daily = keys.map((k, i) => ({ day: k.slice(4), views: docs[i]?.views || 0, visitors: docs[i]?.visitors || 0 })).reverse();
   const sum = (from, field) => daily.slice(-from).reduce((n, d) => n + d[field], 0);
-  const screens = {}, things = {};
-  docs.slice(0, 30).forEach(d => {
+  const n = range === 'all' ? span : 7, screens = {}, things = {};
+  docs.slice(0, n).forEach(d => {
     if (!d) return;
     for (const [s, n] of Object.entries(d.screens || {})) screens[s] = (screens[s] || 0) + n;
     for (const [t, n] of Object.entries(d.things || {})) things[t] = (things[t] || 0) + n;
@@ -67,8 +71,10 @@ export async function stats(store, days = 90) {
       last7: { views: sum(7, 'views'), visitors: sum(7, 'visitors') },
       last30: { views: sum(30, 'views'), visitors: sum(30, 'visitors') },
       last90: { views: sum(90, 'views'), visitors: sum(90, 'visitors') },
+      all: { views: sum(span, 'views'), visitors: sum(span, 'visitors') },
     },
-    daily: daily.slice(-30),
+    range: range === 'all' ? 'all' : '7', since: first,
+    daily: daily.slice(-n),
     screens,
     top: { place: top('place'), event: top('event'), artist: top('artist'), guide: top('guide'), sponsor: top('sponsor'), out: top('out'), postcard: top('postcard'), polaroid: top('polaroid'), bite: top('bite'), stop: top('stop'), card: top('card'), scan: top('scan'), call: top('call'), cal: top('cal'), safety: top('safety'), area: top('area'), to: top('to') },
   };
@@ -85,7 +91,7 @@ export default async (req, context, store = getStore({ name: 'visits', consisten
       await hit(store, body || {});
       return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
     }
-    return json(await stats(store));
+    return json(await stats(store, new URL(req.url).searchParams.get('range') === 'all' ? 'all' : '7'));
   } catch (e) {
     return json({ error: 'counter unavailable' }, 503);
   }

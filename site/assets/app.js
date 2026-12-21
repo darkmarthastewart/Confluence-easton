@@ -1120,6 +1120,18 @@
   let TO = { season: null, artist: null, business: null, businesses: [], featured: null, sponsor: null, slices: [], supporters: [], data: null };
   const mondayOf = ymd => addDays(ymd, -((dowOf(ymd) + 6) % 7));
   const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  // what's set in /admin/ (weekly takeovers, Business of the week, honors) sits on top of takeovers.json
+  function withSpots(d, sp) {
+    if (!sp) return d;
+    const weeks = sp.weeks || {}, botw = sp.botw || {}, sun = w => addDays(w, 6);
+    const businesses = [...Object.entries(weeks).flatMap(([w, ids]) => (ids || []).map(place => ({ weekOf: w, place, until: sun(w) }))),
+      ...(d.businesses || []).filter(b => !(b.weekOf in weeks))];
+    const featuredBusinesses = [...Object.entries(botw).filter(([, b]) => b && b.place).map(([w, b]) => ({ title: 'Business of the week', ...b, from: w, until: sun(w) })),
+      ...(d.featuredBusinesses || []).filter(f => !(f.from && mondayOf(f.from) in botw))];
+    const honors = { ...(d.honors || {}) };
+    Object.entries(sp.honors || {}).forEach(([k, h]) => { if (h) honors[k] = h; else delete honors[k]; });
+    return { ...d, businesses, featuredBusinesses, honors };
+  }
   function pickTakeovers(data, keep) {
     const month = NOW.ymd.slice(0, 7), week = mondayOf(NOW.ymd);
     const season = (data.seasons || []).find(x => NOW.ymd >= x.start && NOW.ymd <= x.end) || null;
@@ -1519,7 +1531,9 @@
   // Instagram, so no social media code runs in the app. Each post links to the real one.
   function featuredBusinessBlock() {
     const f = TO.featured; if (!f) return '';
-    const p = P[f.place], o = openState(p), posts = (f.posts || []).filter(x => x && x.img).slice(0, 3);
+    const p = P[f.place], o = openState(p), posts = [];
+    // always three photos: the posts we were given first, then the listing's own photos
+    [...(f.posts || []), ...[p.photo, ...(p.photos || [])].map(img => ({ img }))].forEach(x => { if (x && x.img && !posts.some(y => y.img === x.img) && posts.length < 3) posts.push(x); });
     const handle = f.instagram ? String(f.instagram).replace(/^@/, '') : '';
     const head = `<div class="bf-head">
         <div class="frame">${p.logo ? `<img class="art" src="${esc(p.logo)}" alt="${esc(p.name)} logo">` : `<div class="art biz-initials">${esc(initials(p.name))}</div>`}</div>
@@ -2535,7 +2549,7 @@
     later = laterEvents();
     CAMPS = ((offerData && offerData.campaigns) || []).filter(c => c && c.id && c.hash);
     OFFERS = ((pub && pub.offers) || []).filter(o => o && o.id && o.title && !o.hidden && campOf(o.campaign) && (o.place ? P[o.place] : o.name));
-    TO = pickTakeovers(takeovers || {}, keep);
+    TO = pickTakeovers(withSpots(takeovers || {}, pub && pub.spots), keep);
     if (TO.season && TO.season.theme) document.documentElement.dataset.season = TO.season.theme;
     if (location.hash) fromHash(); else render();
     if (location.hash === '#welcome') render();
