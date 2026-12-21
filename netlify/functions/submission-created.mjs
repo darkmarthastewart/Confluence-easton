@@ -3,7 +3,7 @@
 // Netlify's photo links expire), the address placed on the map, and the hours turned into the app's format.
 
 import { getStore } from '@netlify/blobs';
-import { parseHours, geocode, slug } from '../lib/listing-tools.mjs';
+import { parseHours, cleanHours, geocode, slug } from '../lib/listing-tools.mjs';
 import { notify } from '../lib/notify.mjs';
 
 // Netlify calls this with the submission as the request body ({ payload: { form_name, data, ... } }).
@@ -32,6 +32,7 @@ export async function alert(s) {
     takeover: ['Takeover request', `${KINDS[d.kind] || 'A takeover'}${name ? ': ' + name : ''}.`, ['star']],
     nominate: ['New nomination', 'Someone sent a nomination.', ['raised_hands']],
     bite: ['Small Bite to approve', `${name || 'A business'}: ${String(d.offer || '').slice(0, 60)}.`, ['ticket']],
+    hours: ['Hours to check', `${d.who === 'owner' ? 'The owner' : 'A regular'} sent hours for ${String(d.place_name || 'a spot').slice(0, 60)}.`, ['clock3']],
     note: d.kind === 'polaroid' ? ['Polaroid to pin', `Someone pinned a Polaroid${d.place_name ? ' at ' + String(d.place_name).slice(0, 60) : ''}.`, ['camera']] : ['Note for the board', String(d.text || 'Someone left a note.').slice(0, 90), ['pushpin']],
     comment: d.topic ? [`Nomination: ${String(d.topic).slice(0, 40)}`, `${String(d.nominee || 'Someone').slice(0, 60)} was nominated on a comment card.`, ['raised_hands']] : ['New comment', 'Someone left a comment for you.', ['speech_balloon']],
   }[f] || ['New form', `The ${f} form was sent.`, ['envelope']];
@@ -42,7 +43,7 @@ export async function save(body, store) {
   const s = body && body.payload;
   if (!s || !s.data) return { statusCode: 400, body: 'no submission' };
   const d = s.data;
-  const id = `${new Date(s.created_at || Date.now()).toISOString().slice(0, 10)}-${slug(d.name || 'listing')}-${String(s.id || Math.random()).slice(-6)}`;
+  const id = `${new Date(s.created_at || Date.now()).toISOString().slice(0, 10)}-${slug(d.name || d.place_name || 'listing')}-${String(s.id || Math.random()).slice(-6)}`;
 
   // the pictures (logo, photo, photo2, photo3): saved now, while Netlify's links still work
   const keep = async (field, key) => {
@@ -67,6 +68,7 @@ export async function save(body, store) {
     const where = d.address || '';
     if (where && (d.listing_type === 'business' || d.listing_type === 'event' || d.listing_type === 'creative' || d.listing_type === 'service')) entry.geo = await geocode(where);
   }
+  if (form === 'hours') entry.hours = cleanHours(d.hours_json);
   await store.setJSON(`pending/${id}`, entry);
   return { statusCode: 200, body: 'saved' };
 }

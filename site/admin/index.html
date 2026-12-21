@@ -360,10 +360,40 @@ textarea{min-height:76px}
       <div class="grid">${f}</div>
       <div class="row"><button class="btn" type="button" data-pubbite="${i}">Publish</button><button class="btn off" type="button" data-reject="${i}">Reject</button></div><p class="err" hidden></p></section>`;
   }
+  // hours someone sent from a place page ("Help with hours"): check them, fix any day, put them up
+  const HDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], HDAY_L = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const nice = s => !s ? '' : s === 'closed' ? 'Closed' : s.split(',').map(r => r.split('-').map(x => { let [h, m] = x.split(':').map(Number); const ap = h >= 12 && h < 24 ? 'pm' : 'am'; h = h % 12 || 12; return h + (m ? ':' + String(m).padStart(2, '0') : '') + ap; }).join('–')).join(', ');
+  function hoursCard(s, i) {
+    const d = s.data, h = s.hours || {}, received = new Date(s.received).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const p = allPlaces().find(x => x.id === d.place), now = p && p.hours;
+    const was = dy => now ? (now[dy] ?? now.default ?? '') : '';
+    return `<section class="card enamel" data-i="${i}"><div class="kind">Hours · from ${d.who === 'owner' ? 'the owner or staff' : 'a regular'}</div><h2>${esc(d.place_name || d.place || '(no spot)')}</h2>
+      <div class="when">Sent ${esc(received)}${d.contact ? ' · ' + esc(d.contact) : ''}</div>
+      ${d.note ? `<div class="sent">${esc(d.note)}</div>` : ''}
+      ${p ? '' : '<p class="note">That spot isn\'t in the app anymore.</p>'}
+      <p class="note">${now ? 'The app has hours for them already (gray). Whatever you put up replaces them.' : 'The app has no hours for them yet.'} A blank day keeps what the app has now, or stays unknown (no open or closed sign) if there's nothing. Use 24-hour times like 11:00-22:00, or the word closed.</p>
+      <div class="grid">${HDAYS.map((dy, k) => `<div><label for="h${i}${dy}">${HDAY_L[k]}${was(dy) ? ` <span style="opacity:.6;font-weight:400">(now ${esc(nice(was(dy)))})</span>` : ''}</label><input id="h${i}${dy}" data-hd="${dy}" data-was="${esc(was(dy))}" type="text" maxlength="40" value="${esc(h[dy] || '')}" placeholder="not sent"></div>`).join('')}</div>
+      <div class="row"><button class="btn" type="button" data-pubhrs="${i}"${p ? '' : ' disabled'}>Put these hours up</button><button class="btn off" type="button" data-reject="${i}">Don't use</button></div><p class="err" hidden></p></section>`;
+  }
+  document.addEventListener('click', async ev => {
+    const pb = ev.target.closest('[data-pubhrs]'); if (!pb) return;
+    const i = +pb.dataset.pubhrs, s = data.pending[i], box = document.querySelector(`[data-i="${i}"]`), err = box.querySelector('.err');
+    pb.disabled = true; err.hidden = true;
+    try {
+      const hours = {};
+      box.querySelectorAll('[data-hd]').forEach(el => { const v = el.value.trim().toLowerCase().replace(/\s+/g, '').replace(/–/g, '-'); const x = v || el.dataset.was; if (x) hours[el.dataset.hd] = x; });
+      const bad = Object.entries(hours).find(([, v]) => v !== 'closed' && !/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/.test(v));
+      if (bad) throw new Error(`${bad[0]}: write it like 11:00-22:00, or closed.`);
+      if (!Object.values(hours).some(v => v !== 'closed')) throw new Error('No open hours here. Fill in at least one day.');
+      await api('/api/admin/hours', { id: s.id, place: s.data.place, hours });
+      done(box);
+    } catch (x) { err.textContent = x.message; err.hidden = false; pb.disabled = false; }
+  });
   function card(s, i) {
     if (s.form === 'bite') return biteCard(s, i);
     if (s.form === 'nominate') return nominationCard(s, i);
     if (s.form === 'note') return noteCard(s, i);
+    if (s.form === 'hours') return hoursCard(s, i);
     if (s.form === 'comment') return commentCard(s, i);
     if (s.form && s.form !== 'listing') return takeoverCard(s, i);
     const dr = draft(s), e = dr.entry, d = s.data, n = 'p' + i;

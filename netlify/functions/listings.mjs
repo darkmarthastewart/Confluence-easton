@@ -6,6 +6,7 @@
 //   GET  /api/admin/pending         private: submissions waiting for review, and what's published
 //   POST /api/admin/publish         private: { id, kind: place|artist|event|bite, entry, photo?: dataURL } publishes it
 //   POST /api/admin/reject          private: { id } throws a submission away
+//   POST /api/admin/hours           private: { id, place, hours } puts hours someone sent onto that place
 //   POST /api/admin/unpublish       private: { key } takes a published listing back down
 //   POST /api/admin/polaroid        private: { id, kind, name, frame: PNG dataURL, win, cap } approves a branded Polaroid frame
 //   POST /api/admin/polaroid-remove private: { id } takes a branded frame down
@@ -23,7 +24,7 @@
 // Private calls need the password set as ADMIN_PASSWORD in Netlify (Site configuration > Environment variables).
 
 import { getStore } from '@netlify/blobs';
-import { geocode } from '../lib/listing-tools.mjs';
+import { geocode, cleanHours } from '../lib/listing-tools.mjs';
 
 const json = (b, status = 200, extra = {}) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra } });
 const KINDS = { place: 'places', artist: 'artists', event: 'events', bite: 'bites', note: 'notes', offer: 'offers' };
@@ -278,6 +279,16 @@ export default async (req, context, store = getStore({ name: 'listings', consist
     if (!SAFE_ID.test(body.place || '')) return json({ error: 'missing business' }, 400);
     await store.delete(`report/${body.place}`);
     return json({ ok: true });
+  }
+  // hours someone sent from a place page: set them on that place, keeping whatever else was already published for it
+  if (path === '/api/admin/hours') {
+    const hours = cleanHours(body.hours);
+    if (!SAFE_ID.test(body.id || '') || !SAFE_ID.test(body.place || '') || !hours) return json({ error: 'missing id, place or hours' }, 400);
+    const key = `live/place-${body.place}`, was = await store.get(key, { type: 'json' });
+    const rec = was && was.entry ? { ...was, entry: { ...was.entry, hours } } : { kind: 'place', entry: { id: body.place, hours }, from: body.id };
+    await store.setJSON(key, rec);
+    await store.delete(`pending/${body.id}`);
+    return json({ ok: true, key, hours });
   }
   if (path === '/api/admin/reject') {
     if (!SAFE_ID.test(body.id || '')) return json({ error: 'missing id' }, 400);

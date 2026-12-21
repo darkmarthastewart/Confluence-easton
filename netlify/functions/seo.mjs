@@ -72,10 +72,11 @@ async function load(origin) {
 function rangesFor(p, dow) {
   if (!p.hours) return null;
   const s = p.hours[DAYS[dow]] ?? p.hours.default;
+  if (s == null) return null; // a day nobody has told us about
   if (!s || s === 'closed') return [];
   return s.split(',').map(r => { const [a, b] = r.trim().split('-'); let o = toMin(a), c = toMin(b); if (c <= o) c += 1440; return [o, c]; });
 }
-const dayHours = (p, d) => { const r = rangesFor(p, d); return r && r.length ? r.map(([o, c]) => `${fmt(o)} – ${fmt(c)}`).join(', ') : 'Closed'; };
+const dayHours = (p, d) => { const r = rangesFor(p, d); if (r == null) return 'Not listed yet'; return r.length ? r.map(([o, c]) => `${fmt(o)} – ${fmt(c)}`).join(', ') : 'Closed'; };
 function openingSpec(p) {
   if (!p.hours) return undefined;
   const out = [];
@@ -154,7 +155,7 @@ const lc = t => String(t).split(' ').map(w => /^(Mexican|Chinese|Italian|Peruvia
 const joinAnd = l => l.length < 2 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
 function openDays(p) {
   if (!p.hours) return '';
-  const order = [1, 2, 3, 4, 5, 6, 0], open = order.filter(d => (rangesFor(p, d) || []).length), shut = order.filter(d => !open.includes(d));
+  const order = [1, 2, 3, 4, 5, 6, 0], open = order.filter(d => (rangesFor(p, d) || []).length), shut = order.filter(d => !open.includes(d) && rangesFor(p, d) != null);
   if (!open.length) return '';
   if (open.length === 7) return 'It’s open every day of the week.';
   // a run of days in a row reads as "Wednesday through Sunday"

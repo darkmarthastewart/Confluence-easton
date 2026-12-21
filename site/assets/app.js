@@ -99,6 +99,7 @@
   function rangesFor(p, dow, ymd) {
     if (!p.hours) return null;
     const s = (ymd && p.hours.dates && p.hours.dates[ymd]) ?? p.hours[DAYS[dow]] ?? p.hours.default;
+    if (s == null) return null; // a day nobody has told us about: no OPEN or CLOSED sign, rather than a wrong one
     if (!s || s === 'closed') return [];
     const own = s.split(',').map(r => { const [a, b] = r.trim().split('-'); let o = toMin(a), c = toMin(b); if (c <= o) c += 1440; return [o, c]; });
     // a vendor inside the Public Market can't be open while the market's doors are shut on a holiday
@@ -134,7 +135,7 @@
   function hoursText(p) {
     if (!p.hours) return '';
     const order = [1, 2, 3, 4, 5, 6, 0], lines = [];
-    const label = d => { const r = rangesFor(p, d); return r.length ? r.map(([o, c]) => `${fmt(o)}–${fmt(c)}`).join(', ') : 'Closed'; };
+    const label = d => { const r = rangesFor(p, d); if (r == null) return T('Not listed yet'); return r.length ? r.map(([o, c]) => `${fmt(o)}–${fmt(c)}`).join(', ') : 'Closed'; };
     let start = order[0], prev = label(start);
     for (let i = 1; i <= order.length; i++) {
       const cur = i < order.length ? label(order[i]) : null;
@@ -146,7 +147,7 @@
     }
     // holiday hours in the next two weeks, under the usual ones
     const soon = [...new Set([...Object.keys(p.hours.dates || {}), ...Object.keys(p.inMarket && P.market && P.market.hours && P.market.hours.dates || {})])].filter(d => d >= NOW.ymd && d <= addDays(NOW.ymd, 14)).sort();
-    if (soon.length) lines.push(`<b>${esc(T('Holiday hours'))}</b>`, ...soon.map(d => { const r = rangesFor(p, dowOf(d), d); return `${esc(dayLabel(d))}: ${r.length ? r.map(([o, c]) => `${fmt(o)}–${fmt(c)}`).join(', ') : T('Closed')}`; }));
+    if (soon.length) lines.push(`<b>${esc(T('Holiday hours'))}</b>`, ...soon.map(d => { const r = rangesFor(p, dowOf(d), d); return `${esc(dayLabel(d))}: ${!r ? esc(T('Not listed yet')) : r.length ? r.map(([o, c]) => `${fmt(o)}–${fmt(c)}`).join(', ') : T('Closed')}`; }));
     return lines.join('<br>');
   }
 
@@ -539,6 +540,55 @@
       const b = ev.target.querySelector('button[type=submit]'); b.disabled = true;
       sendNote(fd).then(() => { track({ k: 'card', id: 'note' }); sheet(`<h2 class="title glow-pink">${wear(T('Pinned!'))}</h2><p class="lede" style="color:var(--ink)">${esc(T('Thanks. Your note goes up on the board once Martha reads it.'))}</p><div class="btns"><button class="tube-btn" type="button" id="pc-done">${esc(T('Done'))}</button></div>`); })
         .catch(() => { b.disabled = false; const e = $('#nt-err'); e.textContent = T('That didn’t go through. Check your signal and try again.'); e.hidden = false; });
+    };
+  }
+  // "Help with hours": anyone who knows a spot's hours (the owner, staff, a regular) sends them day by day.
+  // They go to /admin/ like a note does, and only show in the app once Martha checks them.
+  const HRS_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+  const hrsVal = (p, d) => { const s = p.hours ? (p.hours[d] ?? p.hours.default) : null; if (!s) return { st: 'open', a: '', b: '' }; if (s === 'closed') return { st: 'closed', a: '', b: '' }; const [a, b] = s.split(',')[0].split('-'); return { st: 'open', a, b: b === '23:59' ? '00:00' : b }; };
+  function hoursForm(id) {
+    const p = P[id]; if (!p) return;
+    const fix = !!p.hours;
+    const rows = HRS_DAYS.map(d => { const v = hrsVal(p, d); return `<div class="hrs-row" data-hday="${d}">
+        <b>${esc(T(d[0].toUpperCase() + d.slice(1)))}</b>
+        <input type="time" aria-label="${esc(T('Opens'))}" value="${esc(v.a)}" data-h="a"><span>${esc(T('to'))}</span><input type="time" aria-label="${esc(T('Closes'))}" value="${esc(v.b)}" data-h="b">
+        <label class="hrs-closed"><input type="checkbox" data-h="c"${v.st === 'closed' ? ' checked' : ''}> ${esc(T('Closed'))}</label></div>`; }).join('');
+    sheet(`<h2 class="title glow-pink">${wear(T(fix ? 'Fix the hours' : 'Help with hours'))}</h2>
+      <p class="lede" style="color:var(--ink)"><b>${esc(p.name)}</b>. ${esc(T('Fill in the days you know and leave the rest blank. Martha checks them before they go up.'))}</p>
+      <form id="hrsform" class="note-form" novalidate>
+        <div class="hrs-grid">${rows}</div>
+        <button class="hrs-copy" type="button" id="hrs-copy">${esc(T('Same hours every day? Copy Monday to all'))}</button>
+        <label>${esc(T('You are'))}</label>
+        <div class="hrs-who"><label class="check"><input type="radio" name="hrswho" value="owner"> ${esc(T('The owner or staff'))}</label><label class="check"><input type="radio" name="hrswho" value="regular" checked> ${esc(T('A regular'))}</label></div>
+        <label for="hrs-note">${esc(T('Anything else? (optional)'))}</label><input id="hrs-note" type="text" maxlength="200" placeholder="${esc(T('kitchen closes at 9, closed for the holidays…'))}">
+        <label for="hrs-reach">${esc(T('Your email or phone (optional)'))}</label><input id="hrs-reach" type="text" maxlength="120" placeholder="${esc(T('only if we have a question'))}">
+        <p class="err" id="hrs-err" hidden></p>
+        <div class="btns"><button class="tube-btn" type="submit">${esc(T('Send the hours'))}</button></div>
+      </form>`);
+    $('#hrs-copy').onclick = () => {
+      const rows = [...document.querySelectorAll('.hrs-row')], m = rows[0];
+      const a = m.querySelector('[data-h=a]').value, b = m.querySelector('[data-h=b]').value, c = m.querySelector('[data-h=c]').checked;
+      rows.slice(1).forEach(r => { r.querySelector('[data-h=a]').value = a; r.querySelector('[data-h=b]').value = b; r.querySelector('[data-h=c]').checked = c; });
+    };
+    $('#hrsform').onsubmit = ev => {
+      ev.preventDefault();
+      const err = $('#hrs-err'), hours = {}, lines = [];
+      let bad = '';
+      document.querySelectorAll('.hrs-row').forEach(r => {
+        const d = r.dataset.hday, a = r.querySelector('[data-h=a]').value, b = r.querySelector('[data-h=b]').value;
+        if (r.querySelector('[data-h=c]').checked) { hours[d] = 'closed'; lines.push(d + ' closed'); return; }
+        if (!a && !b) return;
+        if (!a || !b) { bad = T('Each open day needs an opening and a closing time.'); return; }
+        hours[d] = `${a}-${b}`; lines.push(`${d} ${fmt(a)}–${fmt(b)}`);
+      });
+      if (!bad && !Object.keys(hours).length) bad = T('Fill in at least one day.');
+      if (bad) { err.textContent = bad; err.hidden = false; return; }
+      const fd = new FormData(); fd.append('form-name', 'hours'); fd.append('bot-field', '');
+      fd.append('place', id); fd.append('place_name', p.name); fd.append('hours', lines.join('\n')); fd.append('hours_json', JSON.stringify(hours));
+      fd.append('who', (document.querySelector('[name=hrswho]:checked') || {}).value || ''); fd.append('note', $('#hrs-note').value.trim().slice(0, 200)); fd.append('contact', $('#hrs-reach').value.trim().slice(0, 120));
+      const btn = ev.target.querySelector('button[type=submit]'); btn.disabled = true;
+      sendNote(fd).then(() => { track({ k: 'card', id: 'hours' }); sheet(`<h2 class="title glow-pink">${wear(T('Thank you!'))}</h2><p class="lede" style="color:var(--ink)">${esc(T('Got them. Once Martha checks them, the OPEN sign for this spot starts working.'))}</p><div class="btns"><button class="tube-btn" type="button" data-place="${esc(id)}">${esc(T('Back to'))} ${esc(p.name)}</button></div>`); })
+        .catch(() => { btn.disabled = false; err.textContent = T('That didn’t go through. Check your signal and try again.'); err.hidden = false; });
     };
   }
   function commentBlock() {
@@ -1598,6 +1648,41 @@
   }
 
   /* ---------- screens ---------- */
+  /* ---------- The One Sheet: every event and every happy hour or special for a day (or the weekend), on one page to share or print ---------- */
+  function sheetDays(which) {
+    if (which === 'tomorrow') return [addDays(NOW.ymd, 1)];
+    if (which === 'weekend') { // today through Sunday when it's already the weekend, else the coming Friday to Sunday
+      const dow = NOW.dow, start = dow === 0 || dow >= 5 ? NOW.ymd : addDays(NOW.ymd, 5 - dow);
+      const out = []; for (let d = start; ; d = addDays(d, 1)) { out.push(d); if (dowOf(d) === 0) break; } return out;
+    }
+    return [NOW.ymd];
+  }
+  function sheetDay(ymd) {
+    const dow = dowOf(ymd);
+    const evs = occurrences.filter(o => !o.civic && !o.example && o.ymd === ymd).map(o => ({ at: o.start ? toMin(o.start) : -1, html: `<button class="os-row" type="button" data-ev="${esc(o.key)}"><span class="os-t">${o.start ? fmt(o.start) : esc(T('All day'))}</span><span class="os-w"><b>${esc(o.title)}</b><small>${esc(P[o.place] ? P[o.place].name : (o.where || ''))}${o.free ? ' · ' + esc(T('Free')) : ''}</small></span></button>` }));
+    const offs = OFFERS.filter(o => o.date === ymd).map(o => ({ at: hm(o.from) ?? -1, html: `<button class="os-row" type="button" data-tab="offers" data-camp="${esc(o.campaign)}"><span class="os-t">${hm(o.from) != null ? fmt(hm(o.from)) : esc(T('All day'))}</span><span class="os-w"><b>${esc(o.title)}</b><small>${esc(o.place && P[o.place] ? P[o.place].name : o.name || '')}${o.price ? ' · ' + esc(o.price) : ''}</small></span></button>` }));
+    const all = evs.concat(offs).sort((a, b) => a.at - b.at);
+    // a special at a spot whose hours say it's closed that day (a holiday) stays off; today, the ones already over do too
+    const bs = bites.filter(b => !b.example && P[b.place] && biteDayOK(b, ymd, dow) && (rangesFor(P[b.place], dow, ymd) ?? [1]).length > 0 && (ymd !== NOW.ymd || biteToday(b))).sort((a, b) => (hm(a.from) ?? 0) - (hm(b.from) ?? 0) || biteName(a).localeCompare(biteName(b)));
+    return `<section class="os-day">
+      <h3 class="os-date">${esc(dayLabel(ymd))}</h3>
+      <div class="os-cols">
+        <div><div class="os-h">${esc(T('Events'))}<span>${all.length}</span></div>${all.length ? all.map(x => x.html).join('') : `<p class="os-none">${esc(T('Nothing on the calendar yet.'))}</p>`}</div>
+        <div><div class="os-h">${esc(T('Happy hours & specials'))}<span>${bs.length}</span></div>${bs.length ? bs.map(b => `<button class="os-row" type="button" data-bite="${esc(b.id)}"><span class="os-t">${esc(biteHours(b) || T('All day'))}</span><span class="os-w"><b>${esc(biteName(b))}</b><small>${esc(b.offer)}</small></span></button>`).join('') : `<p class="os-none">${esc(T('None listed for this day yet.'))}</p>`}</div>
+      </div></section>`;
+  }
+  function oneSheet() {
+    const w = S.osWhich || 'today';
+    return `<section class="onesheet">
+      <h2 class="title glow-pink">${wear(T('The One Sheet'))}</h2>
+      <p class="subtitle">${esc(T('Everything on in Easton, on one page.'))}</p>
+      <div class="os-pick">${[['today', 'Today'], ['tomorrow', 'Tomorrow'], ['weekend', 'This weekend']].map(([k, l]) => `<button type="button" aria-pressed="${k === w}" data-os="${k}">${esc(T(l))}</button>`).join('')}</div>
+      ${sheetDays(w).map(sheetDay).join('')}
+      <div class="btns os-btns"><button class="tube-btn" type="button" id="os-share">${esc(T('Share it'))}</button><button class="tube-btn off" type="button" id="os-print">${esc(T('Print it'))}</button></div>
+      <p class="os-foot">${esc(T('Got something on? Add your event or happy hour and it shows up here.'))} <a href="/join/">${esc(T('Add yours'))} →</a></p>
+      <p class="os-printurl">littleappleeaston.com</p>
+    </section>`;
+  }
   function today() {
     const h = Math.floor(NOW.min / 60);
     const hello = h < 5 ? 'Still up, Easton?' : h < 12 ? 'Morning, Easton.' : h < 17 ? 'Afternoon, Easton.' : h < 22 ? 'Evening, Easton.' : 'Still up, Easton?';
@@ -1628,7 +1713,7 @@
       <div class="board-head glow-yellow">${wear(todays.length ? 'ON TODAY' : 'COMING UP', 3)}</div>
       ${upcoming.length ? boardDays.map(d => `<div class="board-day">${esc(dayLabel(d))}</div>${upcoming.filter(o => o.ymd === d).map(evRow).join('')}`).join('') : '<p class="empty">Quiet week on the calendar so far. Wander anyway; downtown has a way of surprising you.</p>'}
     </div>
-    <p style="text-align:right;margin:8px 0 0"><a href="#events" class="tag" style="text-decoration:none">${moreToday > 0 ? esc(T('See all') + ' ' + todays.length + ' ' + T('today')) : esc(T('See everything'))} →</a></p></div>
+    <p class="os-link-row"><a href="#onesheet" class="os-link">${esc(T('The One Sheet: today on one page'))} →</a><a href="#events" class="tag" style="text-decoration:none">${moreToday > 0 ? esc(T('See all') + ' ' + todays.length + ' ' + T('today')) : esc(T('See everything'))} →</a></p></div>
     <div class="tb">${bitesBlock()}</div>
     ${businessBlock() ? `<div class="tb">${businessBlock()}</div>` : ''}
     <div class="tb">${openNow.length ? `<div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div>`
@@ -1994,13 +2079,14 @@
       ${p.example ? '<p style="margin:12px 0 0"><span class="example">Example listing</span></p>' : ''}
       ${isVerified(p) ? `<p class="v-line">${vBadge()}<span><b>${esc(T('Verified'))}</b> · ${esc(T('details from the business itself'))}${vWhen(p) ? ' · ' + esc(vWhen(p)) : ''}</span></p>`
         : p.example ? '' : `<p class="v-line off">${esc(T(p.type === 'pro' ? 'Is this you?' : 'Is this your business?'))} <a href="${esc(claimLink(p, p.type === 'pro' ? 'service' : 'business'))}">${esc(T('Get verified'))}</a>. ${esc(T(p.type === 'pro' ? 'Add your photos, links and rates. It’s free.' : 'Add your hours, photos and logo. It’s free.'))}</p>`}
+      ${!p.hours && !p.example && ['food', 'shop', 'service'].includes(p.type) ? `<button class="hrs-help" type="button" data-hrs="${esc(id)}"><b>${esc(T('Know when they’re open?'))}</b><span>${esc(T('We don’t have their hours yet. Help us fill them in'))} →</span></button>` : ''}
       ${p.inMarket && P.market ? `<button class="mkt-link" type="button" data-place="market">${marketTag}<span>${esc(T('Inside the Easton Public Market'))}&nbsp;→</span></button>` : ''}
       ${bitesFor(id).length ? `<div class="sec bites-sec" style="margin-top:18px">${esc(T('Small Bites'))}</div><div class="bites">${bitesFor(id).map(b => biteTicket(b, false)).join('')}</div>` : ''}
       ${p.blurb ? `<p class="blurb">${esc(p.blurb)}</p>` : ''}
       ${notes.some(n => n.place === id) ? `<div class="sec" style="margin-top:18px">${esc(T('On the bulletin board'))}</div><div class="pinboard in-sheet"><div class="slips">${notes.filter(n => n.place === id).map(noteSlip).join('')}</div></div>` : ''}
       ${p.example ? '' : `<button class="pb-more" type="button" data-note="${esc(id)}">${esc(T('Pin a note about this spot'))} →</button>`}
       <dl class="meta">${p.serves ? `<dt>${esc(T('Works'))}</dt><dd>${esc(T(p.serves))}</dd>` : ''}${p.addr ? `<dt>Address</dt><dd>${esc(shortAddr(p.addr))}</dd>` : ''}
-        ${p.hours ? `<dt>Hours</dt><dd>${hoursText(p)}</dd>` : ''}
+        ${p.hours ? `<dt>Hours</dt><dd>${hoursText(p)}${isVerified(p) || p.example || !['food', 'shop', 'service'].includes(p.type) ? '' : `<button class="hrs-off" type="button" data-hrs="${esc(id)}">${esc(T('Hours look off? Tell us'))}</button>`}</dd>` : ''}
         ${p.tags ? `<dt>Offers</dt><dd>${esc(p.tags.join(', '))}</dd>` : ''}
         ${p.rate ? `<dt>Rates</dt><dd>${esc(p.rate)}</dd>` : ''}
         ${p.phone ? `<dt>Phone</dt><dd>${telHref(p.phone) ? `<a href="${telHref(p.phone)}" data-call="${esc(p.id)}">${esc(showPhone(p.phone))}</a>` : esc(p.phone)}</dd>` : ''}
@@ -2345,7 +2431,7 @@
     if (isMap) { renderMap(fitMap); if (map) setTimeout(() => map.invalidateSize(), 0); }
     else {
       const top = scr.scrollTop;
-      scr.innerHTML = slim({ today, events: eventsScreen, gifts: giftsScreen, offers: offersScreen, directory, guides: guidesScreen }[S.tab]());
+      scr.innerHTML = slim({ today, events: eventsScreen, gifts: giftsScreen, offers: offersScreen, onesheet: oneSheet, directory, guides: guidesScreen }[S.tab]());
       scr.scrollTop = keepScroll ? top : 0;
     }
     renderTabs();
@@ -2367,6 +2453,7 @@
     if (h.startsWith('place-')) { const id = MOVED[h.slice(6)] || h.slice(6); history.replaceState(null, '', '#today'); go('today'); if (P[id]) setTimeout(() => placeSheet(id), 300); return; }
     // an artist's own website (/patricia-porter/) links here: open their card over Today
     if (h.startsWith('artist-')) { const id = h.slice(7); history.replaceState(null, '', '#today'); go('today'); if (artists.some(a => a.id === id)) setTimeout(() => artistSheet(id), 300); return; }
+    if (h === 'onesheet') return go('onesheet');
     if (h === 'pick') return go('map', { pick: true, route: null, sel: null });
     if (h === 'directory-creatives') return go('directory', { seg: 'creatives', q: '' });
     if (h === 'directory-artists') return go('directory', { seg: 'creatives', q: '' });
@@ -2435,6 +2522,15 @@
     if (d.ks === 'postcard') return keepsakePostcard();
     if (d.ks === 'polaroid') return keepsakePolaroid();
     if (d.note) return noteForm(P[d.note] ? d.note : '');
+    if (d.hrs) return hoursForm(d.hrs);
+    if (d.os) { S.osWhich = d.os; track({ k: 'card', id: 'onesheet-' + d.os }); return render(true); }
+    if (t.id === 'os-print') { track({ k: 'card', id: 'onesheet-print' }); return window.print(); }
+    if (t.id === 'os-share') {
+      const url = location.origin + '/#onesheet', title = T('The One Sheet') + ' · Little Apple Easton';
+      track({ k: 'card', id: 'onesheet-share' });
+      if (navigator.share) return navigator.share({ title, text: T('Everything on in Easton, on one page.'), url }).catch(() => {});
+      return navigator.clipboard && navigator.clipboard.writeText(url).then(() => { t.textContent = T('Link copied'); setTimeout(() => { t.textContent = T('Share it'); }, 1800); });
+    }
     if (d.board) return boardSheet();
     if (d.bfdot) { const st = t.closest('.bizfeature-wide').querySelector('.bf-posts'), post = st.querySelectorAll('.bf-post')[+d.bfdot]; if (post) st.scrollTo({ left: post.offsetLeft - st.offsetLeft, behavior: 'smooth' }); return; }
     if (t.id === 'makepostcard') return postcardSheet(planPostcardSpec());

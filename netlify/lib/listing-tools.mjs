@@ -102,3 +102,14 @@ export async function geocode(address) {
     return m ? { lat: +m.coordinates.y.toFixed(6), lng: +m.coordinates.x.toFixed(6), matched: m.matchedAddress } : null;
   } catch { return null; }
 }
+
+// hours sent day by day from the app's "Help with hours" form: { mon: "11:00-22:00", sun: "closed" }.
+// Anything that isn't a day or a time range is dropped; null when nothing usable is left.
+const RANGE = /^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/;
+export function cleanHours(v) {
+  let o = v; if (typeof o === 'string') { try { o = JSON.parse(o); } catch { return null; } }
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const out = {};
+  for (const d of DAYS) { const s = String(o[d] ?? '').trim(); if (s === 'closed' || RANGE.test(s)) out[d] = s.replace(/-00:00$/, '-23:59'); }
+  return Object.keys(out).length ? out : null;
+}
