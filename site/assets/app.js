@@ -86,7 +86,11 @@
   }
   const planRow = it => it.o ? evRow(it.o) : stopRow(it.s);
   function stopRow(x) {
-    const p = P[x.place];
+    const p = P[x.place], bt = x.bite && bites.find(b => b.id === x.bite);
+    if (bt) return `<button class="row" type="button" data-bite="${esc(bt.id)}">
+      <div class="time glow-red">${fmt(x.hm).replace(' ', '&nbsp;')}</div>
+      <div style="min-width:0"><div class="row-title">${esc(p.name)}</div><div class="row-sub">${esc(T(biteKind(bt)))} · ${esc(bt.offer)}</div></div>
+      <div class="row-end"><span class="tag glow-lime">${esc(T('Saved'))}</span></div></button>`;
     return `<button class="row" type="button" data-place="${esc(p.id)}">
       <div class="time glow-red">${fmt(x.hm).replace(' ', '&nbsp;')}</div>
       <div style="min-width:0"><div class="row-title">${esc(p.name)}</div><div class="row-sub">${esc(p.sub || '')} · ${esc(T('Your stop'))}</div></div>
@@ -1490,6 +1494,7 @@
           : `<p class="bc-note">${esc(note)}</p>`}
         ${b.fine ? `<p class="bc-fine">${esc(b.fine)}</p>` : ''}
         <div class="bc-foot">${esc(biteDays(b))}${biteHours(b) ? ' · ' + esc(biteHours(b)) : ''}${b.end ? ' · ' + T('through') + ' ' + esc(dayLabel(b.end).replace(/ · .*/, '')) : ''}</div>
+        ${bitePlanBlock(b)}
       </div>`;
     document.querySelector('.app').appendChild(root);
     $('#biteclose').focus({ preventScroll: true });
@@ -2229,6 +2234,36 @@
       <p class="stop-hours" id="stop-hours">${esc(dayHours(p, NOW.ymd))}</p>
       <div class="stop-btns"><button class="tube-btn" type="submit">${esc(T('Save the stop'))}</button><button class="stop-x" type="button" data-addstop-cancel="${esc(p.id)}">${esc(T('Cancel'))}</button></div></form></div>`;
   }
+  // a Small Bite on My Plan: a stop at that business on a day the special runs, at the time it starts ({ ..., bite: id })
+  function biteDaysAhead(b) {
+    const p = P[b.place], out = [];
+    for (let i = 0; i < DAY_CHOICES && out.length < 8; i++) {
+      const ymd = addDays(NOW.ymd, i), dow = dowOf(ymd);
+      if (!biteDayOK(b, ymd, dow) || (p && (rangesFor(p, dow, ymd) ?? [1]).length === 0)) continue;
+      if (i === 0 && !biteToday(b)) continue; // already over today
+      out.push(ymd);
+    }
+    return out;
+  }
+  function biteTime(b, ymd) {
+    let m = hm(b.from) ?? 12 * 60;
+    if (ymd === NOW.ymd && NOW.min > m) m = Math.min(Math.ceil((NOW.min + 15) / 15) * 15, 23 * 60 + 45);
+    return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  }
+  function bitePlanBlock(b, picking) {
+    if (b.example || !P[b.place]) return '';
+    const mine = stops.filter(x => x.bite === b.id && x.ymd >= NOW.ymd).sort((x, y) => (x.ymd + x.hm).localeCompare(y.ymd + y.hm));
+    const have = mine.map(x => `<div class="stop-have"><span>${esc(T('On your plan'))}: <b>${esc(dayLabel(x.ymd).replace(/^(Today|Tomorrow) · .*/, (m, w) => T(w)))} · ${fmt(x.hm)}</b></span>
+      <button class="stop-x" type="button" data-unbite="${esc(x.id)}">${esc(T('Remove'))}</button></div>`).join('');
+    const days = biteDaysAhead(b);
+    if (!days.length) return `<div class="bc-plan" id="bc-plan">${have}</div>`;
+    if (!picking) return `<div class="bc-plan" id="bc-plan">${have}<button class="tube-btn bc-plan-add" type="button" data-biteplan="${esc(b.id)}">${esc(T(mine.length ? 'Add another day' : 'Add to my plan'))}</button></div>`;
+    return `<div class="bc-plan" id="bc-plan">${have}<div class="stop-form">
+      <label class="stop-field"><span>${esc(T('Day'))}</span><select id="bp-day">${days.map(d => `<option value="${d}">${esc(dayLabel(d))}</option>`).join('')}</select></label>
+      <label class="stop-field"><span>${esc(T('Time'))}</span><input id="bp-time" type="time" step="900" value="${biteTime(b, days[0])}"></label>
+      <div class="stop-btns"><button class="tube-btn" type="button" data-bitesave="${esc(b.id)}">${esc(T('Save it'))}</button><button class="stop-x" type="button" data-biteplan-cancel="${esc(b.id)}">${esc(T('Cancel'))}</button></div></div></div>`;
+  }
+  const redrawBitePlan = (b, picking) => { const el = $('#bc-plan'); if (el) el.outerHTML = bitePlanBlock(b, picking); };
   // a little warning if they're closed at the time you picked
   function stopHint() {
     const f = $('#stopform'); if (!f) return;
@@ -2241,6 +2276,7 @@
   document.addEventListener('change', e => {
     if (e.target.id === 'stop-day') { const f = $('#stopform'); $('#stop-time').value = defaultStopTime(P[f.dataset.stopPlace], e.target.value); stopHint(); }
     if (e.target.id === 'stop-time') stopHint();
+    if (e.target.id === 'bp-day') { const b = bites.find(x => x.id === ($('[data-bitesave]') || {}).dataset?.bitesave); if (b) $('#bp-time').value = biteTime(b, e.target.value); }
   });
   document.addEventListener('submit', e => {
     if (e.target.id !== 'stopform') return;
@@ -2514,6 +2550,15 @@
     if (t.id === 'backguides') { S.guide = null; return render(); }
     if (t.id === 'planbtn') return planSheet();
     if (t.id === 'radiobtn') return toggleRadio();
+    if (d.biteplan) { const b = bites.find(x => x.id === d.biteplan); if (b) redrawBitePlan(b, true); return; }
+    if (d.biteplanCancel) { const b = bites.find(x => x.id === d.biteplanCancel); if (b) redrawBitePlan(b); return; }
+    if (d.bitesave) {
+      const b = bites.find(x => x.id === d.bitesave), ymd = $('#bp-day') && $('#bp-day').value, at = $('#bp-time') && $('#bp-time').value;
+      if (!b || !ymd || !at) return;
+      stops.push({ id: 's' + Date.now().toString(36), place: b.place, ymd, hm: at, bite: b.id }); persistStops();
+      track({ k: 'stop', id: b.place }); redrawBitePlan(b); renderTabs(); return;
+    }
+    if (d.unbite) { const x = stops.find(y => y.id === d.unbite); stops = stops.filter(y => y.id !== d.unbite); persistStops(); const b = x && bites.find(y => y.id === x.bite); if (b) redrawBitePlan(b); renderTabs(); return; }
     if (d.bite) return biteCoupon(d.bite);
     if (d.bitesAll) { S.bitesAll = !S.bitesAll; const y = scrollY; render(); scrollTo(0, y); return; }
     if (t.id === 'biteclose') return closeBite();

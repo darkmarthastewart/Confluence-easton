@@ -1393,3 +1393,10 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .os-pick button{min-height:42px;padding:0 6px;border:2px solid rgba(244,226,206,.35);border-radius:999px;background:rgba(20,8,4,.55);font-family:var(--head);font-weight:900;font-size:14px;color:#F4E2CE;cursor:pointer}
 .os-pick button[aria-pressed="true"]{border-color:#F4E2CE;background:#941818;box-shadow:0 0 10px rgba(255,90,90,.45)}
 .note-form .hrs-row input[type=time],.note-form .hrs-row .hrs-closed{font-family:var(--plain)}
+
+/* a Small Bite on My Plan: the add button and day/time picker at the bottom of the bite card */
+.bc-plan{margin-top:14px;text-align:left}
+.bc-plan .bc-plan-add{width:100%}
+.bc-plan .stop-have{margin-bottom:8px}
+.bc-plan .tube-btn{min-height:46px;background:#941818;border:2px solid #2A1A10;color:#F4E2CE;text-shadow:none;box-shadow:3px 3px 0 #2A1A10;font-family:var(--head);font-weight:900;letter-spacing:.12em}
+.bc-plan .stop-form{margin-top:4px}
