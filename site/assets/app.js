@@ -1321,6 +1321,7 @@
   const OFFER_BOOK = { required: 'Reservations required', recommended: 'Reservations recommended', walkin: 'Walk-ins welcome' };
   function offerCard(o, i) {
     const p = o.place ? P[o.place] : null, name = p ? p.name : o.name;
+    const es = !!(window.I18N && I18N.lang === 'es'), oTitle = (es && o.title_es) || o.title, oDetails = (es && o.details_es) || o.details, oPrice = (es && o.price_es) || o.price;
     const day = o.date ? new Date(o.date + 'T12:00:00').toLocaleDateString(S.lang === 'es' ? 'es-US' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '';
     const from = hm(o.from), to = hm(o.to);
     const when = [day, from != null ? fmt(from) + (to != null ? '–' + fmt(to) : '') : ''].filter(Boolean).join(' · ');
@@ -1328,11 +1329,11 @@
     const tel = telHref(o.phone || (p && p.phone));
     return `<article class="offer-card enamel" style="--tilt:${i % 2 ? .5 : -.5}deg">
       <div class="oc-place">${esc(name)}</div>
-      <h3 class="oc-title">${esc(o.title)}</h3>
-      ${when || o.price ? `<p class="oc-when">${esc(when)}${when && o.price ? ' · ' : ''}${o.price ? `<b>${esc(o.price)}</b>` : ''}</p>` : ''}
+      <h3 class="oc-title">${esc(oTitle)}</h3>
+      ${when || oPrice ? `<p class="oc-when">${esc(when)}${when && oPrice ? ' · ' : ''}${oPrice ? `<b>${esc(oPrice)}</b>` : ''}</p>` : ''}
       ${tags.length ? `<div class="oc-tags">${tags.map(t => `<span>${esc(T(t))}</span>`).join('')}</div>` : ''}
       ${o.menu ? `<p class="oc-menu">${esc(o.menu)}</p>` : ''}
-      ${o.details ? `<p class="oc-details">${esc(o.details)}</p>` : ''}
+      ${oDetails ? `<p class="oc-details">${esc(oDetails)}</p>` : ''}
       ${(o.diet || []).length || o.booking ? `<p class="oc-fine">${[...(o.diet || []).map(d => T(OFFER_DIET[d])), o.booking ? T(OFFER_BOOK[o.booking]) : ''].filter(Boolean).map(esc).join(' · ')}</p>` : ''}
       <div class="btns oc-btns">
         ${o.link ? `<a class="tube-btn" href="${esc(o.link)}" target="_blank" rel="noopener"${p ? ` data-pk="web" data-pl="${esc(p.id)}"` : ''}>${esc(T(o.kinds && o.kinds.includes('party') ? 'Tickets' : 'Book'))}</a>` : ''}
