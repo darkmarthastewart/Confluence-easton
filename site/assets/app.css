@@ -1263,7 +1263,9 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 @media (min-width:760px){.honors{margin:0;padding:4px 0 12px}.honors .honor{flex-basis:88%}}
 .honors-swipe{font-family:var(--hand);font-size:15px;color:var(--soft);text-align:center;margin:2px 0 0}
 /* practical details (where, until when, address, hours, phone) in a plain, readable face; the fun fonts stay on names and headlines */
-:root{--plain:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+/* now the app's own rounded face (Grandstander), medium weight: still clear at a glance, but it looks like Little Apple */
+:root{--plain:var(--head)}
+.meta dd{font-weight:500}
 .row-sub{font-family:var(--plain);font-size:15px;font-weight:500;color:var(--soft);letter-spacing:0}
 .row-sub .walk{font-weight:700}
 .time small{font-family:var(--plain);font-size:13px;font-weight:600;color:var(--soft);letter-spacing:0}
