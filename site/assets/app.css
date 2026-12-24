@@ -1461,3 +1461,8 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .xw-win h3{font-family:var(--head);font-weight:900;font-size:22px;margin:10px 0 8px;color:#941818}
 .xw-win ul{margin:0 0 6px;padding-left:20px;font-family:var(--plain);font-size:16px;line-height:1.4}
 .xw-win li{margin-bottom:8px}
+
+/* holidays (app.js HOLIDAYS) */
+.hol-note{display:block;margin-top:3px;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#C0571B}
+.bites-break{font-size:16px}
+.hol-note.hol-card{text-align:center;font-size:10px;margin-top:6px}

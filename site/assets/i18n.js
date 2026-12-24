@@ -337,6 +337,7 @@
     'On the bulletin board': 'En el tablón de anuncios', 'Pin a note about this spot': 'Clava una nota sobre este lugar',
     'Easton Public Market logo': 'Logo del Easton Public Market', 'NEW!': '¡NUEVO!', "Let's be good apples and plant the right seeds.": 'Seamos buenas manzanas y sembremos las semillas correctas.', 'Hours and every vendor inside': 'Su horario y todos los puestos de adentro',
     'Easton Public Market': 'Easton Public Market',
+    'Check holiday hours': 'Confirma el horario festivo', 'Small Bites are taking a break for Christmas. Happy hours and specials are back after the holiday.': 'Los Small Bites descansan por Navidad. Los happy hours y especiales vuelven después del feriado.',
     // Games, the Easton crossword
     'Games': 'Juegos', 'GAMES': 'JUEGOS', 'Easton Crossword': 'Crucigrama de Easton', 'Across': 'Horizontal', 'Down': 'Vertical', 'blank': 'vacío',
     'Solved, with a little help': 'Resuelto, con un poco de ayuda', 'Solved!': '¡Resuelto!', "Here's what you just learned": 'Lo que acabas de aprender',
@@ -626,6 +627,8 @@
     [new RegExp(`^${TIME}(?:–${TIME})?$`, 'i'), s => times(s)],
     [new RegExp(`^${D}(?:–${D})?:? ${TIME}(?:–${TIME})?$`, 'i'), s => times(s.replace(new RegExp(D, 'gi'), d => day(d)))],
     [/^till (.+)$/i, (_, x) => 'hasta ' + times(x)],
+    [/^Open till (.+) · check holiday hours$/i, (_, x) => 'Abierto hasta las ' + times(x) + ' · confirma el horario festivo'],
+    [/^Opens (.+) · check holiday hours$/i, (_, x) => 'Abre a las ' + times(x) + ' · confirma el horario festivo'],
     [/^Open till (.+)$/i, (_, x) => 'Abierto hasta las ' + times(x)],
     [/^Opens (.+)$/i, (_, x) => 'Abre a las ' + times(x)],
     [/^Sunset at (.+)$/i, (_, x) => 'Se pone el sol a las ' + times(x)],

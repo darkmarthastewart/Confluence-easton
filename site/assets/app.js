@@ -111,7 +111,15 @@
     if (!mkt) return own;
     return own.flatMap(([o, c]) => mkt.map(([mo, mc]) => [Math.max(o, mo), Math.min(c, mc)])).filter(([o, c]) => c > o);
   }
+  // holidays: Small Bites take the day off and every "open" gets a nudge to check holiday hours (most places post their own)
+  const HOLIDAYS = ['2026-12-24', '2026-12-25'];
+  const isHoliday = () => HOLIDAYS.includes(NOW.ymd);
+  const HOL = ' · check holiday hours';
   function openState(p) {
+    const o = openStateRaw(p);
+    return o && isHoliday() && (o.open || /^Opens /.test(o.txt)) ? { ...o, txt: o.txt + HOL, hol: true } : o;
+  }
+  function openStateRaw(p) {
     const today = rangesFor(p, NOW.dow, NOW.ymd);
     if (today === null) return null;
     const yest = rangesFor(p, (NOW.dow + 6) % 7, addDays(NOW.ymd, -1)) || [];
@@ -132,7 +140,7 @@
   // the sign on takeover and business-of-the-week cards: OPEN when open, otherwise when they open next
   const spotSign = (p, o) => {
     if (!o) return '';
-    if (o.open) return '<span class="open-sign">OPEN</span>';
+    if (o.open) return '<span class="open-sign">OPEN</span>' + (o.hol ? `<span class="hol-note hol-card">${esc(T('Check holiday hours'))}</span>` : '');
     const w = nextOpenWhen(p);
     return w ? `<span class="closed-sign opens-sign"><small>${esc(T('Opens').toUpperCase())}</small>${esc(T(w).toUpperCase())}</span>` : '<span class="closed-sign">CLOSED</span>';
   };
@@ -1150,8 +1158,9 @@
     const sub = (typeof offer === 'string' && offer) || (p.type === 'creative' && p.tags ? p.tags.join(' · ') : p.type === 'pro' && p.serves ? p.sub + ' · ' + T(p.serves) : p.sub + (p.price ? ' · ' + p.price : ''));
     const lit = !o || o.open;
     const sign = o ? (o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>') : '';
+    const holNote = o && o.hol && o.open ? `<span class="hol-note">${esc(T('Check holiday hours'))}</span>` : '';
     return `<button class="row place" type="button" data-place="${esc(p.id)}">${plaque(p, lit)}
-      <div style="min-width:0"><div class="row-title"${lit ? '' : ' style="color:var(--soft)"'}>${esc(p.name)}${isVerified(p) ? vBadge() : ''}</div><div class="row-sub">${walkTxt(p) ? `<span class="walk">${esc(walkTxt(p))}</span> · ` : ''}${areaOf(p) !== 'downtown' && S.area === 'all' ? `<span class="area-tag">${esc(T(AREA_NAME[areaOf(p)]))}</span> · ` : ''}${esc(sub)}${o && !o.open && typeof offer !== 'string' ? ' · ' + esc(o.txt) : ''}</div></div>
+      <div style="min-width:0"><div class="row-title"${lit ? '' : ' style="color:var(--soft)"'}>${esc(p.name)}${isVerified(p) ? vBadge() : ''}</div><div class="row-sub">${walkTxt(p) ? `<span class="walk">${esc(walkTxt(p))}</span> · ` : ''}${areaOf(p) !== 'downtown' && S.area === 'all' ? `<span class="area-tag">${esc(T(AREA_NAME[areaOf(p)]))}</span> · ` : ''}${esc(sub)}${o && !o.open && typeof offer !== 'string' ? ' · ' + esc(o.txt) : ''}</div>${holNote}</div>
       <div class="row-end">${sign}${bitesFor(p.id).length ? `<span class="bite-tag">${esc(T('Bite'))}</span>` : ''}${TO.businesses.some(b => b.place === p.id) ? takeoverTag : ''}${p.inMarket && !(S.tab === 'directory' && S.seg === 'market') ? marketTag : ''}${p.example ? '<span class="example">Example</span>' : ''}</div></button>`;
   }
   function guideCard(g) {
@@ -1625,6 +1634,7 @@
     const ghosts = real.length < 3 ? bites.filter(b => b.example).slice(0, 2) : [];
     const ghostBlock = ghosts.length ? `<div class="bites-h ghost-h">${esc(T('Examples: how yours could look'))}</div><div class="bites ghosts">${ghosts.map(b => biteTicket(b)).join('')}</div>` : '';
     const head = `<div class="sec">${esc(T('Small Bites'))}</div><p class="bites-sub">${esc(T('Happy hours and daily specials around town.'))}</p>`;
+    if (isHoliday()) return head + `<p class="bites-none bites-break">${esc(T('Small Bites are taking a break for Christmas. Happy hours and specials are back after the holiday.'))}</p>`;
     if (!real.length) return head + `<a class="bite-ticket empty" href="/bites/"><span class="bt-offer">${esc(T('Coming soon'))}</span><span class="bt-when">${esc(T('Happy hours and daily specials from downtown.'))}</span>
       <span class="bt-use">${esc(T('Own a business? Add your happy hour'))} →</span></a>` + ghostBlock;
     const now = [], later = [], next = [];
@@ -2882,7 +2892,8 @@
     heroPhoto = settings.heroPhoto && settings.heroPhoto.src ? settings.heroPhoto : null;
     const keep = x => settings.showExamples || !x.example;
     places = pl.filter(keep).filter(walkableFromEaston); P = Object.fromEntries(places.map(p => [p.id, p]));
-    bites = mergeById((biteData && biteData.bites) || [], pub && pub.bites).filter(shown).filter(keep).filter(b => b.id && b.offer && (b.example ? b.name : P[b.place]) && !(b.end && b.end < NOW.ymd));
+    // paused on holidays: no specials anywhere (tags, the One Sheet, plans), just the note in the Small Bites section
+    bites = isHoliday() ? [] : mergeById((biteData && biteData.bites) || [], pub && pub.bites).filter(shown).filter(keep).filter(b => b.id && b.offer && (b.example ? b.name : P[b.place]) && !(b.end && b.end < NOW.ymd));
     // the bulletin board: notes and Polaroids pinned from /admin/, newest first; the examples only while it's new
     const pinned = ((pub && pub.notes) || []).filter(n => n && n.id && (n.text || n.photo)).sort((a, b) => String(b.listed || '').localeCompare(String(a.listed || '')));
     notes = (pinned.length >= 3 ? pinned : [...pinned, ...((boardData && boardData.notes) || []).filter(keep)]).map(n => ({ ...n, place: P[n.place] ? n.place : '' }));
