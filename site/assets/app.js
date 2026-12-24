@@ -1440,6 +1440,88 @@
   }
   // the home screen: what's on right now, then later today, then the rest of the week in the order they come up
   const BITE_SHOW = { now: 6, later: 4, next: 4 };
+  /* ---------- Guess the Spot: one close-up of a downtown place a day (site/data/spots.json) ----------
+     Four guesses. Each miss zooms the photo out a step; the last step is the whole photo. What you've played
+     stays on this phone only: today's guesses and your streak of days in a row. */
+  let SPOTS = null;
+  const SPOT_ZOOM = [5, 3.2, 2, 1], SPOT_TRIES = 4;
+  function spotToday() {
+    if (!SPOTS || !Array.isArray(SPOTS.days)) return null;
+    const days = SPOTS.days.filter(d => d && P[d.place] && d.img);
+    if (!days.length) return null;
+    const n = Math.round((ymdDate(NOW.ymd) - ymdDate(SPOTS.start || NOW.ymd)) / 864e5);
+    return n < 0 ? null : days[n % days.length];
+  }
+  // the directory can hold the same business twice ("Porters' Pub" and "Porters' Pub & Restaurant"): either one is right
+  const spotNorm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^the /, '');
+  function spotRight(id, sp) {
+    if (id === sp.place) return true;
+    const a = P[id], b = P[sp.place]; if (!a || !b) return false;
+    const na = spotNorm(a.name), nb = spotNorm(b.name);
+    return na === nb || na.startsWith(nb + ' ') || nb.startsWith(na + ' ');
+  }
+  function spotLog() { try { return JSON.parse(localStorage.getItem('confluence-spot')) || {}; } catch (e) { return {}; } }
+  function spotSave(x) { try { localStorage.setItem('confluence-spot', JSON.stringify(x)); } catch (e) {} }
+  function spotState() {
+    const log = spotLog(), day = (log.days || {})[NOW.ymd] || { g: [] };
+    const sp = spotToday(), won = !!(sp && day.g.some(id => spotRight(id, sp))), lost = !won && day.g.length >= SPOT_TRIES;
+    // the streak counts days in a row you got it, up to today (or yesterday, while today is still to play)
+    let streak = 0, d = won ? NOW.ymd : addDays(NOW.ymd, -1);
+    while ((log.days || {})[d] && (log.days[d].won)) { streak++; d = addDays(d, -1); }
+    return { sp, g: day.g, won, lost, done: won || lost, streak };
+  }
+  const spotPhoto = (sp, step, cls = '') => `<div class="spot-photo ${cls}"><img src="${esc(sp.img)}" alt="${esc(T('A close-up of a downtown spot'))}" style="transform-origin:${sp.x * 100}% ${sp.y * 100}%;transform:scale(${SPOT_ZOOM[Math.min(step, SPOT_ZOOM.length - 1)]})"></div>`;
+  function spotBlock() {
+    const s = spotState(); if (!s.sp) return '';
+    const line = s.won ? `${T('You got it in')} ${s.g.length}. ${T('New one tomorrow.')}` : s.lost ? T('This one got you. New one tomorrow.') : T("Today's close-up. Can you name the spot?");
+    return `<div class="sec">${esc(T('Guess the Spot'))}<span class="new-stamp">${esc(T('NEW!'))}</span></div>
+      <button class="spot-card enamel" type="button" id="spotbtn">${spotPhoto(s.sp, s.done ? 9 : s.g.length)}
+        <span class="spot-txt"><b>${esc(s.done ? P[s.sp.place].name : T('Where in Easton?'))}</b><span>${esc(line)}</span>
+        ${s.streak > 1 ? `<span class="spot-streak">${esc(T('Streak'))}: ${s.streak} ${esc(T('days'))}</span>` : ''}
+        <span class="spot-go">${esc(s.done ? T('See it') : s.g.length ? T('Keep guessing') : T('Play'))} →</span></span></button>`;
+  }
+  function spotSheet(q = '') {
+    const s = spotState(); if (!s.sp) return;
+    const p = P[s.sp.place], left = SPOT_TRIES - s.g.length;
+    const misses = s.g.filter(id => !spotRight(id, s.sp)).map(id => `<li>${esc(P[id] ? P[id].name : id)}</li>`).join('');
+    const body = s.done
+      ? `<div class="spot-result ${s.won ? 'won' : ''}"><div class="spot-k">${esc(s.won ? T('You got it!') : T('It was'))}</div>
+          <h2 class="title glow-pink" style="margin:4px 0 2px">${wear(p.name)}</h2>
+          <p class="spot-p">${esc(s.won ? `${T('In')} ${s.g.length} ${s.g.length === 1 ? T('guess') : T('guesses')}.` : T('Better luck tomorrow.'))}${s.streak > 1 ? ` ${esc(T('Streak'))}: ${s.streak} ${esc(T('days'))}.` : ''} ${esc(T('A new spot shows up every day.'))}</p></div>
+          <div class="btns"><button class="tube-btn wide" type="button" data-place="${esc(p.id)}">${esc(T('See'))} ${esc(p.name)}</button>
+          <button class="tube-btn off" type="button" id="spotshare">${esc(T('Share it'))}</button></div>`
+      : `<p class="spot-p">${esc(left === SPOT_TRIES ? T('Name this downtown spot. Every miss zooms out a little.') : `${left} ${left === 1 ? T('guess left') : T('guesses left')}. ${T('Zoomed out a little.')}`)}</p>
+          ${misses ? `<ul class="spot-miss">${misses}</ul>` : ''}
+          <input id="spot-q" class="spot-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="${esc(T('Type a business name'))}" value="${esc(q)}">
+          <div class="spot-opts" id="spot-opts">${spotOpts(q, s)}</div>`;
+    sheet(`<div class="spot-k">${esc(T('Guess the Spot'))}</div><h2 class="title glow-pink" style="margin:6px 0 12px">${wear(T('Where in Easton?'))}</h2>
+      ${spotPhoto(s.sp, s.done ? 9 : s.g.length, 'big')}${body}`);
+    const i = $('#spot-q'); if (i) i.addEventListener('focus', () => setTimeout(() => i.scrollIntoView({ block: 'start', behavior: 'smooth' }), 350));
+  }
+  function spotOpts(q, s) {
+    const norm = spotNorm, v = norm(q); if (v.length < 2) return '';
+    const hits = places.filter(p => !p.example && !s.g.includes(p.id) && (` ${norm(p.name)}`).includes(' ' + v)).slice(0, 6);
+    return hits.length ? hits.map(p => `<button class="spot-opt" type="button" data-spotguess="${esc(p.id)}">${esc(p.name)}</button>`).join('') : `<p class="spot-none">${esc(T('No spot by that name. Try another word.'))}</p>`;
+  }
+  function spotGuess(id) {
+    const s = spotState(); if (!s.sp || s.done || s.g.includes(id)) return;
+    const log = spotLog(); log.days = log.days || {};
+    const g = [...s.g, id], won = spotRight(id, s.sp);
+    log.days[NOW.ymd] = { g, won };
+    // keep a couple of months on the phone, no more
+    Object.keys(log.days).sort().slice(0, -60).forEach(k => delete log.days[k]);
+    spotSave(log);
+    if (won || g.length >= SPOT_TRIES) track({ k: 'spot', id: s.sp.place });
+    spotSheet(); if (S.tab === 'today') render(true);
+  }
+  function spotShare() {
+    const s = spotState(); if (!s.sp || !s.done) return;
+    const text = s.won ? `${T('I got today\'s Easton spot in')} ${s.g.length} ${s.g.length === 1 ? T('guess') : T('guesses')}. ${T('Can you?')}` : `${T('Today\'s Easton spot got me. Can you get it?')}`;
+    const url = 'https://littleappleeaston.com/#spot';
+    if (navigator.share) navigator.share({ title: 'Guess the Spot', text, url }).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).then(() => { const b = $('#spotshare'); if (b) b.textContent = T('Copied'); }).catch(() => {});
+  }
+
   function bitesBlock() {
     const real = bites.filter(b => !b.example);
     // while there are only one or two real ones, a couple of faded examples sit below them, in a section of their own
@@ -1721,6 +1803,7 @@
     </div>
     <p class="os-link-row"><a href="#onesheet" class="os-link">${esc(T('The One Sheet: today on one page'))} →</a><a href="#events" class="tag" style="text-decoration:none">${moreToday > 0 ? esc(T('See all') + ' ' + todays.length + ' ' + T('today')) : esc(T('See everything'))} →</a></p></div>
     <div class="tb">${bitesBlock()}</div>
+    ${spotBlock() ? `<div class="tb">${spotBlock()}</div>` : ''}
     ${businessBlock() ? `<div class="tb">${businessBlock()}</div>` : ''}
     <div class="tb">${openNow.length ? `<div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div>`
       : firstTomorrow.length ? `<div class="sec">${esc(T('Open first tomorrow'))} <a href="#directory">Around town</a></div><div class="list">${firstTomorrow.map(x => placeRow(x.p, T('Opens') + ' ' + fmt(x.at))).join('')}</div>`
@@ -2485,6 +2568,7 @@
     if (h === 'welcome') { if (!$('#welcome')) welcome('full'); return; }
     if (h === 'comments') { history.replaceState(null, '', '#today'); go('today'); return setTimeout(commentBox, 300); }
     if (h === 'tour') { history.replaceState(null, '', '#today'); go('today'); return setTimeout(startTour, 450); }
+    if (h === 'spot') { history.replaceState(null, '', '#today'); go('today'); const tryIt = n => spotToday() ? spotSheet() : n < 30 && setTimeout(() => tryIt(n + 1), 300); return setTimeout(() => tryIt(0), 300); }
     if (h === 'safety') { history.replaceState(null, '', '#' + S.tab); return safetySheet(); }
     // a place's own page on the web (/places/<id>/) links here: open that place's card over Today
     if (h.startsWith('place-')) { const id = MOVED[h.slice(6)] || h.slice(6); history.replaceState(null, '', '#today'); go('today'); if (P[id]) setTimeout(() => placeSheet(id), 300); return; }
@@ -2550,6 +2634,9 @@
     if (t.id === 'closecard') { S.sel = null; return renderMap(); }
     if (t.id === 'backguides') { S.guide = null; return render(); }
     if (t.id === 'planbtn') return planSheet();
+    if (t.id === 'spotbtn') { track({ k: 'spot', id: 'open' }); return spotSheet(); }
+    if (d.spotguess) return spotGuess(d.spotguess);
+    if (t.id === 'spotshare') return spotShare();
     if (t.id === 'radiobtn') return toggleRadio();
     if (d.biteplan) { const b = bites.find(x => x.id === d.biteplan); if (b) redrawBitePlan(b, true); return; }
     if (d.biteplanCancel) { const b = bites.find(x => x.id === d.biteplanCancel); if (b) redrawBitePlan(b); return; }
@@ -2593,6 +2680,7 @@
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#tour')) endTour(); else if ($('#biteroot')) closeBite(); else if ($('#cbroot')) closeCommentBox(); else if ($('#welcome')) closeWelcome(); else closeSheet(); } });
   document.addEventListener('input', e => {
+    if (e.target.id === 'spot-q') { const o = $('#spot-opts'); if (o) o.innerHTML = spotOpts(e.target.value, spotState()); return; }
     if (e.target.id !== 'dirsearch') return;
     S.q = e.target.value; const pos = e.target.selectionStart; render(true);
     const i = $('#dirsearch'); i.focus(); i.setSelectionRange(pos, pos);
@@ -2652,6 +2740,7 @@
     if (host && host.id !== out.place) { out.host = host.id; out.desc = host.blurb; }
     return out;
   }
+  getJSON('spots.json').then(d => { SPOTS = d; if (places.length && S.tab === 'today') render(true); }).catch(() => {});
   Promise.all(['settings.json', 'places.json', 'events.json', 'artists.json', 'guides.json'].map(getJSON).concat(getJSON('takeovers.json').catch(() => null), getFeed(), getPublished(), getJSON('bites.json').catch(() => null), getJSON('board.json').catch(() => null), getJSON('polaroids.json').catch(() => null), getJSON('fixes.json').catch(() => null), getJSON('offers.json').catch(() => null))).then(([settings, pl, ev, ar, gu, takeovers, feed, pub, biteData, boardData, pol, fixes, offerData]) => {
     // a frame approved in /admin/ for a spot that already has frames here joins them (it goes first) instead of replacing them
     const okFrame = f => f && f.id && f.src && f.win && f.cap;

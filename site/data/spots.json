@@ -1,0 +1,12 @@
+{
+  "_about": "Guess the Spot: one close-up a day. Days go in order from 'start', one a day, and start over when the list runs out. Each day: the place id from places.json, a photo, and where to zoom in (x and y from 0 to 1, across and down the photo). Pick a spot that doesn't show the name.",
+  "start": "2026-12-24",
+  "days": [
+    { "place": "sette-luna", "img": "/img/biz/sette-luna-front.jpg", "x": 0.62, "y": 0.72 },
+    { "place": "crayola", "img": "/img/featured/crayola-front.jpg", "x": 0.36, "y": 0.3 },
+    { "place": "book-and-puppet-co", "img": "/img/biz/book-and-puppet-front.jpg", "x": 0.62, "y": 0.72 },
+    { "place": "meli", "img": "/img/featured/meli-front.jpg", "x": 0.72, "y": 0.62 },
+    { "place": "houseplanted-company", "img": "/img/biz/houseplanted-tree.jpg", "x": 0.25, "y": 0.4 },
+    { "place": "porters-pub", "img": "/img/biz/porters-pub-front.jpg", "x": 0.9, "y": 0.3 }
+  ]
+}
