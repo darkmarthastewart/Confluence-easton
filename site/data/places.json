@@ -2563,6 +2563,19 @@
     "area": "downtown"
   },
   {
+    "id": "dollar-general",
+    "name": "Dollar General",
+    "logo": "/img/biz/dollar-general.png",
+    "type": "shop",
+    "sub": "Dollar store",
+    "addr": "1720 Butler St., Easton, PA 18042",
+    "lat": 40.684976,
+    "lng": -75.235342,
+    "url": "https://www.dollargeneral.com",
+    "area": "west-ward",
+    "hours": {"default": "08:00-21:00", "dates": {"2026-12-24": "08:00-21:00", "2026-12-25": "closed"}}
+  },
+  {
     "id": "fidelity-bank",
     "name": "Fidelity Bank",
     "type": "service",
