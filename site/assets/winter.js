@@ -16,7 +16,7 @@
 
   const css = `
 html.winter-fx #screen{position:relative}
-.snowcap{position:absolute;left:-6px;top:-17px;height:46px;z-index:1;pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 2px rgba(20,30,60,.18))}
+.snowcap{position:absolute;left:-7px;top:-17px;height:46px;z-index:1;pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 2px rgba(20,30,60,.18))}
 html.winter-fx :is(.enamel,.tin,.shoppe).has-snow::after{z-index:3}
 .has-snow.list{position:relative}
 html.winter-fx #screen > .hero{margin-top:34px}
@@ -34,32 +34,35 @@ html[data-tab="map"] #snowfall{display:none}
 
   /* ---------- snow on the cards ---------- */
   function capSvg(w, seed) {
-    const r = rng(seed), W = Math.max(60, Math.round(w)), base = 21;
-    // the top of the drift: soft mounds
-    let top = `M0 ${base}`;
-    for (let x = 0; x < W;) { const step = 30 + r() * 50, nx = Math.min(W, x + step), peak = r() * 6; top += ` Q${(x + nx) / 2} ${peak - 4} ${nx} ${base - 13 + r() * 5}`; x = nx; }
-    // the underside: a wavy edge with icicles, short so they never cover words
-    let under = ` L${W} ${base}`;
-    let x = W;
-    while (x > 0) {
-      const gap = 10 + r() * 26; const nx = Math.max(0, x - gap);
+    // a drift that rounds over both top corners of the card and hangs a little down each side, so it never looks cut off
+    const r = rng(seed), W = Math.max(60, Math.round(w)), base = 21, e = 7; // e: how far in from the svg edge the card starts
+    let top = `M${e - 4} ${base + 9} C${e - 7} ${base - 2} ${e - 2} ${base - 12} ${e + 10} ${base - 13}`;
+    let x = e + 10;
+    while (x < W - e - 10) { const nx = Math.min(W - e - 10, x + 30 + r() * 50), peak = r() * 6; top += ` Q${(x + nx) / 2} ${peak - 4} ${nx} ${base - 13 + r() * 5}`; x = nx; }
+    top += ` C${W - e + 2} ${base - 12} ${W - e + 7} ${base - 2} ${W - e + 4} ${base + 9}`;
+    // the underside, right to left: a rounded lobe at each corner, icicles in between
+    let under = ` Q${W - e + 1} ${base + 13} ${W - e - 5} ${base + 11} Q${W - e - 10} ${base + 9} ${W - e - 12} ${base + 2}`;
+    x = W - e - 12;
+    while (x > e + 14) {
+      const nx = Math.max(e + 14, x - (10 + r() * 26));
       if (r() < 0.55 && x - nx > 9) {
         const len = 6 + r() * 13, mid = (x + nx) / 2, half = 3 + r() * 3;
-        under += ` L${mid + half} ${base + 1} Q${mid + 1} ${base + len} ${mid} ${base + len + 1.5} Q${mid - 1} ${base + len} ${mid - half} ${base + 1}`;
+        under += ` L${mid + half} ${base + 1} Q${mid + 1} ${base + len} ${mid} ${base + len + 1.5} Q${mid - 1} ${base + len} ${mid - half} ${base + 1} L${nx} ${base + 1}`;
       } else under += ` Q${(x + nx) / 2} ${base + 3 + r() * 3} ${nx} ${base}`;
       x = nx;
     }
-    const d = top + under + ' Z';
+    under += ` Q${e + 10} ${base + 9} ${e + 5} ${base + 11} Q${e - 1} ${base + 13} ${e - 4} ${base + 9} Z`;
+    const d = top + under;
     return `<svg class="snowcap" viewBox="0 -4 ${W} 46" preserveAspectRatio="none" style="width:${W}px" aria-hidden="true" focusable="false">
       <path d="${d}" fill="#D7E6F5" transform="translate(0 1.5)"/><path d="${d}" fill="#FBFDFF"/>
-      <path d="M0 ${base - 3} ${top.slice(top.indexOf('Q'))}" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity=".9"/></svg>`;
+      <path d="${top}" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity=".9"/></svg>`;
   }
   function capCards(root) {
     root.querySelectorAll(':is(.enamel,.tin,.shoppe,.list):not(.has-snow)').forEach(el => {
       if (el.closest('.sheet, #welcome, .seg, .chips') || el.parentElement.closest('.enamel,.tin,.shoppe,.list')) return;
       const w = el.offsetWidth; if (w < 150) return;
       el.classList.add('has-snow');
-      el.style.paddingTop = (parseFloat(getComputedStyle(el).paddingTop) || 0) + 8 + 'px';
+      el.style.paddingTop = (parseFloat(getComputedStyle(el).paddingTop) || 0) + 14 + 'px';
       el.insertAdjacentHTML('afterbegin', capSvg(w + 12, hash((el.textContent || '').slice(0, 40) + w)));
     });
   }
