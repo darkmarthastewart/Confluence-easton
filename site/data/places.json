@@ -2328,6 +2328,7 @@
   {
     "id": "natures-way-market",
     "name": "Nature’s Way Market",
+    "logo": "/img/biz/natures-way-market.png",
     "type": "service",
     "sub": "Health & well-being",
     "addr": "143 Northampton St., Easton, PA 18042",
