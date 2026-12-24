@@ -455,6 +455,18 @@
     "url": "https://www.crayolaexperience.com/easton/plan-your-visit/events/detail/2026/12/19/easton/meet---greet-with-santa---mrs.-claus"
   },
   {
+    "id": "tapestry-christmas-gift-2026-12-24",
+    "title": "Christmas Gift at Tapestry: mimosas on the house",
+    "date": "2026-12-24",
+    "start": "08:00",
+    "end": "22:00",
+    "place": "tapestry-lounge-and-cafe",
+    "cats": [
+      "food"
+    ],
+    "desc": "Tapestry is open until 10 PM on Christmas Eve. Spend $20 or more on food and the mimosas are on them."
+  },
+  {
     "id": "crayola-nye-2026-12-31",
     "title": "Jazzberry Jammin’ New Year’s Eve",
     "date": "2026-12-31",

@@ -726,6 +726,8 @@
     "lat": 40.691605,
     "lng": -75.205368,
     "phone": "(484) 373-9161",
+    "logo": "/img/biz/tapestry-lounge-and-cafe.jpg",
+    "hours": {"default": "08:00-22:00", "wed": "closed", "sat": "09:00-22:00", "sun": "09:00-20:00", "dates": {"2026-12-24": "08:00-22:00"}},
     "source": "shopdowntowneaston",
     "area": "downtown"
   },
