@@ -1,0 +1,533 @@
+{
+ "_about": "The Easton crossword. Each puzzle: its size, and each answer with where it starts (row r, column c, from 0), its direction (A across, D down), its clue number, the clue, and the fun fact behind it (shown once the puzzle is solved). Made from Easton fun facts.",
+ "puzzles": [
+  {
+   "id": "easton-1",
+   "w": 9,
+   "h": 8,
+   "words": [
+    {
+     "ans": "DABKE",
+     "r": 0,
+     "c": 1,
+     "dir": "A",
+     "n": 1,
+     "clue": "Dance at Lebanese Heritage Days",
+     "fact": "Easton's Lebanese Heritage Days began in 1978 and celebrate traditional food, music and dabke dancing."
+    },
+    {
+     "ans": "ALICE",
+     "r": 2,
+     "c": 0,
+     "dir": "A",
+     "n": 5,
+     "clue": "___ Binney, the former schoolteacher who named Crayola",
+     "fact": "The name Crayola was invented by Alice Binney, a former schoolteacher."
+    },
+    {
+     "ans": "LAFAYETTE",
+     "r": 5,
+     "c": 0,
+     "dir": "A",
+     "n": 6,
+     "clue": "College named for a French marquis",
+     "fact": "Lafayette College was chartered in 1826 by citizens of Easton, and named for the Marquis de Lafayette."
+    },
+    {
+     "ans": "PENN",
+     "r": 7,
+     "c": 0,
+     "dir": "A",
+     "n": 7,
+     "clue": "Thomas ___, William's son, who helped establish Easton",
+     "fact": "Thomas Penn, who helped establish Easton, was the son of Pennsylvania founder William Penn."
+    },
+    {
+     "ans": "BLUE",
+     "r": 7,
+     "c": 5,
+     "dir": "A",
+     "n": 8,
+     "clue": "Big ___, Easton's 1,500-pound crayon",
+     "fact": "Easton is home to Big Blue, a giant crayon made from about 123,000 donated blue crayons. It weighs 1,500 pounds."
+    },
+    {
+     "ans": "DELAWARE",
+     "r": 0,
+     "c": 1,
+     "dir": "D",
+     "n": 1,
+     "clue": "River you cross to get to New Jersey",
+     "fact": "Easton sits where the Delaware and Lehigh rivers meet."
+    },
+    {
+     "ans": "BACHMANN",
+     "r": 0,
+     "c": 3,
+     "dir": "D",
+     "n": 2,
+     "clue": "___ Publick House, Easton's oldest surviving building",
+     "fact": "The Bachmann Publick House, built in 1753, is Easton's oldest surviving building. It was a colonial tavern and a courthouse."
+    },
+    {
+     "ans": "LEBANESE",
+     "r": 0,
+     "c": 8,
+     "dir": "D",
+     "n": 3,
+     "clue": "Easton has deep ___-American roots",
+     "fact": "Easton has a strong Lebanese-American heritage. Many early immigrants came from the village of Kfarsghab."
+    },
+    {
+     "ans": "BRISTOL",
+     "r": 1,
+     "c": 6,
+     "dir": "D",
+     "n": 4,
+     "clue": "The Delaware Canal runs from Easton to here",
+     "fact": "The Delaware Canal, finished in 1832, runs about 60 miles from Easton to Bristol."
+    }
+   ]
+  },
+  {
+   "id": "easton-2",
+   "w": 9,
+   "h": 9,
+   "words": [
+    {
+     "ans": "FARMHOUSE",
+     "r": 1,
+     "c": 0,
+     "dir": "A",
+     "n": 5,
+     "clue": "Lafayette's first classes met in a rented one on the South Side",
+     "fact": "Lafayette College's first classes were held in a rented farmhouse on Easton's South Side."
+    },
+    {
+     "ans": "ADAMS",
+     "r": 3,
+     "c": 0,
+     "dir": "A",
+     "n": 6,
+     "clue": "John who stopped by the Bachmann Publick House",
+     "fact": "Benjamin Franklin and John Adams were among the Bachmann Publick House's notable visitors."
+    },
+    {
+     "ans": "TAYLOR",
+     "r": 6,
+     "c": 3,
+     "dir": "A",
+     "n": 7,
+     "clue": "George ___, a signer of the Declaration of Independence who lived in Easton",
+     "fact": "George Taylor, one of the signers of the Declaration of Independence, lived in Easton. Before that, he worked in the iron industry."
+    },
+    {
+     "ans": "NESTON",
+     "r": 8,
+     "c": 0,
+     "dir": "A",
+     "n": 8,
+     "clue": "Easton ___, the English estate Easton is named after",
+     "fact": "Easton was named after Easton Neston, an estate in Northamptonshire, England."
+    },
+    {
+     "ans": "TREATY",
+     "r": 0,
+     "c": 2,
+     "dir": "D",
+     "n": 1,
+     "clue": "The ___ of Easton was negotiated in 1758",
+     "fact": "The Treaty of Easton was negotiated in 1758. Lenape leader Teedyuscung took part, raising grievances about colonial land grabs."
+    },
+    {
+     "ans": "GHOST",
+     "r": 0,
+     "c": 4,
+     "dir": "D",
+     "n": 2,
+     "clue": "What Fred Osterstock is, supposedly",
+     "fact": "The State Theatre supposedly has a resident ghost named Fred Osterstock."
+    },
+    {
+     "ans": "BUSHKILL",
+     "r": 0,
+     "c": 6,
+     "dir": "D",
+     "n": 3,
+     "clue": "Creek that runs through Easton",
+     "fact": "Bushkill Creek, a third waterway, flows through the city."
+    },
+    {
+     "ans": "CEMETERY",
+     "r": 0,
+     "c": 8,
+     "dir": "D",
+     "n": 4,
+     "clue": "Easton's largest green space",
+     "fact": "Easton Cemetery, from 1849, is the city's largest green space, full of Victorian angels and obelisks."
+    },
+    {
+     "ans": "FRANKLIN",
+     "r": 1,
+     "c": 0,
+     "dir": "D",
+     "n": 5,
+     "clue": "Benjamin who visited the Bachmann Publick House",
+     "fact": "Benjamin Franklin and John Adams were among the Bachmann Publick House's notable visitors."
+    }
+   ]
+  },
+  {
+   "id": "easton-3",
+   "w": 9,
+   "h": 9,
+   "words": [
+    {
+     "ans": "ASSASSIN",
+     "r": 0,
+     "c": 1,
+     "dir": "A",
+     "n": 1,
+     "clue": "Larry Holmes' nickname: the Easton ___",
+     "fact": "Heavyweight boxing champion Larry Holmes, nicknamed the Easton Assassin, grew up in Easton."
+    },
+    {
+     "ans": "DIXIE",
+     "r": 2,
+     "c": 1,
+     "dir": "A",
+     "n": 3,
+     "clue": "___ Cups were once made in the Easton area",
+     "fact": "The Easton area was once a major maker of Dixie Cups. The old factory's water tower is shaped like a giant paper cup."
+    },
+    {
+     "ans": "MOORE",
+     "r": 4,
+     "c": 4,
+     "dir": "A",
+     "n": 7,
+     "clue": "Hugh ___ Park, named for a Dixie Cup man",
+     "fact": "Hugh Moore, who helped build the Dixie Cup business, is the namesake of Easton's Hugh Moore Park."
+    },
+    {
+     "ans": "BOROUGH",
+     "r": 6,
+     "c": 0,
+     "dir": "A",
+     "n": 8,
+     "clue": "Easton became one of these in 1789, before it was a city",
+     "fact": "Easton became an incorporated borough in 1789, and officially became a city in 1887."
+    },
+    {
+     "ans": "GARLIC",
+     "r": 8,
+     "c": 1,
+     "dir": "A",
+     "n": 9,
+     "clue": "Easton throws a whole festival for it",
+     "fact": "Easton has an entire festival dedicated to garlic."
+    },
+    {
+     "ans": "STIRNER",
+     "r": 0,
+     "c": 2,
+     "dir": "D",
+     "n": 2,
+     "clue": "Karl ___ Arts Trail",
+     "fact": "The Karl Stirner Arts Trail is an outdoor sculpture gallery along Bushkill Creek."
+    },
+    {
+     "ans": "GLOBE",
+     "r": 3,
+     "c": 0,
+     "dir": "D",
+     "n": 4,
+     "clue": "Nurture Nature Center's six-foot one shows weather and oceans",
+     "fact": "Easton's Nurture Nature Center has a six-foot NOAA globe that shows weather, oceans and more."
+    },
+    {
+     "ans": "GOTHIC",
+     "r": 3,
+     "c": 6,
+     "dir": "D",
+     "n": 5,
+     "clue": "Style that inspired the Free Bridge's metalwork",
+     "fact": "The Free Bridge's Gothic-inspired metalwork makes it one of the city's most recognizable landmarks. It survived the 1955 flood."
+    },
+    {
+     "ans": "PEACE",
+     "r": 3,
+     "c": 8,
+     "dir": "D",
+     "n": 6,
+     "clue": "Kind of candle that lights up Centre Square",
+     "fact": "Easton's Peace Candle was first lit in 1951 and is built around the Soldiers and Sailors Monument."
+    }
+   ]
+  },
+  {
+   "id": "easton-4",
+   "w": 9,
+   "h": 8,
+   "words": [
+    {
+     "ans": "CRAYOLA",
+     "r": 0,
+     "c": 1,
+     "dir": "A",
+     "n": 1,
+     "clue": "Its first box, in 1903, held eight crayons",
+     "fact": "Crayola's first box of crayons came out in 1903. It held eight crayons and cost five cents."
+    },
+    {
+     "ans": "BACON",
+     "r": 2,
+     "c": 0,
+     "dir": "A",
+     "n": 4,
+     "clue": "Another Easton fest, with some unusual treats",
+     "fact": "Easton has a whole festival dedicated to bacon, complete with bacon-inspired treats."
+    },
+    {
+     "ans": "LEHIGH",
+     "r": 5,
+     "c": 3,
+     "dir": "A",
+     "n": 7,
+     "clue": "River that meets the Delaware in Easton",
+     "fact": "Easton sits where the Delaware and Lehigh rivers meet."
+    },
+    {
+     "ans": "EIGHT",
+     "r": 7,
+     "c": 3,
+     "dir": "A",
+     "n": 8,
+     "clue": "Points on each star of the Easton Flag",
+     "fact": "The Easton Flag's 13 stars have eight points rather than the familiar five. The original is kept by the Easton Area Public Library."
+    },
+    {
+     "ans": "YANKEE",
+     "r": 0,
+     "c": 4,
+     "dir": "D",
+     "n": 2,
+     "clue": "Stadium where the 150th Lafayette–Lehigh game was played",
+     "fact": "The Lafayette–Lehigh football rivalry began in 1884. Its 150th game was played at Yankee Stadium in 2014."
+    },
+    {
+     "ans": "SOUTH",
+     "r": 1,
+     "c": 8,
+     "dir": "D",
+     "n": 3,
+     "clue": "___ Side, an Easton neighborhood",
+     "fact": "Easton's main neighborhoods: Downtown, College Hill, West Ward and South Side."
+    },
+    {
+     "ans": "BINNEY",
+     "r": 2,
+     "c": 0,
+     "dir": "D",
+     "n": 4,
+     "clue": "___ & Smith, Crayola's original name",
+     "fact": "Crayola was originally known as Binney & Smith. Before crayons, it made pigments for barn paint and car tires."
+    },
+    {
+     "ans": "CUP",
+     "r": 2,
+     "c": 2,
+     "dir": "D",
+     "n": 5,
+     "clue": "Shape of the old Dixie factory's water tower",
+     "fact": "The historic Dixie Cup factory had a water tower shaped like an enormous paper cup."
+    },
+    {
+     "ans": "JOSIAH",
+     "r": 2,
+     "c": 6,
+     "dir": "D",
+     "n": 6,
+     "clue": "___ White II, Easton's canal boat",
+     "fact": "Easton's canal boat, the Josiah White II, is pulled by mules."
+    }
+   ]
+  },
+  {
+   "id": "easton-5",
+   "w": 9,
+   "h": 8,
+   "words": [
+    {
+     "ans": "NICKEL",
+     "r": 0,
+     "c": 0,
+     "dir": "A",
+     "n": 1,
+     "clue": "What the first box of Crayolas cost",
+     "fact": "The first box of Crayola crayons, in 1903, held eight crayons and cost just five cents."
+    },
+    {
+     "ans": "STATE",
+     "r": 3,
+     "c": 0,
+     "dir": "A",
+     "n": 6,
+     "clue": "Easton's ___ Theatre was once a bank",
+     "fact": "Easton's State Theatre was first the Northampton National Bank. It opened as the State Theatre in 1926."
+    },
+    {
+     "ans": "CANDLE",
+     "r": 5,
+     "c": 3,
+     "dir": "A",
+     "n": 7,
+     "clue": "Easton's Peace ___, first lit in 1951",
+     "fact": "Easton's Peace Candle was first lit in 1951. It's built around the Soldiers and Sailors Monument."
+    },
+    {
+     "ans": "FREE",
+     "r": 7,
+     "c": 1,
+     "dir": "A",
+     "n": 8,
+     "clue": "Walk to New Jersey on this Bridge",
+     "fact": "You can walk from Pennsylvania into New Jersey on Easton's Free Bridge. The current one dates to 1896."
+    },
+    {
+     "ans": "CANAL",
+     "r": 0,
+     "c": 2,
+     "dir": "D",
+     "n": 2,
+     "clue": "Delaware, Lehigh or Morris, around Easton",
+     "fact": "Easton was connected to three canals: the Delaware, the Lehigh and the Morris."
+    },
+    {
+     "ans": "LENAPE",
+     "r": 2,
+     "c": 4,
+     "dir": "D",
+     "n": 3,
+     "clue": "Easton is part of the ancestral homeland of the ___ people",
+     "fact": "The Easton area is part of the ancestral homeland of the Lenape people."
+    },
+    {
+     "ans": "FREDDY",
+     "r": 2,
+     "c": 6,
+     "dir": "D",
+     "n": 4,
+     "clue": "High school musical theatre awards named for a ghost",
+     "fact": "The FREDDY Awards for high school musical theatre are named after Fred, the State Theatre's ghost."
+    },
+    {
+     "ans": "TAVERN",
+     "r": 2,
+     "c": 8,
+     "dir": "D",
+     "n": 5,
+     "clue": "The Bachmann Publick House was a colonial one (and a courthouse)",
+     "fact": "The Bachmann Publick House served as both a colonial tavern and a courthouse. George Taylor bought it in 1761."
+    },
+    {
+     "ans": "SILK",
+     "r": 3,
+     "c": 0,
+     "dir": "D",
+     "n": 6,
+     "clue": "Simon ___ Mill",
+     "fact": "The Simon Silk Mill was started by brothers Robert and Herman Simon in 1883. Now it's apartments, restaurants and shops."
+    }
+   ]
+  },
+  {
+   "id": "easton-6",
+   "w": 8,
+   "h": 9,
+   "words": [
+    {
+     "ans": "WEST",
+     "r": 0,
+     "c": 2,
+     "dir": "A",
+     "n": 1,
+     "clue": "___ Ward, an Easton neighborhood",
+     "fact": "Easton's main neighborhoods: Downtown, College Hill, West Ward and South Side."
+    },
+    {
+     "ans": "FLAG",
+     "r": 3,
+     "c": 4,
+     "dir": "A",
+     "n": 5,
+     "clue": "Easton's famous one has its stars and stripes in reverse spots",
+     "fact": "The historic Easton Flag reverses the usual placement of the stars and stripes. Its 13 stars have eight points instead of five."
+    },
+    {
+     "ans": "MARKET",
+     "r": 5,
+     "c": 0,
+     "dir": "A",
+     "n": 7,
+     "clue": "Easton's Farmers' ___ has been open-air since 1752",
+     "fact": "The Easton Farmers' Market started in 1752, the same year as the city."
+    },
+    {
+     "ans": "FERRY",
+     "r": 8,
+     "c": 1,
+     "dir": "A",
+     "n": 8,
+     "clue": "How you crossed the river at Easton as early as 1739",
+     "fact": "The earliest recorded ferry crossing at Easton dates to 1739."
+    },
+    {
+     "ans": "TOLL",
+     "r": 0,
+     "c": 5,
+     "dir": "D",
+     "n": 2,
+     "clue": "Kind of bridge Route 22 crosses on",
+     "fact": "The Route 22 toll bridge opened in 1938."
+    },
+    {
+     "ans": "HOLMES",
+     "r": 2,
+     "c": 0,
+     "dir": "D",
+     "n": 3,
+     "clue": "Larry ___, the heavyweight champ who grew up in Easton",
+     "fact": "Heavyweight boxing champion Larry Holmes, the Easton Assassin, grew up in Easton."
+    },
+    {
+     "ans": "PARDEE",
+     "r": 3,
+     "c": 2,
+     "dir": "D",
+     "n": 4,
+     "clue": "___ Hall, the Lafayette landmark from 1873",
+     "fact": "Pardee Hall was finished in 1873 and named for Ario Pardee. It survived major fires and was rebuilt."
+    },
+    {
+     "ans": "FRED",
+     "r": 3,
+     "c": 4,
+     "dir": "D",
+     "n": 5,
+     "clue": "First name of the State Theatre's ghost",
+     "fact": "The State Theatre supposedly has a resident ghost named Fred Osterstock."
+    },
+    {
+     "ans": "GREAT",
+     "r": 3,
+     "c": 7,
+     "dir": "D",
+     "n": 6,
+     "clue": "Centre Square's original name: the ___ Square",
+     "fact": "Centre Square was originally known as the Great Square."
+    }
+   ]
+  }
+ ]
+}

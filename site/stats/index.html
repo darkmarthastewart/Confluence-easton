@@ -85,6 +85,7 @@ details summary{cursor:pointer;font-family:var(--head);font-weight:900;font-size
         <table id="t-to" style="margin-top:14px"><thead><tr><th>Takeover spots tapped</th><th>Taps</th></tr></thead><tbody></tbody></table>
         <table id="t-stop" style="margin-top:14px"><thead><tr><th>Businesses added to plans</th><th>Added</th></tr></thead><tbody></tbody></table>
         <table id="t-card" style="margin-top:14px"><thead><tr><th>Comment cards, by apples</th><th>Cards</th></tr></thead><tbody></tbody></table>
+        <table id="t-xw" style="margin-top:14px"><thead><tr><th>Crossword</th><th>Times</th></tr></thead><tbody></tbody></table>
         <table id="t-spot" style="margin-top:14px"><thead><tr><th>Guess the Spot</th><th>Times</th></tr></thead><tbody></tbody></table>
         <table id="t-sponsor" style="margin-top:14px"><thead><tr><th>Sponsor spot</th><th>Taps</th></tr></thead><tbody></tbody></table></div>
     </div>
@@ -157,6 +158,7 @@ details summary{cursor:pointer;font-family:var(--head);font-weight:900;font-size
     fill('#t-to', s.top.to || [], id => names.place[id] || id);
     fill('#t-stop', s.top.stop || [], id => names.place[id] || id);
     fill('#t-card', s.top.card || [], id => id === 'none' ? 'No rating' : '🍎'.repeat(+id) + ' ' + id + ' / 5');
+    fill('#t-xw', s.top.xw || [], id => (id.startsWith('solved-') ? 'Solved puzzle #' : 'Opened puzzle #') + id.replace(/\D/g, ''));
     fill('#t-spot', s.top.spot || [], id => id === 'open' ? 'Opened the game' : 'Played the day of ' + (names.place[id] || id));
     fill('#t-sponsor', s.top.sponsor, id => id === 'open-spot' ? '"Your name here?" (open spot)' : (names.place[id] || id));
     const scr = Object.entries(s.screens).sort((a, b) => b[1] - a[1]).map(([id, v]) => ({ id, n: v }));

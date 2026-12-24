@@ -17,7 +17,7 @@
     service: { label: 'Services', glow: 'teal', pin: '#9FB4FF' },
     pro: { label: 'Independent services', glow: 'pink', pin: '#F49AC1' }
   };
-  const TABS = { today: 'Today', events: 'Events', map: 'Map', directory: 'Town', guides: 'Day/Night' };
+  const TABS = { today: 'Today', events: 'Events', map: 'Map', directory: 'Town', guides: 'Day/Night', games: 'Games' };
 
   const S = { tab: 'today', evCat: 'all', seg: 'businesses', dirCat: 'all', area: 'all', q: '', mapCat: 'all', sel: null, route: null, guide: null, pick: false };
   let places = [], P = {}, events = [], artists = [], guides = [], G = {}, occurrences = [], later = [];
@@ -1522,6 +1522,103 @@
     else if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).then(() => { const b = $('#spotshare'); if (b) b.textContent = T('Copied'); }).catch(() => {});
   }
 
+  /* ---------- Games: the Easton crossword (site/data/crosswords.json) ----------
+     Tap a square, type with the phone's keyboard. Tap the same square again to switch across/down.
+     Progress stays on this phone. Solving one shows the fun facts behind its answers. */
+  let XWS = null, XW = null;
+  const xwKey = id => 'confluence-xw-' + id;
+  function xwLoad(id) { try { return JSON.parse(localStorage.getItem(xwKey(id))) || {}; } catch (e) { return {}; } }
+  function xwSave() { if (!XW) return; try { localStorage.setItem(xwKey(XW.p.id), JSON.stringify({ fill: XW.fill, solved: XW.solved, helped: XW.helped })); } catch (e) {} }
+  const xwCells = w => [...w.ans].map((ch, i) => w.dir === 'A' ? [w.r, w.c + i, ch] : [w.r + i, w.c, ch]);
+  function xwOpen(id) {
+    const p = (XWS || []).find(x => x.id === id); if (!p) return;
+    const ans = {}, nums = {};
+    p.words.forEach(w => { xwCells(w).forEach(([r, c, ch]) => { ans[r + ',' + c] = ch; }); nums[w.r + ',' + w.c] = w.n; });
+    const saved = xwLoad(id), first = p.words[0];
+    XW = { p, ans, nums, fill: saved.fill || {}, solved: !!saved.solved, helped: !!saved.helped, wrong: new Set(), r: first.r, c: first.c, dir: first.dir };
+    track({ k: 'xw', id: 'open-' + id });
+    go('games', { xw: id });
+  }
+  const xwWordAt = (r, c, dir) => XW.p.words.find(w => w.dir === dir && xwCells(w).some(([y, x]) => y === r && x === c));
+  function xwWord() { return xwWordAt(XW.r, XW.c, XW.dir) || xwWordAt(XW.r, XW.c, XW.dir === 'A' ? 'D' : 'A'); }
+  function xwDraw() {
+    if (!XW || S.tab !== 'games' || !$('#xw-grid')) return;
+    const w = xwWord(); if (w) XW.dir = w.dir;
+    const inWord = new Set(w ? xwCells(w).map(([r, c]) => r + ',' + c) : []);
+    $('#xw-grid').innerHTML = Array.from({ length: XW.p.h }, (_, r) => Array.from({ length: XW.p.w }, (_, c) => {
+      const k = r + ',' + c; if (!XW.ans[k]) return '<div class="xw-block"></div>';
+      const cls = ['xw-cell', inWord.has(k) && 'on', r === XW.r && c === XW.c && 'cur', XW.wrong.has(k) && 'wrong', XW.solved && 'done'].filter(Boolean).join(' ');
+      return `<button class="${cls}" type="button" data-xc="${k}" aria-label="${esc((XW.nums[k] ? XW.nums[k] + ' ' : '') + (XW.fill[k] || T('blank')))}">${XW.nums[k] ? `<span class="xw-n">${XW.nums[k]}</span>` : ''}<span class="xw-l">${esc(XW.fill[k] || '')}</span></button>`;
+    }).join('')).join('');
+    const cl = $('#xw-clue'); if (cl) cl.hidden = XW.solved; if (cl && w) cl.innerHTML = `<b>${w.n} ${esc(T(w.dir === 'A' ? 'Across' : 'Down'))}</b> ${esc(w.clue)}`;
+    document.querySelectorAll('[data-xclue]').forEach(b => b.classList.toggle('on', !!w && b.dataset.xclue === w.dir + w.n));
+    const done = $('#xw-done'); if (done) done.innerHTML = XW.solved ? xwDoneHtml() : '';
+  }
+  function xwDoneHtml() {
+    const facts = [...new Set(XW.p.words.map(w => w.fact))];
+    return `<div class="xw-win enamel"><div class="spot-k">${esc(T(XW.helped ? 'Solved, with a little help' : 'Solved!'))}</div>
+      <h3 class="glow-pink">${esc(T("Here's what you just learned"))}</h3><ul>${facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+      <div class="btns"><button class="tube-btn wide" type="button" data-xwlist="1">${esc(T('Pick another puzzle'))}</button><button class="tube-btn off" type="button" id="xwshare">${esc(T('Share it'))}</button></div></div>`;
+  }
+  function xwType(ch) {
+    if (!XW || XW.solved) return;
+    const k = XW.r + ',' + XW.c; XW.fill[k] = ch; XW.wrong.delete(k);
+    const w = xwWord(), cells = w ? xwCells(w) : [], i = cells.findIndex(([r, c]) => r === XW.r && c === XW.c);
+    if (i >= 0 && i < cells.length - 1) { XW.r = cells[i + 1][0]; XW.c = cells[i + 1][1]; }
+    else if (w) xwJump(1, true);
+    xwCheckSolved(); xwSave(); xwDraw();
+  }
+  function xwBack() {
+    if (!XW || XW.solved) return;
+    const k = XW.r + ',' + XW.c;
+    if (XW.fill[k]) { delete XW.fill[k]; XW.wrong.delete(k); }
+    else { const w = xwWord(), cells = w ? xwCells(w) : [], i = cells.findIndex(([r, c]) => r === XW.r && c === XW.c);
+      if (i > 0) { XW.r = cells[i - 1][0]; XW.c = cells[i - 1][1]; delete XW.fill[XW.r + ',' + XW.c]; } }
+    xwSave(); xwDraw();
+  }
+  // next or previous clue (across first, then down), landing on its first empty square
+  function xwJump(step, skipFull) {
+    const list = XW.p.words, w = xwWord(); let i = list.indexOf(w);
+    for (let n = 0; n < list.length; n++) {
+      i = (i + step + list.length) % list.length; const x = list[i];
+      const cells = xwCells(x), empty = cells.find(([r, c]) => !XW.fill[r + ',' + c]);
+      if (skipFull && !empty) continue;
+      XW.dir = x.dir; [XW.r, XW.c] = empty || cells[0]; return;
+    }
+  }
+  function xwCheckSolved() {
+    const keys = Object.keys(XW.ans);
+    if (keys.every(k => XW.fill[k] === XW.ans[k])) { XW.solved = true; track({ k: 'xw', id: 'solved-' + XW.p.id }); setTimeout(() => { const d = $('#xw-done'); d && d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200); }
+  }
+  function xwCheck() { Object.keys(XW.ans).forEach(k => { if (XW.fill[k] && XW.fill[k] !== XW.ans[k]) XW.wrong.add(k); }); xwDraw(); }
+  function xwReveal() { const w = xwWord(); if (!w) return; xwCells(w).forEach(([r, c, ch]) => { XW.fill[r + ',' + c] = ch; XW.wrong.delete(r + ',' + c); }); XW.helped = true; xwCheckSolved(); xwSave(); xwDraw(); }
+  function xwReset() { XW.fill = {}; XW.wrong.clear(); XW.solved = false; XW.helped = false; const f = XW.p.words[0]; XW.r = f.r; XW.c = f.c; XW.dir = f.dir; xwSave(); render(true); }
+  function xwShare() {
+    const text = `${T('I solved Easton crossword')} #${XW.p.id.replace(/\D/g, '')}${XW.helped ? '' : ' ' + T('with no help')}. ${T('Can you?')}`, url = 'https://littleappleeaston.com/#games';
+    if (navigator.share) navigator.share({ title: 'Little Apple Easton crossword', text, url }).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).then(() => { const b = $('#xwshare'); if (b) b.textContent = T('Copied'); }).catch(() => {});
+  }
+  function gamesScreen() {
+    if (!XWS) return `<h2 class="title glow-pink">${wear('Games')}</h2><p class="subtitle">${esc(T('Loading…'))}</p>`;
+    if (XW && S.xw === XW.p.id) {
+      const A = XW.p.words.filter(w => w.dir === 'A'), D = XW.p.words.filter(w => w.dir === 'D');
+      const list = (h, ws) => `<div class="xw-list"><div class="sec">${esc(T(h))}</div>${ws.map(w => `<button class="xw-li" type="button" data-xclue="${w.dir}${w.n}"><b>${w.n}</b><span>${esc(w.clue)}</span></button>`).join('')}</div>`;
+      return `<button class="xw-back" type="button" data-xwlist="1">← ${esc(T('All puzzles'))}</button>
+        <h2 class="title glow-pink" style="margin-top:6px">${wear(T('Easton Crossword') + ' #' + (XWS.indexOf(XW.p) + 1))}</h2>
+        <div class="xw-clue" id="xw-clue" aria-live="polite"></div>
+        <div class="xw-wrap"><div class="xw-grid" id="xw-grid" style="grid-template-columns:repeat(${XW.p.w},1fr);max-width:${XW.p.w * 46}px"></div>
+        <input id="xw-in" class="xw-in" type="text" value=" " autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next" aria-label="${esc(T('Type a letter'))}"></div>
+        <div class="xw-tools"><button class="chip" type="button" id="xwprev" aria-label="${esc(T('Previous clue'))}">←</button><button class="chip" type="button" id="xwcheck">${esc(T('Check'))}</button><button class="chip" type="button" id="xwreveal">${esc(T('Reveal word'))}</button><button class="chip" type="button" id="xwreset">${esc(T('Start over'))}</button><button class="chip" type="button" id="xwnext" aria-label="${esc(T('Next clue'))}">→</button></div>
+        <div id="xw-done"></div>
+        <div class="xw-lists">${list('Across', A)}${list('Down', D)}</div>`;
+    }
+    return `<h2 class="title glow-pink">${wear('Games')}</h2><p class="subtitle">${esc(T('Play your way through Easton history, one fun fact at a time'))}</p>
+      <div class="sec">${esc(T('Easton Crossword'))}</div>
+      <div class="xw-cards">${XWS.map((p, i) => { const s = xwLoad(p.id), started = s.fill && Object.keys(s.fill).length;
+        return `<button class="xw-card enamel${s.solved ? ' solved' : ''}" type="button" data-xwopen="${esc(p.id)}"><span class="xw-card-n">#${i + 1}</span><span class="xw-card-t">${esc(s.solved ? T('Solved') : started ? T('Keep going') : T('Play'))}</span><span class="xw-card-s">${p.words.length} ${esc(T('clues'))}</span></button>`; }).join('')}</div>
+      <p class="empty" style="margin-top:18px">${esc(T('Every answer is a real piece of Easton history. Solve one to read the stories behind it.'))}</p>`;
+  }
+
   function bitesBlock() {
     const real = bites.filter(b => !b.example);
     // while there are only one or two real ones, a couple of faded examples sit below them, in a section of their own
@@ -1803,7 +1900,6 @@
     </div>
     <p class="os-link-row"><a href="#onesheet" class="os-link">${esc(T('The One Sheet: today on one page'))} →</a><a href="#events" class="tag" style="text-decoration:none">${moreToday > 0 ? esc(T('See all') + ' ' + todays.length + ' ' + T('today')) : esc(T('See everything'))} →</a></p></div>
     <div class="tb">${bitesBlock()}</div>
-    ${spotBlock() ? `<div class="tb">${spotBlock()}</div>` : ''}
     ${businessBlock() ? `<div class="tb">${businessBlock()}</div>` : ''}
     <div class="tb">${openNow.length ? `<div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div>`
       : firstTomorrow.length ? `<div class="sec">${esc(T('Open first tomorrow'))} <a href="#directory">Around town</a></div><div class="list">${firstTomorrow.map(x => placeRow(x.p, T('Opens') + ' ' + fmt(x.at))).join('')}</div>`
@@ -2551,7 +2647,8 @@
     if (isMap) { renderMap(fitMap); if (map) setTimeout(() => map.invalidateSize(), 0); }
     else {
       const top = scr.scrollTop;
-      scr.innerHTML = slim({ today, events: eventsScreen, gifts: giftsScreen, offers: offersScreen, onesheet: oneSheet, directory, guides: guidesScreen }[S.tab]());
+      scr.innerHTML = slim({ today, events: eventsScreen, gifts: giftsScreen, offers: offersScreen, onesheet: oneSheet, directory, guides: guidesScreen, games: gamesScreen }[S.tab]());
+      if (S.tab === 'games') xwDraw();
       scr.scrollTop = keepScroll ? top : 0;
     }
     renderTabs();
@@ -2634,6 +2731,15 @@
     if (t.id === 'closecard') { S.sel = null; return renderMap(); }
     if (t.id === 'backguides') { S.guide = null; return render(); }
     if (t.id === 'planbtn') return planSheet();
+    if (d.xwopen) return xwOpen(d.xwopen);
+    if (d.xwlist) { S.xw = null; return render(); }
+    if (d.xc) { const [r, c] = d.xc.split(',').map(Number); if (r === XW.r && c === XW.c) XW.dir = XW.dir === 'A' ? 'D' : 'A'; else { XW.r = r; XW.c = c; } xwDraw(); const i = $('#xw-in'); i && i.focus({ preventScroll: true }); return; }
+    if (d.xclue) { const w = XW.p.words.find(x => x.dir + x.n === d.xclue); if (w) { XW.dir = w.dir; const cells = xwCells(w); [XW.r, XW.c] = cells.find(([r, c]) => !XW.fill[r + ',' + c]) || cells[0]; xwDraw(); const i = $('#xw-in'); i && i.focus({ preventScroll: true }); $('#xw-clue').scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
+    if (t.id === 'xwprev' || t.id === 'xwnext') { xwJump(t.id === 'xwnext' ? 1 : -1); xwDraw(); const i = $('#xw-in'); i && i.focus({ preventScroll: true }); return; }
+    if (t.id === 'xwcheck') return xwCheck();
+    if (t.id === 'xwreveal') return xwReveal();
+    if (t.id === 'xwreset') return xwReset();
+    if (t.id === 'xwshare') return xwShare();
     if (t.id === 'spotbtn') { track({ k: 'spot', id: 'open' }); return spotSheet(); }
     if (d.spotguess) return spotGuess(d.spotguess);
     if (t.id === 'spotshare') return spotShare();
@@ -2678,8 +2784,21 @@
     if (t.id === 'pc-again' && polaroidFor) return pickPhoto(polaroidFor);
     if (t.id === 'pc-frame' && polaroidFor && polaroidPhoto) { if (polaroidFor.brand) polaroidFor.k = (polaroidFor.k || 0) + 1; else frameIndex++; return polaroidSheet(polaroidFor, polaroidPhoto, true); }
   });
+  // the crossword on a computer: arrow keys move, Enter or Tab goes to the next clue
+  document.addEventListener('keydown', e => {
+    if (!XW || e.target.id !== 'xw-in') return;
+    const mv = { ArrowRight: [0, 1, 'A'], ArrowLeft: [0, -1, 'A'], ArrowDown: [1, 0, 'D'], ArrowUp: [-1, 0, 'D'] }[e.key];
+    if (mv) { e.preventDefault(); if (XW.dir !== mv[2]) XW.dir = mv[2]; else { let r = XW.r + mv[0], c = XW.c + mv[1]; while (r >= 0 && c >= 0 && r < XW.p.h && c < XW.p.w && !XW.ans[r + ',' + c]) { r += mv[0]; c += mv[1]; } if (XW.ans[r + ',' + c]) { XW.r = r; XW.c = c; } } return xwDraw(); }
+    if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); xwJump(e.shiftKey ? -1 : 1); return xwDraw(); }
+  });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#tour')) endTour(); else if ($('#biteroot')) closeBite(); else if ($('#cbroot')) closeCommentBox(); else if ($('#welcome')) closeWelcome(); else closeSheet(); } });
   document.addEventListener('input', e => {
+    if (e.target.id === 'xw-in') {
+      const i = e.target, del = (e.inputType || '').startsWith('delete') || i.value === '';
+      const ch = (e.data || i.value).replace(/[^a-z]/gi, '').slice(-1).toUpperCase();
+      i.value = ' '; i.setSelectionRange(1, 1);
+      if (del) return xwBack(); if (ch) xwType(ch); return;
+    }
     if (e.target.id === 'spot-q') { const o = $('#spot-opts'); if (o) o.innerHTML = spotOpts(e.target.value, spotState()); return; }
     if (e.target.id !== 'dirsearch') return;
     S.q = e.target.value; const pos = e.target.selectionStart; render(true);
@@ -2740,6 +2859,7 @@
     if (host && host.id !== out.place) { out.host = host.id; out.desc = host.blurb; }
     return out;
   }
+  getJSON('crosswords.json').then(d => { XWS = (d && d.puzzles) || []; if (S.tab === 'games') render(true); }).catch(() => { XWS = []; });
   getJSON('spots.json').then(d => { SPOTS = d; if (places.length && S.tab === 'today') render(true); }).catch(() => {});
   Promise.all(['settings.json', 'places.json', 'events.json', 'artists.json', 'guides.json'].map(getJSON).concat(getJSON('takeovers.json').catch(() => null), getFeed(), getPublished(), getJSON('bites.json').catch(() => null), getJSON('board.json').catch(() => null), getJSON('polaroids.json').catch(() => null), getJSON('fixes.json').catch(() => null), getJSON('offers.json').catch(() => null))).then(([settings, pl, ev, ar, gu, takeovers, feed, pub, biteData, boardData, pol, fixes, offerData]) => {
     // a frame approved in /admin/ for a spot that already has frames here joins them (it goes first) instead of replacing them

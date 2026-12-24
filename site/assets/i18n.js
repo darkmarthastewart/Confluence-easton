@@ -337,6 +337,13 @@
     'On the bulletin board': 'En el tablón de anuncios', 'Pin a note about this spot': 'Clava una nota sobre este lugar',
     'Easton Public Market logo': 'Logo del Easton Public Market', 'NEW!': '¡NUEVO!', "Let's be good apples and plant the right seeds.": 'Seamos buenas manzanas y sembremos las semillas correctas.', 'Hours and every vendor inside': 'Su horario y todos los puestos de adentro',
     'Easton Public Market': 'Easton Public Market',
+    // Games, the Easton crossword
+    'Games': 'Juegos', 'GAMES': 'JUEGOS', 'Easton Crossword': 'Crucigrama de Easton', 'Across': 'Horizontal', 'Down': 'Vertical', 'blank': 'vacío',
+    'Solved, with a little help': 'Resuelto, con un poco de ayuda', 'Solved!': '¡Resuelto!', "Here's what you just learned": 'Lo que acabas de aprender',
+    'Pick another puzzle': 'Escoge otro crucigrama', 'I solved Easton crossword': 'Resolví el crucigrama de Easton', 'with no help': 'sin ayuda',
+    'Loading…': 'Cargando…', 'All puzzles': 'Todos los crucigramas', 'Type a letter': 'Escribe una letra', 'Previous clue': 'Pista anterior', 'Next clue': 'Pista siguiente',
+    'Check': 'Revisar', 'Reveal word': 'Ver la palabra', 'Start over': 'Empezar de nuevo', 'Play your way through Easton history, one fun fact at a time': 'Juega con la historia de Easton, un dato curioso a la vez',
+    'Solved': 'Resuelto', 'Keep going': 'Sigue', 'clues': 'pistas', 'Every answer is a real piece of Easton history. Solve one to read the stories behind it.': 'Cada respuesta es un pedazo real de la historia de Easton. Resuelve uno para leer las historias detrás. Las pistas están en inglés.',
     // Guess the Spot
     'Guess the Spot': 'Adivina el lugar', 'Where in Easton?': '¿Dónde en Easton?', "Today's close-up. Can you name the spot?": 'El acercamiento de hoy. ¿Sabes qué lugar es?',
     'You got it in': 'Lo adivinaste en', 'New one tomorrow.': 'Mañana hay otro.', 'This one got you. New one tomorrow.': 'Este te ganó. Mañana hay otro.',

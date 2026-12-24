@@ -939,8 +939,11 @@ a.sec-pill.wide{display:block;margin:-4px 0 12px}
 .btns a.tube-btn{text-align:center;justify-content:center}
 
 /* ---------- Gifts: the season's vendor spots, each a gift tag taped to the wall ---------- */
-.tabs.six{grid-template-columns:repeat(6,1fr)}
-.tabs.six .tab{font-size:10.5px;letter-spacing:.04em;padding-inline:1px}
+.tabs{grid-template-columns:repeat(6,1fr)}
+.tabs .tab{font-size:11px;letter-spacing:.06em;padding-inline:1px}
+.tabs.six{grid-template-columns:repeat(7,auto);justify-content:space-between;column-gap:2px}
+.tabs.six .tab{font-size:10px;letter-spacing:.02em;padding-inline:2px}
+@media (min-width:700px){.tabs .tab,.tabs.six .tab{font-size:13px;letter-spacing:.08em}}
 .tab-gifts{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
 .tab-gifts img{width:20px;height:20px;object-fit:contain;margin-top:-6px}
 .gifts{position:relative;z-index:0;padding-bottom:8px}
@@ -1424,3 +1427,37 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .spot-miss li{font-family:var(--plain);font-size:14px;padding:4px 10px;border-radius:99px;background:rgba(148,24,24,.12);color:#941818;text-decoration:line-through}
 .spot-result{margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){.spot-photo img{transition:none}}
+
+/* Games tab: the Easton crossword (app.js gamesScreen) */
+.xw-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.xw-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 6px 14px;font:inherit;color:var(--ink);cursor:pointer}
+.xw-card-n{font-family:var(--head);font-weight:900;font-size:32px;color:#941818;line-height:1}
+.xw-card-t{font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.xw-card-s{font-family:var(--plain);font-size:13px;color:var(--soft)}
+.xw-card.solved .xw-card-t{color:#2E7D32}
+.xw-back{background:none;border:0;padding:6px 0;font-family:var(--head);font-weight:900;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);cursor:pointer}
+.xw-clue{position:sticky;top:0;z-index:3;margin:12px 0 10px;padding:12px 14px;min-height:48px;background:#FFD86B;color:#2A1A10;border-radius:6px;font-family:var(--plain);font-size:17px;line-height:1.3;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.xw-clue b{font-family:var(--head);font-weight:900;margin-right:4px}
+.xw-wrap{position:relative}
+.xw-grid{display:grid;gap:2px;margin:0 auto;padding:3px;background:#1E1A18;border-radius:4px}
+.xw-block{aspect-ratio:1;background:#1E1A18}
+.xw-cell{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:2px;background:#FFF8EE;color:#1E1A18;cursor:pointer;font:inherit}
+.xw-cell.on{background:#F9E3A7}
+.xw-cell.cur{background:#FFD86B;box-shadow:inset 0 0 0 3px #941818}
+.xw-cell.wrong .xw-l{color:#C62828;text-decoration:line-through}
+.xw-cell.done{background:#DCEFD5}
+.xw-n{position:absolute;top:1px;left:3px;font-family:var(--plain);font-size:10px;line-height:1;color:#5E554E}
+.xw-l{display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--head);font-weight:900;font-size:clamp(16px,5.4vw,24px);line-height:1;padding-top:3px}
+.xw-in{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none}
+.xw-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 4px}
+.xw-tools .chip{background:#F4E2CE;color:#2A1A10;border:2px solid #2A1A10;font-weight:800;min-height:40px;padding:0 14px}
+.xw-tools .chip:active{background:#FFD86B}
+.xw-lists{display:grid;grid-template-columns:minmax(0,1fr);gap:0 20px}
+@media (min-width:700px){.xw-lists{grid-template-columns:1fr 1fr}}
+.xw-li{display:flex;gap:10px;width:100%;text-align:left;padding:9px 10px;border:0;border-radius:6px;background:none;color:var(--ink);font-family:var(--plain);font-size:16px;line-height:1.3;cursor:pointer}
+.xw-li b{font-family:var(--head);font-weight:900;min-width:20px}
+.xw-li.on{background:rgba(255,216,107,.25)}
+.xw-win{margin:16px 0;padding:18px 16px;color:#2A1A10}
+.xw-win h3{font-family:var(--head);font-weight:900;font-size:22px;margin:10px 0 8px;color:#941818}
+.xw-win ul{margin:0 0 6px;padding-left:20px;font-family:var(--plain);font-size:16px;line-height:1.4}
+.xw-win li{margin-bottom:8px}

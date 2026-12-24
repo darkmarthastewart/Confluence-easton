@@ -12,7 +12,7 @@ import { notify } from '../lib/notify.mjs';
 
 const TZ = 'America/New_York';
 const SCREENS = new Set(['today', 'events', 'map', 'directory', 'guides', 'welcome', 'join', 'takeovers', 'thanks', 'stats', 'bites', 'links']);
-const KINDS = new Set(['spot', 'place', 'event', 'artist', 'guide', 'sponsor', 'out', 'postcard', 'polaroid', 'bite', 'stop', 'card', 'scan', 'call', 'cal', 'safety', 'area', 'web', 'dir', 'to']);
+const KINDS = new Set(['xw', 'spot', 'place', 'event', 'artist', 'guide', 'sponsor', 'out', 'postcard', 'polaroid', 'bite', 'stop', 'card', 'scan', 'call', 'cal', 'safety', 'area', 'web', 'dir', 'to']);
 const VISITOR_MARKS = [300, 500, 1000, 2500, 5000, 10000], HOUR_MARKS = [150, 400, 1000, 3000];
 const SLUG = /^[a-z0-9][a-z0-9@._-]{0,80}$/i;
 
@@ -76,7 +76,7 @@ export async function stats(store, range = '7') {
     range: range === 'all' ? 'all' : '7', since: first,
     daily: daily.slice(-n),
     screens,
-    top: { spot: top('spot'), place: top('place'), event: top('event'), artist: top('artist'), guide: top('guide'), sponsor: top('sponsor'), out: top('out'), postcard: top('postcard'), polaroid: top('polaroid'), bite: top('bite'), stop: top('stop'), card: top('card'), scan: top('scan'), call: top('call'), cal: top('cal'), safety: top('safety'), area: top('area'), to: top('to') },
+    top: { xw: top('xw'), spot: top('spot'), place: top('place'), event: top('event'), artist: top('artist'), guide: top('guide'), sponsor: top('sponsor'), out: top('out'), postcard: top('postcard'), polaroid: top('polaroid'), bite: top('bite'), stop: top('stop'), card: top('card'), scan: top('scan'), call: top('call'), cal: top('cal'), safety: top('safety'), area: top('area'), to: top('to') },
   };
 }
 
