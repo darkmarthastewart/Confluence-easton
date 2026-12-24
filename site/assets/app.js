@@ -117,7 +117,9 @@
   const HOL = ' · check holiday hours';
   function openState(p) {
     const o = openStateRaw(p);
-    return o && isHoliday() && (o.open || /^Opens /.test(o.txt)) ? { ...o, txt: o.txt + HOL, hol: true } : o;
+    // a place whose own hours for the day are on file (Public Market, Belleville) has its holiday hours confirmed: no nudge
+    const known = p.hours && p.hours.dates && p.hours.dates[NOW.ymd] != null && !p.inMarket;
+    return o && isHoliday() && !known && (o.open || /^Opens /.test(o.txt)) ? { ...o, txt: o.txt + HOL, hol: true } : o;
   }
   function openStateRaw(p) {
     const today = rangesFor(p, NOW.dow, NOW.ymd);

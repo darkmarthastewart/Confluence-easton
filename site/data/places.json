@@ -1304,7 +1304,7 @@
     "url": "https://www.bellevillemarket.com/",
     "source": "shopdowntowneaston",
     "area": "downtown",
-    "hours": {"default": "11:00-18:00", "fri": "11:00-20:00", "sat": "10:00-20:00", "sun": "11:00-17:00", "mon": "closed", "tue": "closed"},
+    "hours": {"default": "11:00-18:00", "fri": "11:00-20:00", "sat": "10:00-20:00", "sun": "11:00-17:00", "mon": "closed", "tue": "closed", "dates": {"2026-12-24": "11:00-16:00"}},
     "blurb": "A European-inspired neighborhood department store, with 80+ merchants under one roof.",
     "logo": "/img/biz/belleville-market.png"
   },
