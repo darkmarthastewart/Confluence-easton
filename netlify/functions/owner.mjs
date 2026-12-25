@@ -17,6 +17,8 @@
 //   POST /api/owner/admin/manager { name, email (or a login name), password?, scope: all|market }  (scope none, set by hand: no businesses)  a manager account: any business (e.g. a
 //                                            social media manager), or the Easton Public Market and its vendors. No password → a link to set one
 //   POST /api/owner/admin/remove { id }      deletes the account (their listing stays)
+//   POST /api/owner/admin/edit { id, name, email (or login name), phone?, scope?: all|market|none, welcomed?: true|false }
+//                                            fixes an account's details. For managers, also what they can update, and a note that you sent their welcome email by hand.
 //   POST /api/owner/admin/set   { id, perms: [events, artists, board] }  extra rights for a manager:
 //        events  add events anywhere in town (?space=events), and change or take down the ones they added
 //        artists change any artist (?space=artist&artist=id) and add new ones (POST /api/owner/new-artist)
@@ -57,7 +59,7 @@ function unsign(tok) {
 }
 const adminOK = req => { const want = adminPw(); const got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''); return !!want && got.length === want.length && crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want)); };
 const PERMS = ['events', 'artists', 'board'];
-const pub = a => ({ id: a.id, role: a.role || 'owner', scope: a.scope, perms: a.perms || [], name: a.name, email: a.email, phone: a.phone, kind: a.kind, listing: a.listing, listingName: a.listingName, note: a.note, status: a.status, created: a.created, last: a.last, welcomed: a.welcomed, welcomeErr: a.welcomeErr });
+const pub = a => ({ id: a.id, role: a.role || 'owner', scope: a.scope, perms: a.perms || [], name: a.name, email: a.email, phone: a.phone, kind: a.kind, listing: a.listing, listingName: a.listingName, note: a.note, status: a.status, created: a.created, last: a.last, welcomed: a.welcomed, welcomedByHand: a.welcomedByHand, welcomeErr: a.welcomeErr });
 
 // the app's data, as published: the built-in lists from the site, with fixes, then what's in live/
 async function siteData(origin, store) {
@@ -196,6 +198,26 @@ export default async (req, context, store = getStore({ name: 'listings', consist
       const code = crypto.randomBytes(18).toString('base64url');
       await store.setJSON(`owner-reset/${code}`, { id: a.id, exp: Date.now() + 7 * 864e5 });
       return json({ ok: true, link: `${origin}/owner/#reset=${code}` });
+    }
+    if (path === '/api/owner/admin/edit') {
+      const manager = a.role === 'manager';
+      const name = str(body.name, 80), email = str(body.email, 120).toLowerCase();
+      if (!name) return json({ error: 'Add their name.' }, 400);
+      if (manager ? !/^[a-z0-9@._+-]{3,120}$/.test(email) : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: manager ? 'Add an email or login name (letters, numbers, dots).' : 'Add a real email.' }, 400);
+      if (email !== String(a.email || '').toLowerCase()) {
+        const other = await byEmail(email);
+        if (other && other.id !== a.id) return json({ error: 'That email or login name already has an account.' }, 409);
+        await store.delete(`owner-email/${mailKey(a.email)}`); await store.set(`owner-email/${mailKey(email)}`, a.id); a.email = email;
+      }
+      a.name = name;
+      if (body.phone !== undefined) a.phone = str(body.phone, 30);
+      if (manager && ['all', 'market', 'none'].includes(body.scope) && body.scope !== a.scope) {
+        a.scope = body.scope;
+        a.listingName = { all: 'Any business', market: 'Easton Public Market and its vendors', none: 'No businesses: only what\u2019s ticked below' }[a.scope];
+      }
+      if (manager && body.welcomed === true && !a.welcomed) { a.welcomed = new Date().toISOString(); a.welcomedByHand = true; delete a.welcomeErr; }
+      if (manager && body.welcomed === false) { delete a.welcomed; delete a.welcomedByHand; }
+      await store.setJSON(`owner/${a.id}`, a); return json({ ok: true, owner: pub(a) });
     }
     if (path === '/api/owner/admin/remove') { await store.delete(`owner/${a.id}`); await store.delete(`owner-email/${mailKey(a.email)}`); return json({ ok: true }); }
     return json({ error: 'not found' }, 404);

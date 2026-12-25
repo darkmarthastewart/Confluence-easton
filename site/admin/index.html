@@ -824,14 +824,15 @@ textarea{min-height:76px}
     const when = d => d ? new Date(d).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
     const wait = OWNERS.filter(o => o.status === 'pending'), rest = OWNERS.filter(o => o.status !== 'pending');
     const row = o => `<div class="live" data-owner="${esc(o.id)}" style="display:block">
-        <div><b>${esc(o.name)}</b>${o.role === 'manager' ? '' : ' · ' + esc(o.listingName || o.listing)} <span class="note">(${o.role === 'manager' ? (o.scope === 'market' ? 'manager · Easton Public Market + vendors' : 'manager · can update any business') : o.kind === 'artist' ? 'creative' : 'business or service'})</span></div>
+        <div><b>${esc(o.name)}</b>${o.role === 'manager' ? '' : ' · ' + esc(o.listingName || o.listing)} <span class="note">(${o.role === 'manager' ? (o.scope === 'market' ? 'manager · Easton Public Market + vendors' : o.scope === 'none' ? 'manager · no businesses, only what’s ticked below' : 'manager · can update any business') : o.kind === 'artist' ? 'creative' : 'business or service'})</span></div>
         <div class="note" style="margin-top:2px">${esc(o.email)}${o.phone ? ' · ' + esc(o.phone) : ''} · signed up ${esc(when(o.created))}${o.last ? ' · last in ' + esc(when(o.last)) : ''}${o.status === 'off' ? ' · <b>turned off</b>' : ''}</div>
         ${o.note && o.status === 'pending' ? `<div class="sent">${esc(o.note)}</div>` : ''}
+        ${o.role === 'manager' ? `<div class="note" style="margin-top:2px">${o.welcomed ? `✓ Welcome email sent${o.welcomedByHand ? ' by you' : ''} ${esc(when(o.welcomed))}` : 'Welcome email: not marked as sent. Managers’ emails go out by hand: tap Edit and tick the box once you’ve sent it.'}${o.last ? '' : ' · <b style="color:#941818">hasn’t logged in yet</b>'}</div>` : ''}
         ${o.role !== 'manager' && o.status !== 'pending' ? `<div class="note" style="margin-top:2px">${o.welcomed ? `✓ Welcome email sent ${esc(when(o.welcomed))}` : `<b style="color:#941818">Welcome email not sent</b>${o.welcomeErr ? ': ' + esc(o.welcomeErr) : ''}`}</div>` : ''}
         <div class="row" style="margin-top:8px">${o.status === 'pending' ? `<button class="btn sm" type="button" data-own="ok">Approve</button><button class="btn sm off" type="button" data-own="remove">Turn down</button>`
-          : `${o.status === 'off' ? '<button class="btn sm" type="button" data-own="ok">Turn back on</button>' : '<button class="btn sm off" type="button" data-own="off">Turn off</button>'}${o.role !== 'manager' ? `<button class="btn sm off" type="button" data-own="welcome">${o.welcomed ? 'Send welcome email again' : 'Send welcome email'}</button>` : ''}<button class="btn sm off" type="button" data-own="reset">New-password link</button><button class="btn sm off" type="button" data-own="remove">Delete account</button>`}</div>
+          : `${o.status === 'off' ? '<button class="btn sm" type="button" data-own="ok">Turn back on</button>' : '<button class="btn sm off" type="button" data-own="off">Turn off</button>'}${o.role !== 'manager' ? `<button class="btn sm off" type="button" data-own="welcome">${o.welcomed ? 'Send welcome email again' : 'Send welcome email'}</button>` : ''}<button class="btn sm off" type="button" data-own="edit">Edit</button><button class="btn sm off" type="button" data-own="reset">New-password link</button><button class="btn sm off" type="button" data-own="remove">Delete account</button>`}</div>
         ${o.role === 'manager' ? `<div class="note" style="margin-top:8px"><b>Can also:</b> ${[['events', 'add events anywhere in town'], ['artists', 'change and add artists'], ['board', 'pin to the bulletin board']].map(([k, l]) => `<label class="ed-check" style="display:inline-flex;margin-right:14px"><input type="checkbox" data-perm="${k}" ${(o.perms || []).includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}</div>` : ''}
-        <p class="note" data-own-out hidden></p></div>`;
+        <div data-own-edit hidden></div><p class="note" data-own-out hidden></p></div>`;
     box.innerHTML = `<p class="note" style="margin-top:0">Owners sign up at <a href="/owner/" target="_blank">littleappleeaston.com/owner</a>, pick their listing, and wait for you. Before you approve, check it's really them: call the shop, or ask them to DM from the business's Instagram. Once approved they can change their listing, photos, events and happy hours themselves (not their address), and you get an alert each time. Approving someone sends them the welcome email by itself.</p>
       <details style="margin-top:12px"><summary class="btn sm" style="display:inline-block;list-style:none">+ Add a manager</summary>
         <p class="note">A manager can update businesses for you: listing, photos, hours, events and happy hours. Not creatives, not owner accounts, not this page. You get an alert each time they change something.</p>
@@ -874,6 +875,20 @@ textarea{min-height:76px}
         out.hidden = false; out.innerHTML = `Send this to ${esc(o.name)} (${esc(o.email)}). It works once, for 7 days:<br><input readonly value="${esc(r.link)}" onclick="this.select()" style="margin-top:6px"><button class="btn sm" type="button" data-copy="${esc(r.link)}" style="margin-top:6px">Copy link</button>`;
         b.disabled = false; return;
       }
+      if (act === 'edit') {
+        const ed = box.querySelector('[data-own-edit]'); b.disabled = false;
+        if (!ed.hidden) { ed.hidden = true; ed.innerHTML = ''; return; }
+        const mgr = o.role === 'manager', sc = o.scope || 'all';
+        ed.hidden = false;
+        ed.innerHTML = `<div class="grid" style="margin-top:10px"><div><label>Name</label><input data-ed="name" value="${esc(o.name || '')}"></div>
+          <div><label>${mgr ? 'Email or login name (what they type to log in)' : 'Email (what they type to log in)'}</label><input data-ed="email" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(o.email || '')}"></div>
+          ${mgr ? `<div><label>Can update</label><select data-ed="scope"><option value="all"${sc === 'all' ? ' selected' : ''}>Any business in the app</option><option value="market"${sc === 'market' ? ' selected' : ''}>Easton Public Market + its vendors</option><option value="none"${sc === 'none' ? ' selected' : ''}>No businesses, only Can also</option></select></div>`
+            : `<div><label>Phone</label><input data-ed="phone" value="${esc(o.phone || '')}"></div>`}</div>
+          ${mgr ? `<label class="ed-check" style="display:flex;margin-top:8px"><input type="checkbox" data-ed="welcomed"${o.welcomed ? ' checked' : ''}> I've sent them their welcome email</label>` : ''}
+          <div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-own-save>Save changes</button><button class="btn sm off" type="button" data-own="edit">Cancel</button></div><p class="err" data-ed-err hidden></p>
+          <p class="note">Changing the login name or email changes what they type to log in. Their password stays the same.</p>`;
+        return;
+      }
       if (act === 'welcome') {
         if (o.welcomed && !confirm(`Send ${o.name} the welcome email again?`)) { b.disabled = false; return; }
         let msg; try { await api('/api/owner/admin/welcome', { id }); msg = `Sent the welcome email to ${o.email}.`; } catch (e) { msg = e.message; }
@@ -883,6 +898,20 @@ textarea{min-height:76px}
       await loadOwners();
       if (act === 'ok') { const n = OWNERS.find(x => x.id === id) || o, nb = document.querySelector(`[data-owner="${id}"] [data-own-out]`); if (nb) { nb.hidden = false; nb.textContent = n.role === 'manager' || o.status === 'off' ? 'Turned back on.' : n.welcomed ? `Approved. The welcome email went to ${n.email}: it tells them how to log in at littleappleeaston.com/owner.` : `Approved, but the welcome email didn't go out${n.welcomeErr ? ' (' + n.welcomeErr + ')' : ''}. Let ${n.name} know they can log in at littleappleeaston.com/owner with their email and password.`; } }
     } catch (e) { alert(e.message); b.disabled = false; }
+  });
+
+  // saving an account's edited details
+  document.addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-own-save]'); if (!b) return;
+    const box = b.closest('[data-owner]'), id = box.dataset.owner, o = OWNERS.find(x => x.id === id), ed = box.querySelector('[data-own-edit]'), err = ed.querySelector('[data-ed-err]');
+    const v = k => { const el = ed.querySelector(`[data-ed="${k}"]`); return el ? (el.type === 'checkbox' ? el.checked : el.value.trim()) : undefined; };
+    const changedLogin = v('email').toLowerCase() !== String(o.email || '').toLowerCase();
+    b.disabled = true; err.hidden = true;
+    try {
+      await api('/api/owner/admin/edit', { id, name: v('name'), email: v('email'), phone: v('phone'), scope: v('scope'), welcomed: v('welcomed') });
+      await loadOwners(); const nb = document.querySelector(`[data-owner="${id}"] [data-own-out]`);
+      if (nb) { nb.hidden = false; nb.textContent = 'Saved.' + (changedLogin ? ` They now log in with ${v('email').toLowerCase()} and the same password.` : ''); }
+    } catch (e) { err.textContent = e.message; err.hidden = false; b.disabled = false; }
   });
 
   /* ---------- offerings: New Year's Eve plans and Restaurant Week menus sent on /offerings/ (netlify/functions/offers.mjs) ---------- */
