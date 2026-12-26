@@ -73,6 +73,18 @@
       "to": "15:00"
     },
     {
+      "id": "ewp-sunday-brunch",
+      "place": "easton-wine-project",
+      "type": "special",
+      "offer": "Sunday brunch",
+      "details": "Brunch every Sunday, and the regular menu is on too. Never too late for brunch.",
+      "days": [
+        "sun"
+      ],
+      "from": "11:00",
+      "to": "16:00"
+    },
+    {
       "id": "colonial-brunch-aperol",
       "place": "colonial-pizza-and-spaghetti-house",
       "type": "special",

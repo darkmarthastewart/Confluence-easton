@@ -2578,6 +2578,21 @@
     "hours": {"default": "08:00-21:00", "dates": {"2026-12-24": "08:00-21:00", "2026-12-25": "closed"}}
   },
   {
+    "id": "easton-wine-project",
+    "name": "Easton Wine Project",
+    "logo": "/img/biz/easton-wine-project.png",
+    "type": "food",
+    "sub": "Bar & nightlife",
+    "addr": "1247 Simon Blvd. Suite N103, Easton, PA 18042",
+    "lat": 40.697844,
+    "lng": -75.226045,
+    "phone": "(610) 438-2533",
+    "url": "https://eastonwineproject.com",
+    "area": "college-hill",
+    "blurb": "Easton's urban winery at the Silk Mill: wine made here, shareables, flatbreads and sandwiches, and live music on Saturday nights.",
+    "hours": {"default": "12:00-21:00", "fri": "12:00-22:00", "sat": "11:00-22:00", "sun": "11:00-16:00"}
+  },
+  {
     "id": "fidelity-bank",
     "name": "Fidelity Bank",
     "type": "service",

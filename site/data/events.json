@@ -467,6 +467,22 @@
     "desc": "Tapestry is open until 10 PM on Christmas Eve. Spend $20 or more on food and the mimosas are on them."
   },
   {
+    "id": "ewp-live-music-sat",
+    "title": "Live music at Easton Wine Project",
+    "place": "easton-wine-project",
+    "cats": [
+      "music"
+    ],
+    "repeat": {
+      "weekdays": [
+        "sat"
+      ],
+      "start": "18:00",
+      "end": "21:00"
+    },
+    "desc": "Live music every Saturday night at the urban winery in the Silk Mill."
+  },
+  {
     "id": "crayola-nye-2026-12-31",
     "title": "Jazzberry Jammin’ New Year’s Eve",
     "date": "2026-12-31",
