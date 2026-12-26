@@ -73,6 +73,16 @@
       "to": "15:00"
     },
     {
+      "id": "angels-year-end-purge",
+      "place": "angels-house-of-design-co",
+      "type": "special",
+      "offer": "Year-End Purge: 50–70% off select clothing",
+      "details": "Follow the colored dots: green 50%, yellow 60%, red 70% off. Plus 20% off handbags, belts and winter accessories, and 50% off holiday merchandise. In the store and online.",
+      "fine": "Select merchandise only, while supplies last. Clearance is final sale. Discounts can't be combined.",
+      "start": "2026-12-26",
+      "end": "2026-12-31"
+    },
+    {
       "id": "belleville-christmas-half-off",
       "place": "belleville-market",
       "type": "special",
