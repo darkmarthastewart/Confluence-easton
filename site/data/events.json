@@ -27,6 +27,36 @@
     "desc": "Easton's been doing this since 1752: the country's oldest continuous open-air market. Come early for the best pick."
   },
   {
+    "id": "zen-saturdays-dj-d-santi-2026-12-26",
+    "title": "Zen Saturdays with DJ D Santi",
+    "place": "zen-social-lounge",
+    "cats": ["music"],
+    "date": "2026-12-26",
+    "start": "16:00",
+    "end": "24:00",
+    "desc": "Signature cocktails and good music for the last Saturday of the year. Doors open at 4, DJ D Santi starts at 9, and it goes until midnight."
+  },
+  {
+    "id": "rivals-ugly-sweater-party-2026-12-26",
+    "title": "Ugly Sweater Party at Rivals",
+    "place": "rivals-sports-bar-and-restaurant",
+    "cats": ["music"],
+    "date": "2026-12-26",
+    "start": "21:00",
+    "desc": "Wear your ugliest Christmas sweater. Music by Slamb Band and DJ Dan."
+  },
+  {
+    "id": "kitties-and-community-drive-2027-01-06",
+    "title": "Kitties and Community Donation Drive",
+    "place": "project-paw",
+    "cats": ["family"],
+    "free": true,
+    "date": "2027-01-06",
+    "start": "17:00",
+    "end": "20:00",
+    "desc": "Bring cat supplies (litter, dry food) and canned or shelf-stable food for the community blessing boxes. Hosted by Love YOU More of Easton at 452 Northampton St. Also at the event: a conversation with Luke Gumbrecht, candidate for mayor, and voter registration info."
+  },
+  {
     "id": "farmers-wed",
     "title": "Easton Farmers' Market (Wednesday)",
     "place": "farmers-market",
