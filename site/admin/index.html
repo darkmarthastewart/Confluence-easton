@@ -138,6 +138,7 @@ textarea{min-height:76px}
 .sp-up{display:inline-block;margin:0;color:#2A1A10;letter-spacing:.14em}
 .sp-hpic{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:start}
 .sp-hpic .sp-frame{aspect-ratio:1}
+.also-wait{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:14px 18px;border:0;border-radius:12px;background:#941818;color:#FFF6EA;font:inherit;text-align:left;cursor:pointer;box-shadow:0 0 0 3px #F4E2CE,0 6px 14px rgba(0,0,0,.3)}.also-wait b{font-size:18px}.also-wait span{font-size:14px;opacity:.9;white-space:nowrap}
 </style>
 <script src="/assets/tape.js" defer></script>
 </head>
@@ -460,7 +461,7 @@ textarea{min-height:76px}
     const lv = live.map(liveRow);
     // every section folds shut, so the page is a short list of headings; tap one to open it (it stays open while you work)
     const fold = (id, title, sub) => `<details class="fold" data-fold="${id}"${openFolds().includes(id) ? ' open' : ''}><summary><span class="fold-t">${title}</span><span class="fold-s">${sub}</span></summary><div class="card enamel" id="${id}"></div></details>`;
-    $('#main').innerHTML = `<div class="sec">Waiting for you · ${pending.length}</div><div id="pending">${pending.length ? pending.map(card).join('') : EMPTY}</div>
+    $('#main').innerHTML = `<div class="sec">Waiting for you · ${pending.length}</div><div id="pending">${pending.length ? pending.map(card).join('') : EMPTY}</div><div id="also-wait"></div>
       <div class="sec">Everything else</div>
       ${fold('spots', 'Takeovers · Business of the week · Honors', 'Who’s on the home screen each week')}
       ${fold('offers', 'Offerings', 'New Year’s Eve + Restaurant Week')}
@@ -818,7 +819,23 @@ textarea{min-height:76px}
   /* ---------- owner accounts: businesses, creatives and pros who manage their own listing at /owner/ ---------- */
   let OWNERS = null;
   function loadOwners() { return api('/api/owner/admin/list').then(j => { OWNERS = j.owners || []; renderOwners(); }).catch(e => { const b = $('#owners'); if (b) b.innerHTML = `<p class="err">${esc(e.message)}</p>`; }); }
+  // other things waiting that live in their own sections further down: New Year's Eve / Restaurant Week plans and owner sign-ups
+  function renderAlsoWaiting() {
+    const box = $('#also-wait'); if (!box) return;
+    const offs = (OFFERS_ADM || []).filter(s => s.status !== 'live'), owns = (OWNERS || []).filter(o => o.status === 'pending');
+    const camp = s => (CAMPS_ADM.find(c => c.id === s.campaign) || {}).kind === 'rw' || /^rw/.test(s.campaign) ? 'Restaurant Week' : 'New Year’s Eve';
+    const groups = {}; offs.forEach(s => { const k = camp(s); groups[k] = (groups[k] || 0) + 1; });
+    const items = [...Object.entries(groups).map(([k, n]) => ({ fold: 'offers', text: `${n} ${k} ${n === 1 ? 'request' : 'requests'} waiting`, sub: 'in Offerings' })),
+      ...(owns.length ? [{ fold: 'owners', text: `${owns.length} owner ${owns.length === 1 ? 'sign-up' : 'sign-ups'} to approve`, sub: 'in Owner accounts' }] : [])];
+    box.innerHTML = items.map(i => `<button class="also-wait" type="button" data-jump="${i.fold}"><b>${esc(i.text)}</b><span>${esc(i.sub)} →</span></button>`).join('');
+  }
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-jump]'); if (!b) return;
+    const d = document.querySelector(`details[data-fold="${b.dataset.jump}"]`); if (!d) return;
+    d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   function renderOwners() {
+    renderAlsoWaiting();
     const box = $('#owners'); if (!box) return;
     if (!OWNERS) { box.innerHTML = '<p class="note" style="margin-top:0">Loading…</p>'; return; }
     const when = d => d ? new Date(d).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
@@ -923,6 +940,7 @@ textarea{min-height:76px}
   }
   const fmtT12 = v => { if (!v) return ''; let [h, m] = v.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2, '0')} ${ap}` : `${h} ${ap}`; };
   function renderOffers() {
+    renderAlsoWaiting();
     const box = $('#offers'); if (!box) return;
     if (!OFFERS_ADM) { box.innerHTML = '<p class="note" style="margin-top:0">Loading…</p>'; return; }
     const camp = id => CAMPS_ADM.find(c => c.id === id) || { title: id, kind: '' };
