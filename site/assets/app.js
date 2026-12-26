@@ -1630,6 +1630,65 @@
       <p class="empty" style="margin-top:18px">${esc(T('Every answer is a real piece of Easton history. Solve one to read the stories behind it.'))}</p>`;
   }
 
+  /* ---------- Easton alerts ----------
+     A card on Today to turn on notifications (sent by the owner from /admin/, through netlify/functions/push.mjs).
+     iPhone and iPad only allow them once the app is on the home screen, so there the card says how. Hidden for good
+     after "No thanks", or if the phone has blocked notifications for the site. */
+  const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const alertsState = () => { try { return localStorage.getItem('la-alerts') || ''; } catch (e) { return 'no'; } };
+  const bell = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 16a.8.8 0 0 0 .7 1.2h14a.8.8 0 0 0 .7-1.2L18 12.6V9a6 6 0 0 0-6-6Z" fill="currentColor"/><path d="M9.5 19a2.5 2.5 0 0 0 5 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  function alertsBlock() {
+    const st = alertsState();
+    if (st === 'no') return '';
+    if (st === 'on') return `<div class="alerts-on" id="alerts">${bell}<span>${esc(T('Easton alerts are on.'))}</span><button type="button" data-alerts="off">${esc(T('Turn off'))}</button></div>`;
+    const ios = isIOS(), canNow = pushOK() && !(ios && !standalone());
+    if (!canNow && !ios) return '';
+    if (pushOK() && Notification.permission === 'denied') return '';
+    return `<div class="alerts-card" id="alerts"><button class="alerts-x" type="button" data-alerts="no" aria-label="${esc(T('No thanks'))}">×</button>
+      <div class="alerts-head">${bell}<b>${esc(T('Get Easton alerts'))}</b></div>
+      <p>${esc(T('A heads-up on your phone when something good is happening in town. Once or twice a week, tops.'))}</p>
+      ${canNow ? `<button class="alerts-btn" type="button" data-alerts="on">${esc(T('Turn on alerts'))}</button>`
+        : `<p class="alerts-ios">${esc(T('On iPhone and iPad, put the app on your home screen first: tap Share, then Add to Home Screen. Then open it from there and turn alerts on here.'))}</p>`}
+      <p class="alerts-msg" hidden></p></div>`;
+  }
+  const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+  const lang = () => (window.I18N && I18N.lang === 'es' ? 'es' : 'en');
+  async function alertsOn() {
+    const reg = await navigator.serviceWorker.ready;
+    if ((await Notification.requestPermission()) !== 'granted') throw new Error('denied');
+    const { key } = await fetch('/api/push/key').then(r => r.json());
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(key) });
+    const r = await fetch('/api/push/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sub: sub.toJSON(), lang: lang() }) });
+    if (!r.ok) throw new Error('server');
+  }
+  async function alertsOff() {
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if (sub) { fetch('/api/push/unsubscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => {}); await sub.unsubscribe().catch(() => {}); }
+  }
+  const setAlerts = v => { try { v ? localStorage.setItem('la-alerts', v) : localStorage.removeItem('la-alerts'); } catch (e) {} };
+  const reAlerts = () => { const el = $('#alerts'), html = alertsBlock(); if (!el) return; if (!html) el.remove(); else el.outerHTML = html; };
+  document.addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-alerts]'); if (!b) return;
+    const what = b.dataset.alerts;
+    if (what === 'no') { setAlerts('no'); track({ k: 'alerts', id: 'no' }); return reAlerts(); }
+    if (what === 'off') { b.disabled = true; await alertsOff(); setAlerts(''); track({ k: 'alerts', id: 'off' }); return reAlerts(); }
+    if (what === 'on') {
+      const msg = document.querySelector('#alerts .alerts-msg'); b.disabled = true; b.textContent = T('One sec…');
+      try { await alertsOn(); setAlerts('on'); track({ k: 'alerts', id: 'on' }); reAlerts(); }
+      catch (e) {
+        b.disabled = false; b.textContent = T('Turn on alerts');
+        if (msg) { msg.hidden = false; msg.textContent = e.message === 'denied' ? T('Your phone said no. You can allow notifications for this site in your phone’s settings, then try again.') : T('That didn’t work. Try again in a minute.'); }
+      }
+    }
+  });
+  // keep a phone that's signed up current (its language, or a new address after the browser renewed it); if the
+  // person turned notifications off in their phone's settings, the card comes back as a plain offer
+  if (alertsState() === 'on' && pushOK()) window.addEventListener('load', () => navigator.serviceWorker.ready.then(async reg => {
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub || Notification.permission !== 'granted') { setAlerts(''); return reAlerts(); }
+    fetch('/api/push/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sub: sub.toJSON(), lang: lang() }) }).catch(() => {});
+  }).catch(() => {}));
+
   function bitesBlock() {
     const real = bites.filter(b => !b.example);
     // while there are only one or two real ones, a couple of faded examples sit below them, in a section of their own
@@ -1912,6 +1971,7 @@
     </div>
     <p class="os-link-row"><a href="#onesheet" class="os-link">${esc(T('The One Sheet: today on one page'))} →</a><a href="#events" class="tag" style="text-decoration:none">${moreToday > 0 ? esc(T('See all') + ' ' + todays.length + ' ' + T('today')) : esc(T('See everything'))} →</a></p></div>
     <div class="tb">${bitesBlock()}</div>
+    ${alertsBlock() ? `<div class="tb">${alertsBlock()}</div>` : ''}
     ${businessBlock() ? `<div class="tb">${businessBlock()}</div>` : ''}
     <div class="tb">${openNow.length ? `<div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div>`
       : firstTomorrow.length ? `<div class="sec">${esc(T('Open first tomorrow'))} <a href="#directory">Around town</a></div><div class="list">${firstTomorrow.map(x => placeRow(x.p, T('Opens') + ' ' + fmt(x.at))).join('')}</div>`

@@ -1471,3 +1471,17 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .hol-note{display:block;margin-top:3px;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#C0571B}
 .bites-break{font-size:16px}
 .hol-note.hol-card{text-align:center;font-size:10px;margin-top:6px}
+
+/* Easton alerts card on Today */
+.alerts-card{position:relative;margin:22px 0 8px;padding:18px 20px 16px;border-radius:16px;background:rgba(18,12,10,.82);color:#FFF4E2;box-shadow:0 0 0 2px rgba(90,170,255,.55),0 0 22px rgba(47,134,255,.35)}
+.alerts-head{display:flex;align-items:center;gap:10px;color:#7CC4FF}
+.alerts-head b{font-family:var(--head);font-weight:900;font-size:21px;color:#FFF4E2}
+.alerts-card p{margin:8px 0 0;font-family:var(--hand);font-size:19px;line-height:1.3}
+.alerts-card .alerts-ios{color:#F6D86B}
+.alerts-card .alerts-msg{color:#FFB4A8}
+.alerts-btn{margin-top:12px;padding:11px 20px;border:0;border-radius:999px;background:#2F6FD6;color:#fff;font-family:var(--head);font-weight:900;font-size:14px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 14px rgba(47,134,255,.6)}
+.alerts-btn:disabled{opacity:.7}
+.alerts-x{position:absolute;right:8px;top:6px;width:34px;height:34px;border:0;background:none;color:#E9DCCB;font-size:24px;line-height:1;cursor:pointer}
+.alerts-on{display:flex;align-items:center;gap:10px;margin:18px 0 6px;padding:10px 14px;border-radius:999px;background:rgba(18,12,10,.7);color:#7CC4FF;font-family:var(--hand);font-size:17px}
+.alerts-on span{color:#FFF4E2;flex:1}
+.alerts-on button{border:0;background:none;color:#F6D86B;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}

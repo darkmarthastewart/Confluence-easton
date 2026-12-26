@@ -139,6 +139,7 @@ textarea{min-height:76px}
 .sp-hpic{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:start}
 .sp-hpic .sp-frame{aspect-ratio:1}
 .also-wait{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:14px 18px;border:0;border-radius:12px;background:#941818;color:#FFF6EA;font:inherit;text-align:left;cursor:pointer;box-shadow:0 0 0 3px #F4E2CE,0 6px 14px rgba(0,0,0,.3)}.also-wait b{font-size:18px}.also-wait span{font-size:14px;opacity:.9;white-space:nowrap}
+.al-prev{display:flex;gap:12px;align-items:flex-start;margin:14px 0 4px;padding:12px 14px;border-radius:16px;background:#ECE6DE;box-shadow:0 2px 8px rgba(0,0,0,.15);font-family:-apple-system,system-ui,sans-serif;color:#1A1A1A}.al-prev img{border-radius:9px}.al-prev b{display:block;font-size:15px}.al-prev span{display:block;font-size:14px;line-height:1.3}.al-log{margin:8px 0;font-size:15px}.al-log small{color:#7A5E44}
 </style>
 <script src="/assets/tape.js" defer></script>
 </head>
@@ -212,7 +213,7 @@ textarea{min-height:76px}
     api('/api/admin/tape-remove', { id: b.dataset.peel }).then(j => drawTape(j.notes)).catch(() => {}); });
   function load() {
     Promise.all([api('/api/admin/pending'), fetch('/data/places.json').then(r => r.json()), fetch('/data/artists.json').then(r => r.json())])
-      .then(([d, pl, ar]) => { data = d; places = pl; artists = ar; fetch('/data/polaroids.json').then(r => r.json()).then(j => { repoFrames = j.frames || []; if (!studio) renderPol(); }).catch(() => {}); fetch('/data/takeovers.json').then(r => r.json()).then(j => { TOS = j; renderReports(); renderSpots(); }).catch(() => {}); $('#login').hidden = true; $('#loginerr').hidden = true; render(); loadTape(); loadEditorData(); loadOwners(); loadOffers(); })
+      .then(([d, pl, ar]) => { data = d; places = pl; artists = ar; fetch('/data/polaroids.json').then(r => r.json()).then(j => { repoFrames = j.frames || []; if (!studio) renderPol(); }).catch(() => {}); fetch('/data/takeovers.json').then(r => r.json()).then(j => { TOS = j; renderReports(); renderSpots(); }).catch(() => {}); $('#login').hidden = true; $('#loginerr').hidden = true; render(); loadTape(); loadEditorData(); loadAlerts(); loadOwners(); loadOffers(); })
       .catch(e => showLogin(e.status === 401 ? 'That password didn\'t work.' : e.status === 503 ? 'Set ADMIN_PASSWORD in Netlify first (see the README).' : 'Couldn\'t load: ' + e.message));
   }
 
@@ -468,11 +469,12 @@ textarea{min-height:76px}
       ${fold('edit', 'Change anything', 'Edit any listing, event or deal')}
       ${fold('live', 'Published from here', lv.length + ' things')}
       ${fold('merge', 'Doubles', 'Merge two listings into one')}
+      ${fold('alerts', 'Easton alerts', 'Send a notification to everyone who turned them on')}
       ${fold('owners', 'Owner accounts', 'Who can edit their own page')}
       ${fold('run', 'Run a report', 'Visits for any business, any dates')}
       ${fold('reports', 'Reports for paid spots', 'Private report links')}
       ${fold('pol', 'Polaroid frames', 'Business frames for the Polaroid maker')}`;
-    renderLive(lv); renderPol(); renderReports(); renderEditor(); renderRun(); renderOwners(); renderOffers(); renderMerge(); renderSpots();
+    renderLive(lv); renderPol(); renderReports(); renderEditor(); renderRun(); renderOwners(); renderOffers(); renderAlerts(); renderMerge(); renderSpots();
   }
   const liveRow = l => ({ key: l.key, tracker: l.kind === 'bite' && l.track && l.entry ? `/bites/track/?id=${l.entry.id}&k=${l.track}` : '', name: l.kind === 'bite' ? `${l.entry.offer} · ${(allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place}` : l.kind === 'note' ? (l.entry.text || 'Polaroid').slice(0, 50) + (l.entry.place ? ' · @' + ((allPlaces().find(p => p.id === l.entry.place) || {}).name || l.entry.place) : '') : l.entry.name || l.entry.title,
     kind: { place: 'Business', artist: 'Creative', event: 'Event', bite: 'Small Bite', offer: 'Offering', note: l.entry.kind === 'polaroid' ? 'Board Polaroid' : 'Board note' }[l.kind], on: l.entry.listed });
@@ -933,6 +935,56 @@ textarea{min-height:76px}
 
   /* ---------- offerings: New Year's Eve plans and Restaurant Week menus sent on /offerings/ (netlify/functions/offers.mjs) ---------- */
   let OFFERS_ADM = null, CAMPS_ADM = [];
+  // Easton alerts (netlify/functions/push.mjs): how many phones are signed up, a send box, and what went out before
+  let ALERTS = null;
+  function loadAlerts() { return api('/api/push/admin').then(j => { ALERTS = j; renderAlerts(); }).catch(e => { const b = $('#alerts'); if (b) b.innerHTML = `<p class="err">${esc(e.message)}</p>`; }); }
+  const pushHere = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  function renderAlerts() {
+    const box = $('#alerts'); if (!box) return;
+    if (!ALERTS) { box.innerHTML = '<p class="empty">Loading…</p>'; return; }
+    const n = ALERTS.count, when = s => new Date(s).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    box.innerHTML = `<p><b>${n} ${n === 1 ? 'phone has' : 'phones have'} alerts on.</b> People turn them on from the card on the Today screen. Keep it to once or twice a week so they stay on.</p>
+      <label>Title <small>(short, like a headline)</small><input data-al="title" maxlength="60" placeholder="Tonight in Easton"></label>
+      <label>Message<textarea data-al="body" maxlength="180" placeholder="Ugly Sweater Party at Rivals at 9, DJ D Santi at Zen till midnight."></textarea></label>
+      <label>Opens <small>(where a tap takes them; leave blank for the Today screen)</small><input data-al="url" placeholder="/#events"></label>
+      <details><summary>Spanish version (optional)</summary><label>Título<input data-al="title_es" maxlength="60"></label><label>Mensaje<textarea data-al="body_es" maxlength="180"></textarea></label><p class="empty">Phones set to Spanish get this. Left blank, they get the English.</p></details>
+      <div class="al-prev" aria-label="Preview"><img src="/icon-192.png" alt="" width="38" height="38"><div><b data-alp="t">Title</b><span data-alp="b">Your message shows here.</span></div></div>
+      <div class="row">${pushHere() ? '<button class="btn off" type="button" data-alsend="test">Send a test to this device</button>' : ''}<button class="btn" type="button" data-alsend="all"${n ? '' : ' disabled'}>Send to ${n} ${n === 1 ? 'phone' : 'phones'}</button></div>
+      <p class="err" data-alout hidden></p>
+      ${(ALERTS.log || []).length ? `<p style="margin:20px 0 4px"><b>Sent before</b></p>${ALERTS.log.map(l => `<p class="al-log"><b>${esc(l.title)}</b> ${esc(l.body)}<br><small>${esc(when(l.at))} · reached ${l.sent}${l.gone ? ` · ${l.gone} had turned them off` : ''}${l.failed ? ` · ${l.failed} didn’t go through` : ''}</small></p>`).join('')}` : ''}`;
+  }
+  document.addEventListener('input', ev => {
+    if (!ev.target.closest('[data-al]')) return;
+    const v = k => (document.querySelector(`[data-al="${k}"]`) || {}).value || '';
+    const pt = document.querySelector('[data-alp="t"]'), pb = document.querySelector('[data-alp="b"]');
+    if (pt) pt.textContent = v('title') || 'Title'; if (pb) pb.textContent = v('body') || 'Your message shows here.';
+  });
+  const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+  async function thisDevice() {
+    const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(() => navigator.serviceWorker.ready);
+    if ((await Notification.requestPermission()) !== 'granted') throw new Error('This device said no to notifications. Allow them for littleappleeaston.com in its settings, then try again.');
+    const { key } = await fetch('/api/push/key').then(r => r.json());
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(key) });
+    await fetch('/api/push/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sub: sub.toJSON(), lang: 'en' }) });
+    return sub.endpoint;
+  }
+  document.addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-alsend]'); if (!b) return;
+    const out = document.querySelector('[data-alout]'), v = k => ((document.querySelector(`[data-al="${k}"]`) || {}).value || '').trim();
+    const body = { title: v('title'), body: v('body'), url: v('url'), title_es: v('title_es'), body_es: v('body_es') };
+    const say = (m, ok) => { out.hidden = false; out.textContent = m; out.style.color = ok ? '#2E6B2E' : ''; };
+    if (!body.title || !body.body) return say('Add a title and a message.');
+    const all = b.dataset.alsend === 'all';
+    if (all && !confirm(`Send “${body.title}” to ${ALERTS.count} ${ALERTS.count === 1 ? 'phone' : 'phones'}? This can’t be unsent.`)) return;
+    b.disabled = true;
+    try {
+      if (!all) body.only = await thisDevice();
+      const r = await api('/api/push/admin/send', body);
+      if (all) { await loadAlerts(); const o2 = document.querySelector('[data-alout]'); if (o2) { o2.hidden = false; o2.style.color = '#2E6B2E'; o2.textContent = `Sent. It reached ${r.sent} ${r.sent === 1 ? 'phone' : 'phones'}.`; } return; }
+      else say('Test sent. It should pop up on this device in a few seconds.', true);
+    } catch (e) { say(e.message); }
+    b.disabled = false;
+  });
   function loadOffers() {
     return Promise.all([api('/api/offers/admin'), fetch('/data/offers.json').then(r => r.json()).catch(() => ({}))])
       .then(([j, o]) => { OFFERS_ADM = j.subs || []; CAMPS_ADM = o.campaigns || []; renderOffers(); })
