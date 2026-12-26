@@ -1991,6 +1991,19 @@
     "area": "downtown"
   },
   {
+    "id": "farmers-market-winter",
+    "name": "Easton Winter Farmers’ Market",
+    "type": "landmark",
+    "sub": "Farmers’ market",
+    "addr": "300 block of Northampton St., outside the Easton Public Market, Easton, PA 18042",
+    "lat": 40.69138,
+    "lng": -75.21005,
+    "url": "https://eastonfarmersmarket.com",
+    "area": "downtown",
+    "blurb": "The Easton Farmers’ Market moves up from Scott Park for winter: Saturdays 10 AM to noon, right outside the Easton Public Market, Jan 2 through Apr 24.",
+    "hours": {"default": "closed", "sat": "10:00-12:00"}
+  },
+  {
     "id": "hologram-zoo-lehigh-valley",
     "name": "Hologram Zoo Lehigh Valley",
     "type": "landmark",
