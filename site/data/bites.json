@@ -73,6 +73,22 @@
       "to": "15:00"
     },
     {
+      "id": "belleville-christmas-half-off",
+      "place": "belleville-market",
+      "type": "special",
+      "offer": "50% off most Christmas decor",
+      "details": "After-Christmas sale on Christmas décor curated by Belleville, in the store and online. Pick up a few favorites for next year.",
+      "fine": "Exclusions apply.",
+      "days": [
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "start": "2026-12-26"
+    },
+    {
       "id": "ewp-sunday-brunch",
       "place": "easton-wine-project",
       "type": "special",
