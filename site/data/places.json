@@ -225,7 +225,9 @@
     "phone": "(610) 438-4460",
     "url": "https://www.bar-torino.com/",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/bar-torino.png",
+    "hours": {"sun": "11:00-21:30", "mon": "closed", "tue": "closed", "wed": "16:30-21:30", "thu": "16:30-21:30", "fri": "16:30-22:30", "sat": "11:00-22:30", "dates": {"2026-12-31": "16:30-01:00", "2027-01-01": "closed"}}
   },
   {
     "id": "billys-downtown-diner",
@@ -1964,9 +1966,13 @@
     "lat": 40.691487,
     "lng": -75.206973,
     "url": "https://sigalmuseum.org/visit/",
+    "phone": "(610) 253-1222",
     "source": "shopdowntowneaston",
     "area": "downtown",
-    "blurb": "Built in 1753, home to Northampton County’s first court. Inside now: General Happiness of the People, a guided exhibit on Easton as a revolutionary capital."
+    "logo": "/img/biz/bachmann-publick-house.png",
+    "photos": ["/img/biz/bachmann-then-now.jpg"],
+    "hours": {"sun": "12:00-16:00", "mon": "closed", "tue": "closed", "wed": "closed", "thu": "10:00-16:00", "fri": "10:00-16:00", "sat": "10:00-16:00"},
+    "blurb": "Easton’s oldest surviving building and its only remaining 18th-century tavern, kept by the Northampton County Historical & Genealogical Society. Built in 1753, home to Northampton County’s first court. Inside now: General Happiness of the People, a guided exhibit on Easton as a revolutionary capital."
   },
   {
     "id": "bank-street-annex",
