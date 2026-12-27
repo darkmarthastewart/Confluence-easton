@@ -287,14 +287,22 @@
     "id": "bun-busterz",
     "name": "Bun Busterz",
     "type": "food",
-    "sub": "Restaurant",
+    "sub": "Gourmet hot dogs",
     "addr": "233 Northampton St., Easton, PA 18042",
     "lat": 40.691512,
     "lng": -75.207999,
     "phone": "610-829-9780",
     "url": "https://www.facebook.com/BunBusterz/",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/bun-busterz.png",
+    "hours": {
+      "default": "11:00-20:00",
+      "dates": {
+        "2026-12-31": "11:00-18:00",
+        "2027-01-01": "closed"
+      }
+    }
   },
   {
     "id": "casa-di-franco-pizzeria",
