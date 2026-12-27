@@ -192,27 +192,40 @@
     "id": "angelos-restaurant",
     "name": "Angelo’s Restaurant",
     "type": "food",
-    "sub": "Restaurant",
+    "sub": "Diner & breakfast",
     "addr": "14 N. Fourth St., Easton, PA 18042",
     "lat": 40.691524,
     "lng": -75.211327,
-    "phone": "610-252-6956",
+    "phone": "(610) 252-6956",
     "url": "https://www.facebook.com/AngelosOn4thSt/",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/angelos-restaurant.png",
+    "hours": {
+      "sun": "08:00-13:00",
+      "mon": "closed",
+      "default": "08:00-14:00"
+    },
+    "blurb": "Hearty breakfast, plus burgers, gyros and lunch plates in a simple, relaxed diner. Outdoor seating, kids’ menu, dogs welcome outside."
   },
   {
     "id": "antonios-pizzeria-and-restaurant",
     "name": "Antonio’s Pizzeria and Restaurant",
     "type": "food",
-    "sub": "Restaurant",
-    "addr": "14 S. Third St., Easton, PA 18042",
-    "lat": 40.690635,
-    "lng": -75.208806,
+    "sub": "Pizza & Italian",
+    "addr": "114 S. Third St., Easton, PA 18042",
+    "lat": 40.6887,
+    "lng": -75.2089,
     "phone": "610-253-9977",
     "url": "https://www.facebook.com/Antonios-Pizzeria-and-Restaurant-150609038298874",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/antonios-pizzeria.png",
+    "hours": {
+      "sun": "closed",
+      "default": "12:00-22:30"
+    },
+    "blurb": "Family-owned Italian restaurant and pizzeria. Deck-oven New York-style and specialty pizzas, plus hearty Italian entrees."
   },
   {
     "id": "bar-torino",
@@ -233,14 +246,18 @@
     "id": "billys-downtown-diner",
     "name": "Billy’s Downtown Diner",
     "type": "food",
-    "sub": "Restaurant",
+    "sub": "Diner",
     "addr": "123 S. Third St., Suite # 102, Easton, PA 18042",
     "lat": 40.688519,
     "lng": -75.209139,
     "phone": "610-438-3100",
     "url": "https://www.billysdiner.com/easton/",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/billys-downtown-diner.png",
+    "hours": {
+      "default": "07:00-15:00"
+    }
   },
   {
     "id": "bincho-don",
