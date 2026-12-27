@@ -875,29 +875,49 @@
   },
   {
     "id": "glazed",
-    "name": "Glazed",
+    "name": "Glazed Donuts & Bagels",
     "type": "food",
-    "sub": "Coffee",
+    "sub": "Donuts, bagels & coffee",
     "addr": "149 Northampton St., Easton, PA 18042",
     "lat": 40.69165,
     "lng": -75.206552,
     "phone": "(610) 438-2028",
     "url": "https://www.facebook.com/christiesbakeshop/",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/glazed.png",
+    "hours": {
+      "sun": "07:00-15:00",
+      "default": "07:00-17:00",
+      "dates": {
+        "2026-12-31": "07:00-15:00",
+        "2027-01-01": "07:00-12:00"
+      }
+    }
   },
   {
     "id": "heavenly-coffee-shop",
     "name": "Heavenly Coffee Shop",
     "type": "food",
-    "sub": "Coffee",
+    "sub": "Colombian coffee & food",
     "addr": "140B Northampton St., Easton, PA 18042",
     "lat": 40.691231,
     "lng": -75.206364,
-    "phone": "484-241-8148",
+    "phone": "(484) 373-9683",
     "url": "https://heavenlycoffeeshopllc.com/home/",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/heavenly-coffee-shop.png",
+    "hours": {
+      "sun": "07:30-10:00",
+      "mon": "06:30-14:00",
+      "tue": "06:30-14:00",
+      "wed": "06:30-14:00",
+      "thu": "06:30-14:00",
+      "fri": "06:30-16:00",
+      "sat": "07:30-16:00"
+    },
+    "blurb": "Latina- and women-owned cafe inside the Grand Eastonian, pouring 100% organic Colombian coffee alongside Colombian comfort food."
   },
   {
     "id": "mia-and-maddies-bakery",
@@ -1180,14 +1200,15 @@
     "id": "frozenlandia",
     "name": "Frozenlandia",
     "type": "food",
-    "sub": "Sweet treats",
+    "sub": "Frozen yogurt",
     "addr": "24 Centre Square, Easton, PA 18042",
     "lat": 40.690584,
     "lng": -75.209548,
     "phone": "908-763-7322",
     "url": "https://www.facebook.com/Frozenlandia-351285334990695",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/frozenlandia.png"
   },
   {
     "id": "modern-crumb",
@@ -4120,5 +4141,23 @@
     "instagram": "https://www.instagram.com/plantsandcoffeeeaston/",
     "source": "research",
     "area": "west-ward"
+  },
+  {
+    "id": "halal-food-express",
+    "name": "Halal Food Express",
+    "type": "food",
+    "sub": "Halal platters & takeout",
+    "addr": "390 Larry Holmes Dr., Easton, PA 18042",
+    "lat": 40.6873,
+    "lng": -75.21,
+    "phone": "(610) 737-1716",
+    "logo": "/img/biz/halal-food-express.png",
+    "area": "downtown",
+    "hours": {
+      "default": "11:00-24:00",
+      "fri": "11:00-01:00",
+      "sat": "11:00-01:00"
+    },
+    "blurb": "Casual, family-run halal spot with big platters, late-night takeout, and South Asian and Middle Eastern staples next to American comfort classics."
   }
 ]
