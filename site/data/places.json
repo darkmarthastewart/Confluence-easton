@@ -4171,5 +4171,27 @@
       "sat": "11:00-01:00"
     },
     "blurb": "Casual, family-run halal spot with big platters, late-night takeout, and South Asian and Middle Eastern staples next to American comfort classics."
+  },
+  {
+    "id": "raven-color-and-hair-design",
+    "name": "Raven Color & Hair Design",
+    "type": "service",
+    "sub": "Hair salon",
+    "addr": "19 S. 2nd St., Easton, PA 18042",
+    "lat": 40.691143,
+    "lng": -75.207194,
+    "url": "https://ravencolorstudio.glossgenius.com/",
+    "price": "$$$",
+    "area": "downtown",
+    "hours": {
+      "default": "09:00-19:00",
+      "mon": "10:00-16:00",
+      "thu": "closed",
+      "fri": "09:00-18:00",
+      "sat": "09:00-14:00",
+      "sun": "closed"
+    },
+    "blurb": "Boutique hair salon, specializing in color artistry and handtied extensions",
+    "logo": "/img/biz/raven-color-and-hair-design.jpg"
   }
 ]
