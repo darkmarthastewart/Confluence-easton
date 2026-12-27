@@ -27,6 +27,17 @@
     "desc": "Easton's been doing this since 1752: the country's oldest continuous open-air market. Come early for the best pick."
   },
   {
+    "id": "black-and-blue-deal-2026-12-29",
+    "title": "New Year’s Eve, Eve, Eve with Deal",
+    "place": "black-and-blue",
+    "cats": ["music"],
+    "free": true,
+    "date": "2026-12-29",
+    "start": "19:00",
+    "end": "22:00",
+    "desc": "The second annual Almost New Year’s Eve party at Black & Blue, two days early, with live music from Deal. No cover, tips appreciated. Call for a reservation or just come hang at the bar."
+  },
+  {
     "id": "zen-saturdays-dj-d-santi-2026-12-26",
     "title": "Zen Saturdays with DJ D Santi",
     "place": "zen-social-lounge",
