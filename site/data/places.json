@@ -1271,15 +1271,18 @@
     "id": "2nd-base-vintage",
     "name": "2nd Base Vintage",
     "type": "shop",
-    "sub": "Apparel & footwear",
+    "sub": "Vintage clothing",
     "addr": "432 Northampton St., Easton, PA 18042",
     "lat": 40.690845,
     "lng": -75.211926,
     "phone": "484-544-3627",
     "url": "https://www.homebase610.com",
+    "instagram": "2ndbasevintage",
     "source": "shopdowntowneaston",
     "area": "downtown",
-    "blurb": "Retro vintage clothes and pop culture collectibles."
+    "hours": {"sun": "11:00-18:00", "mon": "closed", "tue": "14:00-19:00", "wed": "14:00-19:00", "sat": "11:00-20:00", "dates": {"2026-12-31": "11:00-17:00", "2027-01-01": "closed"}},
+    "photos": ["/img/biz/2nd-base-vintage-racks.jpg", "/img/biz/2nd-base-vintage-family.jpg"],
+    "blurb": "Family-owned vintage shop on Northampton Street since 2015. Racks of retro jackets, streetwear, footwear and pop culture collectibles. Buy, process, sell, repeat."
   },
   {
     "id": "angels-house-of-design-co",
