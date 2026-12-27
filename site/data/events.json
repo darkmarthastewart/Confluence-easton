@@ -549,6 +549,14 @@
     "desc": "Buy a gift card, get a second one at half off. Saturday only."
   },
   {
+    "id": "pearly-bakers-karaoke-wed",
+    "title": "Karaoke Wednesdays at Pearly Baker’s",
+    "place": "pearly-bakers-alehouse",
+    "cats": ["music"],
+    "repeat": {"weekdays": ["wed"], "start": "21:00", "end": "24:00"},
+    "desc": "Wonderland Karaoke every Wednesday, 9 to midnight, with prizes, props and a raffle. Get there 9 to 10 for a free raffle ticket (no singing needed), and singers get another on their first turn up. Drawing at midnight, and you have to be there to win. Then an encore hour, midnight to 1, pay per song."
+  },
+  {
     "id": "colonial-karaoke",
     "title": "Karaoke Night",
     "place": "colonial-pizza-and-spaghetti-house",
