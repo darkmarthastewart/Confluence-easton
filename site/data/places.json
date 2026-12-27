@@ -3084,19 +3084,6 @@
     "area": "west-ward"
   },
   {
-    "id": "hacienda-los-agaves",
-    "name": "Hacienda Los Agaves",
-    "type": "food",
-    "sub": "Mexican",
-    "addr": "665 Northampton St., Easton, PA 18042",
-    "lat": 40.690924,
-    "lng": -75.216831,
-    "phone": "610-438-0360",
-    "blurb": "Authentic Mexican cooking. BYOB.",
-    "source": "westwardeaston",
-    "area": "downtown"
-  },
-  {
     "id": "house-of-chen",
     "name": "House of Chen",
     "type": "food",
