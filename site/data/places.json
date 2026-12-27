@@ -316,7 +316,12 @@
     "url": "https://onlineordering.cmpmobile.com/menu/casadifranco",
     "source": "shopdowntowneaston",
     "area": "downtown",
-    "logo": "/img/biz/casa-di-franco.png"
+    "logo": "/img/biz/casa-di-franco.png",
+    "hours": {
+      "sun": "12:00-22:00",
+      "tue": "closed",
+      "default": "10:30-22:00"
+    }
   },
   {
     "id": "centre-square-cheese",
