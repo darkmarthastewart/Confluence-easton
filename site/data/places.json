@@ -308,14 +308,15 @@
     "id": "casa-di-franco-pizzeria",
     "name": "Casa di Franco Pizzeria",
     "type": "food",
-    "sub": "Restaurant",
+    "sub": "Restaurant & pizzeria",
     "addr": "506 Northampton St., Easton, PA 18042",
     "lat": 40.69082,
     "lng": -75.213323,
     "phone": "610-258-3268",
     "url": "https://onlineordering.cmpmobile.com/menu/casadifranco",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/casa-di-franco.png"
   },
   {
     "id": "centre-square-cheese",
@@ -1156,14 +1157,24 @@
     "id": "fox-bakery",
     "name": "Fox Bakery",
     "type": "food",
-    "sub": "Sweet treats",
-    "addr": "125 N 3rd St, Easton, PA 18042",
+    "sub": "European desserts",
+    "addr": "125 N. 3rd St., Easton, PA 18042",
     "lat": 40.693849,
     "lng": -75.20912,
-    "phone": "484-473-0636",
+    "phone": "(484) 473-0636",
     "url": "https://www.facebook.com/foxbakerypa/",
     "source": "shopdowntowneaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/fox-bakery.png",
+    "hours": {
+      "mon": "closed",
+      "default": "10:00-17:00",
+      "dates": {
+        "2026-12-31": "10:00-15:00",
+        "2027-01-01": "closed"
+      }
+    },
+    "blurb": "European-style dessert shop making mousse cakes, French macarons and weekend croissant rolls from scratch."
   },
   {
     "id": "frozenlandia",
@@ -3040,14 +3051,24 @@
     "url": "http://daddysplaceeaston.com/",
     "name": "Daddy’s Place",
     "type": "food",
-    "sub": "Mediterranean & American",
+    "sub": "Lebanese & Mediterranean",
     "addr": "650 Northampton St., Easton, PA 18042",
     "lat": 40.690832,
     "lng": -75.216373,
     "phone": "610-438-4442",
-    "blurb": "Everything baked fresh on the premises, with over 300 crafts, imports and microbrews.",
+    "blurb": "Family-run Lebanese and Mediterranean spot with big, shareable plates, fresh baked goods and a serious beer list. Outdoor seating, vegan options, high chairs.",
     "source": "westwardeaston",
-    "area": "downtown"
+    "area": "downtown",
+    "logo": "/img/biz/daddys-place.png",
+    "hours": {
+      "sun": "12:00-18:30",
+      "mon": "closed",
+      "tue": "closed",
+      "wed": "16:00-20:00",
+      "thu": "16:00-20:00",
+      "fri": "16:00-20:30",
+      "sat": "13:00-20:30"
+    }
   },
   {
     "id": "el-super-taco",
