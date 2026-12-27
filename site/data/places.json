@@ -2992,20 +2992,6 @@
     "area": "west-ward"
   },
   {
-    "id": "1001-thai",
-    "url": "https://www.facebook.com/1001Thai/",
-    "name": "1001 Thai",
-    "type": "food",
-    "sub": "Thai",
-    "addr": "1001 Northampton St., Easton, PA 18042",
-    "lat": 40.690642,
-    "lng": -75.222516,
-    "phone": "610-252-1001",
-    "blurb": "Authentic Thai food in a lovely Victorian setting.",
-    "source": "westwardeaston",
-    "area": "west-ward"
-  },
-  {
     "id": "brisas-del-salvador",
     "name": "Brisas del Salvador",
     "type": "food",
@@ -3999,17 +3985,6 @@
     "lng": -75.199215,
     "area": "pburg",
     "blurb": "Casual takeout on South Main, about a five-minute walk over the Free Bridge."
-  },
-  {
-    "id": "5th-layer",
-    "name": "5th Layer",
-    "type": "service",
-    "sub": "Tattoos, piercing & art",
-    "addr": "7 Union Square, Fl. 2 & 3, Phillipsburg, NJ 08865",
-    "lat": 40.69176,
-    "lng": -75.20172,
-    "area": "pburg",
-    "blurb": "Tattoos, piercing and art upstairs on Union Square, right over the Free Bridge."
   },
   {
     "id": "office-at-main",
