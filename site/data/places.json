@@ -882,7 +882,7 @@
     "lat": 40.69165,
     "lng": -75.206552,
     "phone": "(610) 438-2028",
-    "url": "https://www.facebook.com/christiesbakeshop/",
+    "url": "https://www.instagram.com/startglazin",
     "source": "shopdowntowneaston",
     "area": "downtown",
     "logo": "/img/biz/glazed.png",
@@ -893,7 +893,8 @@
         "2026-12-31": "07:00-15:00",
         "2027-01-01": "07:00-12:00"
       }
-    }
+    },
+    "instagram": "startglazin"
   },
   {
     "id": "heavenly-coffee-shop",
