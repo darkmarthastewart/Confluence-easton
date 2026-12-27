@@ -2024,11 +2024,14 @@
     const ph = { businesses: 'Search shops, food, coffee', market: 'Search the market', creatives: 'Search names or what they do, like portraits', services: 'Search what you need, like nails or a DJ' }[S.seg];
     const none = '<p class="empty">Nobody by that name yet. Try another word.</p>';
     let body = '';
+    // Town opens on Downtown + Food & drink the first time; a search still looks everywhere until someone picks a chip
+    if (S.seg === 'businesses' && !S.dirSet) { S.dirSet = true; if (S.area === 'all') S.area = 'downtown'; if (S.dirCat === 'all') { S.dirCat = 'food'; S.dirAuto = true; } }
+    const auto = S.seg === 'businesses' && S.dirAuto && q;
     if (S.seg === 'businesses') {
       const cats = [['near', 'Near me'], ['all', 'All'], ['food', 'Food & drink'], ['shop', 'Shops'], ['service', 'Services'], ['landmark', 'Landmarks'], ['open', 'Open now']];
       const near = S.dirCat === 'near' && ME.at;
-      const list = places.filter(p => ['food', 'shop', 'service', 'landmark', 'outdoors'].includes(p.type) && inArea(p) &&
-        (S.dirCat === 'all' || S.dirCat === 'near' || (S.dirCat === 'open' ? openState(p)?.open : S.dirCat === 'landmark' ? (p.type === 'landmark' || p.type === 'outdoors') : p.type === S.dirCat)) &&
+      const list = places.filter(p => ['food', 'shop', 'service', 'landmark', 'outdoors'].includes(p.type) && (auto || inArea(p)) &&
+        (auto || S.dirCat === 'all' || S.dirCat === 'near' || (S.dirCat === 'open' ? openState(p)?.open : S.dirCat === 'landmark' ? (p.type === 'landmark' || p.type === 'outdoors') : p.type === S.dirCat)) &&
         match(p.name, p.sub, p.blurb)).sort(near ? (a, b) => (a.lat == null) - (b.lat == null) || metres(ME.at, a) - metres(ME.at, b) || 0 : (a, b) => a.name.localeCompare(b.name));
       body = `${areaChips('data-area')}<div class="chips">${cats.map(([k, l]) => `<button class="chip${k === 'near' ? ' chip-near' : ''}" type="button" data-dircat="${k}" aria-pressed="${S.dirCat === k}">${k === 'near' ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.5 1.5 1.8 6.9l5.3 1.9 1.9 5.3z" fill="currentColor"/></svg>' : ''}${l}</button>`).join('')}</div>
         ${S.dirCat === 'near' ? nearNote() : ''}
@@ -2794,11 +2797,11 @@
     if (d.evcat) { S.evCat = d.evcat; S.laterAll = false; return render(true); }
     if (d.laterall) { S.laterAll = !S.laterAll; return render(true); }
     if (d.seg) { S.seg = d.seg; S.q = ''; S.dirCat = 'all'; return go('directory'); }
-    if (d.dircat) { S.dirCat = d.dircat; if (d.dircat === 'near' && !ME.at) locate(() => { if (S.tab === 'directory') render(true); }); return render(true); }
+    if (d.dircat) { S.dirAuto = false; S.dirCat = d.dircat; if (d.dircat === 'near' && !ME.at) locate(() => { if (S.tab === 'directory') render(true); }); return render(true); }
     if (d.mapcat) { S.mapCat = d.mapcat; S.sel = null; return renderMap(); }
     if (d.bridgewalk) { track({ k: 'area', id: 'pburg-walk' }); return go('map', { route: null, sel: null, area: 'pburg', mapCat: 'all', pick: false, fitArea: true }); }
     if (d.maparea) { S.area = d.maparea; S.sel = null; S.fitArea = true; track({ k: 'area', id: d.maparea }); return renderMap(); }
-    if (d.area) { S.area = d.area; track({ k: 'area', id: d.area }); return render(true); }
+    if (d.area) { S.dirAuto = false; S.area = d.area; track({ k: 'area', id: d.area }); return render(true); }
     if (t.id === 'clearroute') { S.route = null; return renderMap(); }
     if (t.id === 'closecard') { S.sel = null; return renderMap(); }
     if (t.id === 'backguides') { S.guide = null; return render(); }
