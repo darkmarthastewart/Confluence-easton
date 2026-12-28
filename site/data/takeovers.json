@@ -136,10 +136,26 @@
     }
   ],
   "businesses": [
-    { "weekOf": "2026-12-28", "place": "black-and-blue", "until": "2027-01-03" },
-    { "weekOf": "2026-12-28", "place": "raven-color-and-hair-design", "until": "2027-01-03" },
-    { "weekOf": "2026-12-28", "place": "duchess-cookies", "until": "2027-01-03" },
-    { "weekOf": "2026-12-28", "place": "book-and-puppet-co", "until": "2027-01-03" },
+    {
+      "weekOf": "2026-12-28",
+      "place": "black-and-blue",
+      "until": "2027-01-03"
+    },
+    {
+      "weekOf": "2026-12-28",
+      "place": "raven-color-and-hair-design",
+      "until": "2027-01-03"
+    },
+    {
+      "weekOf": "2026-12-28",
+      "place": "duchess-cookies",
+      "until": "2027-01-03"
+    },
+    {
+      "weekOf": "2026-12-28",
+      "place": "book-and-puppet-co",
+      "until": "2027-01-03"
+    },
     {
       "weekOf": "2026-12-21",
       "place": "black-and-blue",
@@ -219,9 +235,56 @@
       "weekOf": "2026-12-14",
       "place": "polliwogs-and-petunias",
       "until": "2026-12-20"
+    },
+    {
+      "weekOf": "2027-01-04",
+      "place": "zen-social-lounge",
+      "until": "2027-01-10"
+    },
+    {
+      "weekOf": "2027-01-04",
+      "place": "billys-downtown-diner",
+      "until": "2027-01-10"
+    },
+    {
+      "weekOf": "2027-01-04",
+      "place": "college-hill-tavern",
+      "until": "2027-01-10"
+    },
+    {
+      "weekOf": "2027-01-04",
+      "place": "vault-brewing",
+      "until": "2027-01-10"
     }
   ],
   "featuredBusinesses": [
+    {
+      "place": "natures-way-market",
+      "from": "2026-12-28",
+      "until": "2027-01-03",
+      "title": "Business of the week",
+      "posts": [
+        {
+          "img": "/img/featured/natures-way-bulk.jpg",
+          "url": "https://natureswayeaston.com",
+          "caption": "Scoop your own beans, grains and seeds from the bulk bins",
+          "alt": "A shopper scooping seeds into a bag from wooden bulk bins of lentils, flax seed and basmati rice"
+        },
+        {
+          "img": "/img/featured/natures-way-candles.jpg",
+          "url": "https://natureswayeaston.com",
+          "caption": "Beeswax tapers and herb-topped candles",
+          "alt": "A wooden basket of beeswax taper candles beside jar candles topped with dried flowers"
+        },
+        {
+          "img": "/img/featured/natures-way-mushroom.jpg",
+          "url": "https://natureswayeaston.com",
+          "caption": "Primordia Mushroom Farm mushroom mix, on the shelf now",
+          "alt": "A smiling woman in the store aisle holding out a tin of Primordia Mushroom Farm Mushroom Mix powder"
+        }
+      ],
+      "note": "Bulk bins, organic produce and handmade goods on Northampton Street."
+    },
     {
       "place": "angels-house-of-design-co",
       "from": "2026-12-21",
