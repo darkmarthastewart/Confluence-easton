@@ -336,6 +336,23 @@
      Turns a plan (My plan, or a Day & Night guide) into a postcard image to text a friend. Drawn on a canvas from the
      app's own pieces: the brick, the sign, a stamp and a postmark. */
   let postcard = null;
+  // the part of a logo that has ink in it: skips clear and near-white margins (falls back to the whole image)
+  const logoBox = img => {
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    try {
+      const k = Math.min(1, 400 / Math.max(w, h)), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+      const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d');
+      g.drawImage(img, 0, 0, cw, ch); const d = g.getImageData(0, 0, cw, ch).data;
+      let x0 = cw, y0 = ch, x1 = -1, y1 = -1;
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+        const i = (y * cw + x) * 4;
+        if (d[i + 3] > 24 && !(d[i] > 238 && d[i + 1] > 238 && d[i + 2] > 238)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      if (x1 < 0) return [0, 0, w, h];
+      const m = 2; x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(cw - 1, x1 + m); y1 = Math.min(ch - 1, y1 + m);
+      return [x0 / k, y0 / k, (x1 - x0 + 1) / k, (y1 - y0 + 1) / k];
+    } catch (e) { return [0, 0, w, h]; }
+  };
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
   // Aerin's postcard (site/img/postcard.jpg): the brick and the sign on the left, a stamp and an empty postmark on the
   // right. The app writes the date into the postmark and the plan on the message side.
@@ -842,11 +859,12 @@
     g.drawImage(frame, 0, 0); g.shadowColor = 'transparent';
     // a frame made from a logo: printed on the paper bottom-right, inked in so a white background disappears
     if (logo) {
-      const lw = logo.naturalWidth || logo.width, lh = logo.naturalHeight || logo.height, s = Math.min(290 / lw, 225 / lh);
-      const dw = lw * s, dh = lh * s, cx = 868, cy = 1250;
+      // trim the logo's empty margins (clear or white) first, so every logo prints as big as the space allows
+      const [sx, sy, lw, lh] = logoBox(logo), s = Math.min(300 / lw, 240 / lh);
+      const dw = lw * s, dh = lh * s, cx = 868, cy = 1245;
       g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.94;
       const r = Math.min(dw, dh) * 0.12; g.beginPath(); g.roundRect ? g.roundRect(cx - dw / 2, cy - dh / 2, dw, dh, r) : g.rect(cx - dw / 2, cy - dh / 2, dw, dh); g.clip();
-      g.drawImage(logo, cx - dw / 2, cy - dh / 2, dw, dh); g.restore();
+      g.drawImage(logo, sx, sy, lw, lh, cx - dw / 2, cy - dh / 2, dw, dh); g.restore();
     }
     // a market vendor: the Easton Public Market logo stuck on the photo's bottom-left corner, like a sticker
     if (mkt) {
