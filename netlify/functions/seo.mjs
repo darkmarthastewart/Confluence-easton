@@ -133,7 +133,10 @@ function placeLD(p) {
 }
 function eventLD(e, P) {
   const pl = e.place && P[e.place], off = offset(e.ymd);
-  return { '@context': 'https://schema.org', '@type': 'Event', name: e.title, description: e.desc || undefined,
+  const pic = pl ? (photosOf(pl)[0] || pl.logo) : e.image, at = pl ? pl.name : e.where;
+  const named = at && e.title.toLowerCase().includes(at.split(/[\s&,’']/)[0].toLowerCase());
+  return { '@context': 'https://schema.org', '@type': 'Event', name: e.title,
+    description: e.desc || `${e.title}${at && !named ? ' at ' + at : ''}, Easton, PA.`, image: pic ? [abs(pic)] : undefined,
     startDate: e.start ? `${e.ymd}T${e.start}:00${off}` : e.ymd, endDate: e.end ? `${e.ymd}T${e.end}:00${off}` : undefined,
     eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     isAccessibleForFree: e.free ? true : undefined, url: e.url || `${SITE}/events/`,
@@ -222,7 +225,10 @@ footer{max-width:880px;margin:0 auto;padding:4px 16px 40px;color:#F4E2CE;font-si
 
 const NAV = `<h2>Explore Easton</h2><ul class="chips">${Object.entries(TOPICS).map(([s, t]) => `<li><a href="/${s}/">${esc(t.short)}</a></li>`).join('')}<li><a href="/events/">Events this week</a></li>${Object.entries(AREA_SLUG).map(([a, s]) => `<li><a href="/neighborhoods/${s}/">${esc(AREAS[a])}</a></li>`).join('')}<li><a href="/places/">Every place, A–Z</a></li></ul>`;
 
+// Google shows about 160 characters of a description: cut at a word and end with an ellipsis rather than mid-word
+const clip = (s, n = 158) => !s || s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)).replace(/[\s,;:·–-]+$/, '') + '…';
 function page({ title, desc, path, image, body, head = '', foot = '' }) {
+  desc = clip(desc && String(desc).replace(/\s+/g, ' ').trim());
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}${path}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Little Apple Easton"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}"><meta property="og:image" content="${esc(abs(image) || SITE + '/og.png')}"><meta name="twitter:card" content="summary_large_image">
@@ -250,7 +256,9 @@ function placePage(p, data, now) {
   const near = data.places.filter(q => q.id !== p.id && q.type === p.type && (q.area || 'downtown') === (p.area || 'downtown')).sort((a, b) => dist(a) - dist(b)).slice(0, 6);
   const corner = p.lat ? data.places.filter(q => q.id !== p.id && q.type !== p.type && q.lat && walkMin(p, q) <= 4 && !thin(q, data)).sort((a, b) => dist(a) - dist(b)).slice(0, 4) : [];
   const about = aboutPara(p, data, evs.length);
-  const desc = (p.blurb ? p.blurb + ' ' : about.split('. ').slice(0, 2).join('. ').replace(/\.?$/, '. ')) + `${p.hours ? 'Hours, directions' : 'Address, directions'}${p.phone ? ', phone' : ''} and more on Little Apple Easton.`;
+  const lead = p.blurb ? p.blurb + ' ' : about.split('. ').slice(0, 2).join('. ').replace(/\.?$/, '. ');
+  const tail = `${p.hours ? 'Hours, directions' : 'Address, directions'}${p.phone ? ', phone' : ''} and more on Little Apple Easton.`;
+  const desc = (lead + tail).length <= 158 ? lead + tail : (lead + `${p.hours ? 'Hours' : 'Address'} and directions on Little Apple Easton.`).length <= 158 ? lead + `${p.hours ? 'Hours' : 'Address'} and directions on Little Apple Easton.` : lead.trim();
   const rowW = q => row(q).replace('</div></li>', `${walkMin(p, q) != null && walkMin(p, q) <= 25 ? `<small>${esc(walkTxt(walkMin(p, q)))}</small>` : ''}</div></li>`);
   const order = [1, 2, 3, 4, 5, 6, 0];
   const body = `<article class="card">
@@ -272,7 +280,8 @@ ${p.hours ? `<h2>Hours</h2><table>${order.map(d => `<tr data-d="${d}"><td>${DAY_
 ${evs.length ? `<section class="card"><h2 style="margin-top:0">Coming up at ${esc(p.name)}</h2><ul class="list">${evs.map(e => evRow({ ...e, title: e.title + ' · ' + longDate(e.ymd) }, data.P)).join('')}</ul></section>` : ''}
 ${near.length ? `<section class="card"><h2 style="margin-top:0">Similar spots nearby</h2><ul class="list">${near.map(rowW).join('')}</ul></section>` : ''}
 ${corner.length ? `<section class="card"><h2 style="margin-top:0">Right around the corner</h2><ul class="list">${corner.map(rowW).join('')}</ul></section>` : ''}`;
-  return page({ title: `${p.name}, ${p.inMarket ? 'Easton Public Market' : town(p)}: ${p.hours ? 'hours & directions' : 'address & directions'} · Little Apple Easton`, desc, path: `/places/${p.id}/`, image: pics[0] || p.logo,
+  const t1 = `${p.name}, ${p.inMarket ? 'Easton Public Market' : town(p)}: ${p.hours ? 'hours & directions' : 'address & directions'}`;
+  return page({ title: t1.length <= 42 ? `${t1} · Little Apple Easton` : t1, desc, path: `/places/${p.id}/`, image: pics[0] || p.logo,
     body, head: (thin(p, data) ? '<meta name="robots" content="noindex, follow">' : '') + ld(placeLD(p)) + ld(crumbs([['Little Apple Easton', '/'], [topic[1].short, `/${topic[0]}/`], [p.name, `/places/${p.id}/`]])), foot: statusScript(p) });
 }
 
