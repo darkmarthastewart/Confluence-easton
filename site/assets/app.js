@@ -699,9 +699,26 @@
       <p class="lede" style="color:var(--ink)">Pick a plan to send. Or save a few events to My plan and make a postcard of your own night.</p>
       <div class="list">${guides.map(g => `<button class="row" type="button" data-postcard="${esc(g.id)}"><div style="min-width:0"><div class="row-title">${esc(g.title)}</div><div class="row-sub">${esc(g.who)} · ${esc(g.time)}</div></div></button>`).join('')}</div>`);
   }
-  function keepsakePolaroid() {
-    const now = occurrences.find(o => o.ymd === NOW.ymd && o.start && toMin(o.start) <= NOW.min + 30 && (!o.end || toMin(o.end) > NOW.min));
-    pickPhoto(now ? eventPolaroidSpec(now.key) : { id: 'downtown', title: T('Downtown Easton'), where: 'Easton, PA' });
+  function keepsakePolaroid() { frameMaker(); }
+  // The frame maker: pick whose frame first (Little Apple's, an artist's, or any spot with a logo), then the photo
+  const FM_LA = { id: 'downtown', title: 'Downtown Easton', where: 'Easton, PA' };
+  function frameChoices() {
+    const spots = places.filter(p => !p.example && frameFor(p)).map(p => ({ k: 'place', id: p.id, name: p.name, logo: p.logo || (BRANDED[p.id] && BRANDED[p.id].src), own: !!BRANDED[p.id] }));
+    const arts = artists.filter(a => BRANDED[a.id]).map(a => ({ k: 'artist', id: a.id, name: a.name, logo: BRANDED[a.id].src, own: true }));
+    return [...arts, ...spots].sort((a, b) => a.name.replace(/^the /i, '').localeCompare(b.name.replace(/^the /i, '')));
+  }
+  function frameMaker(q = '') {
+    const all = frameChoices(), qq = q.trim().toLowerCase();
+    const list = qq ? all.filter(x => x.name.toLowerCase().includes(qq)) : all;
+    const tile = x => `<button class="fm-tile" type="button" data-fm-${x.k}="${esc(x.id)}"><span class="fm-logo"><img src="${esc(x.logo)}" alt="" loading="lazy"></span><span class="fm-name">${esc(x.name)}</span></button>`;
+    const grid = list.length ? list.map(tile).join('') : `<p class="fm-none">${esc(T('No frame by that name yet.'))}</p>`;
+    if (q !== null && $('#fm-grid')) { $('#fm-grid').innerHTML = grid; return; }
+    sheet(`<h2 class="title glow-pink">${wear('Make a Polaroid')}</h2>
+      <p class="fm-lede">${esc(T('Pick a frame, then a photo. Your photo stays on your phone.'))}</p>
+      <button class="fm-la" type="button" data-fm-la="1"><img src="/img/logo-small.png" alt=""><span><b>${esc(T('Little Apple frame'))}</b><small>${esc(T('Our classic, a different one every time'))}</small></span></button>
+      <input class="search fm-q" id="fm-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="${esc(T('Find a spot’s frame'))}" aria-label="${esc(T('Find a spot’s frame'))}">
+      <div class="fm-grid" id="fm-grid">${grid}</div>`);
+    const inp = $('#fm-q'); inp && inp.addEventListener('input', () => frameMaker(inp.value));
   }
   async function postcardSheet(spec) {
     if (!spec) return;
@@ -759,6 +776,8 @@
   // a brand's own frames: its main one, then any more it has (more: [...]), out of season ones left out
   const ownFrames = b => b ? [b, ...(b.more || []).map(m => ({ ...b, full: false, site: undefined, ...m, more: undefined }))].filter(inSeason) : [];
   let frameIndex = Math.floor(Math.random() * FRAMES.length);
+  // a spot's frame: their own (polaroids.json or /admin/), or else made on the spot from their logo
+  const frameFor = p => p && (BRANDED[p.id] || (p.logo ? { id: p.id, kind: 'place', name: p.name, src: '/img/polaroid/frame-1.png', win: [142, 161, 979, 1071], cap: { x: 155, y: 1232, w: 560, align: 'left', only: 'line' }, logo: p.logo } : undefined));
   // The day a photo was taken, from the date the phone's camera saves inside it (EXIF DateTimeOriginal).
   // null when the photo has none (a screenshot, an edited copy) or it makes no sense (in the future, before 2000).
   async function photoDay(file) {
@@ -797,6 +816,7 @@
     spec = { ...spec, line: T([named ? spec.title : (spec.where || ''), longDay(day)].filter(Boolean).join(' · ')) };
     const url = URL.createObjectURL(file);
     const [photo, frame, brick, mkt] = await Promise.all([loadImg(url), loadImg(fr.src), fr.full ? null : loadImg('/img/brick.jpg'), spec.market ? loadImg('/img/biz/easton-public-market.png').catch(() => null) : null]);
+    const logo = fr.logo ? await loadImg(fr.logo).catch(() => null) : null;
     URL.revokeObjectURL(url);
     const W = fr.full ? frame.width : 1300, H = fr.full ? frame.height : 1580, c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
@@ -820,6 +840,14 @@
     // the frame on top, with a soft shadow on the wall
     if (!fr.full) { g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 28; g.shadowOffsetY = 10; }
     g.drawImage(frame, 0, 0); g.shadowColor = 'transparent';
+    // a frame made from a logo: printed on the paper bottom-right, inked in so a white background disappears
+    if (logo) {
+      const lw = logo.naturalWidth || logo.width, lh = logo.naturalHeight || logo.height, s = Math.min(290 / lw, 225 / lh);
+      const dw = lw * s, dh = lh * s, cx = 868, cy = 1250;
+      g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.94;
+      const r = Math.min(dw, dh) * 0.12; g.beginPath(); g.roundRect ? g.roundRect(cx - dw / 2, cy - dh / 2, dw, dh, r) : g.rect(cx - dw / 2, cy - dh / 2, dw, dh); g.clip();
+      g.drawImage(logo, cx - dw / 2, cy - dh / 2, dw, dh); g.restore();
+    }
     // a market vendor: the Easton Public Market logo stuck on the photo's bottom-left corner, like a sticker
     if (mkt) {
       const sz = Math.round((x1 - x0) * 0.2), edge = Math.round(sz * 0.05);
@@ -924,7 +952,7 @@
     const o = findOcc(key); if (!o) return null;
     const p = P[o.place];
     // an organizer's own frame, named on the event (frame: an id in polaroids.json)
-    return { id: o.id, place: p ? p.id : '', title: o.title, where: p ? p.name : (o.where || ''), brand: o.frame ? BRANDED[o.frame] : undefined };
+    return { id: o.id, place: p ? p.id : '', title: o.title, where: p ? p.name : (o.where || ''), brand: o.frame && BRANDED[o.frame] ? BRANDED[o.frame] : frameFor(p) };
   }
   // the neighborhood written on a place's Polaroid
   const POLAROID_WHERE = { downtown: 'Downtown Easton', 'west-ward': 'West Ward, Easton', 'college-hill': 'College Hill, Easton', southside: 'South Side, Easton', pburg: 'Downtown Phillipsburg' };
@@ -933,7 +961,7 @@
     // inside the Easton Public Market: the market's logo goes on as a sticker instead of writing "Downtown Easton"
     // (the market's own frame already prints its logo, so no sticker on that one)
     const market = !!(p.inMarket || (id === 'market' && !BRANDED.market));
-    return { id, place: id, title: p.name, where: market ? '' : POLAROID_WHERE[areaOf(p)] || 'Downtown Easton', market, brand: BRANDED[id] };
+    return { id, place: id, title: p.name, where: market ? '' : POLAROID_WHERE[areaOf(p)] || 'Downtown Easton', market, brand: frameFor(p) };
   }
   function artistPolaroidSpec(id) {
     const a = artists.find(x => x.id === id); if (!a) return null;
@@ -2324,7 +2352,7 @@
       <div class="btns">${o.host && P[o.host] ? `<button class="tube-btn wide" type="button" data-place="${esc(o.host)}">${esc(T('See'))} ${esc(P[o.host].name)}</button>` : ''}<button class="tube-btn wide" type="button" data-save="${esc(key)}">${on ? 'Take off my plan' : 'Add to my plan'}</button>
       <a class="tube-btn off" href="${esc(calLink(o))}" data-cal="${esc(o.id)}"${/^https/.test(calLink(o)) ? ' target="_blank" rel="noopener"' : ''}>${esc(T('Add to calendar'))}</a>
       ${p && p.lat != null ? `<button class="tube-btn off" type="button" data-showmap="${esc(p.id)}">On the map</button>` : ''}
-      <button class="tube-btn${o.frame && BRANDED[o.frame] ? '' : ' off'}" type="button" data-polaroid-ev="${esc(key)}">${o.frame && BRANDED[o.frame] ? esc(T('Make a Polaroid in their frame')) : 'Make a Polaroid'}</button></div>`);
+      <button class="tube-btn${(o.frame && BRANDED[o.frame]) || frameFor(P[o.place]) ? '' : ' off'}" type="button" data-polaroid-ev="${esc(key)}">${(o.frame && BRANDED[o.frame]) || frameFor(P[o.place]) ? esc(T('Make a Polaroid in their frame')) : 'Make a Polaroid'}</button></div>`);
   }
   function placeSheet(id, adding = false) {
     const p = P[id]; if (!p) return;
@@ -2358,7 +2386,7 @@
         ${telHref(p.phone) ? `<a class="tube-btn off" href="${telHref(p.phone)}" data-call="${esc(p.id)}">${esc(T('Call'))}</a>` : ''}
         ${p.lat != null ? `<button class="tube-btn off" type="button" data-showmap="${esc(p.id)}">On the map</button>` : ''}
         ${p.addr ? `<a class="tube-btn off" href="${dirLink(p.addr, 'apple')}" target="_blank" rel="noopener" data-pk="dir" data-pl="${esc(p.id)}">Apple Maps</a>` : ''}
-        <button class="tube-btn${BRANDED[p.id] ? '' : ' off'}" type="button" data-polaroid-place="${esc(p.id)}">${BRANDED[p.id] ? esc(T('Make a Polaroid in their frame')) : 'Make a Polaroid'}</button></div>`);
+        <button class="tube-btn${frameFor(p) ? '' : ' off'}" type="button" data-polaroid-place="${esc(p.id)}">${frameFor(p) ? esc(T('Make a Polaroid in their frame')) : 'Make a Polaroid'}</button></div>`);
   }
   // a sponsor's own art (takeovers.json sponsors[].gallery), shown on their artist page and in their spot on Today
   // an artist's own mini website, made by Little Apple (takeovers.json sponsors: site)
@@ -2855,6 +2883,9 @@
     if (t.id === 'pc-send') return sendPostcard();
     if (d.polaroidEv) return pickPhoto(eventPolaroidSpec(d.polaroidEv));
     if (d.polaroidPlace) return pickPhoto(placePolaroidSpec(d.polaroidPlace));
+    if (d.fmLa) return pickPhoto({ ...FM_LA, title: T(FM_LA.title) });
+    if (d.fmPlace) return pickPhoto(placePolaroidSpec(d.fmPlace));
+    if (d.fmArtist) return pickPhoto(artistPolaroidSpec(d.fmArtist));
     if (d.polaroidArtist) return pickPhoto(artistPolaroidSpec(d.polaroidArtist));
     if (t.id === 'pc-again' && polaroidFor) return pickPhoto(polaroidFor);
     if (t.id === 'pc-frame' && polaroidFor && polaroidPhoto) { if (polaroidFor.brand) polaroidFor.k = (polaroidFor.k || 0) + 1; else frameIndex++; return polaroidSheet(polaroidFor, polaroidPhoto, true); }
