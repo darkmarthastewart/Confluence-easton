@@ -137,26 +137,6 @@
   ],
   "businesses": [
     {
-      "weekOf": "2026-12-28",
-      "place": "black-and-blue",
-      "until": "2027-01-03"
-    },
-    {
-      "weekOf": "2026-12-28",
-      "place": "raven-color-and-hair-design",
-      "until": "2027-01-03"
-    },
-    {
-      "weekOf": "2026-12-28",
-      "place": "duchess-cookies",
-      "until": "2027-01-03"
-    },
-    {
-      "weekOf": "2026-12-28",
-      "place": "book-and-puppet-co",
-      "until": "2027-01-03"
-    },
-    {
       "weekOf": "2026-12-21",
       "place": "black-and-blue",
       "until": "2026-12-27"
@@ -237,24 +217,24 @@
       "until": "2026-12-20"
     },
     {
-      "weekOf": "2027-01-04",
+      "weekOf": "2026-12-28",
       "place": "zen-social-lounge",
-      "until": "2027-01-10"
+      "until": "2027-01-03"
     },
     {
-      "weekOf": "2027-01-04",
+      "weekOf": "2026-12-28",
       "place": "billys-downtown-diner",
-      "until": "2027-01-10"
+      "until": "2027-01-03"
     },
     {
-      "weekOf": "2027-01-04",
+      "weekOf": "2026-12-28",
       "place": "college-hill-tavern",
-      "until": "2027-01-10"
+      "until": "2027-01-03"
     },
     {
-      "weekOf": "2027-01-04",
+      "weekOf": "2026-12-28",
       "place": "vault-brewing",
-      "until": "2027-01-10"
+      "until": "2027-01-03"
     }
   ],
   "featuredBusinesses": [
