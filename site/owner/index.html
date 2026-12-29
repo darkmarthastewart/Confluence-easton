@@ -20,6 +20,7 @@ h1{font-family:var(--head);font-weight:900;font-size:clamp(30px,7vw,44px);line-h
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 14px;margin-top:12px}
 @media (min-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .wide{grid-column:1/-1}}
 label,.lbl{display:block;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7A5A3A;margin-bottom:3px}
+.tsel{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:6px}.tsel select{padding:9px 6px}
 input,select,textarea{width:100%;font:inherit;font-size:17px;padding:9px 10px;border:1.5px solid #B89A7A;border-radius:6px;background:#FFF9F0;color:#2A1A10}
 textarea{min-height:90px}
 .days{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
@@ -228,6 +229,21 @@ textarea{min-height:90px}
       <p class="note" style="color:#F4E2CE;margin-top:22px">To change your address or anything else, message Little Apple on Instagram: <a href="https://instagram.com/littleappleeaston" style="color:#F6D86B">@littleappleeaston</a>.</p>`;
     renderPics(); if ($('#evlist')) renderEvents(); if (place) renderBites();
   }
+  // a time as three dropdowns (hour, minutes, AM/PM) that fill a hidden HH:MM box with the same id, so the rest of the
+  // page reads $('#e-start').value as before. Safari's own time box could look filled in and still send nothing.
+  const TM = (id, label, v, blank) => {
+    const m = /^(\d{2}):(\d{2})$/.exec(v || ''), h24 = m ? +m[1] : null, mi = m ? m[2] : '', ap = h24 == null ? '' : h24 < 12 ? 'AM' : 'PM', h12 = h24 == null ? '' : String(h24 % 12 || 12);
+    const mins = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']; if (mi && !mins.includes(mi)) mins.push(mi);
+    const opt = (val, txt, cur) => `<option value="${val}"${val === cur ? ' selected' : ''}>${txt}</option>`;
+    return `<div><label for="${id}-h">${label}</label><input type="hidden" id="${id}" value="${esc(m ? v : '')}"><div class="tsel" data-tsel="${id}">
+      <select id="${id}-h" aria-label="${esc(label)}: hour">${opt('', blank ? 'None' : 'Hour', h12)}${[12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => opt(String(n), n, h12)).join('')}</select>
+      <select id="${id}-m" aria-label="${esc(label)}: minutes">${mins.map(x => opt(x, ':' + x, mi || '00')).join('')}</select>
+      <select id="${id}-a" aria-label="${esc(label)}: AM or PM">${opt('AM', 'AM', ap || 'PM')}${opt('PM', 'PM', ap || 'PM')}</select></div></div>`;
+  };
+  function tselSync(box) {
+    const id = box.dataset.tsel, h = $('#' + id + '-h').value, mi = $('#' + id + '-m').value, ap = $('#' + id + '-a').value;
+    $('#' + id).value = h ? `${String((+h % 12) + (ap === 'PM' ? 12 : 0)).padStart(2, '0')}:${mi}` : '';
+  }
   const F = (id, label, v, o = {}) => `<div class="${o.wide ? 'wide' : ''}"><label for="${id}">${label}</label>${o.area ? `<textarea id="${id}" maxlength="${o.max || 600}">${esc(v)}</textarea>` : o.select ? `<select id="${id}">${o.select.map(([a, b]) => `<option value="${esc(a)}"${String(a) === String(v || '') ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>` : `<input id="${id}" type="${o.type || 'text'}" value="${esc(v)}"${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}>`}</div>`;
   function listingForm(L, place) {
     if (!place) return `<div class="grid">${F('l-name', 'Name', L.name, { wide: true })}${F('l-medium', 'What you make or do', L.medium || '')}${F('l-hire', 'Available for hire', L.hire ? 'yes' : '', { select: [['yes', 'Yes'], ['', 'No']] })}
@@ -282,7 +298,7 @@ textarea{min-height:90px}
       <div class="wide" data-rep="weekly"><span class="lbl">Every week on</span><div class="days">${DAYS.map((d, i) => `<label class="chk"><input type="checkbox" data-wd="${d}"${wd.includes(d) ? ' checked' : ''}>${DAY_L[i]}</label>`).join('')}</div>
         <div class="grid">${F('e-from', 'Starting', (e.repeat && e.repeat.from) || today(), { type: 'date' })}${F('e-until', 'Until (empty = no end)', (e.repeat && e.repeat.until) || '', { type: 'date' })}</div></div>
       <div class="wide" data-rep="list">${F('e-dates', 'Dates (tap Add for each)', '', { type: 'date' })}<div class="row" style="margin-top:6px"><button class="btn sm off" type="button" id="e-adddate">Add date</button></div><p class="note" id="e-datelist"></p></div>
-      ${F('e-start', 'Starts', (e.repeat ? e.repeat.start : e.start) || '', { type: 'time' })}${F('e-end', 'Ends (optional)', (e.repeat ? e.repeat.end : e.end) || '', { type: 'time' })}
+      ${TM('e-start', 'Starts', (e.repeat ? e.repeat.start : e.start) || '')}${TM('e-end', 'Ends (optional)', (e.repeat ? e.repeat.end : e.end) || '', true)}
       ${F('e-price', 'Cost', e.free ? 'Free' : e.price || '', { ph: 'Free, or $10' })}
       <div class="wide"><span class="lbl">Type</span><div class="days">${CATS.map(([v, l]) => `<label class="chk"><input type="checkbox" data-cat="${v}"${(e.cats || []).includes(v) ? ' checked' : ''}>${l}</label>`).join('')}</div></div>
       ${F('e-url', 'Link (tickets or more info)', e.url || '', { wide: true })}${F('e-desc', 'Description', e.desc || '', { area: true, wide: true, max: 800 })}
@@ -309,7 +325,7 @@ textarea{min-height:90px}
       ${F('b-offer', 'The special, in a few words', b.offer || '', { ph: '$5 draft pints' })}
       ${F('b-details', 'One more line (optional)', b.details || '', { wide: true, ph: 'At the bar only.' })}${F('b-fine', 'Fine print (optional)', b.fine || '', { wide: true })}
       <div class="wide"><span class="lbl">Days (none ticked = every day)</span><div class="days">${DAYS.map((d, i) => `<label class="chk"><input type="checkbox" data-bd="${d}"${(b.days || []).includes(d) ? ' checked' : ''}>${DAY_L[i]}</label>`).join('')}</div></div>
-      ${F('b-from', 'From', b.from || '', { type: 'time' })}${F('b-to', 'Until', b.to || '', { type: 'time' })}
+      ${TM('b-from', 'From', b.from || '', true)}${TM('b-to', 'Until', b.to || '', true)}
       ${F('b-start', 'Starts on (optional)', b.start || '', { type: 'date' })}${F('b-end', 'Ends on (optional)', b.end || '', { type: 'date' })}
       </div><div class="row"><button class="btn" type="button" id="b-save">${b.id ? 'Save' : 'Add it'}</button><button class="btn off" type="button" data-cancel>Cancel</button>${b.id ? '<button class="btn off" type="button" id="b-del">Take it down</button>' : ''}</div><p class="err" id="b-err" hidden></p></div>`;
   }
@@ -319,6 +335,7 @@ textarea{min-height:90px}
   document.addEventListener('change', async e => {
     const t = e.target;
     if (t.id === 'e-rep') evSync();
+    const ts = t.closest && t.closest('[data-tsel]'); if (ts) tselSync(ts);
     if (t.dataset && t.dataset.slot && t.files[0]) {
       const err = $('#ph-err'); err.hidden = true; const lbl = t.closest('label'); lbl.firstChild.textContent = 'Saving…';
       try {
@@ -378,7 +395,11 @@ textarea{min-height:90px}
         if (rep === 'list' && $('#e-dates').value && !evDates.includes($('#e-dates').value)) en.dates = [...evDates, $('#e-dates').value];
         if ($('#e-place')) { en.place = $('#e-place').value; en.where = $('#e-where').value; }
         if (en.start && en.start < '10:00' && !confirm(`It starts at ${fmtT(en.start)}, in the morning. Is that right?`)) { t.disabled = false; return; }
-        const f = $('#e-photo').files[0]; if (f) en.photo = (await api('photo', { slot: 'flier', data: await shrink(f) })).url;
+        const miss = !en.title.trim() ? 'Give the event a name.' : !en.start ? 'Pick a start time: the hour, minutes and AM or PM.'
+          : rep === 'weekly' ? (!en.weekdays.length ? 'Tick the days it happens every week.' : '') : !en.dates.length ? 'Pick a date.' : '';
+        if (miss) throw new Error(miss);
+        const f = $('#e-photo').files[0];
+        if (f) { if (!f._url) f._url = (await api('photo', { slot: 'flier', data: await shrink(f) })).url; en.photo = f._url; }
         await api('save', { kind: 'event', entry: en }); load(cur.id ? 'Event saved.' : 'Event added. It’s on the Events tab now.');
       } catch (x) { fail(er, x); t.disabled = false; } return; }
     const eb = t.closest('[data-edit-bite]'), nb = t.closest('[data-new-bite]');

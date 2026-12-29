@@ -396,7 +396,7 @@ export default async (req, context, store = getStore({ name: 'listings', consist
       await put({ key, val });
       await notify({ title: 'An owner updated Little Apple', message: manager ? `${a.name} (manager) changed ${kind === 'event' ? 'an event at ' : kind === 'bite' ? 'a Small Bite at ' : 'the listing for '}${a.listingName}.` : `${a.listingName || 'An owner'} changed ${kind === 'event' ? 'an event' : kind === 'bite' ? 'a Small Bite' : 'their listing'}. It's live; check it in admin if you like.`, tags: ['pencil2'], click: 'https://littleappleeaston.com/admin/', priority: 2 });
       return json({ ok: true, entry });
-    } catch (e) { return json({ error: e.message }, 400); }
+    } catch (e) { console.warn('owner save refused:', a.listing, body && body.kind, e.message); return json({ error: e.message }, 400); }
   }
   return json({ error: 'not found' }, 404);
 };
