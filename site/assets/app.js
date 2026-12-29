@@ -2958,7 +2958,11 @@
   const getFeed = () => fetch('/api/downtown-events').then(r => r.ok ? r.json() : null).catch(() => null);
   // Find the listing for a feed event: the calendar's own venue, its venue name or street address, or the venue in the
   // title ("A Christmas Carol at the State Theatre" -> the State Theatre, titled "A Christmas Carol").
+  let FEED_RULES = [];
   function feedEvent(e) {
+    // fixes.json feedRules: corrections for repeating calendar events, matched on the title (a regex), laid on top
+    const rule = FEED_RULES.find(r => { try { return new RegExp(r.title, 'i').test(e.title); } catch (x) { return false; } });
+    if (rule) e = { ...e, ...rule.set };
     const norm = x => String(x || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^the /, '');
     const byName = text => { const v = norm(text).split(' '); return places.find(p => {
       const w = norm(p.name).split(' '), n = Math.min(3, w.length);
@@ -2966,6 +2970,7 @@
     const byAddr = text => { const m = norm(text).match(/^(\d+) (\w+)/); return m && places.find(p => norm(p.addr).startsWith(m[1] + ' ' + m[2])); };
     const name = e.sourceName || 'Shop Downtown Easton';
     const out = { ...e, sourceName: name, desc: e.civic ? "A public meeting from the City of Easton's calendar, open to everyone. The agenda, and the live stream for City Council, are on the city's page." : `From the ${name} calendar. Details${e.price ? ', tickets' : ''} and anything else you need are on their page.` };
+    if (rule && rule.set.desc) out.desc = rule.set.desc;
     let hit = (e.place && P[e.place]) || (e.where && (byName(e.where) || byAddr(e.where))) || (e.addr && byAddr(e.addr)) || null;
     const parts = e.title.split(/\s+at\s+/i);
     for (let i = parts.length - 1; i > 0; i--) {
@@ -2999,6 +3004,7 @@
     // a listing that moved to a new id (a double removed in fixes.json, or merged in /admin/): events, bites, notes
     // and offerings still tagged with the old one follow it, and so do links to the old one
     MOVED = { ...((fixes && fixes.moved) || {}) };
+    FEED_RULES = (fixes && fixes.feedRules) || [];
     pl.concat(ar).forEach(x => { if (x && x.movedTo) MOVED[x.id] = x.movedTo; });
     { const follow = x => x && MOVED[x.place] ? { ...x, place: MOVED[x.place] } : x;
       ev = ev.map(follow); if (pub) { pub.bites = (pub.bites || []).map(follow); pub.notes = (pub.notes || []).map(follow); pub.offers = (pub.offers || []).map(follow); } }

@@ -230,12 +230,12 @@
       "place": "black-and-blue",
       "type": "special",
       "offer": "Taco Tuesday",
-      "details": "Tacos every Tuesday at Black & Blue.",
+      "details": "Tacos every Tuesday at Black & Blue, 7 to 9 PM.",
       "days": [
         "tue"
       ],
-      "from": "16:00",
-      "to": "23:00"
+      "from": "19:00",
+      "to": "21:00"
     }
   ]
 }
