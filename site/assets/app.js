@@ -29,6 +29,10 @@
   let stops = [];
   try { stops = JSON.parse(localStorage.getItem('littleapple-stops') || '[]').filter(x => x && x.place && x.ymd && x.hm); } catch (e) {}
   const persistStops = () => { try { localStorage.setItem('littleapple-stops', JSON.stringify(stops)); } catch (e) {} };
+  // New Year's Eve plans and other event-tab offers saved to My plan (offer ids)
+  let planOffers = new Set();
+  try { planOffers = new Set(JSON.parse(localStorage.getItem('littleapple-offerplan') || '[]')); } catch (e) {}
+  const persistOffers = () => { try { localStorage.setItem('littleapple-offerplan', JSON.stringify([...planOffers])); } catch (e) {} };
 
   /* ---------- time in Easton ---------- */
   function eastonNow() {
@@ -82,9 +86,16 @@
   function planItems() {
     const ev = occurrences.concat(later).filter(o => saved.has(o.key)).map(o => ({ o, ymd: o.ymd, t: o.start ? toMin(o.start) : -1 }));
     const st = stops.filter(x => P[x.place] && x.ymd >= NOW.ymd).map(x => ({ s: x, ymd: x.ymd, t: toMin(x.hm) }));
-    return ev.concat(st).sort((a, b) => a.ymd < b.ymd ? -1 : a.ymd > b.ymd ? 1 : a.t - b.t);
+    const of = OFFERS.filter(o => planOffers.has(o.id) && o.date && o.date >= NOW.ymd).map(o => ({ f: o, ymd: o.date, t: o.from ? toMin(o.from) : -1 }));
+    return ev.concat(st, of).sort((a, b) => a.ymd < b.ymd ? -1 : a.ymd > b.ymd ? 1 : a.t - b.t);
   }
-  const planRow = it => it.o ? evRow(it.o) : stopRow(it.s);
+  const planRow = it => it.o ? evRow(it.o) : it.f ? offerRow(it.f) : stopRow(it.s);
+  function offerRow(o) {
+    return `<button class="row" type="button" data-tab="offers" data-camp="${esc(o.campaign)}">
+      <div class="time glow-red">${fmt(o.from).replace(' ', '&nbsp;')}</div>
+      <div style="min-width:0"><div class="row-title">${esc(o.title)}</div><div class="row-sub">${esc(o.place && P[o.place] ? P[o.place].name : o.name || '')}</div></div>
+      <div class="row-end"><span class="tag glow-lime">${esc(T('Saved'))}</span></div></button>`;
+  }
   function stopRow(x) {
     const p = P[x.place], bt = x.bite && bites.find(b => b.id === x.bite);
     if (bt) return `<button class="row" type="button" data-bite="${esc(bt.id)}">
@@ -403,6 +414,7 @@
     return { id: 'plan', title, stampDate: `${MONTHS[first.getUTCMonth()].toUpperCase()} ${first.getUTCDate()}`, stampYear: String(first.getUTCFullYear()),
       stops: mine.map(it => { const when = (multi ? SHORT_DAYS[ymdDate(it.ymd).getUTCDay()] + ' ' : '');
         if (it.s) return { when: when + fmt(it.s.hm), what: P[it.s.place].name, where: P[it.s.place].sub || '' };
+        if (it.f) return { when: when + fmt(it.f.from), what: it.f.title, where: it.f.place && P[it.f.place] ? P[it.f.place].name : it.f.name || '' };
         const o = it.o; return { when: when + fmt(o.start), what: o.title, where: P[o.place] ? P[o.place].name : (o.where || '') }; }) };
   }
   function guidePostcardSpec(id) {
@@ -1397,6 +1409,7 @@
         ${o.menuLink ? `<a class="tube-btn off" href="${esc(o.menuLink)}" target="_blank" rel="noopener">${esc(T('Menu'))}</a>` : ''}
         ${tel ? `<a class="tube-btn off" href="${tel}"${p ? ` data-call="${esc(p.id)}"` : ''}>${esc(T('Call'))}</a>` : ''}
         ${p ? `<button class="tube-btn off" type="button" data-place="${esc(p.id)}">${esc(T('See the place'))}</button>` : ''}
+        ${o.date && o.date >= NOW.ymd ? `<button class="tube-btn${planOffers.has(o.id) ? '' : ' off'}" type="button" data-offerplan="${esc(o.id)}">${esc(T(planOffers.has(o.id) ? 'Take off my plan' : 'Add to my plan'))}</button>` : ''}
       </div>
     </article>`;
   }
@@ -2839,6 +2852,8 @@
     if (d.guide) { track({ k: 'guide', id: d.guide }); return go('guides', { guide: d.guide }); }
     if (d.route) return go('map', { route: d.route, sel: null, pick: false }, true);
     if (d.showmap) return go('map', { route: null, sel: d.showmap, mapCat: 'all', pick: false }, true);
+    if (d.offerplan) { const id = d.offerplan, on = !planOffers.has(id); on ? planOffers.add(id) : planOffers.delete(id); persistOffers();
+      t.classList.toggle('off', !on); t.textContent = T(on ? 'Take off my plan' : 'Add to my plan'); renderTabs(); return; }
     if (d.save) { saved.has(d.save) ? saved.delete(d.save) : saved.add(d.save); persist(); evSheet(d.save); if (S.tab !== 'map') render(true); else renderTabs(); return; }
     if (d.evcat) { S.evCat = d.evcat; S.laterAll = false; return render(true); }
     if (d.laterall) { S.laterAll = !S.laterAll; return render(true); }
