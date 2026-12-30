@@ -3041,7 +3041,7 @@
       const have = new Set(events.map(e => (e.title + '|' + (e.date || '')).toLowerCase())), mine = new Set(((pub && pub.events) || []).map(e => e && e.id));
       // the calendars in the feed's order (the downtown ones before Discover Lehigh Valley), so a place's own listing wins a tie
       const rank = e => { const i = (feed.sources || []).findIndex(s => s.id === e.source); return i < 0 ? 99 : i; };
-      events = events.concat(feed.events.filter(e => e.date && e.title && !mine.has(e.id)).sort((a, b) => rank(a) - rank(b)).map(feedEvent).filter(e => !have.has((e.title + '|' + e.date).toLowerCase())));
+      events = events.concat(feed.events.filter(e => e.date && e.title && !mine.has(e.id)).sort((a, b) => rank(a) - rank(b)).map(feedEvent).filter(e => !e.hidden && !have.has((e.title + '|' + e.date).toLowerCase())));
     }
     artists = ar.filter(keep);
     guides = gu.filter(keep).filter(g => g.stops.every(s => P[s.place])); G = Object.fromEntries(guides.map(g => [g.id, g]));

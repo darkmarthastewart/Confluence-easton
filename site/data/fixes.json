@@ -1,5 +1,5 @@
 {
-  "_about": "Corrections laid on top of listings sent through the sign-up forms (which live in Netlify, not in this repo). Key by listing id; only the fields given change. Use it for typos and obvious mistakes, and tell the business. \"hidden\": true keeps a sign-up out of the app (for a business already listed under another id). \"moved\": old listing id → the id it now lives under, so events, bites and notes tagged with the old id still show. \"feedRules\": corrections for repeating events from the outside calendars (Discover Lehigh Valley etc.), [{title: a regex matched against the event title, set: {fields to change}}]; the first match wins.",
+  "_about": "Corrections laid on top of listings sent through the sign-up forms (which live in Netlify, not in this repo). Key by listing id; only the fields given change. Use it for typos and obvious mistakes, and tell the business. \"hidden\": true keeps a sign-up out of the app (for a business already listed under another id). \"moved\": old listing id → the id it now lives under, so events, bites and notes tagged with the old id still show. \"feedRules\": corrections for repeating events from the outside calendars (Discover Lehigh Valley etc.), [{title: a regex matched against the event title, set: {fields to change}}]; the first match wins. A feedRule can set \"hidden\": true to keep an event that no longer happens out of the app.",
   "places": {
     "jimmy-s-hot-dogs-and-ciao-sandwich-shoppe": {
       "name": "Jimmy’s Hot Dogs & Ciao Sandwich Shoppe",
@@ -62,6 +62,12 @@
         "title": "Music Madness: Music Trivia at Stoke Coal Fire Pizza",
         "free": true,
         "desc": "Music Madness is music trivia night at Stoke Coal Fire Pizza & Bar. Always free to play."
+      }
+    },
+    {
+      "title": "^Trivia Night at Bar Torino",
+      "set": {
+        "hidden": true
       }
     }
   ]
