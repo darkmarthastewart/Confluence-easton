@@ -236,6 +236,15 @@
       ],
       "from": "19:00",
       "to": "21:00"
+    },
+    {
+      "id": "angels-bone-a-fide-15-off",
+      "place": "angels-house-of-design-co",
+      "type": "special",
+      "offer": "15% off Bone A Fide Arts",
+      "details": "15% off the entire Bone A Fide Arts collection at Angel’s House of Design, footwear included.",
+      "start": "2026-12-30",
+      "end": "2027-01-10"
     }
   ]
 }
