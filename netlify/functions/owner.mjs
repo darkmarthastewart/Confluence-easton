@@ -101,6 +101,16 @@ function cleanListing(kind, inp, cur) {
   const okPic = u => typeof u === 'string' && (u === cur.photo || u === cur.logo || (cur.photos || []).includes(u) || new RegExp(`^/api/photo/live/${cur.id}-o[1-3l][a-z0-9]*\\?v=[a-z0-9]+$`).test(u));
   if ('photos' in inp) { const ps = (Array.isArray(inp.photos) ? inp.photos : []).filter(okPic).slice(0, 3); set('photo', ps[0], 'photos'); set('photos', ps.slice(1)); }
   if ('logo' in inp) set('logo', okPic(inp.logo) ? inp.logo : '');
+  // an artist with their own site (chalkborg.art): the banner, the two shop photos, the whole gallery and the two lists
+  // of spots. Pictures: this artist's uploads (-os…), or ones already in the repo under /img/artists/<id>/.
+  if (kind === 'artist' && cur.site) {
+    const okSite = u => typeof u === 'string' && (okPic(u) || new RegExp(`^/api/photo/live/${cur.id}-os[hfbg][a-z0-9]*\\?v=[a-z0-9]+$`).test(u) || new RegExp(`^/img/artists/${cur.id}/[a-z0-9-]+\\.(jpg|jpeg|png|webp)$`).test(u));
+    for (const k of ['hero', 'front', 'back']) if (k in inp) set(k, okSite(inp[k]) ? inp[k] : '');
+    if ('pics' in inp) e.pics = [...new Set((Array.isArray(inp.pics) ? inp.pics : []).filter(okSite))].slice(0, 60);
+    const names = v => (Array.isArray(v) ? v : []).map(x => str(x, 80)).filter(Boolean).slice(0, 20);
+    if ('spots' in inp) e.spots = names(inp.spots);
+    if ('popups' in inp) e.popups = names(inp.popups);
+  }
   if (!e.verified && !e.listed) e.verified = new Date().toISOString().slice(0, 10); // the owner manages it: that's confirmed
   e.whole = true; // (a listing hidden in /admin/ stays hidden)
   return e;
@@ -354,7 +364,8 @@ export default async (req, context, store = getStore({ name: 'listings', consist
     return json({ me: { name: a.name, email: a.email, kind: a.kind, manager, scope: a.scope || 'all', perms: a.perms || [], space }, listing: mine.entry, events: evs, bites, places: isPlace ? [] : places, businesses: manager && a.scope !== 'none' ? bizList() : undefined });
   }
   if (path === '/api/owner/photo') {
-    const slot = { 1: 'o1', 2: 'o2', 3: 'o3', logo: 'ol', flier: 'of' + crypto.randomBytes(3).toString('hex') }[body.slot];
+    const slot = { 1: 'o1', 2: 'o2', 3: 'o3', logo: 'ol', flier: 'of' + crypto.randomBytes(3).toString('hex'),
+      ...(a.kind === 'artist' && mine.entry.site ? { hero: 'osh', front: 'osf', back: 'osb', gallery: 'osg' + crypto.randomBytes(3).toString('hex') } : {}) }[body.slot];
     const m = String(body.data || '').match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
     if (!slot || !m) return json({ error: 'That photo didn’t come through. Try a JPG or PNG.' }, 400);
     const buf = Buffer.from(m[2], 'base64'); if (buf.length > 3e6) return json({ error: 'That photo is too big.' }, 400);

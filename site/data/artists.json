@@ -115,6 +115,29 @@
         "alt": "“Thought Tank” (16×20): a white chalk-line Chalkborg on teal, a goldfish swimming in its glass head",
         "ig": "“Thought Tank” (16×20). From Chalkborg’s show at Terra Cafe."
       }
+    ],
+    "sitePhotos": {
+      "hero": "/img/artists/chalkborg/hero.jpg",
+      "front": "/img/artists/chalkborg/tom-front.jpg",
+      "back": "/img/artists/chalkborg/tom-back.jpg"
+    },
+    "popups": [
+      {
+        "place": "market",
+        "name": "Easton Public Market"
+      },
+      {
+        "name": "Easton Winter Village"
+      },
+      {
+        "name": "Witches Walk"
+      },
+      {
+        "name": "Clam Jam"
+      },
+      {
+        "name": "Bacon Fest"
+      }
     ]
   },
   {

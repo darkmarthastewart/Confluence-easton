@@ -45,13 +45,19 @@ textarea{min-height:90px}
 .pick small{opacity:.7}
 .pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (min-width:600px){.pics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+@media (min-width:600px){.gal{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.gal div{position:relative;background:#FFF9F0;border:1.5px solid #B89A7A;border-radius:6px;padding:4px}
+.gal img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px}
+.gal .n{position:absolute;left:8px;top:8px;background:#2A1A10;color:#F4E2CE;font:900 11px/1 var(--head);padding:4px 6px;border-radius:4px}
+.gal .row{gap:4px;margin:4px 0 0}.gal .row button{flex:1;padding:5px 2px;font-size:11px}
 .slot{border:2px dashed #B89A7A;border-radius:8px;padding:8px;text-align:center;background:#FFF9F0}
 .slot img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;background:#EAD9C2}
 .slot.logo img{object-fit:contain;background:repeating-conic-gradient(#e8e0d6 0 25%,#fff 0 50%) 0 0/14px 14px}
 .slot .empty{display:grid;place-items:center;aspect-ratio:1;border-radius:4px;background:#EAD9C2;font-family:var(--head);font-weight:900;font-size:12px;color:#7A5A3A}
 .slot b{display:block;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7A5A3A;margin:6px 0 4px}
 .slot label.btn{margin:0;color:#F4E2CE;letter-spacing:.1em}
-.slot input[type=file]{display:none}
+.slot input[type=file],#c-site input[type=file]{display:none}
 .slot .rm{display:block;margin:6px auto 0;font:inherit;font-size:14px;background:none;border:0;color:#941818;text-decoration:underline;cursor:pointer}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:11px 0;border-top:1px dashed rgba(42,26,16,.25)}
 .item b{font-size:18px;overflow-wrap:anywhere}
@@ -222,12 +228,40 @@ textarea{min-height:90px}
       <div class="row" style="margin-top:6px">${place ? `<a class="btn sm" href="/places/${esc(L.id)}/" target="_blank" rel="noopener" style="border-color:#F4E2CE">${mgr ? 'See its page' : 'See your page'} →</a>` : ''}<button class="btn sm off" type="button" id="logout" style="color:#F4E2CE;border-color:#F4E2CE">Log out</button></div>
       ${msg ? `<p class="ok" style="margin-top:14px">${esc(msg)}</p>` : ''}
       <section class="card enamel" id="c-photos"><h2>Photos</h2><p class="note" style="margin:0">Up to 3 photos${place ? ' and your logo' : ''}. The first photo is the big one. Tap a box to add or replace.</p><div class="pics" id="pics" style="margin-top:12px"></div><p class="err" id="ph-err" hidden></p></section>
+      ${!place && L.site ? `<section class="card enamel" id="c-site"><h2>Your website</h2><p class="note" style="margin:0">What's on <a href="${esc(L.site)}" target="_blank" rel="noopener">${esc(L.site.replace(/^https?:\/\/|\/$/g, ''))}</a>. Photos save as soon as you add them. Reload your site to see the change.</p><div id="site"></div><p class="err" id="site-err" hidden></p></section>` : ''}
       <section class="card enamel" id="c-listing"><h2>Your listing</h2>${listingForm(L, place)}
         <div class="row"><button class="btn" type="button" id="save-listing">Save changes</button></div><p class="err" id="ls-err" hidden></p></section>
       ${mgr && !place ? '' : `<section class="card enamel" id="c-events"><h2>Your events</h2><p class="note" style="margin:0">Trivia nights, live music, classes, pop-ups. They show on the Events tab and ${place ? 'on your page' : 'in the app'}.</p><div id="evlist"></div></section>`}
       ${place ? `<section class="card enamel" id="c-bites"><h2>Happy hours and specials</h2><p class="note" style="margin:0">The ones you already run. They show on the app's home screen while they're on. Drink prices: only what you post for your happy hour.</p><div id="bitelist"></div></section>` : ''}
       <p class="note" style="color:#F4E2CE;margin-top:22px">To change your address or anything else, message Little Apple on Instagram: <a href="https://instagram.com/littleappleeaston" style="color:#F6D86B">@littleappleeaston</a>.</p>`;
-    renderPics(); if ($('#evlist')) renderEvents(); if (place) renderBites();
+    renderPics(); if ($('#evlist')) renderEvents(); if (place) renderBites(); if ($('#site')) renderSite();
+  }
+  // an artist's own site (chalkborg.art): banner, the two shop photos, the gallery in order, and the two lists of spots
+  const SITE_ON_PAGE = ['/hero.jpg', '/tom-front.jpg', '/tom-back.jpg', '/headshot.jpg'];
+  const siteName = x => typeof x === 'string' ? x : (x && x.name) || '';
+  function sitePics() {
+    const L = ME.listing; if (Array.isArray(L.pics)) return L.pics.slice();
+    const base = u => String(u || '').split('?')[0], off = u => SITE_ON_PAGE.some(f => base(u).endsWith(f));
+    const own = [L.photo, ...(L.photos || [])].filter(u => u && !off(u));
+    return [...new Set([...own, ...(L.gallery || []).filter(g => g && g.img && !g.ig).map(g => g.img).filter(u => !off(u))])];
+  }
+  function renderSite() {
+    const L = ME.listing, d = L.sitePhotos || {}, G = sitePics();
+    const one = (k, label, help) => { const src = L[k] || d[k]; return `<div class="slot"><img src="${esc(src)}" alt=""><b>${label}</b><p class="note" style="margin:0 0 6px;font-size:13px">${help}</p>
+      <label class="btn sm">Replace<input type="file" accept="image/*" data-site-slot="${k}"></label>${L[k] ? `<button type="button" class="rm" data-site-reset="${k}">Put the old one back</button>` : ''}</div>`; };
+    $('#site').innerHTML = `<h3 style="margin:16px 0 6px">The big photos</h3><div class="pics">${one('hero', 'Banner', 'The big photo at the top.')}${one('front', 'Shop photo 1', 'Left, under Get one.')}${one('back', 'Shop photo 2', 'Right, under Get one.')}</div>
+      <h3 style="margin:22px 0 4px">The Chalkborgs (${G.length})</h3><p class="note" style="margin:0">The photo grid, in this order. Add as many as you like. Move up puts one earlier.</p>
+      <div class="row" style="margin-top:8px"><label class="btn sm">Add photos<input type="file" accept="image/*" multiple data-site-add="1"></label></div>
+      <div class="gal">${G.map((u, i) => `<div><span class="n">${i + 1}</span><img src="${esc(u)}" alt="" loading="lazy"><div class="row">${i ? `<button class="btn sm off" type="button" data-site-up="${i}">Move up</button>` : ''}<button class="btn sm off" type="button" data-site-del="${i}">Remove</button></div></div>`).join('')}</div>
+      <h3 style="margin:22px 0 4px">Where to find them</h3><div class="grid">
+        ${F('s-spots', 'Chalkborgs have turned up at (one per line)', (L.spots || L.where || []).map(siteName).join('\n'), { area: true, wide: true, max: 1600 })}
+        ${F('s-popups', 'Find Tom at pop-ups like (one per line)', (L.popups || []).map(siteName).join('\n'), { area: true, wide: true, max: 1600 })}</div>
+      <p class="note" style="margin:0">A name that matches a place in the app becomes a link to it.</p>
+      <div class="row"><button class="btn" type="button" id="s-save">Save the spots</button></div>`;
+  }
+  async function siteSave(entry, msg) {
+    const r = await api('save', { kind: 'listing', entry }); ME.listing = r.entry; renderSite();
+    if (msg) { const e = $('#site-err'); e.textContent = msg; e.hidden = false; e.style.color = '#1F6B3A'; }
   }
   // a time as three dropdowns (hour, minutes, AM/PM) that fill a hidden HH:MM box with the same id, so the rest of the
   // page reads $('#e-start').value as before. Safari's own time box could look filled in and still send nothing.
@@ -336,6 +370,14 @@ textarea{min-height:90px}
     const t = e.target;
     if (t.id === 'e-rep') evSync();
     const ts = t.closest && t.closest('[data-tsel]'); if (ts) tselSync(ts);
+    if (t.dataset && (t.dataset.siteSlot || t.dataset.siteAdd) && t.files.length) {
+      const err = $('#site-err'); err.hidden = true; err.style.color = ''; const lbl = t.closest('label'); lbl.firstChild.textContent = 'Saving…';
+      try {
+        if (t.dataset.siteSlot) { const r = await api('photo', { slot: t.dataset.siteSlot, data: await shrink(t.files[0]) }); await siteSave({ [t.dataset.siteSlot]: r.url }, 'Saved.'); }
+        else { const add = []; for (const f of [...t.files].slice(0, 20)) add.push((await api('photo', { slot: 'gallery', data: await shrink(f) })).url);
+          await siteSave({ pics: [...add, ...sitePics()] }, add.length === 1 ? 'Added. It’s first in the grid.' : `Added ${add.length}. They’re first in the grid.`); }
+      } catch (x) { fail(err, x); renderSite(); }
+    }
     if (t.dataset && t.dataset.slot && t.files[0]) {
       const err = $('#ph-err'); err.hidden = true; const lbl = t.closest('label'); lbl.firstChild.textContent = 'Saving…';
       try {
@@ -378,6 +420,15 @@ textarea{min-height:90px}
       try { await api('save', { kind: 'note', entry: { id: up.dataset.unpin }, remove: true }); return load('Taken down.'); } catch (x) { alert(x.message); up.disabled = false; } return; }
     if (t.id === 'save-listing') { const er = err('#ls-err'); er.hidden = true; t.disabled = true;
       try { const r = await api('save', { kind: 'listing', entry: collectListing() }); ME.listing = r.entry; renderIn('Saved. Your listing is updated in the app.'); } catch (x) { fail(er, x); t.disabled = false; } return; }
+    const sb = t.closest('[data-site-up],[data-site-del],[data-site-reset]');
+    if (sb || t.id === 's-save') { const err = $('#site-err'); err.hidden = true; err.style.color = '';
+      try {
+        if (t.id === 's-save') { const lines = id => $('#' + id).value.split('\n').map(x => x.trim()).filter(Boolean); await siteSave({ spots: lines('s-spots'), popups: lines('s-popups') }, 'Saved. Reload your site to see it.'); return; }
+        if (sb.dataset.siteReset) { await siteSave({ [sb.dataset.siteReset]: '' }, 'The old photo is back.'); return; }
+        const G = sitePics(), i = +(sb.dataset.siteUp || sb.dataset.siteDel);
+        if (sb.dataset.siteDel != null) { if (!confirm('Take this photo off your site?')) return; G.splice(i, 1); await siteSave({ pics: G }, 'Removed.'); }
+        else { [G[i - 1], G[i]] = [G[i], G[i - 1]]; await siteSave({ pics: G }); }
+      } catch (x) { fail(err, x); } return; }
     const rm = t.closest('[data-rm]'); if (rm) { if (!confirm('Remove this ' + (rm.dataset.rm === 'logo' ? 'logo' : 'photo') + '?')) return;
       if (rm.dataset.rm === 'logo') LOGO = ''; else PICS.splice(+rm.dataset.rm - 1, 1);
       try { await savePics(); } catch (x) { fail(err('#ph-err'), x); } return; }

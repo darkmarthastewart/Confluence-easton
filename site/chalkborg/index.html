@@ -233,7 +233,7 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
       </div>
       <div>
         <h3>Find Tom at pop-ups like</h3>
-        <ul class="where">
+        <ul class="where" id="popup-list">
           <li><a href="https://littleappleeaston.com/places/market/">Easton Public Market</a></li>
           <li><span>Easton Winter Village</span></li>
           <li><span>Witches Walk</span></li>
@@ -295,6 +295,8 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
   //   Photos (Main photo, Photo 2, Photo 3)  go first in the grid        About                  the story
   //   What you make or do (a list)           the "Tom makes" chips       Where to see your work  a line under the spots
   //   Website (an Instagram link)            the Message buttons         Rates                   a line under the chips
+  //   Your website box: Banner, Shop photo 1 and 2 (hero/front/back), the Chalkborgs grid in his order (pics),
+  //   and the two lists of spots (spots, popups). A name that matches a place in the app links to it.
   // See /chalkborg/controls/ for the version written for Tom.
   const onPage = ['/hero.jpg', '/tom-front.jpg', '/tom-back.jpg', '/headshot.jpg']; // already on this page: each picture once
   const shuffle = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; }; // a new order on every visit
@@ -318,9 +320,27 @@ footer .small{font-size:14px;opacity:.7;margin-top:8px}
       .map(u => ({ img: u, alt: 'A Chalkborg photo from Tom' }));
     const gal = (a.gallery || []).filter(x => x && x.img && !onPage.some(f => x.img.endsWith(f)));
     G = [...mine, ...shuffle(gal.filter(x => !x.ig))]; // Tom's own uploads first, then the rest mixed up
+    if (Array.isArray(L.pics)) { const alt = u => ((a.gallery || []).find(x => x.img === u) || {}).alt || 'A Chalkborg by Tom Smaldone'; G = L.pics.map(u => ({ img: u, alt: alt(u) })); } // the grid as Tom set it
     drawGrid();
     drawFeed(shuffle(gal.filter(x => x.ig))); // pieces marked "ig" in artists.json live in the @chalkborg row, not the grid
-    $('#where-list').innerHTML = (a.where || []).map(w => w.place ? `<li><a href="https://littleappleeaston.com/places/${esc(w.place)}/">${esc(w.name)}</a></li>` : `<li><span>${esc(w.name)}</span></li>`).join('');
+    const li = w => w.place ? `<li><a href="https://littleappleeaston.com/places/${esc(w.place)}/">${esc(w.name)}</a></li>` : `<li><span>${esc(w.name)}</span></li>`;
+    $('#where-list').innerHTML = (a.where || []).map(li).join('');
+    $('#popup-list').innerHTML = (a.popups || []).map(li).join('');
+    // the big photos, if Tom swapped them
+    if (L.hero) $('.hero').style.backgroundImage = `url("${L.hero.replace(/"/g, '')}")`;
+    const pair = document.querySelectorAll('.pair > img:not(.jack)');
+    [['front', 0], ['back', 1]].forEach(([k, i]) => { if (L[k] && pair[i]) { pair[i].src = L[k]; pair[i].removeAttribute('height'); pair[i].alt = 'Chalkborg gear, photographed by Tom'; } });
+    if ((L.front || L.back) && $('.pair .cap')) $('.pair .cap').hidden = true; // the caption names the old hoodie
+    // his lists of spots: names only; one that matches a spot already linked, or a place in the app, gets its link
+    if (Array.isArray(L.spots) || Array.isArray(L.popups)) {
+      const norm = x => String(x || '').toLowerCase().normalize('NFKD').replace(/&/g, 'and').replace(/^the /, '').replace(/[^a-z0-9]/g, '');
+      fetch('/data/places.json').then(r => r.json()).catch(() => []).then(P => {
+        const known = new Map([...(a.where || []), ...(a.popups || [])].filter(w => w.place).map(w => [norm(w.name), w.place]));
+        (P || []).forEach(p => { if (p && p.id && p.name && !p.hidden && !known.has(norm(p.name))) known.set(norm(p.name), p.id); });
+        const fill = (id, list) => { if (Array.isArray(list)) $(id).innerHTML = list.map(n => li({ name: n, place: known.get(norm(n)) })).join(''); };
+        fill('#where-list', L.spots); fill('#popup-list', L.popups);
+      });
+    }
     if (changed('bio')) {
       const ps = String(L.bio).split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
       if (ps.length) $('#story-text').innerHTML = ps.map((t, i) => `<p${i ? '' : ' class="big"'}>${esc(t)}</p>`).join('');
