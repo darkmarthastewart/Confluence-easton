@@ -644,5 +644,19 @@
     "start": "21:00",
     "end": "01:30",
     "desc": "The party isn’t over: Lafayette Bar throws a second New Year’s party, with DJ Brad Scott, 9 PM to 1:30 AM."
+  },
+  {
+    "id": "weyerbacher-dave-mckee-2027-01-02",
+    "title": "Dave McKee Live at Weyerbacher",
+    "place": "",
+    "where": "Weyerbacher Brewing, 905 Line St., Easton, PA 18042",
+    "cats": [
+      "music"
+    ],
+    "date": "2027-01-02",
+    "start": "18:00",
+    "end": "21:00",
+    "url": "https://www.instagram.com/weyerbacher_brewing/",
+    "desc": "Dave McKee plays live at Weyerbacher Brewing to welcome the new year, with food from J’s Steaks."
   }
 ]
