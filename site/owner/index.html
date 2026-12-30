@@ -93,6 +93,10 @@ textarea{min-height:90px}
   const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
   const BKEY = 'littleapple-owner-biz';
   let CUR = ''; try { CUR = sessionStorage.getItem(BKEY) || ''; } catch (e) {}
+  // a direct link to an artist's website controls: /owner/?artist=chalkborg#site (works through the login too)
+  let goSite = false;
+  try { const q = new URLSearchParams(location.search), art = q.get('artist');
+    if (art && /^[a-z0-9-]{1,120}$/.test(art)) { CUR = 'artist:' + art; sessionStorage.setItem(BKEY, CUR); goSite = location.hash === '#site'; history.replaceState(null, '', location.pathname); } } catch (e) {}
   const setCur = id => { CUR = id || ''; try { CUR ? sessionStorage.setItem(BKEY, CUR) : sessionStorage.removeItem(BKEY); } catch (e) {} };
   // what a manager is working on: a business (its id), "space:events", "space:board" or "artist:<id>"
   const curQ = () => !CUR ? '' : CUR.startsWith('space:') ? '?space=' + CUR.slice(6) : CUR.startsWith('artist:') ? '?space=artist&artist=' + encodeURIComponent(CUR.slice(7)) : '?listing=' + encodeURIComponent(CUR);
@@ -168,7 +172,8 @@ textarea{min-height:90px}
   /* ---------- logged in ---------- */
   function load(msg) {
     if (!token || /reset=/.test(location.hash)) return renderOut();
-    api('me').then(d => { ME = d; editing = null; if (d.me.manager && !d.listing) { setCur(''); return renderPicker(msg); } if (d.me.space === 'board') return renderBoard(msg); renderIn(msg); }).catch(e => { if (e.status === 401 || e.status === 403) { setToken(''); renderOut(e.status === 403 ? e.message : ''); } else $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+    api('me').then(d => { ME = d; editing = null; if (d.me.manager && !d.listing) { setCur(''); return renderPicker(msg); } if (d.me.space === 'board') return renderBoard(msg); renderIn(msg);
+      if (goSite) { goSite = false; const c = $('#c-site'); if (c) c.scrollIntoView({ block: 'start' }); } }).catch(e => { if (e.status === 401 || e.status === 403) { setToken(''); renderOut(e.status === 403 ? e.message : ''); } else $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; });
   }
   // a manager (like a social media manager) picks which business to work on
   function renderPicker(msg) {
@@ -178,6 +183,7 @@ textarea{min-height:90px}
     $('#main').innerHTML = `<h1 class="glow-pink">${more ? 'What are we working on?' : 'Pick a business'}</h1>
       <p class="lede">Hi ${esc(ME.me.name.split(' ')[0])}. Changes you save are in the app right away, and Little Apple gets a note saying you made them.</p>
       ${msg ? `<p class="ok">${esc(msg)}</p>` : ''}
+      ${pm.includes('artists') ? (ME.artists || []).filter(x => x.site).map(x => `<section class="card enamel"><h2>Your website</h2><p class="note" style="margin:0">The photos, the Chalkborgs grid and the spots on ${esc(x.name)}'s own site.</p><div class="row"><button class="btn" type="button" data-art="${esc(x.id)}" data-site-go="1">Open ${esc(x.name)}'s controls</button></div></section>`).join('') : ''}
       ${pm.includes('events') ? `<section class="card enamel"><h2>Events around town</h2><p class="note" style="margin:0">Add an event anywhere: a gallery, a shop, the Circle, or somewhere not in the app. Change or take down the ones you added.</p><div class="row"><button class="btn" type="button" data-space="events">Add or change events</button></div></section>` : ''}
       ${pm.includes('artists') ? `<section class="card enamel" id="c-artists"><h2>Artists</h2><p class="note" style="margin:0">Change any artist's page, or add someone new.</p>
         <div id="new-art-box"><div class="row"><button class="btn" type="button" id="new-art">+ Add a new artist</button></div></div>
@@ -407,7 +413,7 @@ textarea{min-height:90px}
     if (t.id === 'switch-biz') { setCur(''); return load(); }
     const bz = t.closest('[data-biz]'); if (bz) { setCur(bz.dataset.biz); window.scrollTo(0, 0); return load(); }
     const spc = t.closest('[data-space]'); if (spc) { setCur('space:' + spc.dataset.space); window.scrollTo(0, 0); return load(); }
-    const ar = t.closest('[data-art]'); if (ar) { setCur('artist:' + ar.dataset.art); window.scrollTo(0, 0); return load(); }
+    const ar = t.closest('[data-art]'); if (ar) { goSite = !!ar.dataset.siteGo; setCur('artist:' + ar.dataset.art); window.scrollTo(0, 0); return load(); }
     if (t.id === 'new-art') { $('#new-art-box').innerHTML = newArtForm(); return; }
     if (t.id === 'na-cancel') { $('#new-art-box').innerHTML = '<div class="row"><button class="btn" type="button" id="new-art">+ Add a new artist</button></div>'; return; }
     if (t.id === 'na-save') { const er = $('#na-err'); er.hidden = true; t.disabled = true;

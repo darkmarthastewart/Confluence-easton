@@ -284,7 +284,7 @@ export default async (req, context, store = getStore({ name: 'listings', consist
   const can = p => manager && (a.perms || []).includes(p), space = url.searchParams.get('space') || '';
   const today0 = new Date().toISOString().slice(0, 10);
   const placeList = () => [...d.place.values()].filter(r => !r.entry.hidden && !r.entry.example && r.entry.lat != null).map(r => ({ id: r.entry.id, name: r.entry.name })).sort((x, y) => x.name.localeCompare(y.name));
-  const artistList = () => [...d.artist.values()].filter(r => !r.entry.hidden && !r.entry.example && r.entry.name).map(r => ({ id: r.entry.id, name: r.entry.name, sub: r.entry.medium || '' })).sort((x, y) => x.name.localeCompare(y.name));
+  const artistList = () => [...d.artist.values()].filter(r => !r.entry.hidden && !r.entry.example && r.entry.name).map(r => ({ id: r.entry.id, name: r.entry.name, sub: r.entry.medium || '', site: !!r.entry.site })).sort((x, y) => x.name.localeCompare(y.name));
   const meInfo = () => ({ name: a.name, email: a.email, kind: 'place', manager: true, scope: a.scope || 'all', perms: a.perms || [] });
   // a new artist, from a manager who may add them
   if (path === '/api/owner/new-artist') {
