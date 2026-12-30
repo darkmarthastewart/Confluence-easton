@@ -2389,8 +2389,11 @@
     const p = P[id]; if (!p) return;
     if (!adding) track({ k: 'place', id });
     const o = openState(p), evs = occurrences.concat(later).filter(x => x.place === id || x.host === id).slice(0, 4);
+    // a spot taking over this week shows its three photos at the top (takeovers.json, businesses[].photos)
+    const tk = (TO.businesses || []).find(b => b.place === id && (b.photos || []).length), tkPics = tk ? tk.photos.filter(x => x && x.img).slice(0, 3) : [];
     sheet(`<div class="signboard">${rivets}<div class="name glow-pink">${wear(p.name)}</div>
         <div class="kind glow-yellow">${wear(p.sub.toUpperCase(), 5)}</div></div>
+      ${tkPics.length ? `<div class="tk-photos n${tkPics.length}">${tkPics.map((x, i) => `<img src="${esc(x.img)}" alt="${esc(x.alt || '')}"${i ? ' loading="lazy"' : ''}>`).join('')}<span class="tk-flag">${esc(T('This week’s takeover'))}</span></div>` : ''}
       ${p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:100%;border:3px solid var(--rust-dark);margin-bottom:12px">` : p.logo ? `<img src="${esc(p.logo)}" alt="${esc(p.name)} logo" style="display:block;width:120px;height:120px;margin:4px auto 12px">` : ''}
       ${(p.photos || []).length ? `<div class="sheet-photos">${p.photos.map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>` : ''}
       ${o ? `<div class="statusline">${o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>'}<span class="tag">${esc(o.txt.toUpperCase())}${p.price ? ' · ' + p.price : ''}</span></div>` : ''}

@@ -1,5 +1,5 @@
 {
-  "_how": "Prices: a number shows as $N on the booking page; null shows 'Ask about pricing'. vendorEarly gives a lower vendor price until its date. foundingNote shows under the prices while set. Weeks run Monday to Sunday (weekOf is a Monday); up to businessesPerWeek businesses take over the same week. Months are YYYY-MM. A season's headliner (name, when, hours, place, desc, url) shows as the big card under the season sign. An artist entry with a title shows that heading instead of the month's 'artist takeover · Trade'. featuredBusinesses: a business shown next to the featured artist on Today, from its 'from' date until its 'until' date (leave 'until' out to keep it up); 'note' is the line under its name. sponsors: 'Own a slice of the apple', a list of {name, tier, url, place, from, until}. tier 'apple' (one at a time) gets 'Presented by' under the sign to itself; 'slice' (up to prices.sponsorSlices) shares the line under it, or the spot itself while there's no Whole Apple; 'seed' is on the 'Kept free by' list at the foot of Today, with everyone else. \"house\": true puts a name under the sign (Presented by) without counting it as a paid sponsor: it isn't on the thank-you list. Take it out (or give it an 'until') when a Whole Apple sponsor signs on. An empty list leaves 'your name here?' open. prices.sponsorTiers: monthly price per tier (null shows 'Ask about pricing'). A featured business can carry 'instagram' (their handle) and up to three 'posts' ({img, url, caption}), shown as a carousel; images live in site/img/featured. exampleTakeover ({name, headline, offer}): a sample card shown with an Example tag while no business has the week; it links to the takeovers page. prices.sponsorYear: the whole-year price for the Whole Apple and a Slice (leave a tier out to sell it by the month only). prices.vendorSpot: 0 shows Free. prices.vendorWas: an old vendor price shown crossed out before vendorSpot (leave it out for no cross-out); the week checkout charges prices.businessWeek. prices.dayPlanSpot: monthly price for a business stop in a day plan (guides); prices.dayPlanSpotsPerMonth: how many (null shows 'Limited spots each month'). In guides.json, a stop with \"paid\": true shows a Paid spot tag. A business takeover can carry 'until' (YYYY-MM-DD) to stay up past its week, through that day. exampleSponsors ({apple:[], slice:[], seed:[]}): names for the sample 'Special thanks to our sponsors' card at the foot of Today, shown with an Example tag while no one has sponsored yet. seasons[].gifts turns on the season's own Gifts tab in the bottom bar (after Events) while the season runs: {tab: the tab's name, title: the big heading, intro: the line under it, hidden: true keeps the tab out of the bar while it's set up (littleappleeaston.com/#gifts still opens it)}. Leave gifts out to have no tab. seasons[].vendors: each paid vendor spot, shown as a gift tag on that tab (never on Today): {id, place (a listing id; or name and where for a vendor with no listing), blurb (one line), img (a photo in site/img/gifts), imgAlt, ideas: up to five [{name, price, note}] (price a number shows as $N), offer (their holiday offer), offerFine (the small print), url (their online shop), from, until}. exampleVendors: the same shape, shown with an Example tag while no vendor has a spot yet. honors: Easton honors on Today, each nominated on a comment card: {story, musician, employee}, each {name, where (optional line under the name), blurb, img, imgAlt, from, until}. story is the feel-good story of the week; musician and employee run a month. Leave one out (or past its until) to show its open call instead.",
+  "_how": "Prices: a number shows as $N on the booking page; null shows 'Ask about pricing'. vendorEarly gives a lower vendor price until its date. foundingNote shows under the prices while set. Weeks run Monday to Sunday (weekOf is a Monday); up to businessesPerWeek businesses take over the same week. Months are YYYY-MM. A season's headliner (name, when, hours, place, desc, url) shows as the big card under the season sign. An artist entry with a title shows that heading instead of the month's 'artist takeover · Trade'. featuredBusinesses: a business shown next to the featured artist on Today, from its 'from' date until its 'until' date (leave 'until' out to keep it up); 'note' is the line under its name. sponsors: 'Own a slice of the apple', a list of {name, tier, url, place, from, until}. tier 'apple' (one at a time) gets 'Presented by' under the sign to itself; 'slice' (up to prices.sponsorSlices) shares the line under it, or the spot itself while there's no Whole Apple; 'seed' is on the 'Kept free by' list at the foot of Today, with everyone else. \"house\": true puts a name under the sign (Presented by) without counting it as a paid sponsor: it isn't on the thank-you list. Take it out (or give it an 'until') when a Whole Apple sponsor signs on. An empty list leaves 'your name here?' open. prices.sponsorTiers: monthly price per tier (null shows 'Ask about pricing'). A featured business can carry 'instagram' (their handle) and up to three 'posts' ({img, url, caption}), shown as a carousel; images live in site/img/featured. exampleTakeover ({name, headline, offer}): a sample card shown with an Example tag while no business has the week; it links to the takeovers page. prices.sponsorYear: the whole-year price for the Whole Apple and a Slice (leave a tier out to sell it by the month only). prices.vendorSpot: 0 shows Free. prices.vendorWas: an old vendor price shown crossed out before vendorSpot (leave it out for no cross-out); the week checkout charges prices.businessWeek. prices.dayPlanSpot: monthly price for a business stop in a day plan (guides); prices.dayPlanSpotsPerMonth: how many (null shows 'Limited spots each month'). In guides.json, a stop with \"paid\": true shows a Paid spot tag. A business takeover can carry 'until' (YYYY-MM-DD) to stay up past its week, through that day. exampleSponsors ({apple:[], slice:[], seed:[]}): names for the sample 'Special thanks to our sponsors' card at the foot of Today, shown with an Example tag while no one has sponsored yet. seasons[].gifts turns on the season's own Gifts tab in the bottom bar (after Events) while the season runs: {tab: the tab's name, title: the big heading, intro: the line under it, hidden: true keeps the tab out of the bar while it's set up (littleappleeaston.com/#gifts still opens it)}. Leave gifts out to have no tab. seasons[].vendors: each paid vendor spot, shown as a gift tag on that tab (never on Today): {id, place (a listing id; or name and where for a vendor with no listing), blurb (one line), img (a photo in site/img/gifts), imgAlt, ideas: up to five [{name, price, note}] (price a number shows as $N), offer (their holiday offer), offerFine (the small print), url (their online shop), from, until}. exampleVendors: the same shape, shown with an Example tag while no vendor has a spot yet. honors: Easton honors on Today, each nominated on a comment card: {story, musician, employee}, each {name, where (optional line under the name), blurb, img, imgAlt, from, until}. story is the feel-good story of the week; musician and employee run a month. Leave one out (or past its until) to show its open call instead. A business takeover can carry 'photos': up to three {img, alt} (images in site/img/takeover). While the takeover is up, they show at the top of that spot's page: the first one big, the other two side by side under it.",
   "prices": {
     "businessWeek": 50,
     "vendorSpot": 0,
@@ -219,22 +219,78 @@
     {
       "weekOf": "2026-12-28",
       "place": "zen-social-lounge",
-      "until": "2027-01-03"
+      "until": "2027-01-03",
+      "photos": [
+        {
+          "img": "/img/takeover/zen-social-lounge-1.jpg",
+          "alt": "Colorful cocktails on a table at Zen Social Lounge"
+        },
+        {
+          "img": "/img/takeover/zen-social-lounge-2.jpg",
+          "alt": "The glowing ZEN sign inside the lounge, with candles and plants"
+        },
+        {
+          "img": "/img/takeover/zen-social-lounge-3.jpg",
+          "alt": "Two hands raising cocktails at Zen"
+        }
+      ]
     },
     {
       "weekOf": "2026-12-28",
       "place": "billys-downtown-diner",
-      "until": "2027-01-03"
+      "until": "2027-01-03",
+      "photos": [
+        {
+          "img": "/img/takeover/billys-downtown-diner-1.jpg",
+          "alt": "A stack of pancakes with a dollop of butter at Billy’s Downtown Diner"
+        },
+        {
+          "img": "/img/takeover/billys-downtown-diner-2.jpg",
+          "alt": "Huevos rancheros in a crispy tortilla bowl with a fried egg"
+        },
+        {
+          "img": "/img/takeover/billys-downtown-diner-3.jpg",
+          "alt": "French toast with strawberries, chocolate chips and powdered sugar"
+        }
+      ]
     },
     {
       "weekOf": "2026-12-28",
       "place": "college-hill-tavern",
-      "until": "2027-01-03"
+      "until": "2027-01-03",
+      "photos": [
+        {
+          "img": "/img/takeover/college-hill-tavern-1.jpg",
+          "alt": "A bacon cheeseburger and fries with beers on the bar"
+        },
+        {
+          "img": "/img/takeover/college-hill-tavern-2.jpg",
+          "alt": "College Hill Tavern’s green building and sign on the corner"
+        },
+        {
+          "img": "/img/takeover/college-hill-tavern-3.jpg",
+          "alt": "A cheesesteak and a Bud Light on the bar"
+        }
+      ]
     },
     {
       "weekOf": "2026-12-28",
       "place": "vault-brewing",
-      "until": "2027-01-03"
+      "until": "2027-01-03",
+      "photos": [
+        {
+          "img": "/img/takeover/vault-brewing-1.jpg",
+          "alt": "A table full of Vault Brewing plates: flatbreads, a burger, salads"
+        },
+        {
+          "img": "/img/takeover/vault-brewing-2.jpg",
+          "alt": "A pint of hazy beer in front of Vault Brewing cans"
+        },
+        {
+          "img": "/img/takeover/vault-brewing-3.jpg",
+          "alt": "Beers, a salad and a pretzel on the table"
+        }
+      ]
     }
   ],
   "featuredBusinesses": [

@@ -917,6 +917,11 @@ a.sec-pill.wide{display:block;margin:-4px 0 12px}
 .cb-yn input:focus-visible{outline:2px solid #1B3FB0;outline-offset:2px}
 
 /* the open Whole Apple spot in "Presented by", and a listing's extra photos */
+.tk-photos{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.tk-photos img{width:100%;aspect-ratio:1;object-fit:cover;border:3px solid var(--rust-dark);display:block}
+.tk-photos img:first-child{grid-column:1/-1;aspect-ratio:16/10}
+.tk-photos.n2 img:last-child{grid-column:1/-1;aspect-ratio:16/10}
+.tk-flag{position:absolute;left:10px;top:10px;background:#B3262A;color:#FFF0D2;font:900 12px/1 var(--caps,inherit);letter-spacing:.12em;text-transform:uppercase;padding:7px 10px 6px;box-shadow:0 2px 6px rgba(0,0,0,.4);transform:rotate(-2deg)}
 .sheet-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:-4px 0 12px}
 .sheet-photos img{width:100%;aspect-ratio:1;object-fit:cover;border:3px solid var(--rust-dark);display:block}
 .thanks .ty-open{font:inherit;color:inherit;text-decoration:underline dashed 2px;text-underline-offset:6px;opacity:.9}
