@@ -632,5 +632,17 @@
       "start": "20:00"
     },
     "desc": "Karaoke at Colonial Pizza & Spaghetti House, every Tuesday at 8 PM."
+  },
+  {
+    "id": "lafayette-bar-new-years-round-2-2027-01-02",
+    "title": "New Year’s Round 2",
+    "place": "lafayette-bar",
+    "cats": [
+      "music"
+    ],
+    "date": "2027-01-02",
+    "start": "21:00",
+    "end": "01:30",
+    "desc": "The party isn’t over: Lafayette Bar throws a second New Year’s party, with DJ Brad Scott, 9 PM to 1:30 AM."
   }
 ]
