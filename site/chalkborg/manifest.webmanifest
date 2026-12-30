@@ -1,0 +1,21 @@
+{
+  "name": "Chalkborg",
+  "short_name": "Chalkborg",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "theme_color": "#1F6B3A",
+  "background_color": "#1F6B3A",
+  "icons": [
+    {
+      "src": "/img/artists/chalkborg/home-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/img/artists/chalkborg/home-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
