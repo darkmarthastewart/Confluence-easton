@@ -1466,18 +1466,39 @@
     return `<section class="nye-tonight" aria-label="${esc(T('New Year\'s Eve'))}">
       <span class="nyt-hang" aria-hidden="true"><img src="/img/nye-disco-apple.png" alt=""></span>
       <div class="nye-k">${esc(T(when))}: ${esc(T('New Year\'s Eve'))}</div>
-      ${c.date === NOW.ymd ? `<div class="nyt-count" id="nyt-count">${esc(nyeLeft())}</div>` : ''}
+      ${nyBig()}
       <div class="nyt-list">${list.map(o => { const p = o.place ? P[o.place] : null, from = hm(o.from);
         return `<button class="nyt-row" type="button" data-tab="offers" data-camp="${esc(c.id)}"><span class="nyt-time">${from != null ? esc(fmt(from)) : ''}</span>${p && p.logo ? `<img class="nyt-logo" src="${esc(p.logo)}" alt="">` : '<span class="nyt-logo nyt-dot"></span>'}<span class="nyt-txt"><b>${esc((S.lang === 'es' && o.title_es) || o.title)}</b><small>${esc(p ? p.name : o.name || '')}${o.price ? ' · ' + esc((S.lang === 'es' && o.price_es) || o.price) : ''}</small></span></button>`; }).join('')}</div>
       <a class="nye-go" href="#${esc(c.hash)}">${esc(T('See every plan'))} →</a>
     </section>`;
   }
-  // the countdown on the New Year's Eve block, by the phone's clock; it ticks once a minute, no flashing
-  function nyeLeft() {
-    const n = new Date(), m = (24 * 60) - (n.getHours() * 60 + n.getMinutes()); const h = Math.floor(m / 60), r = m % 60;
-    return m <= 1 ? T('Happy New Year!') : h ? `${h} ${T(h === 1 ? 'hour' : 'hours')} ${r} ${T(r === 1 ? 'minute' : 'minutes')} ${T('to midnight')}` : `${r} ${T(r === 1 ? 'minute' : 'minutes')} ${T('to midnight')}`;
+  // Countdown to 2027, by the phone's own clock: a big one on Today's New Year's Eve block and a slim bar under the
+  // top bar on every screen. The digits just change each second (no blinking). At midnight both say Happy New Year.
+  const NY_AT = new Date(2027, 0, 1, 0, 0, 0), NY_END = new Date(2027, 0, 2, 0, 0, 0);
+  const p2 = n => String(n).padStart(2, '0');
+  function nyParts() { const ms = NY_AT - Date.now(); if (ms <= 0) return null; const t = Math.ceil(ms / 1000);
+    return { d: Math.floor(t / 86400), h: Math.floor(t % 86400 / 3600), m: Math.floor(t % 3600 / 60), s: t % 60 }; }
+  function nyBig() {
+    const q = nyParts();
+    if (!q) return `<div class="nyc nyc-done" id="nyc"><span class="nyc-hny">${esc(T('Happy New Year!'))}</span><span class="nyc-yr">2027</span></div>`;
+    const box = (v, l) => `<span class="nyc-u"><b>${v}</b><small>${esc(T(l))}</small></span>`;
+    const h = q.d * 24 + q.h;
+    return `<div class="nyc" id="nyc" role="timer" aria-label="${esc(T('Countdown to 2027'))}"><span class="nyc-k">${esc(T('Countdown to'))} <em>2027</em></span>
+      <span class="nyc-row">${box(p2(h), 'hours')}<i>:</i>${box(p2(q.m), 'min')}<i>:</i>${box(p2(q.s), 'sec')}</span></div>`;
   }
-  setInterval(() => { const el = document.getElementById('nyt-count'); if (el) el.textContent = nyeLeft(); }, 30000);
+  function nyBar() {
+    const n = new Date(); if (!(TO.season && TO.season.theme === 'nye') || n >= NY_END) return '';
+    const q = nyParts();
+    return q ? `<span class="nyb-k">${esc(T('2027 in'))}</span> <b>${p2(q.d * 24 + q.h)}:${p2(q.m)}:${p2(q.s)}</b>` : `<b>${esc(T('Happy New Year!'))}</b> <span class="nyb-k">${esc(T('Welcome to 2027'))}</span>`;
+  }
+  function nyTick() {
+    const big = document.getElementById('nyc'); if (big) { const was = big.classList.contains('nyc-done'); const html = nyBig(); if (!was || !nyParts()) big.outerHTML = html; }
+    let bar = document.getElementById('nyebar'); const txt = nyBar();
+    if (!txt) { if (bar) bar.remove(); return; }
+    if (!bar) { const hd = document.querySelector('.appbar'); if (!hd) return; bar = document.createElement('a'); bar.id = 'nyebar'; bar.className = 'nye-bar'; bar.href = '#nye'; bar.setAttribute('aria-label', T('Countdown to 2027. See the New Year\'s Eve plans')); hd.after(bar); }
+    if (bar.dataset.t !== txt) { bar.innerHTML = '<img src="/img/nye-disco-apple.png" alt="" aria-hidden="true">' + txt; bar.dataset.t = txt; }
+  }
+  setInterval(nyTick, 1000);
   function offersScreen() {
     const c = campOf(S.camp); if (!c) return today();
     const list = OFFERS.filter(o => o.campaign === c.id).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (hm(a.from) ?? 9999) - (hm(b.from) ?? 9999) || String(a.title).localeCompare(String(b.title)));

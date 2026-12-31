@@ -1275,6 +1275,21 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .nyt-txt b{font-family:var(--head);font-weight:900;font-size:17px;line-height:1.15;color:#fff}
 .nyt-txt small{font-size:14px;color:#D9D0E6;margin-top:2px}
 .nyt-count{margin-top:10px;display:inline-block;padding:6px 12px;border-radius:999px;border:1.5px solid rgba(143,211,255,.6);font-family:var(--caps);font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#EAF6FF;text-shadow:0 0 8px rgba(46,155,255,.9);box-shadow:0 0 12px rgba(46,155,255,.35)}
+.nyc{margin:14px 0 4px;padding:14px 10px 12px;border-radius:14px;text-align:center;background:linear-gradient(180deg,rgba(10,20,40,.85),rgba(4,6,14,.9));border:1.5px solid rgba(143,211,255,.55);box-shadow:0 0 18px rgba(46,155,255,.3),inset 0 0 22px rgba(0,0,0,.5)}
+.nyc-k{display:block;font-family:var(--caps);font-weight:800;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#EAF6FF;text-shadow:0 0 8px rgba(46,155,255,.9)}
+.nyc-k em{font-style:normal;color:#FFE9A8;text-shadow:0 0 8px rgba(224,168,0,.9)}
+.nyc-row{display:flex;justify-content:center;align-items:flex-start;gap:6px;margin-top:8px}
+.nyc-row i{font-style:normal;font-family:var(--head);font-weight:900;font-size:44px;line-height:1;color:#FFE9A8;text-shadow:0 0 10px rgba(224,168,0,.8)}
+.nyc-u{display:flex;flex-direction:column;align-items:center;min-width:74px}
+.nyc-u b{font-family:var(--head);font-weight:900;font-size:50px;line-height:1;font-variant-numeric:tabular-nums;color:#FFF6DA;text-shadow:0 0 3px #FFF6DA,0 0 10px #FFD76B,0 0 24px #E0A800}
+.nyc-u small{margin-top:4px;font-family:var(--caps);font-weight:800;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#BFD9F0}
+.nyc-done{padding:16px 10px}
+.nyc-hny{display:block;font-family:var(--script);font-size:46px;line-height:1.05;color:#FFF6DA;text-shadow:0 0 3px #FFF6DA,0 0 10px #FFD76B,0 0 24px #E0A800}
+.nyc-yr{display:block;font-family:var(--head);font-weight:900;font-size:60px;line-height:1;color:#EAF6FF;text-shadow:0 0 3px #fff,0 0 12px #8FD3FF,0 0 28px #2E9BFF}
+.nye-bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;background:linear-gradient(90deg,#07070c,#141428 50%,#07070c);border-bottom:1.5px solid #C9A24A;box-shadow:0 4px 14px rgba(224,168,0,.2);color:#EAF6FF;text-decoration:none;font-family:var(--caps);font-weight:800;font-size:13px;letter-spacing:.16em;text-transform:uppercase}
+.nye-bar img{width:22px;height:auto;filter:drop-shadow(0 0 6px rgba(143,211,255,.8))}
+.nye-bar b{font-family:var(--head);font-weight:900;font-size:18px;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:#FFF6DA;text-shadow:0 0 8px rgba(224,168,0,.9)}
+.nyb-k{text-shadow:0 0 8px rgba(46,155,255,.9)}
 .nyt-sub{margin:12px 0 16px;font-size:16px;line-height:1.45;color:#E9E1F2;padding-right:60px}
 
 /* New Year's: the whole app goes champagne gold and ice blue, with glitter on the brick and the disco apple over the sign */
