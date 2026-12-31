@@ -1096,7 +1096,8 @@
   // A real photo of an Easton sign goes here (settings.json "heroPhoto"); until then, just the neon script.
   let heroPhoto = null;
   function heroSign() {
-    const script = `<img class="hero-logo" src="/img/logo-bite.png" alt="Little Apple Easton" width="1200" height="422">`;
+    const nyeOn = TO.season && TO.season.theme === 'nye';
+    const script = `${nyeOn ? '<span class="hero-disco" aria-hidden="true"><img src="/img/nye-disco-apple.png" alt=""></span>' : ''}<img class="hero-logo" src="/img/logo-bite.png" alt="Little Apple Easton" width="1200" height="422">`;
     const ta = TO.artist && TO.artist.art && TO.artist.art.banner ? TO.artist : null;
     if (ta) { const who = artists.find(x => x.id === ta.artist); return `<figure class="hero has-photo"><div class="photo"><img src="${esc(ta.art.banner)}" alt="${esc(ta.art.alt || 'Artwork by ' + (who ? who.name : 'this month\'s artist'))}">
       <figcaption>Takeover by ${esc(who ? who.name : 'this month\'s artist')}</figcaption></div>${script}</figure>`; }
@@ -1451,6 +1452,13 @@
   }
   // on Today, the day before and the day of: every New Year's Eve plan at a glance, each one opening the NYE tab
   function nyeTonight() {
+    const ny = CAMPS.find(x => x.kind === 'nye' && x.date && addDays(x.date, 1) === NOW.ymd);
+    if (ny) return `<section class="nye-tonight nye-hny" aria-label="${esc(T('Happy New Year'))}">
+      <span class="nyt-hang" aria-hidden="true"><img src="/img/nye-disco-apple.png" alt=""></span>
+      <div class="nye-k">${esc(T('Happy New Year, Easton!'))}</div>
+      <p class="nyt-sub">${esc(T('Thanks for spending the year downtown with us. Make a New Year\'s Polaroid from last night before the frames go away.'))}</p>
+      <a class="nye-go" href="#${esc(ny.hash)}">${esc(T('Make a New Year\'s Polaroid'))} →</a>
+    </section>`;
     const c = CAMPS.find(x => x.kind === 'nye' && x.date && (x.date === NOW.ymd || x.date === addDays(NOW.ymd, 1))); if (!c) return '';
     const list = OFFERS.filter(o => o.campaign === c.id && (!o.date || o.date === c.date)).sort((a, b) => (hm(a.from) ?? 9999) - (hm(b.from) ?? 9999) || String(a.title).localeCompare(String(b.title)));
     if (!list.length) return '';
@@ -1458,11 +1466,18 @@
     return `<section class="nye-tonight" aria-label="${esc(T('New Year\'s Eve'))}">
       <span class="nyt-hang" aria-hidden="true"><img src="/img/nye-disco-apple.png" alt=""></span>
       <div class="nye-k">${esc(T(when))}: ${esc(T('New Year\'s Eve'))}</div>
+      ${c.date === NOW.ymd ? `<div class="nyt-count" id="nyt-count">${esc(nyeLeft())}</div>` : ''}
       <div class="nyt-list">${list.map(o => { const p = o.place ? P[o.place] : null, from = hm(o.from);
         return `<button class="nyt-row" type="button" data-tab="offers" data-camp="${esc(c.id)}"><span class="nyt-time">${from != null ? esc(fmt(from)) : ''}</span>${p && p.logo ? `<img class="nyt-logo" src="${esc(p.logo)}" alt="">` : '<span class="nyt-logo nyt-dot"></span>'}<span class="nyt-txt"><b>${esc((S.lang === 'es' && o.title_es) || o.title)}</b><small>${esc(p ? p.name : o.name || '')}${o.price ? ' · ' + esc((S.lang === 'es' && o.price_es) || o.price) : ''}</small></span></button>`; }).join('')}</div>
       <a class="nye-go" href="#${esc(c.hash)}">${esc(T('See every plan'))} →</a>
     </section>`;
   }
+  // the countdown on the New Year's Eve block, by the phone's clock; it ticks once a minute, no flashing
+  function nyeLeft() {
+    const n = new Date(), m = (24 * 60) - (n.getHours() * 60 + n.getMinutes()); const h = Math.floor(m / 60), r = m % 60;
+    return m <= 1 ? T('Happy New Year!') : h ? `${h} ${T(h === 1 ? 'hour' : 'hours')} ${r} ${T(r === 1 ? 'minute' : 'minutes')} ${T('to midnight')}` : `${r} ${T(r === 1 ? 'minute' : 'minutes')} ${T('to midnight')}`;
+  }
+  setInterval(() => { const el = document.getElementById('nyt-count'); if (el) el.textContent = nyeLeft(); }, 30000);
   function offersScreen() {
     const c = campOf(S.camp); if (!c) return today();
     const list = OFFERS.filter(o => o.campaign === c.id).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (hm(a.from) ?? 9999) - (hm(b.from) ?? 9999) || String(a.title).localeCompare(String(b.title)));

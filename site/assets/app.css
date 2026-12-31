@@ -1274,6 +1274,25 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .nyt-txt{min-width:0;display:flex;flex-direction:column}
 .nyt-txt b{font-family:var(--head);font-weight:900;font-size:17px;line-height:1.15;color:#fff}
 .nyt-txt small{font-size:14px;color:#D9D0E6;margin-top:2px}
+.nyt-count{margin-top:10px;display:inline-block;padding:6px 12px;border-radius:999px;border:1.5px solid rgba(143,211,255,.6);font-family:var(--caps);font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#EAF6FF;text-shadow:0 0 8px rgba(46,155,255,.9);box-shadow:0 0 12px rgba(46,155,255,.35)}
+.nyt-sub{margin:12px 0 16px;font-size:16px;line-height:1.45;color:#E9E1F2;padding-right:60px}
+
+/* New Year's: the whole app goes champagne gold and ice blue, with glitter on the brick and the disco apple over the sign */
+html[data-season="nye"]{--pink:#FFF6DA;--pink-glow:#E0A800;--pink-tube:#FFE9A8;--yellow:#EAF6FF;--yellow-glow:#2E9BFF}
+html[data-season="nye"] .glow-pink{text-shadow:0 0 2px #FFF6DA,0 0 7px #FFD76B,0 0 16px #E0A800,0 0 30px rgba(224,168,0,.5)}
+html[data-season="nye"] .glow-yellow,html[data-season="nye"] .tab[aria-current="page"]{color:#EAF6FF;text-shadow:0 0 2px #FFFFFF,0 0 6px #8FD3FF,0 0 14px #2E9BFF}
+html[data-season="nye"] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.55;
+  background:radial-gradient(circle at 12% 18%,rgba(255,215,107,.9) 0 1.5px,transparent 2.5px),radial-gradient(circle at 78% 9%,rgba(143,211,255,.9) 0 1.5px,transparent 2.5px),
+  radial-gradient(circle at 33% 64%,rgba(255,215,107,.8) 0 1px,transparent 2px),radial-gradient(circle at 90% 47%,rgba(255,246,218,.9) 0 1.5px,transparent 2.5px),
+  radial-gradient(circle at 56% 30%,rgba(143,211,255,.7) 0 1px,transparent 2px),radial-gradient(circle at 6% 82%,rgba(255,215,107,.8) 0 1.5px,transparent 2.5px),
+  radial-gradient(circle at 68% 88%,rgba(255,180,225,.7) 0 1px,transparent 2px);background-size:240px 300px,310px 260px,190px 230px,280px 340px,220px 200px,330px 290px,260px 250px}
+html[data-season="nye"] .appbar{box-shadow:0 2px 0 #C9A24A,0 6px 18px rgba(224,168,0,.25)}
+html[data-season="nye"] .tabs{border-top-color:#C9A24A;box-shadow:0 -6px 18px rgba(224,168,0,.2)}
+html[data-season="nye"] .tab[data-tab="offers"]{color:#FFE9A8;text-shadow:0 0 6px rgba(224,168,0,.8)}
+.hero-disco{position:absolute;z-index:2;left:2px;top:-30px;width:56px;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.hero-disco::before{content:"";width:3px;height:18px;background:linear-gradient(90deg,#888,#fff,#888);box-shadow:0 0 6px rgba(143,211,255,.7)}
+.hero-disco img{width:56px;height:auto;margin-top:-3px;transform:rotate(-6deg);filter:drop-shadow(0 0 12px rgba(120,180,255,.75)) drop-shadow(0 5px 8px rgba(0,0,0,.6))}
+@media (min-width:760px){.hero-disco{left:calc(50% - 340px);top:-24px;width:90px}.hero-disco img{width:90px}}
 @media (min-width:600px){.nye-t{padding-right:96px}}
 
 /* the Easton Pocket Gallery: a small square card in the dark green of Patricia's site, beside her name */
