@@ -1458,18 +1458,7 @@
   // on Today, the day before and the day of: every New Year's Eve plan at a glance, each one opening the NYE tab
   function nyeTonight() {
     const ny = CAMPS.find(x => x.kind === 'nye' && x.date && addDays(x.date, 1) === NOW.ymd);
-    if (ny && past(NYE_OFF)) {
-      if (past(CONTEST_END)) return '';
-      const parties = OFFERS.filter(o => o.campaign === ny.id && ((o.place && P[o.place] && nyeFrame(o.place)) || nyeOfferFrame(o.id)));
-      if (!parties.length) return '';
-      return `<section class="nye-tonight nye-contest" aria-label="${esc(T('New Year\'s Polaroid Contest'))}">
-      <div class="nye-k">${esc(T('New Year\'s Polaroid Contest'))}</div>
-      <p class="nyt-sub">${esc(T('Took pictures last night? Pick your party\'s frame and make your Polaroid. Post it, tag the spot and @littleappleeaston. A random winner gets a $25 gift card to Farmstand in the Easton Public Market, picked at 6pm today.'))}</p>
-      <div class="nyc-grid">${parties.map(o => { const pl = o.place ? P[o.place] : null;
-        const fr = (o.place && nyeFrame(o.place)) || nyeOfferFrame(o.id), th = fr && fr.src ? fr.src.replace('/polaroid/', '/polaroid/thumbs/').replace(/\.png$/, '.jpg') : '/img/nye-disco-apple.png';
-        return `<button class="nyc-pick" type="button" data-polaroid-offer="${esc(o.id)}"><img src="${esc(th)}" alt="" loading="lazy"><span>${esc(fr && fr.where || (pl ? pl.name : o.name || o.title))}</span></button>`; }).join('')}</div>
-    </section>`;
-    }
+    if (ny && past(NYE_OFF)) return '';   // New Year's comes off Today at 2am (the Polaroid contest runs on social media)
     if (ny) return `<section class="nye-tonight nye-hny" aria-label="${esc(T('Happy New Year'))}">
       <span class="nyt-hang" aria-hidden="true"><img src="/img/nye-disco-apple.png" alt=""></span>
       <div class="nye-k">${esc(T('Happy New Year, Easton!'))}</div>
