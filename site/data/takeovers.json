@@ -166,7 +166,40 @@
             "caption": "Little Chalkborgs on Tom’s table",
             "alt": "Tom’s table: little Chalkborg drawings on colored squares and triangles around a big Chalkborg painting on black"
           }
-        ]
+        ],
+        "quest": {
+          "title": "Chalkborg’s Side Quest",
+          "intro": "One of the little guys walked off the chalkboard and is loose downtown. Follow his trail to five spots, check in at each one, and catch him.",
+          "stops": [
+            {
+              "place": "market",
+              "clue": "Start where the food is. Somewhere inside is a vending machine that sells tiny art for four quarters. Check the front of it. Look familiar?",
+              "found": "That’s the Easton Pocket Gallery, Patricia Porter’s art machine. Yes, that’s one of us on the front."
+            },
+            {
+              "place": "terra-cafe",
+              "clue": "Just a few steps away. Chalkborg had a show on these walls, Sidequest #42 included.",
+              "found": "Found it. Grab a coffee while you’re here. Robots run on espresso."
+            },
+            {
+              "place": "connexions-gallery",
+              "clue": "Head down Northampton toward the river. The Lehigh Valley’s longest-running art gallery has been showing local artists since 1990.",
+              "found": "Chalkborgs have turned up here. So has half the art scene."
+            },
+            {
+              "place": "quadrant-book-mart-and-coffee-house",
+              "clue": "Around the corner on North Third Street. Used books, lattes among the shelves, and maybe a robot who reads.",
+              "found": "Chalkborgs have turned up here too. Bring a book back next time."
+            },
+            {
+              "place": "stirner",
+              "clue": "Last stop, and he’s running out of sidewalk. Find the path along the Bushkill Creek where sculpture hides between the trees.",
+              "found": "Caught him. He was out here the whole time."
+            }
+          ],
+          "done": "Side Quest complete. You caught the runaway Chalkborg.",
+          "note": "It’s chalk, so the little guys come and go. Check the alleys on your way."
+        }
       }
     }
   ],

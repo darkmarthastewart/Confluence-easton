@@ -1765,7 +1765,61 @@
     if (navigator.share) navigator.share({ title: 'Little Apple Easton crossword', text, url }).catch(() => {});
     else if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).then(() => { const b = $('#xwshare'); if (b) b.textContent = T('Copied'); }).catch(() => {});
   }
+  /* Chalkborg's Side Quest: a walk to five real spots where Chalkborgs have turned up (takeovers.json, artist spot.quest).
+     "I'm here" checks the phone's location against the spot (within 150 m); if location is off, an honest "I found it"
+     works instead. Progress stays on this phone. */
+  const SQ_KEY = 'littleapple-sidequest', SQ_NEAR = 150;
+  const sqQuest = () => { const q = TO.artist && TO.artist.spot && TO.artist.spot.quest; return q && (q.stops || []).some(x => P[x.place]) ? { ...q, stops: q.stops.filter(x => P[x.place]) } : null; };
+  const sqDone = () => { try { return JSON.parse(localStorage.getItem(SQ_KEY) || '[]'); } catch (e) { return []; } };
+  const sqSave = got => { try { localStorage.setItem(SQ_KEY, JSON.stringify(got)); } catch (e) {} };
+  function sqCard() {
+    const q = sqQuest(); if (!q) return '';
+    const n = sqDone().filter(id => q.stops.some(x => x.place === id)).length;
+    return `<button class="sq-card" type="button" data-sq="open"><img class="sq-card-bot" src="/img/artists/chalkborg/yellow-borg-sit.png" alt="" aria-hidden="true">
+      <span class="sq-card-k">${esc(T('New · Chalkborg takeover'))}</span><span class="sq-card-t">${esc(T(q.title))}</span>
+      <span class="sq-card-p">${esc(T('A walk around downtown. Five stops. One runaway robot.'))}</span>
+      <span class="sq-card-go">${esc(n >= q.stops.length ? T('Done! See your quest') : n ? `${n}/${q.stops.length} · ${T('Keep going')}` : T('Start the quest'))} →</span></button>`;
+  }
+  function sideQuestScreen() {
+    const q = sqQuest(); if (!q) { S.sq = false; return gamesScreen(); }
+    const got = sqDone(), n = q.stops.filter(x => got.includes(x.place)).length, all = n >= q.stops.length;
+    const next = q.stops.findIndex(x => !got.includes(x.place));
+    const stop = (x, i) => { const p = P[x.place], ok = got.includes(x.place), open = i === next;
+      return `<li class="sq-stop${ok ? ' ok' : ''}${open ? ' open' : ''}${!ok && !open ? ' locked' : ''}">
+        <span class="sq-n">${ok ? '<img src="/img/artists/chalkborg/doodles/star.png" alt="">' : i + 1}</span>
+        <div class="sq-body"><div class="sq-name">${ok || open ? esc(p.name) : esc(T('Stop')) + ' ' + (i + 1)}</div>
+          ${ok ? `<p class="sq-found">${esc(T(x.found))}</p><button class="sq-pol" type="button" data-polaroid-place="${esc(p.id)}">${esc(T('Make a Polaroid here'))} →</button>`
+            : open ? `<p class="sq-clue">${esc(T(x.clue))}</p>
+              <div class="sq-btns"><button class="tube-btn" type="button" data-sqcheck="${esc(p.id)}">${esc(T('I\'m here'))}</button>${p.lat != null ? `<button class="tube-btn off" type="button" data-showmap="${esc(p.id)}">${esc(T('On the map'))}</button>` : ''}</div>
+              <p class="sq-msg" id="sq-msg" aria-live="polite"></p>`
+            : `<p class="sq-lock">${esc(T('Finish the stop before this one to see the clue.'))}</p>`}</div></li>`; };
+    return `<button class="xw-back" type="button" data-sq="back">← ${esc(T('All games'))}</button>
+      <section class="sq">
+        <img class="sq-hero" src="/img/artists/chalkborg/jack-bot-white.png" alt="" aria-hidden="true">
+        <h2 class="title glow-pink">${wear(T(q.title))}</h2>
+        <p class="subtitle">${esc(T(q.intro))}</p>
+        <div class="sq-prog" aria-label="${n} ${esc(T('of'))} ${q.stops.length}">${q.stops.map(x => `<span class="${got.includes(x.place) ? 'on' : ''}"></span>`).join('')}<b>${n}/${q.stops.length}</b></div>
+        ${all ? `<div class="sq-win enamel"><img src="/img/artists/chalkborg/yellow-borg-sit.png" alt=""><h3>${esc(T(q.done))}</h3>
+          <p>${esc(T('Post your Polaroids and tag @chalkborg and @littleappleeaston.'))}</p>
+          <div class="btns"><a class="tube-btn" href="/chalkborg/">${esc(T('Meet Chalkborg'))}</a><button class="tube-btn off" type="button" data-sq="reset">${esc(T('Play again'))}</button></div></div>` : ''}
+        <ol class="sq-list">${q.stops.map(stop).join('')}</ol>
+        ${q.note ? `<p class="empty" style="margin-top:14px">${esc(T(q.note))}</p>` : ''}
+      </section>`;
+  }
+  function sqCheck(id, honor) {
+    const p = P[id], msg = $('#sq-msg'); if (!p) return;
+    const pass = () => { const got = sqDone(); if (!got.includes(id)) { got.push(id); sqSave(got); track({ k: 'card', id: 'sidequest-' + id }); } render(true); };
+    if (honor || p.lat == null) return pass();
+    if (!navigator.geolocation) { if (msg) msg.innerHTML = `${esc(T('This phone can\'t share its location.'))} <button class="sq-honor" type="button" data-sqhonor="${esc(id)}">${esc(T('I found it'))}</button>`; return; }
+    if (msg) msg.textContent = T('Looking for you…');
+    navigator.geolocation.getCurrentPosition(pos => {
+      const m = metres({ lat: pos.coords.latitude, lng: pos.coords.longitude }, { lat: p.lat, lng: p.lng });
+      if (m <= SQ_NEAR + Math.min(pos.coords.accuracy || 0, 100)) return pass();
+      if (msg) msg.textContent = m < 1609 ? `${T('Not quite. You\'re about')} ${Math.round(m / 10) * 10} m ${T('away. Keep walking.')}` : `${T('Not quite. You\'re about')} ${(m / 1609).toFixed(1)} ${T('miles away.')}`;
+    }, () => { if (msg) msg.innerHTML = `${esc(T('Location is off, so we can\'t check. On the honor system, then:'))} <button class="sq-honor" type="button" data-sqhonor="${esc(id)}">${esc(T('I found it'))}</button>`; }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+  }
   function gamesScreen() {
+    if (S.sq && sqQuest()) return sideQuestScreen();
     if (!XWS) return `<h2 class="title glow-pink">${wear('Games')}</h2><p class="subtitle">${esc(T('Loading…'))}</p>`;
     if (XW && S.xw === XW.p.id) {
       const A = XW.p.words.filter(w => w.dir === 'A'), D = XW.p.words.filter(w => w.dir === 'D');
@@ -1780,6 +1834,7 @@
         <div class="xw-lists">${list('Across', A)}${list('Down', D)}</div>`;
     }
     return `<h2 class="title glow-pink">${wear('Games')}</h2><p class="subtitle">${esc(T('Play your way through Easton history, one fun fact at a time'))}</p>
+      ${sqCard()}
       <div class="sec">${esc(T('Easton Crossword'))}</div>
       <div class="xw-cards">${XWS.map((p, i) => { const s = xwLoad(p.id), started = s.fill && Object.keys(s.fill).length;
         return `<button class="xw-card enamel${s.solved ? ' solved' : ''}" type="button" data-xwopen="${esc(p.id)}"><span class="xw-card-n">#${i + 1}</span><span class="xw-card-t">${esc(s.solved ? T('Solved') : started ? T('Keep going') : T('Play'))}</span><span class="xw-card-s">${p.words.length} ${esc(T('clues'))}</span></button>`; }).join('')}</div>
@@ -2060,7 +2115,7 @@
         <div style="min-width:0"><span class="botw-tag">${esc(T(sp.tag || 'Artist takeover'))}</span><div class="who glow-pink">${wear(a.name)}</div>
           <div class="med">${esc(a.medium || '')}</div>
           ${sp.note ? `<p>${esc(sp.note)}</p>` : ''}
-          <div class="bf-actions"><a class="bf-link" href="/${esc(a.id)}/">${esc(T('See his page'))} →</a>${a.site ? `<a class="bf-link" href="${esc(a.site)}" target="_blank" rel="noopener" data-pk="web">${esc(T('Shop'))} ${esc(a.site.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))} →</a>` : ''}</div></div>
+          <div class="bf-actions">${sp.quest ? `<button class="bf-link" type="button" data-sq="open">${esc(T('Play the Side Quest'))} →</button>` : ''}<a class="bf-link" href="/${esc(a.id)}/">${esc(T('See his page'))} →</a>${a.site ? `<a class="bf-link" href="${esc(a.site)}" target="_blank" rel="noopener" data-pk="web">${esc(T('Shop'))} ${esc(a.site.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))} →</a>` : ''}</div></div>
       </div>
       ${sp.hunt ? `<p class="at-hunt"><img src="/img/artists/chalkborg/yellow-borg-sit.png" alt="" aria-hidden="true">${esc(T(sp.hunt))} <b id="egg-count">${eggsFound().length}/${EGGS.length}</b></p>` : ''}
       `;
@@ -2978,6 +3033,9 @@
   document.addEventListener('click', e => {
     const lk = e.target.closest('[data-like]'); if (lk) { toggleLike(lk.dataset.like); return; }
     const eg = e.target.closest('[data-egg]'); if (eg) { foundEgg(eg.dataset.egg); return; }
+    const sq = e.target.closest('[data-sq]'); if (sq) { const v = sq.dataset.sq; if (v === 'reset') sqSave([]); S.sq = v !== 'back'; if (S.tab !== 'games') go('games'); else render(); return; }
+    const sqc = e.target.closest('[data-sqcheck]'); if (sqc) { sqCheck(sqc.dataset.sqcheck); return; }
+    const sqh = e.target.closest('[data-sqhonor]'); if (sqh) { sqCheck(sqh.dataset.sqhonor, true); return; }
     const spEl = e.target.closest('[data-sp]');
     if (spEl) track({ k: 'sponsor', id: spEl.dataset.sp });
     const toEl = e.target.closest('[data-to]'); if (toEl) track({ k: 'to', id: toEl.dataset.to }); // a tap on a takeover spot itself, for that business's report
