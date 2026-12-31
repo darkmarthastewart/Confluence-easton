@@ -1573,3 +1573,28 @@ html[data-season="nye"] .tab[data-tab="offers"]{color:#FFE9A8;text-shadow:0 0 6p
 .fm-logo img{max-width:72px;max-height:72px;object-fit:contain}
 .fm-name{font-size:13px;line-height:1.15;text-align:center;max-width:100%;overflow-wrap:anywhere}
 .fm-none{grid-column:1/-1;opacity:.8}
+
+/* the morning after: the New Year's Polaroid Contest, frame by frame */
+.nyc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.nyc-pick{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:96px;padding:10px 6px;border-radius:14px;border:2px solid #C9A24A;background:rgba(6,8,18,.75);color:#FFE9A8;font-family:var(--head);font-weight:900;font-size:13px;line-height:1.15;cursor:pointer;box-shadow:0 0 12px rgba(224,168,0,.25)}
+.nyc-pick img{width:72px;height:88px;object-fit:cover;border-radius:4px;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+/* Chalkborg's takeover */
+.artist-takeover{position:relative;overflow:visible}
+.at-bot{position:absolute;right:-6px;top:-58px;width:52px;transform:rotate(8deg);pointer-events:none;filter:drop-shadow(0 0 6px rgba(255,255,255,.35))}
+.at-hunt{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:10px 14px;border:2px dashed #C42020;border-radius:14px;font-weight:700;font-size:16px;line-height:1.3}
+.at-hunt img{width:56px;flex:none}
+.at-hunt b{margin-left:auto;font-size:22px;font-family:var(--head);font-weight:900;color:#C42020}
+.has-egg{position:relative}
+.chalk-egg{position:absolute;z-index:3;padding:0;border:0;background:transparent;cursor:pointer;min-width:44px;min-height:44px}
+.chalk-egg img{display:block;width:100%;height:auto;pointer-events:none}
+.chalk-egg.egg-sit{width:54px;right:4px;bottom:-14px}
+.chalk-egg.egg-spring{width:30px;right:6px;top:-26px;transform:rotate(10deg)}
+.chalk-egg.egg-peek{width:58px;right:-4px;bottom:-10px;transform:rotate(-12deg)}
+.chalk-egg.egg-flip img{transform:scaleX(-1)}
+.chalk-egg.found{opacity:.55}
+.egg-sheet{text-align:center}
+.egg-hero{width:150px;max-height:220px;object-fit:contain;margin:0 auto 6px;display:block}
+.egg-dots{display:flex;justify-content:center;gap:10px;margin:10px 0 6px}
+.egg-dots span{width:18px;height:18px;border-radius:50%;border:2px solid #C42020}
+.egg-dots span.on{background:#C42020}
+.chalk-egg.egg-sheet-bot{width:64px;left:10px;right:auto;top:auto;bottom:-4px}

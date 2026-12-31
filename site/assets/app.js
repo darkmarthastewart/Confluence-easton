@@ -46,6 +46,11 @@
     };
   }
   const NOW = eastonNow();
+  // set minutes in Easton time ("2027-01-01 02:00"): past() is true from that minute on, by the phone's own clock
+  const nowAt = () => { const n = eastonNow(); return `${n.ymd} ${String(Math.floor(n.min / 60)).padStart(2, '0')}:${String(n.min % 60).padStart(2, '0')}`; };
+  const past = at => !!at && nowAt() >= String(at).replace('T', ' ');
+  // the night New Year's comes down (2am) and Chalkborg's takeover goes up (noon); the contest frames stay until the 6pm pick
+  const NYE_OFF = '2027-01-01 02:00', CONTEST_END = '2027-01-01 18:00';
   const MAKERS = `<footer class="dms-foot">
   <div class="dms-card">
     <img class="dms-art" src="/img/martha-mancha.png" alt="Martha painting, with Mancha holding a paintbrush in her mouth" width="472" height="560" loading="lazy">
@@ -816,7 +821,7 @@
     { src: '/img/polaroid/frame-11.png', win: [102, 153, 1015, 1075], cap: { x: 1005, y: 1170, w: 540, align: 'right' } },
   ];
   // a frame with a season (['11-27', '01-01']) is only offered between those days, in Easton
-  const inSeason = f => { if (!f || !f.season) return true; const md = eastonNow().ymd.slice(5), [a, b] = f.season; return a <= b ? md >= a && md <= b : md >= a || md <= b; };
+  const inSeason = f => { if (f && f.until && past(f.until)) return false; if (!f || !f.season) return true; const md = eastonNow().ymd.slice(5), [a, b] = f.season; return a <= b ? md >= a && md <= b : md >= a || md <= b; };
   // a brand's own frames: its main one, then any more it has (more: [...]), out of season ones left out
   const ownFrames = b => b ? [b, ...(b.more || []).map(m => ({ ...b, full: false, site: undefined, ...m, more: undefined }))].filter(inSeason) : [];
   let frameIndex = Math.floor(Math.random() * FRAMES.length);
@@ -1281,14 +1286,14 @@
   }
   function pickTakeovers(data, keep) {
     const month = NOW.ymd.slice(0, 7), week = mondayOf(NOW.ymd);
-    const season = (data.seasons || []).find(x => NOW.ymd >= x.start && NOW.ymd <= x.end) || null;
+    const season = (data.seasons || []).find(x => NOW.ymd >= x.start && NOW.ymd <= x.end && !(x.endAt && past(x.endAt))) || null;
     if (season) {
       // a vendor is a listed business (place) or a name of its own (a Winter Village hut, a maker without a shop)
       const ok = v => v && (P[v.place] || (!v.place && v.name)) && (!v.from || NOW.ymd >= v.from) && (!v.until || NOW.ymd <= v.until);
       season.vendorsLive = (season.vendors || []).filter(keep).filter(ok);
       season.vendorExamples = season.vendorsLive.length ? [] : (season.exampleVendors || []).map(v => ({ ...v, example: true }));
     }
-    const artist = (data.artists || []).filter(keep).find(x => x.month === month && artists.some(a => a.id === x.artist)) || null;
+    const artist = (data.artists || []).filter(keep).find(x => x.month === month && !(x.startAt && !past(x.startAt)) && artists.some(a => a.id === x.artist)) || null;
     // up to four businesses take over each week (businessesPerWeek)
     const businesses = (data.businesses || []).filter(keep).filter(x => (x.weekOf === week || (x.until && x.weekOf <= NOW.ymd && NOW.ymd <= x.until)) && P[x.place]).slice(0, data.businessesPerWeek || 4);
     const business = businesses[0] || null;
@@ -1406,7 +1411,7 @@
   // Businesses send their offerings on /offerings/; approved ones come in with /api/listings as "offers".
   // A campaign's tab sits after Events from tabFrom to tabUntil, in the spot the Gifts tab uses; #<hash> opens it any day.
   let CAMPS = [], OFFERS = [];
-  const campTab = () => CAMPS.find(c => c.tabFrom && NOW.ymd >= c.tabFrom && NOW.ymd <= (c.tabUntil || c.tabFrom)) || null;
+  const campTab = () => CAMPS.find(c => c.tabFrom && NOW.ymd >= c.tabFrom && NOW.ymd <= (c.tabUntil || c.tabFrom) && !(c.tabUntilAt && past(c.tabUntilAt))) || null;
   const campOf = id => CAMPS.find(c => c.id === id) || null;
   const OFFER_KIND = { dinner: 'Dinner', prixfixe: 'Prix fixe', party: 'Party', music: 'Live music', toast: 'Midnight toast', family: 'Family-friendly', brunch: 'Brunch', other: '' };
   const OFFER_MEAL = { lunch: 'Lunch', dinner: 'Dinner', brunch: 'Brunch', takeout: 'Takeout' };
@@ -1453,6 +1458,18 @@
   // on Today, the day before and the day of: every New Year's Eve plan at a glance, each one opening the NYE tab
   function nyeTonight() {
     const ny = CAMPS.find(x => x.kind === 'nye' && x.date && addDays(x.date, 1) === NOW.ymd);
+    if (ny && past(NYE_OFF)) {
+      if (past(CONTEST_END)) return '';
+      const parties = OFFERS.filter(o => o.campaign === ny.id && ((o.place && P[o.place] && nyeFrame(o.place)) || nyeOfferFrame(o.id)));
+      if (!parties.length) return '';
+      return `<section class="nye-tonight nye-contest" aria-label="${esc(T('New Year\'s Polaroid Contest'))}">
+      <div class="nye-k">${esc(T('New Year\'s Polaroid Contest'))}</div>
+      <p class="nyt-sub">${esc(T('Took pictures last night? Pick your party\'s frame and make your Polaroid. Post it, tag the spot and @littleappleeaston. A random winner gets a $25 gift card to Farmstand in the Easton Public Market, picked at 6pm today.'))}</p>
+      <div class="nyc-grid">${parties.map(o => { const pl = o.place ? P[o.place] : null;
+        const fr = (o.place && nyeFrame(o.place)) || nyeOfferFrame(o.id), th = fr && fr.src ? fr.src.replace('/polaroid/', '/polaroid/thumbs/').replace(/\.png$/, '.jpg') : '/img/nye-disco-apple.png';
+        return `<button class="nyc-pick" type="button" data-polaroid-offer="${esc(o.id)}"><img src="${esc(th)}" alt="" loading="lazy"><span>${esc(fr && fr.where || (pl ? pl.name : o.name || o.title))}</span></button>`; }).join('')}</div>
+    </section>`;
+    }
     if (ny) return `<section class="nye-tonight nye-hny" aria-label="${esc(T('Happy New Year'))}">
       <span class="nyt-hang" aria-hidden="true"><img src="/img/nye-disco-apple.png" alt=""></span>
       <div class="nye-k">${esc(T('Happy New Year, Easton!'))}</div>
@@ -1487,7 +1504,7 @@
       <span class="nyc-row">${box(p2(h), 'hours')}<i>:</i>${box(p2(q.m), 'min')}<i>:</i>${box(p2(q.s), 'sec')}</span></div>`;
   }
   function nyBar() {
-    const n = new Date(); if (!(TO.season && TO.season.theme === 'nye') || n >= NY_END) return '';
+    const n = new Date(); if (!(TO.season && TO.season.theme === 'nye') || n >= NY_END || past(NYE_OFF)) return '';
     const q = nyParts();
     return q ? `<span class="nyb-k">${esc(T('2027 in'))}</span> <b>${p2(q.d * 24 + q.h)}:${p2(q.m)}:${p2(q.s)}</b>` : `<b>${esc(T('Happy New Year!'))}</b> <span class="nyb-k">${esc(T('Welcome to 2027'))}</span>`;
   }
@@ -1499,6 +1516,10 @@
     if (bar.dataset.t !== txt) { bar.innerHTML = '<img src="/img/nye-disco-apple.png" alt="" aria-hidden="true">' + txt; bar.dataset.t = txt; }
   }
   setInterval(nyTick, 1000);
+  const SWITCHES = [NYE_OFF, '2027-01-01 12:00', CONTEST_END], loadedAt = nowAt(); let needReload = false;
+  const switchCheck = () => { if (!needReload && SWITCHES.some(x => loadedAt < x && past(x))) needReload = true;
+    if (needReload && document.visibilityState === 'visible' && !$('#sheetroot').innerHTML) location.reload(); };
+  setInterval(switchCheck, 30000); document.addEventListener('visibilitychange', switchCheck);
   function offersScreen() {
     const c = campOf(S.camp); if (!c) return today();
     const list = OFFERS.filter(o => o.campaign === c.id).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || (hm(a.from) ?? 9999) - (hm(b.from) ?? 9999) || String(a.title).localeCompare(String(b.title)));
@@ -2019,7 +2040,7 @@
   // next month's artist, teased on Today from the entry's teaseFrom date until their month starts
   function teaseBlock() {
     const month = NOW.ymd.slice(0, 7);
-    const t = ((TO.data && TO.data.artists) || []).find(x => x.teaseFrom && NOW.ymd >= x.teaseFrom && x.month > month);
+    const t = ((TO.data && TO.data.artists) || []).find(x => x.teaseFrom && NOW.ymd >= x.teaseFrom && (x.month > month || (x.month === month && x.startAt && !past(x.startAt))));
     const a = t && artists.find(x => x.id === t.artist); if (!a) return '';
     // no links here: his profile and website live under Creatives
     return `<section class="tease enamel" aria-label="${esc(T('Coming soon'))}: ${esc(a.name)}">
@@ -2029,6 +2050,59 @@
       <p class="tease-t">${esc(T('Tom Smaldone’s Chalkborgs are taking over Little Apple.'))}</p>
       <a class="tube-btn tease-join" href="/join/#artist">${esc(T('Get your art listed!'))}</a>
     </section>`;
+  }
+  // an artist month with a "spot" (takeovers.json): a wide card on Today like the business of the week, with their photos
+  function artistTakeoverBlock() {
+    const t = TO.artist, sp = t && t.spot, a = sp && artists.find(x => x.id === t.artist); if (!a) return '';
+    const posts = (sp.posts || []).filter(x => x && x.img).slice(0, 5), handle = String(sp.instagram || '').replace(/^@/, '');
+    const head = `<div class="bf-head">
+        <div class="frame"><img class="art" src="${esc(a.photo)}" alt="${esc(a.name)}"></div>
+        <div style="min-width:0"><span class="botw-tag">${esc(T(sp.tag || 'Artist takeover'))}</span><div class="who glow-pink">${wear(a.name)}</div>
+          <div class="med">${esc(a.medium || '')}</div>
+          ${sp.note ? `<p>${esc(sp.note)}</p>` : ''}
+          <div class="bf-actions"><a class="bf-link" href="/${esc(a.id)}/">${esc(T('See his page'))} →</a>${a.site ? `<a class="bf-link" href="${esc(a.site)}" target="_blank" rel="noopener" data-pk="web">${esc(T('Shop'))} ${esc(a.site.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))} →</a>` : ''}</div></div>
+      </div>
+      ${sp.hunt ? `<p class="at-hunt"><img src="/img/artists/chalkborg/yellow-borg-sit.png" alt="" aria-hidden="true">${esc(T(sp.hunt))} <b id="egg-count">${eggsFound().length}/${EGGS.length}</b></p>` : ''}
+      `;
+    const strip = posts.length ? `<div class="bf-posts" role="region" aria-label="${esc(a.name)}" tabindex="0">
+        ${posts.map(x => `<a class="bf-post" href="${esc(handle ? 'https://www.instagram.com/' + handle + '/' : a.site || '#')}" target="_blank" rel="noopener" data-pk="web"><img src="${esc(x.img)}" alt="${esc(x.alt || x.caption || a.name)}" loading="lazy">${x.caption ? `<span class="bf-cap">${esc(x.caption)}</span>` : ''}</a>`).join('')}
+      </div>
+      ${posts.length > 1 ? `<div class="bf-dots" aria-hidden="true">${posts.map((x, i) => `<button type="button" tabindex="-1" data-bfdot="${i}"${i ? '' : ' class="on"'}></button>`).join('')}</div>` : ''}` : '';
+    const follow = handle ? `<a class="bf-follow" href="https://www.instagram.com/${esc(handle)}/" target="_blank" rel="noopener" data-pk="web">${esc(T('Follow'))} @${esc(handle)} ${esc(T('on Instagram'))}</a>` : '';
+    return `<div class="sec">${esc(T(t.title || 'Artist takeover'))}</div>
+      <section class="bizfeature-wide artist-takeover enamel${posts.length ? ' has-posts' : ''}"><img class="at-bot" src="/img/artists/chalkborg/jack-bot-white.png" alt="" aria-hidden="true">${head}${strip}${follow}</section>`;
+  }
+  /* Chalkborg Easter eggs: five little Chalkborgs hidden around the app while his takeover is up. A tap counts it
+     (remembered on this phone only) and says how many are left. */
+  const EGGS = [
+    { id: 'today', tab: 'today', at: '.radio-row', img: 'yellow-borg-sit.png', cls: 'egg-sit' },
+    { id: 'events', tab: 'events', at: '#screen h2.title', img: 'jack-bot-white.png', cls: 'egg-spring' },
+    { id: 'town', tab: 'directory', at: '#screen .seg, #screen h2.title', img: 'lantern-bot-white.png', cls: 'egg-peek' },
+    { id: 'daynight', tab: 'guides', at: '#screen h2.title', img: 'yellow-borg-sit.png', cls: 'egg-sit egg-flip' },
+    { id: 'place', sheet: ['quadrant-book-mart-and-coffee-house', 'terra-cafe', 'connexions-gallery'], img: 'lantern-bot.png', cls: 'egg-peek egg-flip egg-sheet-bot' }
+  ];
+  const eggsFound = () => { try { return JSON.parse(localStorage.getItem('littleapple-eggs') || '[]'); } catch (e) { return []; } };
+  const eggsOn = () => !!(TO.artist && TO.artist.spot && TO.artist.artist === 'chalkborg');
+  const eggBtn = e => `<button class="chalk-egg ${e.cls}${eggsFound().includes(e.id) ? ' found' : ''}" type="button" data-egg="${e.id}" aria-label="${esc(T('A hidden Chalkborg'))}"><img src="/img/artists/chalkborg/${e.img}" alt=""></button>`;
+  function placeEggs() {
+    if (!eggsOn()) return;
+    EGGS.filter(e => e.tab === S.tab).forEach(e => { const el = $(e.at); if (el && !el.querySelector('.chalk-egg')) { el.classList.add('has-egg'); el.insertAdjacentHTML('beforeend', eggBtn(e)); } });
+  }
+  function sheetEgg(id) {
+    if (!eggsOn()) return; const e = EGGS.find(x => x.sheet && x.sheet.includes(id)), sb = e && $('#sheetroot .signboard');
+    if (sb) { sb.classList.add('has-egg'); sb.insertAdjacentHTML('beforeend', eggBtn(e)); }
+  }
+  function foundEgg(id) {
+    const got = eggsFound(); if (!got.includes(id)) { got.push(id); try { localStorage.setItem('littleapple-eggs', JSON.stringify(got)); } catch (e) {} track({ k: 'card', id: 'egg-' + id }); }
+    const n = got.filter(x => EGGS.some(e => e.id === x)).length, all = n >= EGGS.length;
+    sheet(`<div class="egg-sheet"><img class="egg-hero" src="/img/artists/chalkborg/${esc((EGGS.find(e => e.id === id) || EGGS[0]).img.replace('-white', ''))}" alt="">
+      <h2 class="title glow-pink">${wear(T(all ? 'You found them all!' : 'You found a Chalkborg!'))}</h2>
+      <div class="egg-dots" aria-label="${n} ${esc(T('of'))} ${EGGS.length}">${EGGS.map(e => `<span class="${got.includes(e.id) ? 'on' : ''}"></span>`).join('')}</div>
+      <p class="lede" style="color:var(--ink)">${esc(all ? T('All five. Now go find the real ones in Easton\'s alleys.') : `${n} ${T('of')} ${EGGS.length}. ${EGGS.length - n === 1 ? T('One more is hiding somewhere in the app.') : (EGGS.length - n) + ' ' + T('more are hiding around the app.')}`)}</p>
+      <div class="btns"><a class="tube-btn" href="/chalkborg/">${esc(T('Meet Chalkborg'))}</a><button class="tube-btn off" type="button" id="egg-done">${esc(T(all ? 'Done' : 'Keep looking'))}</button></div></div>`);
+    $('#egg-done').onclick = closeSheet;
+    document.querySelectorAll(`[data-egg="${id}"]`).forEach(b => b.classList.add('found'));
+    const c = $('#egg-count'); if (c) c.textContent = `${n}/${EGGS.length}`;
   }
   function artistBlock() {
     const t = TO.artist, a = t && artists.find(x => x.id === t.artist);
@@ -2120,8 +2194,9 @@
     </div>
     <div class="tcol"></div>
     </div>
+    ${artistTakeoverBlock() ? `<div class="tb-wide">${artistTakeoverBlock()}</div>` : ''}
     ${TO.featured ? `<div class="tb-wide">${featuredBusinessBlock()}</div>` : ''}
-    <div class="tb-wide">${teaseBlock() || artistBlock()}</div>
+    ${artistTakeoverBlock() ? '' : `<div class="tb-wide">${teaseBlock() || artistBlock()}</div>`}
     <div class="tb-wide">${boardBlock()}</div>
     ${alertsBlock() ? `<div class="tb-wide">${alertsBlock()}</div>` : ''}
     <div class="tb-wide">${sponsorsCard()}</div>
@@ -2498,6 +2573,7 @@
         ${p.lat != null ? `<button class="tube-btn off" type="button" data-showmap="${esc(p.id)}">On the map</button>` : ''}
         ${p.addr ? `<a class="tube-btn off" href="${dirLink(p.addr, 'apple')}" target="_blank" rel="noopener" data-pk="dir" data-pl="${esc(p.id)}">Apple Maps</a>` : ''}
         <button class="tube-btn${frameFor(p) ? '' : ' off'}" type="button" data-polaroid-place="${esc(p.id)}">${frameFor(p) ? esc(T('Make a Polaroid in their frame')) : 'Make a Polaroid'}</button></div>`);
+    sheetEgg(id);
   }
   // a sponsor's own art (takeovers.json sponsors[].gallery), shown on their artist page and in their spot on Today
   // an artist's own mini website, made by Little Apple (takeovers.json sponsors: site)
@@ -2867,6 +2943,7 @@
     }
     renderTabs();
     setWatch();
+    placeEggs();
     if (S.tab === 'today') { balanceCols(); $('#screen').querySelectorAll('.today-cols[data-balance] img').forEach(i => { if (!i.complete) i.addEventListener('load', balanceCols, { once: true }); }); if (document.fonts) document.fonts.ready.then(balanceCols); }
   }
   function go(tab, opts = {}, fitMap) {
@@ -2900,6 +2977,7 @@
   /* ---------- interactions ---------- */
   document.addEventListener('click', e => {
     const lk = e.target.closest('[data-like]'); if (lk) { toggleLike(lk.dataset.like); return; }
+    const eg = e.target.closest('[data-egg]'); if (eg) { foundEgg(eg.dataset.egg); return; }
     const spEl = e.target.closest('[data-sp]');
     if (spEl) track({ k: 'sponsor', id: spEl.dataset.sp });
     const toEl = e.target.closest('[data-to]'); if (toEl) track({ k: 'to', id: toEl.dataset.to }); // a tap on a takeover spot itself, for that business's report
