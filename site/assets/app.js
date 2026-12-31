@@ -2183,6 +2183,7 @@
     <div class="today-cols" data-balance>
     <div class="tcol">
     ${nyeTonight() ? `<div class="tb">${nyeTonight()}</div>` : ''}
+    ${artistTakeoverBlock() ? `<div class="tb">${artistTakeoverBlock()}</div>` : ''}
     <div class="tb">${skyBox()}</div>
     <div class="tb">${riversBox()}</div>
     <div class="tb"><h2 class="title glow-pink">${wear(hello)}</h2><p class="subtitle">${esc(dayLabel(NOW.ymd).replace('Today · ', ''))} · Here's what's on downtown</p>
@@ -2206,7 +2207,6 @@
     </div>
     <div class="tcol"></div>
     </div>
-    ${artistTakeoverBlock() ? `<div class="tb-wide">${artistTakeoverBlock()}</div>` : ''}
     ${TO.featured ? `<div class="tb-wide">${featuredBusinessBlock()}</div>` : ''}
     ${artistTakeoverBlock() ? '' : `<div class="tb-wide">${teaseBlock() || artistBlock()}</div>`}
     <div class="tb-wide">${boardBlock()}</div>
