@@ -157,6 +157,20 @@
     const w = nextOpenWhen(p);
     return w ? `<span class="closed-sign opens-sign"><small>${esc(T('Opens').toUpperCase())}</small>${esc(T(w).toUpperCase())}</span>` : '<span class="closed-sign">CLOSED</span>';
   };
+  // "Up late": open past 11 PM today. A neon sign in one of five colors, picked by the place's id so it stays the same
+  const LATE_COLORS = 5;
+  function upLate(p) {
+    const r = rangesFor(p, NOW.dow, NOW.ymd);
+    return !!(r && r.some(([, c]) => c > 23 * 60));
+  }
+  const lateSign = p => {
+    if (!upLate(p)) return '';
+    let h = 0; for (const ch of p.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return `<span class="late-sign late-${h % LATE_COLORS}">${esc(T('Up late').toUpperCase())}</span>`;
+  };
+  // this week's takeover for a place (takeovers.json businesses), so its specials and events can wear its brand
+  const tkOf = id => (id && TO.businesses && TO.businesses.find(b => b.place === id)) || null;
+  const tkStyle = tk => ` style="--bc:${esc(tk.color || '#B3262A')}"`;
   function hoursText(p) {
     if (!p.hours) return '';
     const order = [1, 2, 3, 4, 5, 6, 0], lines = [];
@@ -1145,24 +1159,26 @@
   setInterval(setWatch, 20000);
 
   /* ---------- rows & cards ---------- */
+  // a takeover's event row: their logo, their color and a Takeover tag
+  const tkRowBits = o => { const tk = tkOf(o.place) || tkOf(o.host), p = tk && P[tk.place]; return tk && p ? { cls: ' tk-row', style: tkStyle(tk), logo: p.logo ? `<img class="tk-logo" src="${esc(p.logo)}" alt="">` : '', tag: takeoverTag } : { cls: '', style: '', logo: '', tag: '' }; };
   function evRow(o) {
-    const p = P[o.place];
+    const p = P[o.place], tk = tkRowBits(o);
     const end = saved.has(o.key) ? '<span class="tag glow-lime">Saved</span>'
       : o.free ? '<span class="tag glow-teal">FREE</span>' : `<span class="tag">${esc(o.price || '')}</span>`;
-    return `<button class="row" type="button" data-ev="${esc(o.key)}">
+    return `<button class="row${tk.cls}" type="button" data-ev="${esc(o.key)}"${tk.style}>${tk.logo}
       <div class="time glow-red">${fmt(o.start).replace(' ', '&nbsp;')}${o.end ? `<small>till ${fmt(o.end)}</small>` : ''}</div>
       <div style="min-width:0"><div class="row-title">${esc(o.title)}</div><div class="row-sub">${esc(p ? p.name : (o.where || ''))}</div></div>
-      <div class="row-end">${end}${o.example ? '<span class="example">Example</span>' : ''}</div>
+      <div class="row-end">${tk.tag}${end}${o.example ? '<span class="example">Example</span>' : ''}</div>
     </button>`;
   }
   function laterRow(o, withMonth) {
-    const p = P[o.place], d = ymdDate(o.ymd);
+    const p = P[o.place], d = ymdDate(o.ymd), tk = tkRowBits(o);
     if (withMonth) return laterRow(o).replace(/<div class="time glow-red">[\s\S]*?<\/div>/, `<div class="time glow-red">${esc(T(MONTHS[d.getUTCMonth()]))}&nbsp;${d.getUTCDate()}<small>${esc(T(DAY_NAMES[d.getUTCDay()]))}${o.start ? ' ' + fmt(o.start) : ''}</small></div>`);
     const end = saved.has(o.key) ? '<span class="tag glow-lime">Saved</span>' : o.free ? '<span class="tag glow-teal">FREE</span>' : '';
-    return `<button class="row" type="button" data-ev="${esc(o.key)}">
+    return `<button class="row${tk.cls}" type="button" data-ev="${esc(o.key)}"${tk.style}>${tk.logo}
       <div class="time glow-red">${esc(T(DAY_NAMES[d.getUTCDay()]))}&nbsp;${d.getUTCDate()}${o.start ? `<small>${fmt(o.start)}</small>` : ''}</div>
       <div style="min-width:0"><div class="row-title">${esc(o.title)}</div><div class="row-sub">${esc(p ? p.name : (o.where || ''))}</div></div>
-      <div class="row-end">${end}${o.example ? '<span class="example">Example</span>' : ''}</div>
+      <div class="row-end">${tk.tag}${end}${o.example ? '<span class="example">Example</span>' : ''}</div>
     </button>`;
   }
   function marketCard(o) {
@@ -1228,7 +1244,7 @@
     const holNote = o && o.hol && o.open ? `<span class="hol-note">${esc(T('Check holiday hours'))}</span>` : '';
     return `<button class="row place" type="button" data-place="${esc(p.id)}">${plaque(p, lit)}
       <div style="min-width:0"><div class="row-title"${lit ? '' : ' style="color:var(--soft)"'}>${esc(p.name)}${isVerified(p) ? vBadge() : ''}</div><div class="row-sub">${walkTxt(p) ? `<span class="walk">${esc(walkTxt(p))}</span> · ` : ''}${areaOf(p) !== 'downtown' && S.area === 'all' ? `<span class="area-tag">${esc(T(AREA_NAME[areaOf(p)]))}</span> · ` : ''}${esc(sub)}${o && !o.open && typeof offer !== 'string' ? ' · ' + esc(o.txt) : ''}</div>${holNote}</div>
-      <div class="row-end">${sign}${bitesFor(p.id).length ? `<span class="bite-tag">${esc(T('Bite'))}</span>` : ''}${TO.businesses.some(b => b.place === p.id) ? takeoverTag : ''}${p.inMarket && !(S.tab === 'directory' && S.seg === 'market') ? marketTag : ''}${p.example ? '<span class="example">Example</span>' : ''}</div></button>`;
+      <div class="row-end">${sign}${lateSign(p)}${bitesFor(p.id).length ? `<span class="bite-tag">${esc(T('Bite'))}</span>` : ''}${TO.businesses.some(b => b.place === p.id) ? takeoverTag : ''}${p.inMarket && !(S.tab === 'directory' && S.seg === 'market') ? marketTag : ''}${p.example ? '<span class="example">Example</span>' : ''}</div></button>`;
   }
   function guideCard(g) {
     const k = `<span class="k">${esc(g.who)} · ${g.stops.length} stops</span>`;
@@ -1512,7 +1528,7 @@
   }
   const bitesFor = id => bites.filter(b => b.place === id && !b.example);
   const biteName = b => (P[b.place] && !b.example ? P[b.place].name : b.name) || '';
-  const biteRank = b => { const t = biteToday(b); return t ? (t.now ? 0 : 1) : 2; };
+  const biteRank = b => { const t = biteToday(b); return (t ? (t.now ? 0 : 1) : 2) - (tkOf(b.place) ? .5 : 0); };
   function biteTicket(b, withName = true) {
     // an example is a faded "ghost" ticket: plainly not a real business, and a way to add yours
     if (b.example) return `<a class="bite-ticket ghost" href="/bites/">
@@ -1522,8 +1538,10 @@
       <span class="bt-offer${b.offer.length > 36 ? ' long' : ''}">${esc(b.offer)}</span>
       <span class="bt-when">${esc([biteDays(b), biteHours(b)].filter(Boolean).join(' · '))}</span>
       <span class="bt-use">${esc(T('Add yours'))} →</span></a>`;
-    const t = biteToday(b);
-    return `<button class="bite-ticket${t && t.now ? '' : ' later'}" type="button" data-bite="${esc(b.id)}">
+    const t = biteToday(b), tk = tkOf(b.place), tp = tk && P[tk.place], tkPic = tk && (tk.photos || []).find(x => x && x.img);
+    // a takeover's special gets their photo across the top, their logo, their color and a takeover ribbon
+    const brand = tk && tp ? `<span class="bt-brand">${tkPic ? `<img class="bt-pic" src="${esc(tkPic.img)}" alt="${esc(tkPic.alt || '')}" loading="lazy">` : ''}${tp.logo ? `<img class="bt-logo" src="${esc(tp.logo)}" alt="${esc(tp.name)} logo">` : ''}<span class="bt-ribbon">${esc(T('This week’s takeover'))}</span></span>` : '';
+    return `<button class="bite-ticket${t && t.now ? '' : ' later'}${brand ? ' tk-brand' : ''}" type="button" data-bite="${esc(b.id)}"${brand ? tkStyle(tk) : ''}>${brand}
       ${withName ? `<span class="bt-name">${esc(biteName(b))}${b.example ? ' <span class="example">Example</span>' : ''}</span>` : ''}
       ${BITE_KIND[b.type] ? `<span class="bt-kind">${esc(T(biteKind(b)))}</span>` : ''}
       <span class="bt-offer${b.offer.length > 36 ? ' long' : ''}">${esc(b.offer)}</span>
@@ -2419,7 +2437,7 @@
       ${tkPics.length ? `<div class="tk-photos n${tkPics.length}">${tkPics.map((x, i) => `<img src="${esc(x.img)}" alt="${esc(x.alt || '')}"${i ? ' loading="lazy"' : ''}>`).join('')}<span class="tk-flag">${esc(T('This week’s takeover'))}</span></div>` : ''}
       ${p.photo ? `<img src="${esc(p.photo)}" alt="" style="width:100%;border:3px solid var(--rust-dark);margin-bottom:12px">` : p.logo ? `<img src="${esc(p.logo)}" alt="${esc(p.name)} logo" style="display:block;width:120px;height:120px;margin:4px auto 12px">` : ''}
       ${(p.photos || []).length ? `<div class="sheet-photos">${p.photos.map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>` : ''}
-      ${o ? `<div class="statusline">${o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>'}<span class="tag">${esc(o.txt.toUpperCase())}${p.price ? ' · ' + p.price : ''}</span></div>` : ''}
+      ${o ? `<div class="statusline">${o.open ? '<span class="open-sign">OPEN</span>' : '<span class="closed-sign">CLOSED</span>'}${lateSign(p)}<span class="tag">${esc(o.txt.toUpperCase())}${p.price ? ' · ' + p.price : ''}</span></div>` : ''}
       ${walkTxt(p) ? `<p class="walk-line"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14.5 1.5 1.8 6.9l5.3 1.9 1.9 5.3z" fill="currentColor"/></svg>${esc(walkTxt(p))} ${esc(T('from you'))}</p>` : ''}
       ${p.example ? '<p style="margin:12px 0 0"><span class="example">Example listing</span></p>' : ''}
       ${isVerified(p) ? `<p class="v-line">${vBadge()}<span><b>${esc(T('Verified'))}</b> · ${esc(T('details from the business itself'))}${vWhen(p) ? ' · ' + esc(vWhen(p)) : ''}</span></p>`

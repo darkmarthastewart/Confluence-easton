@@ -648,6 +648,25 @@ html[data-season="christmas"] .winner-sec{margin-top:62px}
 .bite-ticket .bt-when{display:block;font-family:var(--hand);font-size:17px;margin-top:4px;opacity:.85}
 .bite-ticket .bt-use{display:inline-block;margin-top:8px;font-family:var(--head);font-weight:900;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C42020}
 .bite-ticket.later .bt-offer{opacity:.75}
+/* Up late: a little neon sign on a dark backing, so it glows on paper too. Steady light, no flicker */
+.late-sign{display:inline-block;margin-left:6px;padding:4px 8px 3px;border-radius:7px;background:#160A1C;font-family:var(--caps);font-weight:800;font-size:11px;letter-spacing:.14em;line-height:1.2;white-space:nowrap;border:2px solid currentColor;transform:rotate(2deg)}
+.late-0{color:#FF7AD1;text-shadow:0 0 4px #FF7AD1,0 0 10px #FF2FB0;box-shadow:0 0 8px rgba(255,47,176,.7),inset 0 0 6px rgba(255,47,176,.5)}
+.late-1{color:#7FD4FF;text-shadow:0 0 4px #7FD4FF,0 0 10px #1FA2FF;box-shadow:0 0 8px rgba(31,162,255,.7),inset 0 0 6px rgba(31,162,255,.5)}
+.late-2{color:#B8FF6A;text-shadow:0 0 4px #B8FF6A,0 0 10px #6AE01F;box-shadow:0 0 8px rgba(106,224,31,.7),inset 0 0 6px rgba(106,224,31,.5)}
+.late-3{color:#FFE27A;text-shadow:0 0 4px #FFE27A,0 0 10px #FFB81F;box-shadow:0 0 8px rgba(255,184,31,.7),inset 0 0 6px rgba(255,184,31,.5)}
+.late-4{color:#D2A8FF;text-shadow:0 0 4px #D2A8FF,0 0 10px #9A4FFF;box-shadow:0 0 8px rgba(154,79,255,.7),inset 0 0 6px rgba(154,79,255,.5)}
+.statusline .late-sign{font-size:14px;padding:5px 11px 4px;margin-left:8px}
+/* a takeover's special and events wear their brand */
+.bite-ticket.tk-brand{padding-top:0;box-shadow:inset 0 0 0 3px var(--bc);background:#FFF6E6;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--bc) 70%,transparent)) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.bite-ticket.tk-brand::before{top:150px}
+.bt-brand{position:relative;display:block;margin:0 -18px 12px -26px;height:138px;background:var(--bc);overflow:hidden}
+.bt-brand .bt-pic{width:100%;height:100%;object-fit:cover;display:block}
+.bt-brand .bt-logo{position:absolute;right:10px;bottom:10px;width:64px;height:64px;object-fit:contain;background:#fff;border-radius:50%;border:3px solid var(--bc);padding:4px;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.bt-brand .bt-ribbon{position:absolute;left:10px;top:10px;background:var(--bc);color:#fff;font-family:var(--head);font-weight:900;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px 5px;box-shadow:0 2px 6px rgba(0,0,0,.4);transform:rotate(-2deg)}
+.bite-ticket.tk-brand .bt-name{color:var(--bc);font-size:15px}
+.row.tk-row{position:relative;background:color-mix(in srgb,var(--bc) 12%,#FFF6E6);box-shadow:inset 6px 0 0 var(--bc),0 0 0 2px color-mix(in srgb,var(--bc) 60%,transparent);border-radius:8px;padding-left:62px}
+.row.tk-row .tk-logo{position:absolute;left:12px;top:50%;width:42px;height:42px;margin-top:-21px;object-fit:contain;background:#fff;border-radius:50%;border:2px solid var(--bc)}
+.row.tk-row .row-title{color:var(--bc)}
 .bite-ticket.empty .bt-offer{font-family:var(--hand);font-weight:400;font-size:28px}
 .bites-more{margin:10px 0 0;text-align:right;font-size:15px}
 .bites-more a{color:#F4E2CE}
