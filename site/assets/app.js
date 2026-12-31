@@ -775,6 +775,7 @@
   let BRANDED = {};
   function pickPhoto(spec) {
     if (!spec) return;
+    if (spec.brand && spec.brand.where) spec.where = spec.brand.where;   // a frame can carry a shorter name that fits its caption line
     polaroidFor = spec; spec.k = spec.brand && spec.brand.nye ? 0 : Math.floor(Math.random() * Math.max(1, ownFrames(spec.brand).length));   // a New Year's Eve frame always comes first
     let input = $('#polaroid-input');
     if (!input) {
@@ -808,6 +809,7 @@
   // a spot's frame: their own (polaroids.json or /admin/), or else made on the spot from their logo
   // a spot's New Year's Eve frame (polaroids.json, nye: true), only on its days; it goes in front of their usual frames
   const nyeFrame = id => Object.values(BRANDED).find(f => f.nye && f.place === id && inSeason(f)) || null;
+  const nyeOfferFrame = id => Object.values(BRANDED).find(f => f.nye && f.offer === id && inSeason(f)) || null;
   const frameFor = p => { const base = frameBase(p), n = p && nyeFrame(p.id); if (!n) return base;
     const rest = base ? [{ src: base.src, win: base.win, cap: base.cap, site: base.site, full: !!base.full, logo: base.logo, season: base.season }, ...(base.more || []).map(m => ({ logo: base.logo, cap: base.cap, win: base.win, ...m }))] : [];
     return { ...n, id: p.id, more: rest }; };
@@ -1414,7 +1416,7 @@
         ${o.menuLink ? `<a class="tube-btn off" href="${esc(o.menuLink)}" target="_blank" rel="noopener">${esc(T('Menu'))}</a>` : ''}
         ${tel ? `<a class="tube-btn off" href="${tel}"${p ? ` data-call="${esc(p.id)}"` : ''}>${esc(T('Call'))}</a>` : ''}
         ${p ? `<button class="tube-btn off" type="button" data-place="${esc(p.id)}">${esc(T('See the place'))}</button>` : ''}
-        ${p && nyeFrame(p.id) ? `<button class="tube-btn" type="button" data-polaroid-offer="${esc(o.id)}">${esc(T('Make a New Year’s Polaroid'))}</button>` : ''}
+        ${(p && nyeFrame(p.id)) || nyeOfferFrame(o.id) ? `<button class="tube-btn" type="button" data-polaroid-offer="${esc(o.id)}">${esc(T('Make a New Year’s Polaroid'))}</button>` : ''}
         ${o.date && o.date >= NOW.ymd ? `<button class="tube-btn${planOffers.has(o.id) ? '' : ' off'}" type="button" data-offerplan="${esc(o.id)}">${esc(T(planOffers.has(o.id) ? 'Take off my plan' : 'Add to my plan'))}</button>` : ''}
       </div>
     </article>`;
@@ -2939,7 +2941,8 @@
     if (t.id === 'a2hs-install' && installPrompt) { installPrompt.prompt(); installPrompt.userChoice.then(c => closeHomeScreenTip(c && c.outcome === 'accepted')).catch(() => closeHomeScreenTip(false)); installPrompt = null; return; }
     if (t.id === 'pc-send') return sendPostcard();
     if (d.polaroidEv) return pickPhoto(eventPolaroidSpec(d.polaroidEv));
-    if (d.polaroidOffer) { const o = OFFERS.find(x => x.id === d.polaroidOffer), p = o && P[o.place]; if (p) return pickPhoto({ id: o.id, place: p.id, title: o.title, where: p.name, brand: frameFor(p) }); }
+    if (d.polaroidOffer) { const o = OFFERS.find(x => x.id === d.polaroidOffer), p = o && P[o.place]; if (p) return pickPhoto({ id: o.id, place: p.id, title: o.title, where: p.name, brand: frameFor(p) });
+      const f = o && nyeOfferFrame(o.id); if (f) return pickPhoto({ id: o.id, place: '', title: o.title, where: o.name || '', brand: { ...f, id: o.id, more: [] } }); }
     if (d.polaroidPlace) return pickPhoto(placePolaroidSpec(d.polaroidPlace));
     if (d.fmLa) return pickPhoto({ ...FM_LA, title: T(FM_LA.title) });
     if (d.fmPlace) return pickPhoto(placePolaroidSpec(d.fmPlace));

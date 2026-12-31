@@ -1,5 +1,5 @@
 {
-  "_about": "Branded Polaroid frames that live in the repo. Frames approved in /admin/ come from /api/listings instead. win is the photo window [left, top, right, bottom]; cap is where the caption is written; full means the frame is the whole picture (no brick around it). A frame with \"nye\": true and a \"place\" is that spot's New Year's Eve frame (the disco apple and their logo): during its season it goes first on that spot's Polaroids, from their page, their events and their New Year's Eve card.",
+  "_about": "Branded Polaroid frames that live in the repo. Frames approved in /admin/ come from /api/listings instead. win is the photo window [left, top, right, bottom]; cap is where the caption is written; full means the frame is the whole picture (no brick around it). A frame with \"nye\": true and a \"place\" is that spot's New Year's Eve frame (the disco apple and their logo): during its season it goes first on that spot's Polaroids, from their page, their events and their New Year's Eve card. One with \"offer\" instead of \"place\" belongs to that New Year's Eve plan (for hosts with no spot in the app). A frame's \"where\" (if set) is the short name written on the Polaroid instead of the full one.",
   "frames": [
     {
       "id": "dark-martha-stewart",
@@ -1055,7 +1055,41 @@
       "cap": {
         "x": 150,
         "y": 1335,
-        "w": 700,
+        "w": 620,
+        "align": "left",
+        "only": "line",
+        "color": "#F4E2CE"
+      },
+      "site": {
+        "x": 420,
+        "y": 1424,
+        "align": "left",
+        "color": "rgba(244,226,206,.7)"
+      },
+      "where": "Thyme Rooftop"
+    },
+    {
+      "id": "nye-camp-1315",
+      "kind": "offer",
+      "nye": true,
+      "offer": "nye-camp-1315-glow-party",
+      "name": "Camp 1315 · New Year’s Eve",
+      "src": "/img/polaroid/nye-camp-1315.png",
+      "win": [
+        150,
+        150,
+        1150,
+        1150
+      ],
+      "full": true,
+      "season": [
+        "12-31",
+        "01-01"
+      ],
+      "cap": {
+        "x": 150,
+        "y": 1335,
+        "w": 620,
         "align": "left",
         "only": "line",
         "color": "#F4E2CE"
@@ -1066,6 +1100,74 @@
         "align": "left",
         "color": "rgba(244,226,206,.7)"
       }
+    },
+    {
+      "id": "nye-path",
+      "kind": "offer",
+      "nye": true,
+      "offer": "nye-2026-people-with-alternative-thinking-and-hea-5476f9",
+      "name": "PATH · New Year’s Eve",
+      "src": "/img/polaroid/nye-path.png",
+      "win": [
+        150,
+        150,
+        1150,
+        1150
+      ],
+      "full": true,
+      "season": [
+        "12-31",
+        "01-01"
+      ],
+      "cap": {
+        "x": 150,
+        "y": 1335,
+        "w": 680,
+        "align": "left",
+        "only": "line",
+        "color": "#F4E2CE"
+      },
+      "site": {
+        "x": 420,
+        "y": 1424,
+        "align": "left",
+        "color": "rgba(244,226,206,.7)"
+      },
+      "where": "PATH"
+    },
+    {
+      "id": "nye-our-lady-of-lebanon",
+      "kind": "offer",
+      "nye": true,
+      "offer": "nye-our-lady-of-lebanon",
+      "name": "Our Lady of Lebanon Church · New Year’s Eve",
+      "src": "/img/polaroid/nye-our-lady-of-lebanon.png",
+      "win": [
+        150,
+        150,
+        1150,
+        1150
+      ],
+      "full": true,
+      "season": [
+        "12-31",
+        "01-01"
+      ],
+      "cap": {
+        "x": 150,
+        "y": 1335,
+        "w": 680,
+        "align": "left",
+        "only": "line",
+        "color": "#F4E2CE"
+      },
+      "site": {
+        "x": 420,
+        "y": 1424,
+        "align": "left",
+        "color": "rgba(244,226,206,.7)"
+      },
+      "where": "Our Lady of Lebanon"
     }
   ]
 }
