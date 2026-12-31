@@ -546,7 +546,7 @@
   }
   function loadLikes() {
     if (!notes.some(n => n.id && !n.example)) return;
-    fetch('/api/likes', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.counts) { LIKES.counts = d.counts; paintLikes(); } }).catch(() => {});
+    fetch('/api/likes', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (d && d.counts) { LIKES.counts = d.counts; const cb = document.querySelector('.contest-box'); if (cb) cb.outerHTML = contestBlock(); paintLikes(); } }).catch(() => {});
   }
   function toggleLike(id) {
     const on = !LIKES.mine.has(id);
@@ -932,7 +932,7 @@
         g.fillText(spec.line, 0, 0);
       }
       g.restore(); g.restore();
-      c.line = spec.line;
+      c.line = spec.line; c.nye = !!fr.nye;
       return c;
     }
     const sizeTo = (text, base, min, f) => { let px = base; g.font = f(px); while (g.measureText(text).width > cap.w && px > min) { px -= 2; g.font = f(px); } return px; };
@@ -952,7 +952,7 @@
     g.fillStyle = '#941818'; sizeTo(spec.line.toUpperCase(), 28, 18, px => `900 ${px}px Grandstander, sans-serif`); g.fillText(fit(spec.line.toUpperCase()), cap.align === 'right' ? 0 : 3, 52 + below);
     g.restore();
     g.restore();
-    c.line = spec.line;
+    c.line = spec.line; c.nye = !!fr.nye;
     return c;
   }
   let polaroidPhoto = null;
@@ -982,16 +982,19 @@
       const save = $('#pc-save'); save.href = url; save.download = postcard.file.name; save.hidden = false;
       if (navigator.canShare && navigator.canShare({ files: [postcard.file] })) $('#pc-send').hidden = false;
       // pin it to the board: the Polaroid is sent (only now) to be checked, tagged to a spot so that spot can repost it
-      const pin = $('#pc-pin'), pf = $('#pinform'); pin.hidden = false;
+      const pin = $('#pc-pin'), pf = $('#pinform'), entry = canvas.nye && contestOpen(); pin.hidden = false;
+      if (entry) { pin.textContent = T('Enter the contest'); pin.classList.remove('off'); pin.classList.add('pc-enter');
+        pin.insertAdjacentHTML('beforebegin', `<p class="pc-contest">${esc(T('New Year\'s Polaroid Contest'))}<small>${esc(T(CONTEST.how))}</small></p>`);
+        pf.querySelector('button[type=submit]').textContent = T('Enter it'); }
       pin.onclick = () => { pf.hidden = false; pin.hidden = true; pf.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' }); };
       pf.onsubmit = ev => {
         ev.preventDefault();
         const at = $('#pn-place').value, fd = new FormData();
         fd.append('form-name', 'note'); fd.append('bot-field', ''); fd.append('kind', 'polaroid'); fd.append('text', $('#pn-text').value.trim().slice(0, 140));
         fd.append('place', at); fd.append('place_name', at ? P[at].name : ''); fd.append('name', $('#pn-name').value.trim().slice(0, 40));
-        fd.append('repost', $('#pn-ok').checked && at ? 'yes' : 'no'); fd.append('photo', postcard.file);
+        fd.append('repost', $('#pn-ok').checked && at ? 'yes' : 'no'); fd.append('photo', postcard.file); if (entry) fd.append('contest', CONTEST.id);
         const b = pf.querySelector('button[type=submit]'); b.disabled = true;
-        sendNote(fd).then(() => { track({ k: 'card', id: 'pin-polaroid' }); pf.innerHTML = `<p class="pinned">${esc(T('Pinned! It goes up on the board once Martha checks it.'))}</p>`; })
+        sendNote(fd).then(() => { track({ k: 'card', id: 'pin-polaroid' }); pf.innerHTML = `<p class="pinned">${esc(T(entry ? 'You\'re in! Your Polaroid joins the contest once Martha checks it. Then get your friends to heart it.' : 'Pinned! It goes up on the board once Martha checks it.'))}</p>`; })
           .catch(() => { b.disabled = false; const e = $('#pn-err'); e.textContent = T('That didn’t go through. Check your signal and try again.'); e.hidden = false; });
       };
     } catch (e) { const l = $('#pc-loading'); if (l) l.textContent = "That photo didn't take. Try another one."; }
@@ -1451,6 +1454,26 @@
     </section>`;
   }
   // on Today, the day before and the day of: every New Year's Eve plan at a glance, each one opening the NYE tab
+  // New Year's Polaroid Contest: Polaroids made with a New Year's frame can be entered (pinned with contest: CONTEST.id).
+  // Martha checks each one on /admin/ like any pinned Polaroid; once up, everyone can heart it, and the most hearts wins.
+  // Entries come in while the New Year's frames are out (Dec 30 to Jan 1); the box stays up until CONTEST.end.
+  const CONTEST = { id: 'nye-2027', from: '2026-12-30', enter: '2027-01-01', end: '2027-01-04', how: 'Make one with a New Year\'s frame and enter it. The Polaroid with the most hearts wins.' };
+  const contestOpen = () => NOW.ymd >= CONTEST.from && NOW.ymd <= CONTEST.enter;
+  function contestBlock() {
+    if (NOW.ymd < CONTEST.from || NOW.ymd > CONTEST.end) return '';
+    const ents = notes.filter(n => n.contest === CONTEST.id && n.photo).sort((a, b) => (LIKES.counts[b.id] || 0) - (LIKES.counts[a.id] || 0));
+    const top = ents.length && (LIKES.counts[ents[0].id] || 0) > 0 ? ents[0].id : null;
+    return `<section class="contest-box" aria-label="${esc(T('New Year\'s Polaroid Contest'))}">
+      <div class="ct-k">${esc(T('Contest'))}</div><h2 class="ct-t">${esc(T('New Year\'s Polaroid Contest'))}</h2>
+      <p class="ct-p">${esc(T(CONTEST.how))}</p>
+      ${ents.length ? `<div class="ct-grid">${ents.slice(0, 6).map(n => { const p = n.place && P[n.place];
+        return `<figure class="ct-ent${n.id === top ? ' lead' : ''}">${n.id === top ? `<span class="ct-lead">${esc(T('Leading'))}</span>` : ''}<img src="${esc(n.photo)}" alt="${esc(T('A contest Polaroid') + (p ? ' · ' + p.name : ''))}" loading="lazy">
+          <figcaption>${n.name ? `<span>${esc(n.name)}</span>` : ''}${likeBtn(n)}</figcaption></figure>`; }).join('')}</div>
+        ${ents.length > 6 ? `<button class="pb-more" type="button" data-board="1">${esc(T('See every entry'))} →</button>` : ''}`
+        : `<p class="ct-none">${esc(T('No entries yet. Yours could be the first.'))}</p>`}
+      ${contestOpen() ? `<a class="nye-go" href="#nye">${esc(T('Make yours'))} →</a>` : `<p class="ct-none">${esc(T('Entries are closed. Keep the hearts coming.'))}</p>`}
+    </section>`;
+  }
   function nyeTonight() {
     const ny = CAMPS.find(x => x.kind === 'nye' && x.date && addDays(x.date, 1) === NOW.ymd);
     if (ny) return `<section class="nye-tonight nye-hny" aria-label="${esc(T('Happy New Year'))}">
@@ -2097,6 +2120,7 @@
     <div class="today-cols" data-balance>
     <div class="tcol">
     ${nyeTonight() ? `<div class="tb">${nyeTonight()}</div>` : ''}
+    ${contestBlock() ? `<div class="tb">${contestBlock()}</div>` : ''}
     <div class="tb">${skyBox()}</div>
     <div class="tb">${riversBox()}</div>
     <div class="tb"><h2 class="title glow-pink">${wear(hello)}</h2><p class="subtitle">${esc(dayLabel(NOW.ymd).replace('Today · ', ''))} · Here's what's on downtown</p>

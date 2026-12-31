@@ -1573,3 +1573,20 @@ html[data-season="nye"] .tab[data-tab="offers"]{color:#FFE9A8;text-shadow:0 0 6p
 .fm-logo img{max-width:72px;max-height:72px;object-fit:contain}
 .fm-name{font-size:13px;line-height:1.15;text-align:center;max-width:100%;overflow-wrap:anywhere}
 .fm-none{grid-column:1/-1;opacity:.8}
+
+/* New Year's Polaroid Contest */
+.contest-box{position:relative;padding:20px 18px 18px;border-radius:18px;background:radial-gradient(120% 90% at 50% 0%,rgba(255,200,90,.16),transparent 60%),#15101f;border:2px solid #E8C466;box-shadow:0 0 18px rgba(255,200,90,.35),inset 0 0 14px rgba(255,200,90,.12);text-align:center}
+.ct-k{font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#9fd3ff;text-shadow:0 0 8px rgba(120,190,255,.7)}
+.ct-t{margin:6px 0 8px;font-family:Yellowtail,var(--head),cursive;font-weight:400;font-size:34px;line-height:1.05;color:#FFE3A1;text-shadow:0 0 6px rgba(255,200,90,.8),0 0 18px rgba(255,170,60,.5)}
+.ct-p{margin:0 auto 14px;max-width:34ch;color:#F4E2CE;font-size:15px;line-height:1.4}
+.ct-none{margin:4px 0 14px;color:#cdbfae;font-size:14px}
+.ct-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:0 0 14px}
+.ct-ent{position:relative;margin:0;padding:6px 6px 2px;border-radius:8px;background:#fffdf6;border:2px solid #E8C466}
+.ct-ent img{display:block;width:100%;aspect-ratio:1300/1580;object-fit:cover;border-radius:4px}
+.ct-ent figcaption{display:flex;align-items:center;gap:6px;min-height:36px;font-family:var(--head);font-size:13px;color:#4a3426;text-align:left}
+.ct-ent.lead{box-shadow:0 0 0 2px #FFE3A1,0 0 18px rgba(255,200,90,.7)}
+.ct-lead{position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:1;padding:3px 10px;border-radius:999px;background:linear-gradient(180deg,#FFE3A1,#E9B95A);color:#1d1530;font-family:var(--caps);font-weight:800;font-size:11px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.pc-contest{margin:10px 0 2px;width:100%;text-align:center;font-family:Yellowtail,var(--head),cursive;font-size:28px;color:#B8860B}
+.pc-contest small{display:block;margin-top:2px;font-family:var(--body,inherit);font-size:14px;color:var(--ink)}
+.tube-btn.pc-enter,.tube-btn.pc-enter:hover{background:linear-gradient(180deg,#FFE3A1,#E9B95A)!important;color:#1d1530!important;-webkit-text-fill-color:#1d1530;text-shadow:none!important;border-color:#B8860B!important;box-shadow:0 0 14px rgba(255,200,90,.55)!important}
+@media (min-width:900px){.ct-grid{grid-template-columns:repeat(3,1fr)}}

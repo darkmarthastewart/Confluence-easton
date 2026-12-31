@@ -294,7 +294,7 @@ textarea{min-height:76px}
   function noteCard(s, i) {
     const d = s.data, received = new Date(s.received).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     const pol = d.kind === 'polaroid';
-    return `<section class="card enamel" data-i="${i}"><div class="kind">Bulletin board · ${pol ? 'Polaroid' : 'note'}</div><h2>${esc(pol ? (d.place_name ? 'Polaroid at ' + d.place_name : 'A Polaroid') : (d.text || '').slice(0, 60) + ((d.text || '').length > 60 ? '…' : ''))}</h2>
+    return `<section class="card enamel" data-i="${i}"><div class="kind">Bulletin board · ${pol ? (d.contest ? 'Polaroid · New Year\'s contest entry' : 'Polaroid') : 'note'}</div><h2>${esc(pol ? (d.place_name ? 'Polaroid at ' + d.place_name : 'A Polaroid') : (d.text || '').slice(0, 60) + ((d.text || '').length > 60 ? '…' : ''))}</h2>
       <div class="when">Sent ${esc(received)}${d.name ? ' · signed ' + esc(d.name) : ''}${pol ? ' · repost OK: ' + (d.repost === 'yes' ? 'yes' : 'no') : ''}</div>
       ${s.photo ? `<img src="${esc(s.photo)}" alt="" style="display:block;max-width:280px;width:100%;margin:10px 0">` : pol ? '<p class="note">The photo didn&#39;t come through.</p>' : ''}
       <div class="grid">
@@ -312,7 +312,7 @@ textarea{min-height:76px}
       const e = { kind: s.data.kind === 'polaroid' ? 'polaroid' : 'note' }; box.querySelectorAll('[data-nk]').forEach(el => { const v = el.value.trim(); if (v) e[el.dataset.nk] = v; });
       if (e.kind === 'note' && !e.text) throw new Error('A note needs words.');
       if (e.kind === 'polaroid' && !s.photo) throw new Error('This Polaroid has no photo to pin.');
-      if (e.kind === 'polaroid') e.repost = s.data.repost === 'yes' && !!e.place;
+      if (e.kind === 'polaroid') e.repost = s.data.repost === 'yes' && !!e.place; if (e.kind === 'polaroid' && /^[a-z0-9-]{1,40}$/.test(s.data.contest || '')) e.contest = s.data.contest;
       e.id = (new Date().toISOString().slice(0, 10) + '-' + slug(e.place || e.kind) + '-' + s.id.slice(-6)).slice(0, 100);
       const photo = s.photo ? await shrink(s.photo).catch(() => null) : null;
       await api('/api/admin/publish', { id: s.id, kind: 'note', entry: e, photo });
