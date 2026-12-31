@@ -1382,6 +1382,19 @@ html[data-season="nye"] .tab[data-tab="offers"]{color:#FFE9A8;text-shadow:0 0 6p
 .honors .honor-p{font-size:17px;line-height:1.28;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .honors .honor-go{margin-top:6px;padding-top:4px}
 @media (min-width:760px){.tb-wide .honors{grid-template-columns:repeat(3,minmax(0,1fr))}.tb-wide .honors .honor{flex-direction:column}.tb-wide .honors .honor-img,.tb-wide .honors .honor-img:not(.honor-logo){flex:none;width:100%;height:auto;aspect-ratio:4/3}}
+/* the honors call, made loud: a neon frame, a comment card, and a big red button on every honor */
+.honors-box{position:relative;margin-top:8px;padding:18px 14px 14px;border-radius:16px;background:linear-gradient(160deg,rgba(40,10,16,.92),rgba(14,6,8,.95));border:2px solid #FF5C8A;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 22px rgba(255,92,138,.45),inset 0 0 26px rgba(0,0,0,.4)}
+.hb-head{display:flex;align-items:center;gap:14px}
+.hb-card{flex:0 0 auto;width:78px;height:58px;background:#FFFDF2;border-radius:3px;transform:rotate(-6deg);box-shadow:0 4px 10px rgba(0,0,0,.5);padding:6px 7px;display:flex;flex-direction:column;gap:6px}
+.hb-card b{font-family:var(--head);font-weight:900;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:#C4202B;border-bottom:1.5px solid #C4202B;padding-bottom:3px}
+.hb-card i{display:block;height:1.5px;background:#9DB8D9}
+.hb-k{font-family:var(--caps);font-weight:800;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#FFD86B}
+.hb-t{font-family:var(--head);font-weight:900;font-size:30px;line-height:1.05;color:#FFE6EE;text-shadow:0 0 3px #FFE6EE,0 0 10px #FF5C8A,0 0 22px #E0004D}
+.hb-p{margin:12px 0 14px;font-size:17px;line-height:1.4;color:#F3E3E8}
+.hb-foot{margin:12px 0 0;font-family:var(--hand);font-size:16px;color:#F3D6DF;text-align:center;opacity:.9}
+.honor-vote{align-self:stretch;margin-top:12px;min-height:46px;padding:10px 16px;border:0;border-radius:999px;cursor:pointer;background:linear-gradient(180deg,#E5383F,#B31D27);color:#fff;font-family:var(--head);font-weight:900;font-size:15px;letter-spacing:.06em;box-shadow:0 3px 0 #6E0E14,0 0 14px rgba(229,56,63,.45)}
+.honor-vote:active{transform:translateY(2px);box-shadow:0 1px 0 #6E0E14}
+.honors .honor-body{align-self:stretch}
 .honor-sheet-img{display:block;width:100%;max-height:46vh;object-fit:cover;border-radius:4px;margin:14px 0 4px}
 .honor-sheet-img.honor-logo{object-fit:contain;background:#fff}
 .honor-sheet-p{margin:10px 0 0;font-family:var(--hand);font-size:20px;line-height:1.35;color:#2A1A10;text-shadow:none}
