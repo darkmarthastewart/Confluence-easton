@@ -1780,6 +1780,7 @@
         <div class="xw-lists">${list('Across', A)}${list('Down', D)}</div>`;
     }
     return `<h2 class="title glow-pink">${wear('Games')}</h2><p class="subtitle">${esc(T('Play your way through Easton history, one fun fact at a time'))}</p>
+      ${eggGameCard()}
       <div class="sec">${esc(T('Easton Crossword'))}</div>
       <div class="xw-cards">${XWS.map((p, i) => { const s = xwLoad(p.id), started = s.fill && Object.keys(s.fill).length;
         return `<button class="xw-card enamel${s.solved ? ' solved' : ''}" type="button" data-xwopen="${esc(p.id)}"><span class="xw-card-n">#${i + 1}</span><span class="xw-card-t">${esc(s.solved ? T('Solved') : started ? T('Keep going') : T('Play'))}</span><span class="xw-card-s">${p.words.length} ${esc(T('clues'))}</span></button>`; }).join('')}</div>
@@ -2060,7 +2061,7 @@
         <div style="min-width:0"><span class="botw-tag">${esc(T(sp.tag || 'Artist takeover'))}</span><div class="who glow-pink">${wear(a.name)}</div>
           <div class="med">${esc(a.medium || '')}</div>
           ${sp.note ? `<p>${esc(sp.note)}</p>` : ''}
-          <div class="bf-actions"><a class="bf-link" href="/${esc(a.id)}/">${esc(T('See his page'))} →</a>${a.site ? `<a class="bf-link" href="${esc(a.site)}" target="_blank" rel="noopener" data-pk="web">${esc(T('Shop'))} ${esc(a.site.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))} →</a>` : ''}</div></div>
+          <div class="bf-actions">${sp.hunt ? `<button class="bf-link" type="button" data-tab="games">${esc(T('Hints in Games'))} →</button>` : ''}<a class="bf-link" href="/${esc(a.id)}/">${esc(T('See his page'))} →</a>${a.site ? `<a class="bf-link" href="${esc(a.site)}" target="_blank" rel="noopener" data-pk="web">${esc(T('Shop'))} ${esc(a.site.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))} →</a>` : ''}</div></div>
       </div>
       ${sp.hunt ? `<p class="at-hunt"><img src="/img/artists/chalkborg/yellow-borg-sit.png" alt="" aria-hidden="true">${esc(T(sp.hunt))} <b id="egg-count">${eggsFound().length}/${EGGS.length}</b></p>` : ''}
       `;
@@ -2075,11 +2076,11 @@
   /* Chalkborg Easter eggs: five little Chalkborgs hidden around the app while his takeover is up. A tap counts it
      (remembered on this phone only) and says how many are left. */
   const EGGS = [
-    { id: 'today', tab: 'today', at: '.radio-row', img: 'yellow-borg-sit.png', cls: 'egg-sit' },
-    { id: 'events', tab: 'events', at: '#screen h2.title', img: 'jack-bot-white.png', cls: 'egg-spring' },
-    { id: 'town', tab: 'directory', at: '#screen .seg, #screen h2.title', img: 'lantern-bot-white.png', cls: 'egg-peek' },
-    { id: 'daynight', tab: 'guides', at: '#screen h2.title', img: 'yellow-borg-sit.png', cls: 'egg-sit egg-flip' },
-    { id: 'place', sheet: ['quadrant-book-mart-and-coffee-house', 'terra-cafe', 'connexions-gallery'], img: 'lantern-bot.png', cls: 'egg-peek egg-flip egg-sheet-bot' }
+    { id: 'today', tab: 'today', at: '.radio-row', img: 'yellow-borg-sit.png', cls: 'egg-sit', hint: 'One is tuning in on Today. Turn it up.' },
+    { id: 'events', tab: 'events', at: '#screen h2.title', img: 'jack-bot-white.png', cls: 'egg-spring', hint: 'One sprang up to see what\'s on.' },
+    { id: 'town', tab: 'directory', at: '#screen .seg, #screen h2.title', img: 'lantern-bot-white.png', cls: 'egg-peek', hint: 'One is lighting his way around town.' },
+    { id: 'daynight', tab: 'guides', at: '#screen h2.title', img: 'yellow-borg-sit.png', cls: 'egg-sit egg-flip', hint: 'One can\'t decide between day and night.' },
+    { id: 'place', sheet: ['quadrant-book-mart-and-coffee-house', 'terra-cafe', 'connexions-gallery'], img: 'lantern-bot.png', cls: 'egg-peek egg-flip egg-sheet-bot', hint: 'One hangs out where his art does: a bookstore, a cafe or a gallery downtown.' }
   ];
   const eggsFound = () => { try { return JSON.parse(localStorage.getItem('littleapple-eggs') || '[]'); } catch (e) { return []; } };
   const eggsOn = () => !!(TO.artist && TO.artist.spot && TO.artist.artist === 'chalkborg');
@@ -2103,6 +2104,17 @@
     $('#egg-done').onclick = closeSheet;
     document.querySelectorAll(`[data-egg="${id}"]`).forEach(b => b.classList.add('found'));
     const c = $('#egg-count'); if (c) c.textContent = `${n}/${EGGS.length}`;
+  }
+  // the Side Quest card in Games: how many are found, and a hint for each one still hiding
+  function eggGameCard() {
+    if (!eggsOn()) return '';
+    const got = eggsFound(), n = EGGS.filter(e => got.includes(e.id)).length, all = n >= EGGS.length;
+    return `<section class="sq-card"><img class="sq-card-bot" src="/img/artists/chalkborg/yellow-borg-sit.png" alt="" aria-hidden="true">
+      <span class="sq-card-k">${esc(T('New · Chalkborg takeover'))}</span><span class="sq-card-t">${esc(T('Chalkborg\'s Side Quest'))}</span>
+      <span class="sq-card-p">${esc(T(all ? 'You found all five. Now go find the real ones in Easton\'s alleys.' : 'Five Chalkborgs are hiding around this app. Tap one when you spot it.'))}</span>
+      <span class="sq-prog" aria-label="${n} ${esc(T('of'))} ${EGGS.length}">${EGGS.map(e => `<span class="${got.includes(e.id) ? 'on' : ''}"></span>`).join('')}<b>${n}/${EGGS.length}</b></span>
+      ${all ? '' : `<details class="sq-hints"><summary>${esc(T('Need a hint?'))}</summary><ul>${EGGS.filter(e => !got.includes(e.id)).map(e => `<li>${esc(T(e.hint))}</li>`).join('')}</ul></details>`}
+    </section>`;
   }
   function artistBlock() {
     const t = TO.artist, a = t && artists.find(x => x.id === t.artist);
