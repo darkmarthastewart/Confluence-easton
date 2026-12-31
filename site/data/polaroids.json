@@ -890,7 +890,7 @@
       "cap": {
         "x": 150,
         "y": 1335,
-        "w": 700,
+        "w": 680,
         "align": "left",
         "only": "line",
         "color": "#F4E2CE"
