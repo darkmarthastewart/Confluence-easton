@@ -1,5 +1,5 @@
 {
-  "_about": "Branded Polaroid frames that live in the repo. Frames approved in /admin/ come from /api/listings instead. win is the photo window [left, top, right, bottom]; cap is where the caption is written; full means the frame is the whole picture (no brick around it).",
+  "_about": "Branded Polaroid frames that live in the repo. Frames approved in /admin/ come from /api/listings instead. win is the photo window [left, top, right, bottom]; cap is where the caption is written; full means the frame is the whole picture (no brick around it). A frame with \"nye\": true and a \"place\" is that spot's New Year's Eve frame (the disco apple and their logo): during its season it goes first on that spot's Polaroids, from their page, their events and their New Year's Eve card.",
   "frames": [
     {
       "id": "dark-martha-stewart",
@@ -847,9 +847,225 @@
       "kind": "artist",
       "name": "Patricia Porter",
       "src": "/img/polaroid/patricia-porter.png",
-      "win": [142, 161, 979, 1071],
-      "cap": { "x": 160, "y": 1290, "w": 480, "align": "left", "only": "line", "named": true, "color": "#2A1A10" },
-      "site": { "x": 160, "y": 1354, "align": "left", "color": "rgba(42,26,16,.6)" }
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 160,
+        "y": 1290,
+        "w": 480,
+        "align": "left",
+        "only": "line",
+        "named": true,
+        "color": "#2A1A10"
+      },
+      "site": {
+        "x": 160,
+        "y": 1354,
+        "align": "left",
+        "color": "rgba(42,26,16,.6)"
+      }
+    },
+    {
+      "id": "nye-bank-street-annex",
+      "kind": "place",
+      "nye": true,
+      "place": "bank-street-annex",
+      "name": "The Bank Street Annex · New Year’s Eve",
+      "src": "/img/polaroid/nye-bank-street-annex.png",
+      "win": [
+        150,
+        150,
+        1150,
+        1150
+      ],
+      "full": true,
+      "season": [
+        "12-31",
+        "01-01"
+      ],
+      "cap": {
+        "x": 150,
+        "y": 1335,
+        "w": 700,
+        "align": "left",
+        "only": "line",
+        "color": "#F4E2CE"
+      },
+      "site": {
+        "x": 420,
+        "y": 1424,
+        "align": "left",
+        "color": "rgba(244,226,206,.7)"
+      }
+    },
+    {
+      "id": "nye-bar-torino",
+      "kind": "place",
+      "nye": true,
+      "place": "bar-torino",
+      "name": "Bar Torino · New Year’s Eve",
+      "src": "/img/polaroid/nye-bar-torino.png",
+      "win": [
+        150,
+        150,
+        1150,
+        1150
+      ],
+      "full": true,
+      "season": [
+        "12-31",
+        "01-01"
+      ],
+      "cap": {
+        "x": 150,
+        "y": 1335,
+        "w": 700,
+        "align": "left",
+        "only": "line",
+        "color": "#F4E2CE"
+      },
+      "site": {
+        "x": 420,
+        "y": 1424,
+        "align": "left",
+        "color": "rgba(244,226,206,.7)"
+      }
+    },
+    {
+      "id": "nye-black-and-blue",
+      "kind": "place",
+      "nye": true,
+      "place": "black-and-blue",
+      "name": "Black & Blue · New Year’s Eve",
+      "src": "/img/polaroid/nye-black-and-blue.png",
+      "win": [
+        150,
+        150,
+        1150,
+        1150
+      ],
+      "full": true,
+      "season": [
+        "12-31",
+        "01-01"
+      ],
+      "cap": {
+        "x": 150,
+        "y": 1335,
+        "w": 700,
+        "align": "left",
+        "only": "line",
+        "color": "#F4E2CE"
+      },
+      "site": {
+        "x": 420,
+        "y": 1424,
+        "align": "left",
+        "color": "rgba(244,226,206,.7)"
+      }
+    },
+    {
+      "id": "nye-legends-cigar-bar",
+      "kind": "place",
+      "nye": true,
+      "place": "legends-cigar-bar",
+      "name": "Legends Cigar Bar · New Year’s Eve",
+      "src": "/img/polaroid/nye-legends-cigar-bar.png",
+      "win": [
+        150,
+        150,
+        1150,
+        1150
+      ],
+      "full": true,
+      "season": [
+        "12-31",
+        "01-01"
+      ],
+      "cap": {
+        "x": 150,
+        "y": 1335,
+        "w": 700,
+        "align": "left",
+        "only": "line",
+        "color": "#F4E2CE"
+      },
+      "site": {
+        "x": 420,
+        "y": 1424,
+        "align": "left",
+        "color": "rgba(244,226,206,.7)"
+      }
+    },
+    {
+      "id": "nye-three-oak-steakhouse",
+      "kind": "place",
+      "nye": true,
+      "place": "three-oak-steakhouse",
+      "name": "Three Oak Steakhouse · New Year’s Eve",
+      "src": "/img/polaroid/nye-three-oak-steakhouse.png",
+      "win": [
+        150,
+        150,
+        1150,
+        1150
+      ],
+      "full": true,
+      "season": [
+        "12-31",
+        "01-01"
+      ],
+      "cap": {
+        "x": 150,
+        "y": 1335,
+        "w": 700,
+        "align": "left",
+        "only": "line",
+        "color": "#F4E2CE"
+      },
+      "site": {
+        "x": 420,
+        "y": 1424,
+        "align": "left",
+        "color": "rgba(244,226,206,.7)"
+      }
+    },
+    {
+      "id": "nye-thyme",
+      "kind": "place",
+      "nye": true,
+      "place": "thyme",
+      "name": "Thyme Rooftop Grille · New Year’s Eve",
+      "src": "/img/polaroid/nye-thyme.png",
+      "win": [
+        150,
+        150,
+        1150,
+        1150
+      ],
+      "full": true,
+      "season": [
+        "12-31",
+        "01-01"
+      ],
+      "cap": {
+        "x": 150,
+        "y": 1335,
+        "w": 700,
+        "align": "left",
+        "only": "line",
+        "color": "#F4E2CE"
+      },
+      "site": {
+        "x": 420,
+        "y": 1424,
+        "align": "left",
+        "color": "rgba(244,226,206,.7)"
+      }
     }
   ]
 }

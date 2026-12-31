@@ -1240,6 +1240,21 @@ a.botw-nom:hover,a.botw-nom:focus-visible{background:#FFE69A}
 .nye-go{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:999px;background:linear-gradient(180deg,#FFE3A1,#E9B95A);color:#1d1530;font-family:var(--caps);font-weight:800;font-size:13px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;box-shadow:0 0 14px rgba(255,200,90,.45)}
 .nye-free{font-family:var(--caps);font-weight:800;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#FFE9B8;border:1.5px solid rgba(255,233,184,.6);border-radius:999px;padding:6px 9px}
 .nye-see{color:#FFE9B8;font-size:15px}
+.nye-tonight{position:relative;margin-top:6px;padding:20px 16px 18px;border-radius:16px;color:#F7EBD3;
+  background:radial-gradient(circle at 85% 10%,rgba(110,170,255,.22),transparent 45%),linear-gradient(160deg,#16161c,#08080b);
+  border:2px solid rgba(240,200,120,.6);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 22px rgba(110,170,255,.25),inset 0 0 30px rgba(0,0,0,.35)}
+.nye-tonight .nye-k{padding-right:96px;font-size:32px}
+.nyt-hang{position:absolute;right:14px;top:-14px;width:92px;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.nyt-hang::before{content:"";width:2px;height:14px;background:linear-gradient(#ccc,#888)}
+.nyt-hang img{width:92px;height:auto;transform:rotate(5deg);filter:drop-shadow(0 0 14px rgba(120,180,255,.7)) drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.nyt-list{display:flex;flex-direction:column;gap:8px;margin:16px 0 16px}
+.nyt-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;background:rgba(255,255,255,.05);border:1px solid rgba(240,200,120,.28);border-radius:12px;padding:10px 12px}
+.nyt-time{flex:0 0 58px;font-family:var(--caps);font-weight:800;font-size:14px;letter-spacing:.06em;color:#FFE9B8;text-shadow:0 0 8px rgba(255,200,90,.6)}
+.nyt-logo{flex:0 0 40px;width:40px;height:40px;border-radius:50%;object-fit:contain;background:#FBF4E4;border:2px solid #C9A24A}
+.nyt-dot{display:block;background:radial-gradient(circle,#FFE9B8 0 5px,#2a2418 6px)}
+.nyt-txt{min-width:0;display:flex;flex-direction:column}
+.nyt-txt b{font-family:var(--head);font-weight:900;font-size:17px;line-height:1.15;color:#fff}
+.nyt-txt small{font-size:14px;color:#D9D0E6;margin-top:2px}
 @media (min-width:600px){.nye-t{padding-right:96px}}
 
 /* the Easton Pocket Gallery: a small square card in the dark green of Patricia's site, beside her name */
