@@ -1632,4 +1632,7 @@ html[data-season="nye"] .tab[data-tab="offers"]{color:#FFE9A8;text-shadow:0 0 6p
 .hny-stamp i{font-style:normal;font-size:10px;letter-spacing:.3em;border-top:1.5px solid #C42020;margin-top:2px;padding-top:2px}
 /* the Today Chalkborg sits on top of the radio button's right end, not off the edge of the screen */
 .radio-row{position:relative}
-.radio-row .chalk-egg.egg-sit{right:auto;bottom:auto;left:calc(50% + 78px);top:-36px;width:50px}
+/* beside the radio button's right end, sitting on the same line; the negative right margin keeps the button centered */
+.radio-row{align-items:flex-end}
+.radio-row .chalk-egg.egg-sit{position:relative;right:auto;bottom:auto;left:auto;top:auto;width:66px;margin:0 -60px -8px -6px;flex:none;filter:drop-shadow(0 0 6px rgba(255,220,90,.55)) drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+@media (max-width:400px){.radio-row .chalk-egg.egg-sit{width:58px;margin:0 -30px -8px -26px}}
