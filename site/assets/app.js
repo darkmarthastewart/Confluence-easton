@@ -511,16 +511,20 @@
   const honorLive = h => { const x = honorNow()[h.k]; return x && x.name && (!x.from || x.from <= NOW.ymd) && (!x.until || x.until >= NOW.ymd) ? x : null; };
   // three slim rows: a small photo, the honor, the name and a short preview; the whole story opens in a sheet
   function honorsBlock() {
-    return `<div class="sec honors-sec">${esc(T('Easton honors'))}<span class="new-stamp">${esc(T('NEW!'))}</span></div>
-      <p class="honors-line">${esc(T("Let's be good apples and plant the right seeds."))}</p>
+    return `<section class="honors-box" aria-label="${esc(T('Easton honors'))}">
+      <div class="hb-head"><span class="hb-card" aria-hidden="true"><b>${esc(T('Comment card'))}</b><i></i><i></i><i></i></span>
+        <div><div class="hb-k">${esc(T('Easton honors'))}</div><div class="hb-t">${esc(T('Vote for Easton\'s best'))}</div></div></div>
+      <p class="hb-p">${esc(T('Fill out a comment card to nominate someone who makes Easton better. Winners go up right here.'))}</p>
       <div class="honors">${HONORS.map(h => { const x = honorLive(h);
         return `<div class="honor enamel${x ? ' has' : ''}">
           ${x && x.img ? `<img class="honor-img${x.imgFit === 'contain' ? ' honor-logo' : ''}" src="${esc(x.img)}" alt="${esc(x.imgAlt || x.name)}" loading="lazy">` : ''}
           <div class="honor-body"><div class="honor-k">${esc(T(h.title))}</div>
           ${x ? `<div class="honor-name">${esc(x.name)}</div>${x.where ? `<div class="honor-where">${esc(x.where)}</div>` : ''}${x.blurb ? `<p class="honor-p">${esc(x.blurb)}</p>` : ''}
             <button class="honor-go" type="button" data-honor="${h.k}">${esc(T('Read more'))} →</button>`
-            : `<p class="honor-p">${esc(T(h.ask))}</p><button class="honor-go" type="button" data-cbox="${h.k}">${esc(T('Nominate on a comment card'))} →</button>`}</div>
-        </div>`; }).join('')}</div>`;
+            : `<p class="honor-p">${esc(T(h.ask))}</p>`}
+          <button class="honor-vote" type="button" data-cbox="${h.k}">${esc(T('Nominate someone'))} →</button></div>
+        </div>`; }).join('')}</div>
+      <p class="hb-foot">${esc(T("Let's be good apples and plant the right seeds."))}</p></section>`;
   }
   function honorSheet(k) {
     const h = honorOf(k), x = h && honorLive(h); if (!x) return;
@@ -2173,6 +2177,7 @@
     <div class="tcol">
     ${nyeTonight() ? `<div class="tb">${nyeTonight()}</div>` : ''}
     ${artistTakeoverBlock() ? `<div class="tb">${artistTakeoverBlock()}</div>` : ''}
+    <div class="tb">${honorsBlock()}</div>
     <div class="tb">${skyBox()}</div>
     <div class="tb">${riversBox()}</div>
     <div class="tb"><h2 class="title glow-pink">${wear(hello)}</h2><p class="subtitle">${esc(dayLabel(NOW.ymd).replace('Today · ', ''))} · Here's what's on downtown</p>
@@ -2192,7 +2197,6 @@
     ${guides.length ? `<div class="tb"><div class="sec">Make a day of it <a href="#guides">See all</a></div><a class="sec-pill wide" href="/takeovers/#dayplan">${esc(T('New day plans every month. $20 secures your business a spot (limited availability).'))}</a><div class="hcards">${guides.map(guideCard).join('')}</div></div>` : ''}
     <div class="tb">${seasonBlock()}</div>
     ${nyeStrip() && !(TO.season && TO.season.theme === 'nye') ? `<div class="tb">${nyeStrip()}</div>` : ''}
-    <div class="tb">${honorsBlock()}</div>
     </div>
     <div class="tcol"></div>
     </div>
