@@ -109,6 +109,15 @@
       "start": "2026-12-26"
     },
     {
+      "id": "bar-torino-happiest-hour",
+      "place": "bar-torino",
+      "type": "happy",
+      "offer": "Happiest hour: $12 pizza, $10 cocktails",
+      "details": "Margherita with basil $12, gigante beans with house focaccia $5, negroni or old fashioned $10, house mixers $8, wine $9 (prosecco, moscato, lambrusco), Lawson's 16oz cans $7.",
+      "fine": "At the bar, till 6 every day.",
+      "to": "18:00"
+    },
+    {
       "id": "bar-torino-sunday-brunch",
       "place": "bar-torino",
       "type": "special",
