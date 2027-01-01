@@ -2059,7 +2059,7 @@
       ${sp.hunt ? `<p class="at-hunt"><img src="/img/artists/chalkborg/yellow-borg-sit.png" alt="" aria-hidden="true">${esc(T(sp.hunt))} <b id="egg-count">${eggsFound().length}/${EGGS.length}</b></p>` : ''}
       `;
     const strip = posts.length ? `<div class="bf-posts" role="region" aria-label="${esc(a.name)}" tabindex="0">
-        ${posts.map(x => `<a class="bf-post" href="${esc(handle ? 'https://www.instagram.com/' + handle + '/' : a.site || '#')}" target="_blank" rel="noopener" data-pk="web"><img src="${esc(x.img)}" alt="${esc(x.alt || x.caption || a.name)}" loading="lazy">${x.caption ? `<span class="bf-cap">${esc(x.caption)}</span>` : ''}</a>`).join('')}
+        ${posts.map(x => `<a class="bf-post" href="${esc(handle ? 'https://www.instagram.com/' + handle + '/' : a.site || '#')}" target="_blank" rel="noopener" data-pk="web"><img src="${esc(x.img)}" alt="${esc(x.alt || x.caption || a.name)}" loading="lazy"></a>`).join('')}
       </div>
       ${posts.length > 1 ? `<div class="bf-dots" aria-hidden="true">${posts.map((x, i) => `<button type="button" tabindex="-1" data-bfdot="${i}"${i ? '' : ' class="on"'}></button>`).join('')}</div>` : ''}` : '';
     const follow = handle ? `<a class="bf-follow" href="https://www.instagram.com/${esc(handle)}/" target="_blank" rel="noopener" data-pk="web">${esc(T('Follow'))} @${esc(handle)} ${esc(T('on Instagram'))}</a>` : '';
