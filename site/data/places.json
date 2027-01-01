@@ -1452,7 +1452,7 @@
     "source": "shopdowntowneaston",
     "area": "downtown",
     "logo": "/img/biz/fort-arrow.png",
-    "hours": {"default": "11:00-18:00", "fri": "11:00-19:00", "sat": "11:00-19:00", "mon": "closed"},
+    "hours": {"default": "11:00-18:00", "fri": "11:00-19:00", "sat": "11:00-19:00", "mon": "closed", "dates": {"2027-01-01": "11:00-19:00"}},
     "blurb": "Lifestyle boutique and working design studio from designer Jesse Turek: statement clothing, handmade jewelry, leather goods and gallery-style window displays.",
     "instagram": "fort.and.arrow"
   },
