@@ -116,7 +116,10 @@
   /* ---------- hours ---------- */
   // hours.dates holds one-off days ({"2026-12-24": "09:00-15:00", "2026-12-25": "closed"}): holiday hours win over
   // the weekly ones on that date
+  // days when everything downtown is closed unless its hours say otherwise (give a place hours.dates[ymd] to open it)
+  const ALL_CLOSED = ['2027-01-01'];
   function rangesFor(p, dow, ymd) {
+    if (p.hours && ymd && ALL_CLOSED.includes(ymd) && !(p.hours.dates && p.hours.dates[ymd])) return [];
     if (!p.hours) return null;
     const s = (ymd && p.hours.dates && p.hours.dates[ymd]) ?? p.hours[DAYS[dow]] ?? p.hours.default;
     if (s == null) return null; // a day nobody has told us about: no OPEN or CLOSED sign, rather than a wrong one
@@ -1540,6 +1543,7 @@
   const ymdShift = (ymd, n) => { const x = new Date(ymd + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
   const biteDayOK = (b, ymd, dow) => !(b.start && ymd < b.start) && !(b.end && ymd > b.end) && !(b.days && b.days.length && !b.days.includes(DAYS[dow]));
   function biteToday(b) {
+    if (ALL_CLOSED.includes(NOW.ymd) && !((P[b.place] && rangesFor(P[b.place], NOW.dow, NOW.ymd)) || []).length) return null;
     const from = hm(b.from) ?? 0, to = hm(b.to) ?? 1440;
     if (hm(b.from) != null && hm(b.to) != null && to < from) {
       if (NOW.min < to && biteDayOK(b, ymdShift(NOW.ymd, -1), (NOW.dow + 6) % 7)) return { now: true, from: 0, to };
