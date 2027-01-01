@@ -2059,7 +2059,7 @@
         <div style="min-width:0"><span class="botw-tag">${esc(T(sp.tag || 'Artist takeover'))}</span><div class="who glow-pink">${wear(a.name)}</div>
           <div class="med">${esc(a.medium || '')}</div>
           ${sp.note ? `<p>${esc(sp.note)}</p>` : ''}
-          <div class="bf-actions">${sp.hunt ? `<button class="bf-link" type="button" data-tab="games">${esc(T('Hints in Games'))} →</button>` : ''}<a class="bf-link" href="/${esc(a.id)}/">${esc(T('See his page'))} →</a>${a.site ? `<a class="bf-link" href="${esc(a.site)}" target="_blank" rel="noopener" data-pk="web">${esc(T('Shop'))} ${esc(a.site.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))} →</a>` : ''}</div></div>
+          <div class="bf-actions">${sp.hunt ? `<button class="bf-link" type="button" data-tab="games">${esc(T('Hints in Games'))} →</button>` : ''}${BRANDED[a.id] ? `<button class="bf-link" type="button" data-polaroid-artist="${esc(a.id)}">${esc(T('Make a Polaroid in his frame'))} →</button>` : ''}<a class="bf-link" href="/${esc(a.id)}/">${esc(T('See his page'))} →</a>${a.site ? `<a class="bf-link" href="${esc(a.site)}" target="_blank" rel="noopener" data-pk="web">${esc(T('Shop'))} ${esc(a.site.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))} →</a>` : ''}</div></div>
       </div>
       ${sp.hunt ? `<p class="at-hunt"><img src="/img/artists/chalkborg/yellow-borg-sit.png" alt="" aria-hidden="true">${esc(T(sp.hunt))} <b id="egg-count">${eggsFound().length}/${EGGS.length}</b></p>` : ''}
       `;

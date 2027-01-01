@@ -870,6 +870,33 @@
       }
     },
     {
+      "id": "chalkborg",
+      "kind": "artist",
+      "name": "Chalkborg",
+      "src": "/img/polaroid/chalkborg.png",
+      "win": [
+        142,
+        161,
+        979,
+        1071
+      ],
+      "cap": {
+        "x": 160,
+        "y": 1290,
+        "w": 480,
+        "align": "left",
+        "only": "line",
+        "named": true,
+        "color": "#1E2A22"
+      },
+      "site": {
+        "x": 160,
+        "y": 1354,
+        "align": "left",
+        "color": "rgba(30,42,34,.6)"
+      }
+    },
+    {
       "id": "nye-bank-street-annex",
       "kind": "place",
       "nye": true,
