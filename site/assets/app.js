@@ -78,6 +78,7 @@
     if (ymd === addDays(NOW.ymd, 1)) return 'Tomorrow · ' + base;
     return base;
   }
+  function dayName(ymd) { return ymd === NOW.ymd ? 'Today' : ymd === addDays(NOW.ymd, 1) ? 'Tomorrow' : DAY_NAMES[ymdDate(ymd).getUTCDay()]; }
   const toMin = hm => { const [h, m] = hm.split(':').map(Number); return h * 60 + (m || 0); };
   function fmt(hm) {
     if (hm == null || hm === '') return 'All day';
@@ -2180,34 +2181,33 @@
     <div class="today-cols" data-balance>
     <div class="tcol">
     ${nyeTonight() ? `<div class="tb">${nyeTonight()}</div>` : ''}
-    ${artistTakeoverBlock() ? `<div class="tb">${artistTakeoverBlock()}</div>` : ''}
-    <div class="tb">${honorsBlock()}</div>
     <div class="tb">${skyBox()}</div>
     <div class="tb">${riversBox()}</div>
-    <div class="tb"><h2 class="title glow-pink">${wear(hello)}</h2><p class="subtitle">${esc(dayLabel(NOW.ymd).replace('Today · ', ''))} · Here's what's on downtown</p>
+    <div class="tb"><h2 class="title glow-pink">${wear(hello)}</h2><p class="subtitle">Here's what's on downtown</p>
     ${mine.length ? `<div class="sec">Your plan</div><div class="list">${mine.map(planRow).join('')}</div>` : ''}
     <div class="enamel board" style="margin-top:20px">
-      <div class="board-head glow-yellow">${wear(todays.length ? 'ON TODAY' : 'COMING UP', 3)}</div>
-      ${upcoming.length ? boardDays.map(d => `<div class="board-day">${esc(dayLabel(d))}</div>${upcoming.filter(o => o.ymd === d).map(evRow).join('')}`).join('') : '<p class="empty">Quiet week on the calendar so far. Wander anyway; downtown has a way of surprising you.</p>'}
+      <div class="board-head glow-yellow">${wear(todays.length ? 'ON TODAY' : 'COMING UP', 3)}</div>${NOW.ymd === '2027-01-01' ? `<span class="hny-stamp" aria-hidden="true"><b>${esc(T('Happy'))}</b>${esc(T('New Year'))}<i>2027</i></span>` : ''}
+      ${upcoming.length ? boardDays.map(d => `<div class="board-day">${esc(T(dayName(d)))}</div>${upcoming.filter(o => o.ymd === d).map(evRow).join('')}`).join('') : '<p class="empty">Quiet week on the calendar so far. Wander anyway; downtown has a way of surprising you.</p>'}
     </div>
     <p class="os-link-row"><a href="#onesheet" class="os-link">${esc(T('The One Sheet: today on one page'))} →</a><a href="#events" class="tag" style="text-decoration:none">${moreToday > 0 ? esc(T('See all') + ' ' + todays.length + ' ' + T('today')) : esc(T('See everything'))} →</a></p></div>
     <div class="tb">${bitesBlock()}</div>
     ${businessBlock() ? `<div class="tb">${businessBlock()}</div>` : ''}
+    ${TO.featured ? `<div class="tb">${featuredBusinessBlock()}</div>` : ''}
+    ${artistTakeoverBlock() ? `<div class="tb">${artistTakeoverBlock()}</div>` : `<div class="tb">${teaseBlock() || artistBlock()}</div>`}
     <div class="tb">${openNow.length ? `<div class="sec">Open right now <a href="#directory">Around town</a></div><div class="list">${openNow.map(placeRow).join('')}</div>`
       : firstTomorrow.length ? `<div class="sec">${esc(T('Open first tomorrow'))} <a href="#directory">Around town</a></div><div class="list">${firstTomorrow.map(x => placeRow(x.p, T('Opens') + ' ' + fmt(x.at))).join('')}</div>`
       : `<div class="sec">Open right now <a href="#directory">Around town</a></div>`}
     <a class="opennote" href="/join/#business"><b>${esc(T('Open right now and not on this list?'))}</b>${esc(T('Tell us your hours and your OPEN sign lights up here.'))}<span>${esc(T('Add your hours →'))}</span></a></div>
     <div class="tb">${marketButton()}</div>
+    <div class="tb">${honorsBlock()}</div>
+    <div class="tb">${boardBlock()}</div>
+    ${alertsBlock() ? `<div class="tb">${alertsBlock()}</div>` : ''}
     ${guides.length ? `<div class="tb"><div class="sec">Make a day of it <a href="#guides">See all</a></div><a class="sec-pill wide" href="/takeovers/#dayplan">${esc(T('New day plans every month. $20 secures your business a spot (limited availability).'))}</a><div class="hcards">${guides.map(guideCard).join('')}</div></div>` : ''}
     <div class="tb">${seasonBlock()}</div>
     ${nyeStrip() && !(TO.season && TO.season.theme === 'nye') ? `<div class="tb">${nyeStrip()}</div>` : ''}
     </div>
     <div class="tcol"></div>
     </div>
-    ${TO.featured ? `<div class="tb-wide">${featuredBusinessBlock()}</div>` : ''}
-    ${artistTakeoverBlock() ? '' : `<div class="tb-wide">${teaseBlock() || artistBlock()}</div>`}
-    <div class="tb-wide">${boardBlock()}</div>
-    ${alertsBlock() ? `<div class="tb-wide">${alertsBlock()}</div>` : ''}
     <div class="tb-wide">${sponsorsCard()}</div>
     <div class="tb-wide"><div class="notice">We're just getting started, so you'll see a few <span class="example">Example</span> listings while the real ones come in. Run a business, make things or put on events? <a href="/join/">Get on the map, free</a>.</div></div>
     <div class="today-foot"><p class="empty" style="text-align:center;margin-top:26px">Want the app for a week? <a href="/takeovers/">Take it over</a>.</p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#safety">${esc(T('Out late? Good to know'))}&nbsp;→</a></p><p class="empty" style="text-align:center;margin:0 0 6px;font-size:15px"><a href="#tour">${esc(T('New here? Take the tour'))}</a></p><p class="empty" style="text-align:center;margin:0;font-size:15px"><a href="/privacy/">Privacy, in plain words</a> · <a href="/terms/">Terms</a> · <a href="/refunds/">Refunds</a></p></div>
@@ -3211,7 +3211,8 @@
     }
     artists = ar.filter(keep);
     guides = gu.filter(keep).filter(g => g.stops.every(s => P[s.place])); G = Object.fromEntries(guides.map(g => [g.id, g]));
-    occurrences = expandEvents(14);
+    const mktShut = o => ALL_CLOSED.includes(o.ymd) && P.market && !(rangesFor(P.market, dowOf(o.ymd), o.ymd) || [1]).length && (o.place === 'market' || (P[o.place] && P[o.place].inMarket) || /easton public market/i.test(o.where || ''));
+    occurrences = expandEvents(14).filter(o => !mktShut(o));
     later = laterEvents();
     CAMPS = ((offerData && offerData.campaigns) || []).filter(c => c && c.id && c.hash);
     OFFERS = ((pub && pub.offers) || []).filter(o => o && o.id && o.title && !o.hidden && campOf(o.campaign) && (o.place ? P[o.place] : o.name));

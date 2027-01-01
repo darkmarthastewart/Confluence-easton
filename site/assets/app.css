@@ -1625,3 +1625,11 @@ html[data-season="nye"] .tab[data-tab="offers"]{color:#FFE9A8;text-shadow:0 0 6p
 .sq-hints{margin-top:8px}
 .sq-hints summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-family:var(--caps);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#FFE066}
 .sq-hints ul{margin:4px 0 0;padding-left:18px;font-size:15px;line-height:1.45;color:#f4f1e6}
+/* New Year's Day: a rubber stamp on the On Today board */
+.board{position:relative}
+.hny-stamp{position:absolute;top:10px;right:12px;transform:rotate(12deg);display:flex;flex-direction:column;align-items:center;padding:6px 10px 5px;border:3px double #C42020;border-radius:10px;color:#C42020;font-family:var(--caps);font-weight:800;font-size:11px;letter-spacing:.14em;text-transform:uppercase;line-height:1.1;opacity:.88;pointer-events:none;mix-blend-mode:multiply}
+.hny-stamp b{font-family:var(--head);font-size:19px;letter-spacing:.02em;text-transform:none}
+.hny-stamp i{font-style:normal;font-size:10px;letter-spacing:.3em;border-top:1.5px solid #C42020;margin-top:2px;padding-top:2px}
+/* the Today Chalkborg sits on top of the radio button's right end, not off the edge of the screen */
+.radio-row{position:relative}
+.radio-row .chalk-egg.egg-sit{right:auto;bottom:auto;left:calc(50% + 78px);top:-36px;width:50px}
